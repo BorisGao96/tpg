@@ -572,7 +572,7 @@ def main():
     for name, fn in CHECKS.items():
         results[name] = fn(results)
         print(f"{name}: PASS {json.dumps(results[name], ensure_ascii=False)[:160]}")
-    out = {"validation_id": "VAL-P05-006",
+    out = {"validation_id": "VAL-P05-007",
            "binary_id": "sha256:" + EXPECTED_BIN_SHA256,
            "input": "frozen DB v1.2 + P05 artifacts + tracking CSVs + pinned ELF (no build intermediates)",
            "history": ("VAL-P05-002 = first validator version (7 checks, weaker C2/C6); "
@@ -588,12 +588,28 @@ def main():
                        "(artifacts now store target_index); C6 scope stated "
                        "precisely and extended: 3 conclusion itabs with 7 key slots "
                        "re-read PLUS 2 auxiliary gin IRoutes exclusion itabs with "
-                       "full slot tables re-read"),
+                       "full slot tables re-read; "
+                       "VAL-P05-005 = R6 per 4th review: C2 unresolved-callsite "
+                       "set-level completeness (per-row uniqueness + exact set "
+                       "equality with the DB's CALL_INDIRECT set) proven by "
+                       "--self-test negative cases (duplicate+missing mutation "
+                       "with unchanged totals rejected); C6 additionally compares "
+                       "every verified slot's ELF address against the recorded "
+                       "code_va (5 itabs), not just names; "
+                       "VAL-P05-006 = R7 per 5th review: C2 determined branch gets "
+                       "the same explicit treatment (per-row uniqueness + exact "
+                       "set equality with the DB's CALL_DIRECT callsite set), "
+                       "self-test extended with a determined duplicate+missing "
+                       "negative case; "
+                       "VAL-P05-007 = R8 doc-sync per 6th review: this history "
+                       "field itself brought up to date (R6/R7 entries were "
+                       "missing here though the checks were present); no check "
+                       "semantics changed"),
            "checks_total": len(CHECKS), "checks_passed": len(CHECKS),
            "result": "PASS", "checks": results}
     (OUT / "p05_call_graph_validation.json").write_text(
         json.dumps(out, ensure_ascii=False, indent=1))
-    print(f"VAL-P05-006: {len(CHECKS)}/{len(CHECKS)} PASS")
+    print(f"VAL-P05-007: {len(CHECKS)}/{len(CHECKS)} PASS")
 
 
 if __name__ == "__main__":
@@ -603,5 +619,5 @@ if __name__ == "__main__":
         try:
             main()
         except AssertionError as e:
-            print(f"VAL-P05-006: FAIL - {e}", file=sys.stderr)
+            print(f"VAL-P05-007: FAIL - {e}", file=sys.stderr)
             sys.exit(1)
