@@ -127,6 +127,12 @@ def c2_separation(ctx):
         for line in f:
             d = json.loads(line)
             db.setdefault(d["callsite_id"], []).append(d)
+    thunks = set()
+    with open(DB / "functions_ghidra.jsonl", encoding="utf-8") as f:
+        for line in f:
+            d = json.loads(line)
+            if d.get("is_thunk"):
+                thunks.add(d["entry_va"])
 
     det_callsites = set()
     with gzip.open(OUT / "call_graph_determined.jsonl.gz", "rt", encoding="utf-8") as f:
@@ -136,12 +142,23 @@ def c2_separation(ctx):
             det_rows += 1
             cid = d["callsite_id"]
             det_callsites.add(cid)
+            # R5 (3rd review): field-level assertions
+            assert d["edge_class"] in ("DETERMINED", "DETERMINED_THUNK"), \
+                f"{cid}: bad edge_class {d['edge_class']}"
+            if d["edge_class"] == "DETERMINED_THUNK":
+                assert d.get("thunk_chain") and d.get("thunk_status") \
+                    and d.get("to_callsite_target") in thunks, \
+                    f"{cid}: DETERMINED_THUNK without full thunk metadata"
+            else:
+                assert not d.get("thunk_chain"), \
+                    f"{cid}: plain DETERMINED row carries thunk_chain"
             rows = db.get(cid)
             assert rows is not None, f"determined row {cid} absent from DB"
             assert len(rows) == 1, f"determined callsite {cid} has {len(rows)} DB rows"
             r = rows[0]
             assert r["kind"] == "CALL_DIRECT" and r["target_resolution"] == "DIRECT", cid
-            assert r["target_index"] == 0, cid
+            assert d["target_index"] == r["target_index"] == 0, \
+                f"{cid}: artifact target_index {d['target_index']} != DB {r['target_index']}"
             claimed = d.get("to_callsite_target") or d.get("to")
             assert claimed == r["to_fn"], f"{cid}: artifact target {claimed} != DB {r['to_fn']}"
 
@@ -154,16 +171,23 @@ def c2_separation(ctx):
             cid = d["callsite_id"]
             if d["edge_class"] == "CANDIDATE":
                 n_cand += 1
-                key = (cid, d.get("candidate_resolution"))
+                # R5 (3rd review): field-level assertions on the artifact's own fields
+                assert d["candidate_resolution"] == "COMPUTED_CANDIDATE", \
+                    f"{cid}: candidate_resolution {d['candidate_resolution']}"
                 rows = db.get(cid)
                 assert rows is not None, f"candidate row {cid} absent from DB"
                 match = [r for r in rows if r["kind"] == "CALL_COMPUTED"
                          and r["to_fn"] == d["to"]]
                 assert len(match) == 1, f"{cid}/{d['to']}: no unique CALL_COMPUTED DB row with target {d['to']}"
-                ti = match[0]["target_index"]
-                assert (cid, ti) not in cand_pairs, f"duplicate candidate edge {cid}#{ti}"
-                cand_pairs.add((cid, ti))
-                cand_callsites.setdefault(cid, set()).add(ti)
+                r = match[0]
+                assert d["target_index"] == r["target_index"], \
+                    f"{cid}: artifact target_index {d['target_index']} != DB {r['target_index']}"
+                assert r["target_resolution"] == d["candidate_resolution"], \
+                    f"{cid}: resolution mismatch artifact {d['candidate_resolution']} vs DB {r['target_resolution']}"
+                key = (cid, d["target_index"])
+                assert key not in cand_pairs, f"duplicate candidate edge {cid}#{d['target_index']}"
+                cand_pairs.add(key)
+                cand_callsites.setdefault(cid, set()).add(d["target_index"])
             else:
                 assert d["edge_class"] == "UNRESOLVED", d["edge_class"]
                 n_unres += 1
@@ -290,7 +314,9 @@ def c5_modules(ctx):
 def c6_route(ctx):
     """R4 (2nd external audit): full independent ELF re-derivation, not just
     comparison against the evidence JSON's own recorded conclusions.
-    - all five itabs re-read from the ELF; every recorded slot (method name
+    - 3 conclusion itabs re-read from the ELF (7 key slots: Middleware x5,
+      Mux.Group, RouterGroup.POST) plus 2 auxiliary gin IRoutes exclusion
+      itabs with FULL slot tables re-read; every recorded slot (method name
       AND code_va) re-resolved against function_master;
     - path literal bytes re-read from the ELF at the recorded (VA, length);
     - instruction-level byte checks at every recorded dispatch coordinate
@@ -307,7 +333,10 @@ def c6_route(ctx):
     def rec_itab(label):
         return next(v for k, v in ev["itabs"].items() if label in k)
 
-    # 1) itab slots: ELF read must match evidence JSON records and master names
+    # 1) itab slots: ELF read must match evidence JSON records and master names.
+    #    R5 (3rd review): precise scope = the 3 conclusion-bearing itabs (7 key
+    #    slots re-read) PLUS the 2 auxiliary gin IRoutes itabs (full tables
+    #    re-read; they carried the EXCLUSION reasoning during analysis).
     mw_off = rec_itab("middleware.Middleware")["itab_va"]
     for c in next(s["middleware_chain"] for s in ev["registration_chain"]
                   if "middleware_chain" in s):
@@ -316,6 +345,29 @@ def c6_route(ctx):
         assert nm == c["middleware_method"], f"middleware slot +{hex(off)}: ELF {nm} != recorded {c['middleware_method']}"
     assert read_slot(ITABS["Mux"], 0x18)[1] == "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*mux).Group"
     assert read_slot(ITABS["RouterGroup"], 0x50)[1] == "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).POST"
+    # auxiliary exclusion itabs: full slot tables re-read from the ELF and
+    # compared against the analysis-time records in the evidence JSON
+    aux_verified = 0
+    for key in ("EngineIRoutes", "RouterGroupIRoutes"):
+        fresh = {}
+        off = ITABS[key] - 0x400000
+        i = 0
+        while True:
+            v = struct.unpack_from("<Q", data, off + 24 + 8 * i)[0]
+            if v == 0:
+                break
+            fresh[24 + 8 * i] = names.get(hex(v))
+            i += 1
+        rec = rec_itab("gin Engine -> gin.IRoutes" if key == "EngineIRoutes"
+                       else "gin RouterGroup -> gin.IRoutes")
+        assert rec["slot_count"] == len(fresh), \
+            f"{key}: recorded slot_count {rec['slot_count']} != ELF {len(fresh)}"
+        for s2 in rec["slots"]:
+            assert fresh[s2["itab_offset"]] == s2["method"], \
+                f"{key} slot +{hex(s2['itab_offset'])}: ELF {fresh[s2['itab_offset']]} != recorded {s2['method']}"
+        # the dispatch offsets used in setWebRouter map to gin-native PATCH/Any
+        # on these tables - confirming they were NOT the dispatch path taken
+        aux_verified += len(fresh)
 
     # 2) path literals: bytes re-read from the pinned ELF at recorded (VA, len)
     grp = next(s for s in ev["registration_chain"] if s.get("path_literal"))
@@ -371,8 +423,11 @@ def c6_route(ctx):
     return {"middleware_chain": eff["middleware_order"],
             "route": f"{eff['method']} {eff['path']}",
             "instruction_byte_checks": len(coords) + 2,
-            "itab_slots_reverified": 7,
-            "path_literals_re-read": 2}
+            "itab_scope": ("3 conclusion itabs: 7 key slots re-read (Middleware x5, "
+                           "Mux.Group, RouterGroup.POST); 2 auxiliary gin IRoutes "
+                           "exclusion itabs: full tables re-read and matched"),
+            "auxiliary_slots_verified": aux_verified,
+            "path_literals_re_read": 2}
 
 
 @check("C7_db_file_pins")
@@ -406,26 +461,33 @@ def main():
     for name, fn in CHECKS.items():
         results[name] = fn(results)
         print(f"{name}: PASS {json.dumps(results[name], ensure_ascii=False)[:160]}")
-    out = {"validation_id": "VAL-P05-003",
+    out = {"validation_id": "VAL-P05-004",
            "binary_id": "sha256:" + EXPECTED_BIN_SHA256,
            "input": "frozen DB v1.2 + P05 artifacts + tracking CSVs + pinned ELF (no build intermediates)",
            "history": ("VAL-P05-002 = first validator version (7 checks, weaker C2/C6); "
                        "VAL-P05-003 = strengthened per 2nd external audit R4: C2 row-level "
                        "(callsite_id, target_index, target address) join with per-callsite "
-                       "completeness; C6 full ELF re-derivation (all five itab slots re-read, "
-                       "path literal bytes re-read, instruction-level byte checks at 19 "
-                       "recorded dispatch coordinates); C7 adds 12 registered-artifact disk "
-                       "hash pins (caught the ART-P03-001 registration drift class)"),
+                       "completeness; C6 ELF re-derivation (path literal bytes re-read, "
+                       "instruction-level byte checks at 19 recorded dispatch "
+                       "coordinates); C7 adds 12 registered-artifact disk hash pins "
+                       "(caught the ART-P03-001 registration drift class); "
+                       "VAL-P05-004 = R5 field-level completion per 3rd review: C2 "
+                       "asserts the artifact's own target_index / "
+                       "candidate_resolution / edge_class fields against the DB "
+                       "(artifacts now store target_index); C6 scope stated "
+                       "precisely and extended: 3 conclusion itabs with 7 key slots "
+                       "re-read PLUS 2 auxiliary gin IRoutes exclusion itabs with "
+                       "full slot tables re-read"),
            "checks_total": len(CHECKS), "checks_passed": len(CHECKS),
            "result": "PASS", "checks": results}
     (OUT / "p05_call_graph_validation.json").write_text(
         json.dumps(out, ensure_ascii=False, indent=1))
-    print(f"VAL-P05-003: {len(CHECKS)}/{len(CHECKS)} PASS")
+    print(f"VAL-P05-004: {len(CHECKS)}/{len(CHECKS)} PASS")
 
 
 if __name__ == "__main__":
     try:
         main()
     except AssertionError as e:
-        print(f"VAL-P05-003: FAIL - {e}", file=sys.stderr)
+        print(f"VAL-P05-004: FAIL - {e}", file=sys.stderr)
         sys.exit(1)

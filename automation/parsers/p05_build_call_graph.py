@@ -220,7 +220,8 @@ def main():
                     fin_va, chain, status = resolve_thunk(to, thunk_jumps, ghidra_funcs)
                     thunk_resolutions[status] += 1
                     ann0 = {"to_callsite_target": d["to_fn"], "thunk_chain": chain,
-                            "thunk_status": status, "edge_class": "DETERMINED_THUNK"}
+                            "thunk_status": status, "edge_class": "DETERMINED_THUNK",
+                            "target_index": d["target_index"]}
                     if fin_va is not None:
                         # R4 (2nd external audit): resolved thunk rows carry the
                         # same resolution metadata as unresolved ones; earlier
@@ -260,7 +261,7 @@ def main():
                 rec = {"callsite_id": d["callsite_id"], "at": d["at"], "from": d["from"],
                        "from_function_id": from_fid, "from_package": from_pkg,
                        "from_category": from_cat, "to": to,
-                       "edge_class": "DETERMINED", **ann}
+                       "edge_class": "DETERMINED", "target_index": d["target_index"], **ann}
                 fdet.write(json.dumps(rec, ensure_ascii=False) + "\n")
                 if from_fid and ann["to_master"]:
                     deg_out[from_fid].add(ann["to_function_id"])
@@ -279,7 +280,8 @@ def main():
                 rec = {"callsite_id": d["callsite_id"], "at": d["at"], "from": d["from"],
                        "from_function_id": from_fid, "from_package": from_pkg,
                        "from_category": from_cat, "to": to,
-                       "candidate_resolution": d["target_resolution"], "edge_class": "CANDIDATE",
+                       "candidate_resolution": d["target_resolution"],
+                       "target_index": d["target_index"], "edge_class": "CANDIDATE",
                        **ann}
                 fcand.write(json.dumps(rec, ensure_ascii=False) + "\n")
                 candidate_rows.append(rec)

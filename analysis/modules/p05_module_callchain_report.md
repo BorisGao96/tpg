@@ -1,6 +1,6 @@
 # P05 模块/调用链恢复报告
 
-- 会话：S-20261125-008（2026-11-25，主体交付）；S-20261125-009（外部审计整改 R1–R3：复核撤回/状态统一/独立验证器+钉扎加固）；S-20261125-010（第二轮复审整改 R4：任务备注勘误/验证器强化/登记哈希冲突修正+thunk 元数据补全）
+- 会话：S-20261125-008（2026-11-25，主体交付）；S-20261125-009/010（三轮外部复审整改 R1–R5：复核撤回/状态统一/独立验证器/登记哈希修正/thunk 元数据补全/字段级断言+itab 范围精确化）
 - 输入基线：统一反汇编 DB v1.2（用户冻结 @ 提交 fd10521，`analysis/disassembly/db/`，身份保证见 `db/db_metadata.json`；R3 起 DB 文件级哈希钉扎至 artifact_registry 登记值）
 - 函数主表：function_master.csv（ART-P02-001，SHA256 与 DB v1.2 input_pins 一致，本阶段所有脚本均已钉扎校验）
 - 任务：P05-001（调用图）/ P05-002（module_master）/ P05-003（入口与边界解释）/ P05-004（间接调用复核）/ P05-R1–R3（审计整改）
@@ -111,7 +111,7 @@ main.main 确定性可达树共 932 节点/7,195 边（`entry_trace.json`）。�
 1. **CONFLICT 复核结论已按审计整改（R1）**：S-20261125-008 初版曾升级 91 行，该升级在 S-20261125-009 外部审计整改中撤回（详见 §4）；当前 113 行全部保持 CONFLICT，复核结果仅为一致性记录（102 CONSISTENT_NOT_DECISIVE / 11 NO_EDGE_EVIDENCE），最终关闭依赖行表回填或其他独立正向证据。
 2. **P05-005（ISSUE-P02-001 DWARF 行表回填）**：未实施，任务保持 NOT_STARTED；pclntab pcfile 解码方案已在 issue 中登记；10,802 个缺 decl_file 函数与 113 个 CONFLICT 行的终局都依赖它。
 3. **外部仓库审计（S-20261125-009）四项发现已全部整改**：(1) 复核逻辑缺陷→R1 撤回+纯一致性记录器；(2) 报告/README/manifest/checkpoint 状态矛盾→R2 本报告及各状态文件统一（manifest status 现为 P05_COMPLETED_P06_READY，checkpoint last_completed_task_id 已更新，pending=P05-005）；(3) VAL-P05-001 无独立验证器→R3 新增 `automation/validators/p05_validate_call_graph.py` 独立复算（VAL-P05-001 已标注 superseded）；(4) 输入钉扎→R3 为 builder 增加 DB 文件级哈希钉扎（对 artifact_registry 登记值），resolve_thunk 增加多目标 AMBIGUOUS 歧义断言（现二进制 87 个 thunk 零多目标，加固后产物解压内容逐位一致）。
-   **第二轮复审（R4，S-20261125-010）三项发现亦已全部整改**：(a) P05-004 任务 notes 残留已撤回结论→勘误改写（明确记录初版升级已撤回、当前 113 行全部 CONFLICT）；(b) 验证器 C2/C6 范围不足→强化为逐条 (callsite_id, target_index, 目标地址) 级联配对+每调用点完整性核查，C6 改为全量 ELF 独立复算（五个 itab 槽位全部重读、路径字面量按 (VA,len) 重读字节、19 处分发坐标的指令字节逐一校验）——**强化后的 C2 立即抓出 builder 真实缺陷：38 条经 thunk 内部解析的确定边漏记 thunk_status/to_callsite_target/DETERMINED_THUNK 类标（v1/v2 静默丢弃），已修复重生成（ART-P05-001 v3，边集不变）；C3 覆盖修正后 thunk 边全量 97 条**；(c) ART-P03-001 登记哈希字段残留被撤回 v3 值（e06e0b8b…）与说明矛盾→字段修正为实际 v2 内容（84fcada8…，R1 时漏改字段）；C7 扩展 12 个登记产物磁盘哈希核查，登记漂移类别可被验证器自动发现。强化版验证记录=VAL-P05-003（7/7 PASS，C1 计数/C2 行级级联/C3 thunk 97 条全记录+链尾一致/C4 业务闭合/C5 模块双向覆盖/C6 路由 ELF 复算/C7 DB+登记产物双哈希核查）。
+   **第二轮复审（R4，S-20261125-010）三项发现亦已全部整改**：(a) P05-004 任务 notes 残留已撤回结论→勘误改写（明确记录初版升级已撤回、当前 113 行全部 CONFLICT）；(b) 验证器 C2/C6 范围不足→强化为逐条 (callsite_id, target_index, 目标地址) 级联配对+每调用点完整性核查，C6 改为全量 ELF 独立复算（五个 itab 槽位全部重读、路径字面量按 (VA,len) 重读字节、19 处分发坐标的指令字节逐一校验）——**强化后的 C2 立即抓出 builder 真实缺陷：38 条经 thunk 内部解析的确定边漏记 thunk_status/to_callsite_target/DETERMINED_THUNK 类标（v1/v2 静默丢弃），已修复重生成（ART-P05-001 v3，边集不变）；C3 覆盖修正后 thunk 边全量 97 条**；(c) ART-P03-001 登记哈希字段残留被撤回 v3 值（e06e0b8b…）与说明矛盾→字段修正为实际 v2 内容（84fcada8…，R1 时漏改字段）；C7 扩展 12 个登记产物磁盘哈希核查，登记漂移类别可被验证器自动发现。强化版验证记录=VAL-P05-003（7/7 PASS）。**第三轮复审（R5，同日）三项细节亦已整改**：(a) C2 字段级断言补全——builder 为确定/候选行增加 target_index 字段（ART-P05-001/002 v4，边集不变），验证器逐条断言产物 target_index/candidate_resolution/edge_class 与 DB 一致且与 thunk 元数据互斥；(b) C6 itab 验证范围精确化并扩展——『3 个结论 itab 7 个关键槽位重读 + 2 个 gin IRoutes 排除性辅助 itab 全表重读核对』（修正此前『五 itab 全读』的不准确表述）；(c) manifest notes 补 R4/R5 同步。当前验证记录=**VAL-P05-004（7/7 PASS，VAL-P05-002/003 superseded 保留历史）**；声明范围与实际执行的断言逐字段对齐。
 4. 路由表完整化（多路由可能经配置动态分发）依赖 P06 中间件语义分析 + P08 配置映射；当前静态显式路由仅 1 条已在 §2.2 如实声明。
 5. module_tasks.csv 40 个模块工作项就绪，为 P06 自适应批次规划提供聚类输入（批次划分按 AGENTS §8 结合复杂度/依赖跨度决定，不按固定大小）。
 
