@@ -89,9 +89,9 @@
    "pkg": "runtime",
    "entry": "0x470400",
    "size": 32,
-   "tool_category": "ordinary",
+   "tool_category": "runtime_asm",
    "attribution_category": "GO_RUNTIME",
-   "selection_rationale": "key runtime asm function (morestack)"
+   "selection_rationale": "key runtime asm function (morestack); category unified from 'ordinary' to 'runtime_asm' in S-20261125-005 (2nd AUDIT P04-F2)"
   }
  ]
 }

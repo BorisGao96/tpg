@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-25T13:01:38Z",
+ "generated_at": "2026-11-25T13:28:09Z",
  "go_tool": "go1.24.9 linux/amd64 `go tool objdump -s <anchored regexp>` on original/app",
  "ghidra_side": "analysis/disassembly/db/instructions.jsonl.gz (DB v1 stream; unchanged in v1.1)",
  "target_resolution": "numeric 0x targets compared directly; SYM(SB) targets resolved via function_master name map (first occurrence; ambiguous names noted below)",
@@ -123,7 +123,7 @@
    "verdict": "MISMATCHES_RECORDED"
   },
   "FUNC-0x470400": {
-   "category": "ordinary",
+   "category": "runtime_asm",
    "symbol": "runtime.morestackc",
    "pclntab_name": "runtime.morestackc",
    "objdump_file": "analysis/disassembly/samples/objdump_fresh/morestackc.txt",
