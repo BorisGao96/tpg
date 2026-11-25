@@ -11,7 +11,7 @@ MOD-009,app/internal/pkg/util,基础设施支持包,FUNC-0xd174c0,1,0,0,0,P1_HIG
 MOD-010,app/internal/router,路由注册/中间件链,FUNC-0xea4e00;FUNC-0xea55c0,4,0,0,0,P0_CRITICAL,NOT_STARTED,,,P06 语义分析批次完成或明确阻塞原因；P07 可重建或受控占位,
 MOD-011,app/internal/router/middleware,路由注册/中间件链,FUNC-0xea02e0,269,0,0,0,P0_CRITICAL,NOT_STARTED,,,P06 语义分析批次完成或明确阻塞原因；P07 可重建或受控占位,
 MOD-012,app/internal/web/code,业务服务层,,2,0,0,0,P1_HIGH,NOT_STARTED,,,P06 语义分析批次完成或明确阻塞原因；P07 可重建或受控占位,
-MOD-013,app/internal/web/controller/chat_handler,HTTP 控制器,FUNC-0xea3880,6,0,0,0,P0_CRITICAL,NOT_STARTED,,,P06 语义分析批次完成或明确阻塞原因；P07 可重建或受控占位,
+MOD-013,app/internal/web/controller/chat_handler,HTTP 控制器,FUNC-0xea3880,6,6,0,0,P0_CRITICAL,IN_PROGRESS,,,P06 语义分析批次完成或明确阻塞原因；P07 可重建或受控占位,P06-B1/S-20261126-005：6/6 函数 F06_SEMANTIC_ANALYZED（3 方法值包装器+3 请求期闭包）；P07 重建未开始故 IN_PROGRESS；路由 URL（evaluate/eval 端点）待 MOD-010/MOD-040 注册批次补证
 MOD-014,app/internal/web/repository/api_repo/adm_manage_api_repo,上游 API 仓库层,FUNC-0xd1de40;FUNC-0xd1e680,13,0,0,0,P1_HIGH,NOT_STARTED,,,P06 语义分析批次完成或明确阻塞原因；P07 可重建或受控占位,
 MOD-015,app/internal/web/repository/api_repo/adm_manage_api_repo/adm_manage_api_entity,上游 API 仓库层,,4,0,0,0,P1_HIGH,NOT_STARTED,,,P06 语义分析批次完成或明确阻塞原因；P07 可重建或受控占位,
 MOD-016,app/internal/web/repository/api_repo/browser_result_repo,上游 API 仓库层,,6,0,0,0,P1_HIGH,NOT_STARTED,,,P06 语义分析批次完成或明确阻塞原因；P07 可重建或受控占位,

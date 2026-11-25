@@ -1,0 +1,35 @@
+{
+ "function_id": "FUNC-0xea3900",
+ "session_id": "S-20261126-005",
+ "batch_id": "P06-B1",
+ "registered_evidence_ids": [
+  "EV-P06-001",
+  "EV-P06-002",
+  "EV-P06-003",
+  "EV-P06-007"
+ ],
+ "artifact_ids": {
+  "disassembly.asm": "ART-P06-008",
+  "pseudocode_ghidra.c": "ART-P06-009",
+  "analysis.md": "ART-P06-010",
+  "metadata.json": "ART-P06-011",
+  "evidence.json": "ART-P06-012"
+ },
+ "entries": [
+  {
+   "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry/end/instruction_count）",
+   "level": "E2",
+   "source": "analysis/disassembly/db + Ghidra 12.2 read-only export",
+   "confidence": "A",
+   "verification_status": "VERIFIED"
+  },
+  {
+   "claim": "语义结论见 analysis.md（证据坐标逐条给出）",
+   "level": "E5",
+   "source": "asm + decompiler + runtime type/interface metadata + DB call_edges",
+   "confidence": "A",
+   "verification_status": "VERIFIED"
+  }
+ ],
+ "created_at": "2026-11-25T16:52:08Z"
+}
