@@ -1,5 +1,5 @@
 {
- "validation_id": "VAL-P05-004",
+ "validation_id": "VAL-P05-005",
  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
  "input": "frozen DB v1.2 + P05 artifacts + tracking CSVs + pinned ELF (no build intermediates)",
  "history": "VAL-P05-002 = first validator version (7 checks, weaker C2/C6); VAL-P05-003 = strengthened per 2nd external audit R4: C2 row-level (callsite_id, target_index, target address) join with per-callsite completeness; C6 ELF re-derivation (path literal bytes re-read, instruction-level byte checks at 19 recorded dispatch coordinates); C7 adds 12 registered-artifact disk hash pins (caught the ART-P03-001 registration drift class); VAL-P05-004 = R5 field-level completion per 3rd review: C2 asserts the artifact's own target_index / candidate_resolution / edge_class fields against the DB (artifacts now store target_index); C6 scope stated precisely and extended: 3 conclusion itabs with 7 key slots re-read PLUS 2 auxiliary gin IRoutes exclusion itabs with full slot tables re-read",
@@ -20,6 +20,7 @@
    "determined_rows": 162743,
    "candidate_rows": 2674,
    "unresolved_rows": 10435,
+   "unresolved_callsite_set_equality": 10435,
    "multi_target_computed_callsites": 32,
    "join": "row-level (callsite_id, target_index, target address)"
   },

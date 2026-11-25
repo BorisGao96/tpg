@@ -164,6 +164,7 @@ def c2_separation(ctx):
 
     cand_callsites = {}
     cand_pairs = set()
+    unresolved_callsites = set()  # R6-a (4th review): set-level completeness
     n_cand = n_unres = 0
     with gzip.open(OUT / "call_graph_candidate.jsonl.gz", "rt", encoding="utf-8") as f:
         for line in f:
@@ -196,6 +197,10 @@ def c2_separation(ctx):
                 assert all(r["kind"] == "CALL_INDIRECT" and r["to"] is None
                            and r["to_fn"] is None for r in rows), f"{cid} not an unresolved DB callsite"
                 assert len(rows) == 1, f"unresolved callsite {cid} has {len(rows)} DB rows"
+                # R6-a: uniqueness within the artifact
+                assert cid not in unresolved_callsites, \
+                    f"duplicate UNRESOLVED row for callsite {cid}"
+                unresolved_callsites.add(cid)
 
     # completeness: every DB callsite accounted for, exactly once, in its class
     n_multi = 0
@@ -215,10 +220,19 @@ def c2_separation(ctx):
         else:
             raise AssertionError(f"callsite {cid} has mixed kinds {kinds}")
     assert det_callsites & set(cand_callsites) == set(), "callsite in both artifacts"
-    assert n_unres == sum(1 for rs in db.values()
-                          if {r['kind'] for r in rs} == {'CALL_INDIRECT'})
+    # R6-a: set-level completeness for UNRESOLVED callsites - exact equality
+    # with the DB's CALL_INDIRECT set (a duplicate+missing pair keeps totals
+    # equal, so a count check alone cannot lock this invariant)
+    db_unresolved = {cid for cid, rows in db.items()
+                     if {r["kind"] for r in rows} == {"CALL_INDIRECT"}}
+    assert unresolved_callsites == db_unresolved, (
+        f"unresolved callsite set mismatch: artifact-only "
+        f"{sorted(unresolved_callsites - db_unresolved)[:5]}, "
+        f"missing {sorted(db_unresolved - unresolved_callsites)[:5]}")
     return {"determined_rows": det_rows, "candidate_rows": n_cand,
-            "unresolved_rows": n_unres, "multi_target_computed_callsites": n_multi,
+            "unresolved_rows": n_unres,
+            "unresolved_callsite_set_equality": len(unresolved_callsites),
+            "multi_target_computed_callsites": n_multi,
             "join": "row-level (callsite_id, target_index, target address)"}
 
 
@@ -337,16 +351,32 @@ def c6_route(ctx):
     #    R5 (3rd review): precise scope = the 3 conclusion-bearing itabs (7 key
     #    slots re-read) PLUS the 2 auxiliary gin IRoutes itabs (full tables
     #    re-read; they carried the EXCLUSION reasoning during analysis).
-    mw_off = rec_itab("middleware.Middleware")["itab_va"]
+    #    R6-b (4th review): the ELF slot ADDRESS is also compared against the
+    #    recorded code_va for every verified slot, not just the method name.
+    def recorded_slot(label, offset):
+        rec = rec_itab(label)
+        return next(s for s in rec["slots"] if s["itab_offset"] == offset)
+
+    mw_label = "app middleware.Middleware (middleware.New return)"
+    mw_off = rec_itab(mw_label)["itab_va"]
     for c in next(s["middleware_chain"] for s in ev["registration_chain"]
                   if "middleware_chain" in s):
         off = int(c["itab_offset"], 16)
         va, nm = read_slot(int(mw_off, 16), off)
+        rs = recorded_slot(mw_label, off)
         assert nm == c["middleware_method"], f"middleware slot +{hex(off)}: ELF {nm} != recorded {c['middleware_method']}"
-    assert read_slot(ITABS["Mux"], 0x18)[1] == "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*mux).Group"
-    assert read_slot(ITABS["RouterGroup"], 0x50)[1] == "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).POST"
+        assert va == rs["code_va"], f"middleware slot +{hex(off)}: ELF addr {va} != recorded code_va {rs['code_va']}"
+    for key, off, want in (("Mux", 0x18, "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*mux).Group"),
+                           ("RouterGroup", 0x50, "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).POST")):
+        va, nm = read_slot(ITABS[key], off)
+        assert nm == want, f"{key} slot +{hex(off)}: ELF {nm} != {want}"
+        label = ("go-lego Mux (gin-core.New return)" if key == "Mux"
+                 else "go-lego RouterGroup (Mux.Group return)")
+        rs = recorded_slot(label, off)
+        assert va == rs["code_va"], f"{key} slot +{hex(off)}: ELF addr {va} != recorded code_va {rs['code_va']}"
     # auxiliary exclusion itabs: full slot tables re-read from the ELF and
     # compared against the analysis-time records in the evidence JSON
+    # (R6-b: both the method name AND the slot address / code_va)
     aux_verified = 0
     for key in ("EngineIRoutes", "RouterGroupIRoutes"):
         fresh = {}
@@ -356,15 +386,18 @@ def c6_route(ctx):
             v = struct.unpack_from("<Q", data, off + 24 + 8 * i)[0]
             if v == 0:
                 break
-            fresh[24 + 8 * i] = names.get(hex(v))
+            fresh[24 + 8 * i] = (hex(v), names.get(hex(v)))
             i += 1
         rec = rec_itab("gin Engine -> gin.IRoutes" if key == "EngineIRoutes"
                        else "gin RouterGroup -> gin.IRoutes")
         assert rec["slot_count"] == len(fresh), \
             f"{key}: recorded slot_count {rec['slot_count']} != ELF {len(fresh)}"
         for s2 in rec["slots"]:
-            assert fresh[s2["itab_offset"]] == s2["method"], \
-                f"{key} slot +{hex(s2['itab_offset'])}: ELF {fresh[s2['itab_offset']]} != recorded {s2['method']}"
+            addr, nm = fresh[s2["itab_offset"]]
+            assert nm == s2["method"], \
+                f"{key} slot +{hex(s2['itab_offset'])}: ELF {nm} != recorded {s2['method']}"
+            assert addr == s2["code_va"], \
+                f"{key} slot +{hex(s2['itab_offset'])}: ELF addr {addr} != recorded code_va {s2['code_va']}"
         # the dispatch offsets used in setWebRouter map to gin-native PATCH/Any
         # on these tables - confirming they were NOT the dispatch path taken
         aux_verified += len(fresh)
@@ -456,12 +489,67 @@ def c7_pins(ctx):
     return {"pinned_db_files": len(DB_PINS) + 2, "pinned_registered_artifacts": len(ARTIFACT_PINS)}
 
 
+def self_test():
+    """R6-a: prove the unresolved-callsite invariants actually bite.
+    Positive control: unmodified copies pass C2. Negative: duplicate one
+    UNRESOLVED row and drop another (totals unchanged) - C2 must reject."""
+    import shutil
+    import tempfile
+    global OUT
+    saved = OUT
+    results = {}
+    ok = True
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        for f in ("call_graph_determined.jsonl.gz", "call_graph_candidate.jsonl.gz"):
+            shutil.copy(OUT / f, tmp / f)
+        OUT = tmp
+        try:
+            try:
+                c2_separation({})
+                results["positive_control"] = "PASS (accepted)"
+            except AssertionError as e:
+                results["positive_control"] = f"FAIL (rejected unmodified data: {str(e)[:100]})"
+                ok = False
+            rows = []
+            with gzip.open(tmp / "call_graph_candidate.jsonl.gz", "rt",
+                           encoding="utf-8") as f:
+                for line in f:
+                    rows.append(line)
+            unres_idx = [i for i, l in enumerate(rows)
+                         if '"edge_class": "UNRESOLVED"' in l]
+            assert len(unres_idx) >= 2, "self-test needs >=2 unresolved rows"
+            dup_line = rows[unres_idx[0]]
+            drop_line = rows[unres_idx[1]]
+            mutated = list(rows)
+            mutated[unres_idx[1]] = dup_line  # duplicate A, drop B: totals unchanged
+            with gzip.open(tmp / "call_graph_candidate.jsonl.gz", "wt",
+                           encoding="utf-8") as f:
+                f.writelines(mutated)
+            try:
+                c2_separation({})
+                results["negative_duplicate_plus_missing"] =                     "FAIL (validator did NOT catch the mutation - BAD)"
+                ok = False
+            except AssertionError as e:
+                results["negative_duplicate_plus_missing"] =                     f"PASS (rejected: {str(e)[:100]})"
+        finally:
+            OUT = saved
+    out = {"self_test": "C2 unresolved-callsite set invariants",
+           "binary_id": "sha256:" + EXPECTED_BIN_SHA256,
+           "scenarios": results, "overall": "PASS" if ok else "FAIL"}
+    (ROOT / "analysis/modules/p05_validator_selftest.json").write_text(
+        json.dumps(out, ensure_ascii=False, indent=1))
+    print(json.dumps(results, ensure_ascii=False, indent=1))
+    if not ok:
+        sys.exit(1)
+
+
 def main():
     results = {}
     for name, fn in CHECKS.items():
         results[name] = fn(results)
         print(f"{name}: PASS {json.dumps(results[name], ensure_ascii=False)[:160]}")
-    out = {"validation_id": "VAL-P05-004",
+    out = {"validation_id": "VAL-P05-005",
            "binary_id": "sha256:" + EXPECTED_BIN_SHA256,
            "input": "frozen DB v1.2 + P05 artifacts + tracking CSVs + pinned ELF (no build intermediates)",
            "history": ("VAL-P05-002 = first validator version (7 checks, weaker C2/C6); "
@@ -482,12 +570,15 @@ def main():
            "result": "PASS", "checks": results}
     (OUT / "p05_call_graph_validation.json").write_text(
         json.dumps(out, ensure_ascii=False, indent=1))
-    print(f"VAL-P05-004: {len(CHECKS)}/{len(CHECKS)} PASS")
+    print(f"VAL-P05-005: {len(CHECKS)}/{len(CHECKS)} PASS")
 
 
 if __name__ == "__main__":
-    try:
-        main()
-    except AssertionError as e:
-        print(f"VAL-P05-004: FAIL - {e}", file=sys.stderr)
-        sys.exit(1)
+    if "--self-test" in sys.argv:
+        self_test()
+    else:
+        try:
+            main()
+        except AssertionError as e:
+            print(f"VAL-P05-005: FAIL - {e}", file=sys.stderr)
+            sys.exit(1)
