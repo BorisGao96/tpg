@@ -1,3 +1,3 @@
 asset_id,file_name,repository_path,kind,size_bytes,sha256,upload_status,read_only,notes
 ASSET-APP-001,app,original/app,ELF_EXECUTABLE,42229345,774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd,LOCAL_ONLY_PENDING_GITHUB_UPLOAD,true,42 MB ELF; current GitHub connector only exposes text file writes
-ASSET-CONFIG-001,tpg_common_service.json,original/tpg_common_service.json,JSON_CONFIGURATION,47713,e5c04ff85e0d64f740476a776be5c871ba2ad47f589831298d85a47e6d671,UPLOADED,true,Contains internal network addresses and service configuration; no obvious credential pattern found in scan
+ASSET-CONFIG-001,tpg_common_service.json,original/tpg_common_service.json,JSON_CONFIGURATION,47713,e5c04ff85e0d64f740476a776be5c871ba2ad47f589831298b16d85a47e6d671,UPLOADED,true,Contains internal network addresses and service configuration; no obvious credential pattern found in scan
