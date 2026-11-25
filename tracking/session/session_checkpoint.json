@@ -1,21 +1,27 @@
 {
   "project_id": "TPG-RE",
   "schema_version": "1.0",
-  "binary_id": null,
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
   "current_phase": "P00",
   "current_module_id": null,
   "current_batch_id": null,
-  "last_session_id": null,
+  "last_session_id": "S-20261125-001",
   "last_completed_task_id": null,
   "pending_task_ids": [
-    "P00-001"
+    "P00-001",
+    "P00-002",
+    "P00-003"
   ],
-  "blocked_task_ids": [],
+  "blocked_task_ids": [
+    "P00-002"
+  ],
   "next_session_plan": [
-    "导入原始 ELF 和配置文件（本地只读）",
-    "计算 SHA256 并登记资产",
-    "记录真实分析环境"
+    "将本地原始 app 文件提交到私有仓库 original/app（42,229,345 bytes；SHA256 已登记）",
+    "从仓库重新下载 original/tpg_common_service.json 并核对 SHA256",
+    "记录实际分析环境和工具版本",
+    "完成 P00 验收后开始 P01 ELF/Go 元信息提取"
   ],
-  "last_checkpoint_time": "2026-11-25T00:00:00Z",
-  "status": "WAITING_FOR_ASSET_IMPORT"
+  "last_checkpoint_time": "2026-11-25T07:40:00Z",
+  "status": "P00_IN_PROGRESS_APP_UPLOAD_PENDING",
+  "notes": "配置文件已入库。app 已在当前会话文件中计算 SHA256，但当前 GitHub 文本型连接器不支持二进制上传；需本地 git push。"
 }
