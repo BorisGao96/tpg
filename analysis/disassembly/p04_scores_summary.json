@@ -1,10 +1,13 @@
 {
- "generated_at": "2026-11-25T11:02:59Z",
+ "generated_at": "2026-11-25T13:02:44Z",
  "rows": 27,
+ "score_basis_column": "MEASURED | PARTIAL_MEASURED | QUALITATIVE (see docs/csv_data_dictionary.md)",
  "ghidra": {
   "detection": 1.0,
-  "functions": 28394,
-  "extra": 141
+  "function_objects": 28394,
+  "in_memory": 28355,
+  "external": 39,
+  "unique_extra_entries": 141
  },
  "goresym": {
   "user_functions": 15656,
@@ -12,5 +15,15 @@
   "boundary_agreement": 0.9999,
   "types": 340977,
   "interfaces": 126266
+ },
+ "objdump_crosscheck": {
+  "samples_measured": 9,
+  "verdict_pass": 4,
+  "total_bytes_mismatch": 0,
+  "total_target_disagreements": 0,
+  "total_only_in_objdump": 15,
+  "total_only_in_objdump_nop_padding": 10,
+  "total_real_instruction_divergence": 5,
+  "note_ghidra_source_lines": "go objdump carries Go source file:line; the Ghidra DB export does not record DWARF line info (pclntab line-table backfill is ISSUE-P02-001, P05/P06)"
  }
 }

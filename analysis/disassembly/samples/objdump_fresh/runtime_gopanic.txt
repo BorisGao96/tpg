@@ -1,0 +1,395 @@
+TEXT runtime.gopanic(SB) /usr/local/go/src/runtime/panic.go
+  panic.go:826		0x43cbc0		4c8d6424d8		LEAQ -0x28(SP), R12				
+  panic.go:826		0x43cbc5		4d3b6610		CMPQ R12, 0x10(R14)				
+  panic.go:826		0x43cbc9		0f86dc060000		JBE 0x43d2ab					
+  panic.go:826		0x43cbcf		55			PUSHQ BP					
+  panic.go:826		0x43cbd0		4889e5			MOVQ SP, BP					
+  panic.go:826		0x43cbd3		4881eca0000000		SUBQ $0xa0, SP					
+  panic.go:826		0x43cbda		48898424b0000000	MOVQ AX, 0xb0(SP)				
+  panic.go:826		0x43cbe2		48899c24b8000000	MOVQ BX, 0xb8(SP)				
+  panic.go:827		0x43cbea		4885c0			TESTQ AX, AX					
+  panic.go:827		0x43cbed		7405			JE 0x43cbf4					
+  panic.go:860		0x43cbef		4889d9			MOVQ BX, CX					
+  panic.go:827		0x43cbf2		eb47			JMP 0x43cc3b					
+  types.go:21		0x43cbf4		8b1562d2e501		MOVL runtime.debug+92(SB), DX			
+  panic.go:828		0x43cbfa		83fa01			CMPL DX, $0x1					
+  panic.go:828		0x43cbfd		7410			JE 0x43cc0f					
+  panic.go:828		0x43cbff		488d059a9eb600		LEAQ 0xb69e9a(IP), AX				
+  panic.go:829		0x43cc06		488d0db3c1e501		LEAQ 0x1e5c1b3(IP), CX				
+  panic.go:829		0x43cc0d		eb2c			JMP 0x43cc3b					
+  panic.go:860		0x43cc0f		48899c24b8000000	MOVQ BX, 0xb8(SP)				
+  panic.go:860		0x43cc17		48898424b0000000	MOVQ AX, 0xb0(SP)				
+  panic.go:831		0x43cc1f		488b054a4ce001		MOVQ runtime.panicnil(SB), AX			
+  panic.go:831		0x43cc26		e875190100		CALL runtime.(*godebugInc).IncNonDefault(SB)	
+  panic.go:860		0x43cc2b		488b8424b0000000	MOVQ 0xb0(SP), AX				
+  panic.go:860		0x43cc33		488b8c24b8000000	MOVQ 0xb8(SP), CX				
+  panic.go:860		0x43cc3b		4889442430		MOVQ AX, 0x30(SP)				
+  panic.go:860		0x43cc40		48894c2460		MOVQ CX, 0x60(SP)				
+  panic.go:836		0x43cc45		498b5630		MOVQ 0x30(R14), DX				
+  panic.go:836		0x43cc49		4c89f6			MOVQ R14, SI					
+  panic.go:836		0x43cc4c		4839b2c0000000		CMPQ 0xc0(DX), SI				
+  panic.go:836		0x43cc53		0f8502060000		JNE 0x43d25b					
+  panic.go:843		0x43cc59		83baf000000000		CMPL 0xf0(DX), $0x0				
+  panic.go:843		0x43cc60		0f85a4050000		JNE 0x43d20a					
+  panic.go:835		0x43cc66		4889742458		MOVQ SI, 0x58(SP)				
+  panic.go:849		0x43cc6b		4883ba0001000000	CMPQ 0x100(DX), $0x0				
+  panic.go:849		0x43cc73		0f85dd040000		JNE 0x43d156					
+  panic.go:858		0x43cc79		83ba0801000000		CMPL 0x108(DX), $0x0				
+  panic.go:858		0x43cc80		0f857f040000		JNE 0x43d105					
+  panic.go:865		0x43cc86		440f117c2468		MOVUPS X15, 0x68(SP)				
+  panic.go:865		0x43cc8c		440f117c2470		MOVUPS X15, 0x70(SP)				
+  panic.go:865		0x43cc92		440f11bc2480000000	MOVUPS X15, 0x80(SP)				
+  panic.go:865		0x43cc9b		440f11bc2490000000	MOVUPS X15, 0x90(SP)				
+  panic.go:866		0x43cca4		4889442470		MOVQ AX, 0x70(SP)				
+  panic.go:866		0x43cca9		48894c2478		MOVQ CX, 0x78(SP)				
+  panic.go:867		0x43ccae		488b5620		MOVQ 0x20(SI), DX				
+  panic.go:867		0x43ccb2		4889942480000000	MOVQ DX, 0x80(SP)				
+  panic.go:868		0x43ccba		833d1fc9e50100		CMPL runtime.writeBarrier(SB), $0x0		
+  panic.go:868		0x43ccc1		7415			JE 0x43ccd8					
+  panic.go:868		0x43ccc3		e8f86f0300		CALL runtime.gcWriteBarrier2(SB)		
+  panic.go:868		0x43ccc8		488d542468		LEAQ 0x68(SP), DX				
+  panic.go:868		0x43cccd		498913			MOVQ DX, 0(R11)					
+  panic.go:868		0x43ccd0		488b7e20		MOVQ 0x20(SI), DI				
+  panic.go:868		0x43ccd4		49897b08		MOVQ DI, 0x8(R11)				
+  panic.go:868		0x43ccd8		488d542468		LEAQ 0x68(SP), DX				
+  panic.go:868		0x43ccdd		48895620		MOVQ DX, 0x20(SI)				
+  panic.go:870		0x43cce1		90			NOPL						
+  types.go:291		0x43cce2		ba01000000		MOVL $0x1, DX					
+  types.go:291		0x43cce7		488d3d66c1e501		LEAQ runtime.runningPanicDefers(SB), DI		
+  types.go:291		0x43ccee		f00fc117		LOCK XADDL DX, 0(DI)				
+  panic.go:874		0x43ccf2		488d8c24b0000000	LEAQ 0xb0(SP), CX				
+  panic.go:874		0x43ccfa		4889f0			MOVQ SI, AX					
+  panic.go:874		0x43ccfd		488b9c24a8000000	MOVQ 0xa8(SP), BX				
+  panic.go:874		0x43cd05		e8f6f6ffff		CALL runtime.addOneOpenDeferFrame(SB)		
+  panic.go:877		0x43cd0a		488b4c2458		MOVQ 0x58(SP), CX				
+  panic.go:877		0x43cd0f		488b4128		MOVQ 0x28(CX), AX				
+  panic.go:878		0x43cd13		4885c0			TESTQ AX, AX					
+  panic.go:878		0x43cd16		0f8439020000		JE 0x43cf55					
+  panic.go:885		0x43cd1c		803800			CMPB 0(AX), $0x0				
+  panic.go:885		0x43cd1f		90			NOPL						
+  panic.go:885		0x43cd20		0f847f000000		JE 0x43cda5					
+  panic.go:886		0x43cd26		488b5020		MOVQ 0x20(AX), DX				
+  panic.go:886		0x43cd2a		4885d2			TESTQ DX, DX					
+  panic.go:886		0x43cd2d		7404			JE 0x43cd33					
+  panic.go:887		0x43cd2f		c6423101		MOVB $0x1, 0x31(DX)				
+  panic.go:889		0x43cd33		833da6c8e50100		CMPL runtime.writeBarrier(SB), $0x0		
+  panic.go:889		0x43cd3a		740c			JE 0x43cd48					
+  panic.go:889		0x43cd3c		488b5020		MOVQ 0x20(AX), DX				
+  panic.go:889		0x43cd40		e85b6f0300		CALL runtime.gcWriteBarrier1(SB)		
+  panic.go:889		0x43cd45		498913			MOVQ DX, 0(R11)					
+  panic.go:889		0x43cd48		48c7402000000000	MOVQ $0x0, 0x20(AX)				
+  panic.go:890		0x43cd50		80780200		CMPB 0x2(AX), $0x0				
+  panic.go:890		0x43cd54		754f			JNE 0x43cda5					
+  panic.go:895		0x43cd56		833d83c8e50100		CMPL runtime.writeBarrier(SB), $0x0		
+  panic.go:895		0x43cd5d		740c			JE 0x43cd6b					
+  panic.go:895		0x43cd5f		488b5018		MOVQ 0x18(AX), DX				
+  panic.go:895		0x43cd63		e8386f0300		CALL runtime.gcWriteBarrier1(SB)		
+  panic.go:895		0x43cd68		498913			MOVQ DX, 0(R11)					
+  panic.go:895		0x43cd6b		48c7401800000000	MOVQ $0x0, 0x18(AX)				
+  panic.go:896		0x43cd73		488b5028		MOVQ 0x28(AX), DX				
+  panic.go:896		0x43cd77		833d62c8e50100		CMPL runtime.writeBarrier(SB), $0x0		
+  panic.go:896		0x43cd7e		6690			NOPW						
+  panic.go:896		0x43cd80		7410			JE 0x43cd92					
+  panic.go:896		0x43cd82		e8396f0300		CALL runtime.gcWriteBarrier2(SB)		
+  panic.go:896		0x43cd87		498913			MOVQ DX, 0(R11)					
+  panic.go:896		0x43cd8a		488b5928		MOVQ 0x28(CX), BX				
+  panic.go:896		0x43cd8e		49895b08		MOVQ BX, 0x8(R11)				
+  panic.go:896		0x43cd92		48895128		MOVQ DX, 0x28(CX)				
+  panic.go:897		0x43cd96		e845edffff		CALL runtime.freedefer(SB)			
+  panic.go:877		0x43cd9b		488b4c2458		MOVQ 0x58(SP), CX				
+  panic.go:898		0x43cda0		e965ffffff		JMP 0x43cd0a					
+  panic.go:905		0x43cda5		c60001			MOVB $0x1, 0(AX)				
+  panic.go:910		0x43cda8		833d31c8e50100		CMPL runtime.writeBarrier(SB), $0x0		
+  panic.go:910		0x43cdaf		7415			JE 0x43cdc6					
+  panic.go:910		0x43cdb1		e80a6f0300		CALL runtime.gcWriteBarrier2(SB)		
+  panic.go:910		0x43cdb6		488d542468		LEAQ 0x68(SP), DX				
+  panic.go:910		0x43cdbb		498913			MOVQ DX, 0(R11)					
+  panic.go:910		0x43cdbe		488b5820		MOVQ 0x20(AX), BX				
+  panic.go:910		0x43cdc2		49895b08		MOVQ BX, 0x8(R11)				
+  panic.go:877		0x43cdc6		4889442450		MOVQ AX, 0x50(SP)				
+  panic.go:910		0x43cdcb		488d542468		LEAQ 0x68(SP), DX				
+  panic.go:910		0x43cdd0		48895020		MOVQ DX, 0x20(AX)				
+  panic.go:913		0x43cdd4		80780200		CMPB 0x2(AX), $0x0				
+  panic.go:913		0x43cdd8		743e			JE 0x43ce18					
+  panic.go:914		0x43cdda		e8c1f9ffff		CALL runtime.runOpenDeferFrame(SB)		
+  panic.go:914		0x43cddf		90			NOPL						
+  panic.go:914		0x43cde0		84c0			TESTL AL, AL					
+  panic.go:915		0x43cde2		742d			JE 0x43ce11					
+  panic.go:915		0x43cde4		488b542450		MOVQ 0x50(SP), DX				
+  panic.go:915		0x43cde9		488b7220		MOVQ 0x20(DX), SI				
+  panic.go:915		0x43cded		807e3000		CMPB 0x30(SI), $0x0				
+  panic.go:915		0x43cdf1		7547			JNE 0x43ce3a					
+  panic.go:914		0x43cdf3		8844241e		MOVB AL, 0x1e(SP)				
+  panic.go:916		0x43cdf7		488b442458		MOVQ 0x58(SP), AX				
+  panic.go:916		0x43cdfc		31db			XORL BX, BX					
+  panic.go:916		0x43cdfe		31c9			XORL CX, CX					
+  panic.go:916		0x43ce00		e8fbf5ffff		CALL runtime.addOneOpenDeferFrame(SB)		
+  panic.go:935		0x43ce05		0fb644241e		MOVZX 0x1e(SP), AX				
+  panic.go:925		0x43ce0a		488b542450		MOVQ 0x50(SP), DX				
+  panic.go:916		0x43ce0f		eb29			JMP 0x43ce3a					
+  panic.go:925		0x43ce11		488b542450		MOVQ 0x50(SP), DX				
+  panic.go:915		0x43ce16		eb22			JMP 0x43ce3a					
+  panic.go:919		0x43ce18		e8c3040000		CALL runtime.getargp(SB)			
+  panic.go:919		0x43ce1d		4889442468		MOVQ AX, 0x68(SP)				
+  panic.go:920		0x43ce22		488b442450		MOVQ 0x50(SP), AX				
+  panic.go:920		0x43ce27		488b5018		MOVQ 0x18(AX), DX				
+  panic.go:920		0x43ce2b		488b0a			MOVQ 0(DX), CX					
+  panic.go:920		0x43ce2e		ffd1			CALL CX						
+  panic.go:925		0x43ce30		488b542450		MOVQ 0x50(SP), DX				
+  panic.go:925		0x43ce35		b801000000		MOVL $0x1, AX					
+  panic.go:922		0x43ce3a		48c744246800000000	MOVQ $0x0, 0x68(SP)				
+  panic.go:925		0x43ce43		488b4c2458		MOVQ 0x58(SP), CX				
+  panic.go:925		0x43ce48		48395128		CMPQ 0x28(CX), DX				
+  panic.go:925		0x43ce4c		0f859d020000		JNE 0x43d0ef					
+  panic.go:928		0x43ce52		833d87c7e50100		CMPL runtime.writeBarrier(SB), $0x0		
+  panic.go:928		0x43ce59		740d			JE 0x43ce68					
+  panic.go:928		0x43ce5b		488b5a20		MOVQ 0x20(DX), BX				
+  panic.go:928		0x43ce5f		90			NOPL						
+  panic.go:928		0x43ce60		e83b6e0300		CALL runtime.gcWriteBarrier1(SB)		
+  panic.go:928		0x43ce65		49891b			MOVQ BX, 0(R11)					
+  panic.go:928		0x43ce68		48c7422000000000	MOVQ $0x0, 0x20(DX)				
+  panic.go:934		0x43ce70		488b5a08		MOVQ 0x8(DX), BX				
+  panic.go:933		0x43ce74		488b7210		MOVQ 0x10(DX), SI				
+  panic.go:933		0x43ce78		4889742420		MOVQ SI, 0x20(SP)				
+  panic.go:934		0x43ce7d		48895c2438		MOVQ BX, 0x38(SP)				
+  panic.go:935		0x43ce82		84c0			TESTL AL, AL					
+  panic.go:935		0x43ce84		745e			JE 0x43cee4					
+  panic.go:936		0x43ce86		833d53c7e50100		CMPL runtime.writeBarrier(SB), $0x0		
+  panic.go:936		0x43ce8d		740c			JE 0x43ce9b					
+  panic.go:936		0x43ce8f		488b7a18		MOVQ 0x18(DX), DI				
+  panic.go:936		0x43ce93		e8086e0300		CALL runtime.gcWriteBarrier1(SB)		
+  panic.go:936		0x43ce98		49893b			MOVQ DI, 0(R11)					
+  panic.go:935		0x43ce9b		8844241f		MOVB AL, 0x1f(SP)				
+  panic.go:936		0x43ce9f		48c7421800000000	MOVQ $0x0, 0x18(DX)				
+  panic.go:937		0x43cea7		488b7a28		MOVQ 0x28(DX), DI				
+  panic.go:937		0x43ceab		833d2ec7e50100		CMPL runtime.writeBarrier(SB), $0x0		
+  panic.go:937		0x43ceb2		7410			JE 0x43cec4					
+  panic.go:937		0x43ceb4		e8076e0300		CALL runtime.gcWriteBarrier2(SB)		
+  panic.go:937		0x43ceb9		49893b			MOVQ DI, 0(R11)					
+  panic.go:937		0x43cebc		4c8b4128		MOVQ 0x28(CX), R8				
+  panic.go:937		0x43cec0		4d894308		MOVQ R8, 0x8(R11)				
+  panic.go:937		0x43cec4		48897928		MOVQ DI, 0x28(CX)				
+  panic.go:938		0x43cec8		4889d0			MOVQ DX, AX					
+  panic.go:938		0x43cecb		e810ecffff		CALL runtime.freedefer(SB)			
+  panic.go:935		0x43ced0		0fb644241f		MOVZX 0x1f(SP), AX				
+  panic.go:877		0x43ced5		488b4c2458		MOVQ 0x58(SP), CX				
+  panic.go:1004		0x43ceda		488b5c2438		MOVQ 0x38(SP), BX				
+  panic.go:1005		0x43cedf		488b742420		MOVQ 0x20(SP), SI				
+  panic.go:940		0x43cee4		80bc249800000000	CMPB 0x98(SP), $0x0				
+  panic.go:940		0x43ceec		0f8418feffff		JE 0x43cd0a					
+  panic.go:941		0x43cef2		488b942480000000	MOVQ 0x80(SP), DX				
+  panic.go:941		0x43cefa		833ddfc6e50100		CMPL runtime.writeBarrier(SB), $0x0		
+  panic.go:941		0x43cf01		7410			JE 0x43cf13					
+  panic.go:941		0x43cf03		e8b86d0300		CALL runtime.gcWriteBarrier2(SB)		
+  panic.go:941		0x43cf08		498913			MOVQ DX, 0(R11)					
+  panic.go:941		0x43cf0b		488b7920		MOVQ 0x20(CX), DI				
+  panic.go:941		0x43cf0f		49897b08		MOVQ DI, 0x8(R11)				
+  panic.go:941		0x43cf13		48895120		MOVQ DX, 0x20(CX)				
+  panic.go:942		0x43cf17		4885d2			TESTQ DX, DX					
+  panic.go:942		0x43cf1a		7410			JE 0x43cf2c					
+  panic.go:942		0x43cf1c		807a3200		CMPB 0x32(DX), $0x0				
+  panic.go:942		0x43cf20		740a			JE 0x43cf2c					
+  panic.go:942		0x43cf22		807a3100		CMPB 0x31(DX), $0x0				
+  panic.go:942		0x43cf26		0f8590010000		JNE 0x43d0bc					
+  panic.go:950		0x43cf2c		90			NOPL						
+  types.go:291		0x43cf2d		baffffffff		MOVL $-0x1, DX					
+  types.go:291		0x43cf32		488d3d1bbfe501		LEAQ runtime.runningPanicDefers(SB), DI		
+  types.go:291		0x43cf39		f00fc117		LOCK XADDL DX, 0(DI)				
+  panic.go:961		0x43cf3d		488b5128		MOVQ 0x28(CX), DX				
+  panic.go:935		0x43cf41		84c0			TESTL AL, AL					
+  panic.go:963		0x43cf43		7404			JE 0x43cf49					
+  panic.go:963		0x43cf45		31c0			XORL AX, AX					
+  panic.go:963		0x43cf47		eb3b			JMP 0x43cf84					
+  panic.go:968		0x43cf49		488b7a28		MOVQ 0x28(DX), DI				
+  panic.go:980		0x43cf4d		4889d0			MOVQ DX, AX					
+  panic.go:970		0x43cf50		4889fa			MOVQ DI, DX					
+  panic.go:968		0x43cf53		eb2f			JMP 0x43cf84					
+  panic.go:1015		0x43cf55		488b4120		MOVQ 0x20(CX), AX				
+  panic.go:1015		0x43cf59		e842f2ffff		CALL runtime.preprintpanics(SB)			
+  panic.go:1017		0x43cf5e		488b4c2458		MOVQ 0x58(SP), CX				
+  panic.go:1017		0x43cf63		488b4120		MOVQ 0x20(CX), AX				
+  panic.go:1017		0x43cf67		e834080000		CALL runtime.fatalpanic(SB)			
+  panic.go:1018		0x43cf6c		31c9			XORL CX, CX					
+  panic.go:1018		0x43cf6e		48c70100000000		MOVQ $0x0, 0(CX)				
+  panic.go:1019		0x43cf75		4881c4a0000000		ADDQ $0xa0, SP					
+  panic.go:1019		0x43cf7c		5d			POPQ BP						
+  panic.go:1019		0x43cf7d		c3			RET						
+  panic.go:980		0x43cf7e		4889d0			MOVQ DX, AX					
+  panic.go:970		0x43cf81		4889fa			MOVQ DI, DX					
+  panic.go:970		0x43cf84		4885d2			TESTQ DX, DX					
+  panic.go:970		0x43cf87		0f8498000000		JE 0x43d025					
+  panic.go:971		0x43cf8d		803a00			CMPB 0(DX), $0x0				
+  panic.go:971		0x43cf90		0f858f000000		JNE 0x43d025					
+  panic.go:979		0x43cf96		807a0200		CMPB 0x2(DX), $0x0				
+  panic.go:979		0x43cf9a		7506			JNE 0x43cfa2					
+  panic.go:990		0x43cf9c		488b7a28		MOVQ 0x28(DX), DI				
+  panic.go:990		0x43cfa0		ebdc			JMP 0x43cf7e					
+  panic.go:980		0x43cfa2		4889442440		MOVQ AX, 0x40(SP)				
+  panic.go:980		0x43cfa7		4885c0			TESTQ AX, AX					
+  panic.go:980		0x43cfaa		7423			JE 0x43cfcf					
+  panic.go:983		0x43cfac		488b7a28		MOVQ 0x28(DX), DI				
+  panic.go:983		0x43cfb0		833d29c6e50100		CMPL runtime.writeBarrier(SB), $0x0		
+  panic.go:983		0x43cfb7		7410			JE 0x43cfc9					
+  panic.go:983		0x43cfb9		e8026d0300		CALL runtime.gcWriteBarrier2(SB)		
+  panic.go:983		0x43cfbe		49893b			MOVQ DI, 0(R11)					
+  panic.go:983		0x43cfc1		4c8b4028		MOVQ 0x28(AX), R8				
+  panic.go:983		0x43cfc5		4d894308		MOVQ R8, 0x8(R11)				
+  panic.go:983		0x43cfc9		48897828		MOVQ DI, 0x28(AX)				
+  panic.go:983		0x43cfcd		eb25			JMP 0x43cff4					
+  panic.go:981		0x43cfcf		488b7a28		MOVQ 0x28(DX), DI				
+  panic.go:981		0x43cfd3		833d06c6e50100		CMPL runtime.writeBarrier(SB), $0x0		
+  panic.go:981		0x43cfda		7414			JE 0x43cff0					
+  panic.go:981		0x43cfdc		0f1f4000		NOPL 0(AX)					
+  panic.go:981		0x43cfe0		e8db6c0300		CALL runtime.gcWriteBarrier2(SB)		
+  panic.go:981		0x43cfe5		49893b			MOVQ DI, 0(R11)					
+  panic.go:981		0x43cfe8		4c8b4128		MOVQ 0x28(CX), R8				
+  panic.go:981		0x43cfec		4d894308		MOVQ R8, 0x8(R11)				
+  panic.go:981		0x43cff0		48897928		MOVQ DI, 0x28(CX)				
+  panic.go:985		0x43cff4		488b4a28		MOVQ 0x28(DX), CX				
+  panic.go:985		0x43cff8		48894c2448		MOVQ CX, 0x48(SP)				
+  panic.go:986		0x43cffd		4889d0			MOVQ DX, AX					
+  panic.go:986		0x43d000		e8dbeaffff		CALL runtime.freedefer(SB)			
+  panic.go:994		0x43d005		488b4c2458		MOVQ 0x58(SP), CX				
+  panic.go:1004		0x43d00a		488b5c2438		MOVQ 0x38(SP), BX				
+  panic.go:1005		0x43d00f		488b742420		MOVQ 0x20(SP), SI				
+  panic.go:970		0x43d014		488b7c2448		MOVQ 0x48(SP), DI				
+  panic.go:980		0x43d019		488b542440		MOVQ 0x40(SP), DX				
+  panic.go:980		0x43d01e		6690			NOPW						
+  panic.go:987		0x43d020		e959ffffff		JMP 0x43cf7e					
+  panic.go:994		0x43d025		488b942480000000	MOVQ 0x80(SP), DX				
+  panic.go:994		0x43d02d		833dacc5e50100		CMPL runtime.writeBarrier(SB), $0x0		
+  panic.go:994		0x43d034		7410			JE 0x43d046					
+  panic.go:994		0x43d036		e8856c0300		CALL runtime.gcWriteBarrier2(SB)		
+  panic.go:994		0x43d03b		498913			MOVQ DX, 0(R11)					
+  panic.go:994		0x43d03e		488b7920		MOVQ 0x20(CX), DI				
+  panic.go:994		0x43d042		49897b08		MOVQ DI, 0x8(R11)				
+  panic.go:994		0x43d046		48895120		MOVQ DX, 0x20(CX)				
+  panic.go:997		0x43d04a		eb04			JMP 0x43d050					
+  panic.go:998		0x43d04c		48895120		MOVQ DX, 0x20(CX)				
+  panic.go:997		0x43d050		488b5120		MOVQ 0x20(CX), DX				
+  panic.go:997		0x43d054		4885d2			TESTQ DX, DX					
+  panic.go:997		0x43d057		7457			JE 0x43d0b0					
+  panic.go:997		0x43d059		807a3100		CMPB 0x31(DX), $0x0				
+  panic.go:997		0x43d05d		7421			JE 0x43d080					
+  panic.go:998		0x43d05f		488b5218		MOVQ 0x18(DX), DX				
+  panic.go:998		0x43d063		833d76c5e50100		CMPL runtime.writeBarrier(SB), $0x0		
+  panic.go:998		0x43d06a		74e0			JE 0x43d04c					
+  panic.go:998		0x43d06c		e84f6c0300		CALL runtime.gcWriteBarrier2(SB)		
+  panic.go:998		0x43d071		498913			MOVQ DX, 0(R11)					
+  panic.go:998		0x43d074		488b7920		MOVQ 0x20(CX), DI				
+  panic.go:998		0x43d078		49897b08		MOVQ DI, 0x8(R11)				
+  panic.go:998		0x43d07c		ebce			JMP 0x43d04c					
+  panic.go:998		0x43d07e		6690			NOPW						
+  panic.go:997		0x43d080		4885d2			TESTQ DX, DX					
+  panic.go:1000		0x43d083		742b			JE 0x43d0b0					
+  panic.go:1004		0x43d085		488999f8000000		MOVQ BX, 0xf8(CX)				
+  panic.go:1005		0x43d08c		4889b100010000		MOVQ SI, 0x100(CX)				
+  panic.go:1006		0x43d093		488d050e325801		LEAQ 0x158320e(IP), AX				
+  panic.go:1006		0x43d09a		e8814b0300		CALL runtime.mcall(SB)				
+  panic.go:1007		0x43d09f		488d053bffcb00		LEAQ 0xcbff3b(IP), AX				
+  panic.go:1007		0x43d0a6		bb0f000000		MOVL $0xf, BX					
+  panic.go:1007		0x43d0ab		e890020000		CALL runtime.throw(SB)				
+  panic.go:1001		0x43d0b0		c781d800000000000000	MOVL $0x0, 0xd8(CX)				
+  panic.go:1001		0x43d0ba		ebc9			JMP 0x43d085					
+  panic.go:945		0x43d0bc		488b5a28		MOVQ 0x28(DX), BX				
+  panic.go:945		0x43d0c0		488999f8000000		MOVQ BX, 0xf8(CX)				
+  panic.go:946		0x43d0c7		488b5220		MOVQ 0x20(DX), DX				
+  panic.go:946		0x43d0cb		48899100010000		MOVQ DX, 0x100(CX)				
+  panic.go:947		0x43d0d2		488d05cf315801		LEAQ 0x15831cf(IP), AX				
+  panic.go:947		0x43d0d9		e8424b0300		CALL runtime.mcall(SB)				
+  panic.go:948		0x43d0de		488d0507bacc00		LEAQ 0xccba07(IP), AX				
+  panic.go:948		0x43d0e5		bb18000000		MOVL $0x18, BX					
+  panic.go:948		0x43d0ea		e851020000		CALL runtime.throw(SB)				
+  panic.go:926		0x43d0ef		488d05deb9cc00		LEAQ 0xccb9de(IP), AX				
+  panic.go:926		0x43d0f6		bb18000000		MOVL $0x18, BX					
+  panic.go:926		0x43d0fb		0f1f440000		NOPL 0(AX)(AX*1)				
+  panic.go:926		0x43d100		e83b020000		CALL runtime.throw(SB)				
+  panic.go:859		0x43d105		e8f61d0000		CALL runtime.printlock(SB)			
+  panic.go:859		0x43d10a		488d053e6dcb00		LEAQ 0xcb6d3e(IP), AX				
+  panic.go:859		0x43d111		bb07000000		MOVL $0x7, BX					
+  panic.go:859		0x43d116		e865260000		CALL runtime.printstring(SB)			
+  panic.go:859		0x43d11b		0f1f440000		NOPL 0(AX)(AX*1)				
+  panic.go:859		0x43d120		e83b1e0000		CALL runtime.printunlock(SB)			
+  panic.go:860		0x43d125		488b442430		MOVQ 0x30(SP), AX				
+  panic.go:860		0x43d12a		488b5c2460		MOVQ 0x60(SP), BX				
+  panic.go:860		0x43d12f		e8cc05fdff		CALL runtime.printany(SB)			
+  panic.go:861		0x43d134		e8c71d0000		CALL runtime.printlock(SB)			
+  panic.go:861		0x43d139		e802200000		CALL runtime.printnl(SB)			
+  panic.go:861		0x43d13e		6690			NOPW						
+  panic.go:861		0x43d140		e81b1e0000		CALL runtime.printunlock(SB)			
+  panic.go:862		0x43d145		488d052a52cc00		LEAQ 0xcc522a(IP), AX				
+  panic.go:862		0x43d14c		bb13000000		MOVL $0x13, BX					
+  panic.go:862		0x43d151		e8ea010000		CALL runtime.throw(SB)				
+  panic.go:850		0x43d156		e8a51d0000		CALL runtime.printlock(SB)			
+  panic.go:850		0x43d15b		488d05ed6ccb00		LEAQ 0xcb6ced(IP), AX				
+  panic.go:850		0x43d162		bb07000000		MOVL $0x7, BX					
+  panic.go:850		0x43d167		e814260000		CALL runtime.printstring(SB)			
+  panic.go:850		0x43d16c		e8ef1d0000		CALL runtime.printunlock(SB)			
+  panic.go:851		0x43d171		488b442430		MOVQ 0x30(SP), AX				
+  panic.go:851		0x43d176		488b5c2460		MOVQ 0x60(SP), BX				
+  panic.go:851		0x43d17b		0f1f440000		NOPL 0(AX)(AX*1)				
+  panic.go:851		0x43d180		e87b05fdff		CALL runtime.printany(SB)			
+  panic.go:852		0x43d185		e8761d0000		CALL runtime.printlock(SB)			
+  panic.go:852		0x43d18a		e8b11f0000		CALL runtime.printnl(SB)			
+  panic.go:852		0x43d18f		e8cc1d0000		CALL runtime.printunlock(SB)			
+  panic.go:853		0x43d194		e8671d0000		CALL runtime.printlock(SB)			
+  panic.go:853		0x43d199		488d050467cc00		LEAQ 0xcc6704(IP), AX				
+  panic.go:853		0x43d1a0		bb14000000		MOVL $0x14, BX					
+  panic.go:853		0x43d1a5		e8d6250000		CALL runtime.printstring(SB)			
+  panic.go:853		0x43d1aa		e8b11d0000		CALL runtime.printunlock(SB)			
+  panic.go:854		0x43d1af		488b442458		MOVQ 0x58(SP), AX				
+  panic.go:854		0x43d1b4		488b4030		MOVQ 0x30(AX), AX				
+  panic.go:854		0x43d1b8		488b88f8000000		MOVQ 0xf8(AX), CX				
+  panic.go:854		0x43d1bf		48894c2460		MOVQ CX, 0x60(SP)				
+  panic.go:854		0x43d1c4		488b8000010000		MOVQ 0x100(AX), AX				
+  panic.go:854		0x43d1cb		4889442428		MOVQ AX, 0x28(SP)				
+  panic.go:854		0x43d1d0		e82b1d0000		CALL runtime.printlock(SB)			
+  panic.go:854		0x43d1d5		488b442460		MOVQ 0x60(SP), AX				
+  panic.go:854		0x43d1da		488b5c2428		MOVQ 0x28(SP), BX				
+  panic.go:854		0x43d1df		90			NOPL						
+  panic.go:854		0x43d1e0		e89b250000		CALL runtime.printstring(SB)			
+  panic.go:854		0x43d1e5		e8761d0000		CALL runtime.printunlock(SB)			
+  panic.go:855		0x43d1ea		e8111d0000		CALL runtime.printlock(SB)			
+  panic.go:855		0x43d1ef		e84c1f0000		CALL runtime.printnl(SB)			
+  panic.go:855		0x43d1f4		e8671d0000		CALL runtime.printunlock(SB)			
+  panic.go:856		0x43d1f9		488d053ca4cc00		LEAQ 0xcca43c(IP), AX				
+  panic.go:856		0x43d200		bb17000000		MOVL $0x17, BX					
+  panic.go:856		0x43d205		e836010000		CALL runtime.throw(SB)				
+  panic.go:844		0x43d20a		e8f11c0000		CALL runtime.printlock(SB)			
+  panic.go:844		0x43d20f		488d05396ccb00		LEAQ 0xcb6c39(IP), AX				
+  panic.go:844		0x43d216		bb07000000		MOVL $0x7, BX					
+  panic.go:844		0x43d21b		0f1f440000		NOPL 0(AX)(AX*1)				
+  panic.go:844		0x43d220		e85b250000		CALL runtime.printstring(SB)			
+  panic.go:844		0x43d225		e8361d0000		CALL runtime.printunlock(SB)			
+  panic.go:845		0x43d22a		488b442430		MOVQ 0x30(SP), AX				
+  panic.go:845		0x43d22f		488b5c2460		MOVQ 0x60(SP), BX				
+  panic.go:845		0x43d234		e8c704fdff		CALL runtime.printany(SB)			
+  panic.go:846		0x43d239		e8c21c0000		CALL runtime.printlock(SB)			
+  panic.go:846		0x43d23e		6690			NOPW						
+  panic.go:846		0x43d240		e8fb1e0000		CALL runtime.printnl(SB)			
+  panic.go:846		0x43d245		e8161d0000		CALL runtime.printunlock(SB)			
+  panic.go:847		0x43d24a		488d051251cc00		LEAQ 0xcc5112(IP), AX				
+  panic.go:847		0x43d251		bb13000000		MOVL $0x13, BX					
+  panic.go:847		0x43d256		e8e5000000		CALL runtime.throw(SB)				
+  panic.go:837		0x43d25b		0f1f440000		NOPL 0(AX)(AX*1)				
+  panic.go:837		0x43d260		e89b1c0000		CALL runtime.printlock(SB)			
+  panic.go:837		0x43d265		488d05e36bcb00		LEAQ 0xcb6be3(IP), AX				
+  panic.go:837		0x43d26c		bb07000000		MOVL $0x7, BX					
+  panic.go:837		0x43d271		e80a250000		CALL runtime.printstring(SB)			
+  panic.go:837		0x43d276		e8e51c0000		CALL runtime.printunlock(SB)			
+  panic.go:838		0x43d27b		488b442430		MOVQ 0x30(SP), AX				
+  panic.go:838		0x43d280		488b5c2460		MOVQ 0x60(SP), BX				
+  panic.go:838		0x43d285		e87604fdff		CALL runtime.printany(SB)			
+  panic.go:839		0x43d28a		e8711c0000		CALL runtime.printlock(SB)			
+  panic.go:839		0x43d28f		e8ac1e0000		CALL runtime.printnl(SB)			
+  panic.go:839		0x43d294		e8c71c0000		CALL runtime.printunlock(SB)			
+  panic.go:840		0x43d299		488d05ed79cc00		LEAQ 0xcc79ed(IP), AX				
+  panic.go:840		0x43d2a0		bb15000000		MOVL $0x15, BX					
+  panic.go:840		0x43d2a5		e896000000		CALL runtime.throw(SB)				
+  panic.go:840		0x43d2aa		90			NOPL						
+  panic.go:826		0x43d2ab		4889442408		MOVQ AX, 0x8(SP)				
+  panic.go:826		0x43d2b0		48895c2410		MOVQ BX, 0x10(SP)				
+  panic.go:826		0x43d2b5		e8264b0300		CALL runtime.morestack_noctxt.abi0(SB)		
+  panic.go:826		0x43d2ba		488b442408		MOVQ 0x8(SP), AX				
+  panic.go:826		0x43d2bf		488b5c2410		MOVQ 0x10(SP), BX				
+  panic.go:826		0x43d2c4		e9f7f8ffff		JMP runtime.gopanic(SB)				

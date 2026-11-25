@@ -1,0 +1,29 @@
+TEXT _cgo_9c8efe9babca_C2func_getaddrinfo(SB) 
+  :-1			0x401000		4155			PUSHQ R13			
+  :-11			0x401002		4154			PUSHQ R12			
+  :-11			0x401004		55			PUSHQ BP			
+  :-11			0x401005		53			PUSHQ BX			
+  :-11			0x401006		4889fb			MOVQ DI, BX			
+  :-11			0x401009		4883ec08		SUBQ $0x8, SP			
+  :-11			0x40100d		e82e2c0700		CALL _cgo_topofstack(SB)	
+  :-6			0x401012		4989c5			MOVQ AX, R13			
+  :-6			0x401015		e8f695aa00		CALL 0xeaa610			
+  :-6			0x40101a		488b4b18		MOVQ 0x18(BX), CX		
+  :-6			0x40101e		488b5310		MOVQ 0x10(BX), DX		
+  :-6			0x401022		488b7308		MOVQ 0x8(BX), SI		
+  :-6			0x401026		488b3b			MOVQ 0(BX), DI			
+  :-6			0x401029		c70000000000		MOVL $0x0, 0(AX)		
+  :-6			0x40102f		4889c5			MOVQ AX, BP			
+  :-6			0x401032		e8e995aa00		CALL 0xeaa620			
+  :-6			0x401037		8b6d00			MOVL 0(BP), BP			
+  :-6			0x40103a		4189c4			MOVL AX, R12			
+  :-6			0x40103d		e8fe2b0700		CALL _cgo_topofstack(SB)	
+  :-6			0x401042		4c29e8			SUBQ R13, AX			
+  :-6			0x401045		4489640320		MOVL R12, 0x20(BX)(AX*1)	
+  :-6			0x40104a		4883c408		ADDQ $0x8, SP			
+  :-6			0x40104e		89e8			MOVL BP, AX			
+  :-6			0x401050		5b			POPQ BX				
+  :-6			0x401051		5d			POPQ BP				
+  :-6			0x401052		415c			POPQ R12			
+  :-6			0x401054		415d			POPQ R13			
+  :-6			0x401056		c3			RET				

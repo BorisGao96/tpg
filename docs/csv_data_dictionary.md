@@ -31,3 +31,4 @@ CSV：UTF-8、逗号分隔、首行为字段名；空表仅保留表头。字段
 分类置信度：A/B/C/D/U（A 直接证据且交叉验证；B 明确但验证不完整；C 推测；D 仅包/函数线索；U 未知）。
 映射类型：ONE_TO_ONE、ONE_TO_MANY、MANY_TO_ONE、INLINED、GENERATED、GENERIC_INSTANCE、UNKNOWN。
 每个 COMPLETED 任务必须关联输出产物和验收；SKIPPED 必须写原因。function_id 不得只由函数名决定。
+tool_evaluation.csv 增列 score_basis（S-20261125-004，AUDIT P04-D）：MEASURED=该行评分由独立实测数据计算；PARTIAL_MEASURED=部分维度实测、部分定性；QUALITATIVE=人工定性。实测依据在 notes 中引用产物。

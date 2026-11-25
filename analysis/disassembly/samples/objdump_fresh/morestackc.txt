@@ -1,0 +1,8 @@
+TEXT runtime.morestackc(SB) /usr/local/go/src/runtime/stack.go
+  stack.go:1299		0x470400		55			PUSHQ BP		
+  stack.go:1299		0x470401		4889e5			MOVQ SP, BP		
+  stack.go:1299		0x470404		4883ec10		SUBQ $0x10, SP		
+  stack.go:1300		0x470408		488d05d895cb00		LEAQ 0xcb95d8(IP), AX	
+  stack.go:1300		0x47040f		bb32000000		MOVL $0x32, BX		
+  stack.go:1300		0x470414		e827cffcff		CALL runtime.throw(SB)	
+  stack.go:1300		0x470419		90			NOPL			

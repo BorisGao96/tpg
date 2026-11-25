@@ -1,0 +1,27 @@
+TEXT sync/atomic.(*Pointer[net/http.response]).CompareAndSwap(SB) /usr/local/go/src/sync/atomic/type.go
+  type.go:63		0x7ccfa0		493b6610		CMPQ SP, 0x10(R14)							
+  type.go:63		0x7ccfa4		761e			JBE 0x7ccfc4								
+  type.go:63		0x7ccfa6		55			PUSHQ BP								
+  type.go:63		0x7ccfa7		4889e5			MOVQ SP, BP								
+  type.go:63		0x7ccfaa		4883ec18		SUBQ $0x18, SP								
+  type.go:63		0x7ccfae		4d8b6620		MOVQ 0x20(R14), R12							
+  type.go:63		0x7ccfb2		4d85e4			TESTQ R12, R12								
+  type.go:63		0x7ccfb5		7532			JNE 0x7ccfe9								
+  type.go:64		0x7ccfb7		8400			TESTB AL, 0(AX)								
+  type.go:64		0x7ccfb9		e882f5c9ff		CALL sync/atomic.CompareAndSwapPointer(SB)				
+  type.go:63		0x7ccfbe		4883c418		ADDQ $0x18, SP								
+  type.go:63		0x7ccfc2		5d			POPQ BP									
+  type.go:63		0x7ccfc3		c3			RET									
+  type.go:63		0x7ccfc4		4889442408		MOVQ AX, 0x8(SP)							
+  type.go:63		0x7ccfc9		48895c2410		MOVQ BX, 0x10(SP)							
+  type.go:63		0x7ccfce		48894c2418		MOVQ CX, 0x18(SP)							
+  type.go:63		0x7ccfd3		e8084ecaff		CALL runtime.morestack_noctxt.abi0(SB)					
+  type.go:63		0x7ccfd8		488b442408		MOVQ 0x8(SP), AX							
+  type.go:63		0x7ccfdd		488b5c2410		MOVQ 0x10(SP), BX							
+  type.go:63		0x7ccfe2		488b4c2418		MOVQ 0x18(SP), CX							
+  type.go:63		0x7ccfe7		ebb7			JMP sync/atomic.(*Pointer[net/http.response]).CompareAndSwap(SB)	
+  type.go:63		0x7ccfe9		4c8d6c2428		LEAQ 0x28(SP), R13							
+  type.go:63		0x7ccfee		4d392c24		CMPQ 0(R12), R13							
+  type.go:63		0x7ccff2		75c3			JNE 0x7ccfb7								
+  type.go:63		0x7ccff4		49892424		MOVQ SP, 0(R12)								
+  type.go:63		0x7ccff8		ebbd			JMP 0x7ccfb7								
