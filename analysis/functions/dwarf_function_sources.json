@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-25T09:09:16Z",
+ "generated_at": "2026-11-25T09:27:22Z",
  "parse_status": "PARSED",
  "per_function_map": {
   "0x966e00": {
@@ -140917,6 +140917,9 @@
  "die_errors": 0,
  "subprograms_with_low_pc": 28182,
  "with_decl_file_resolved": 17380,
+ "line_program_versions": {
+  "2": 526
+ },
  "no_low_pc_functions": [
   {
    "entry_va": "0x401000",

@@ -28,7 +28,7 @@ REPO = Path(__file__).resolve().parents[2]
 BIN = REPO / "original" / "app"
 OUT = REPO / "analysis" / "functions"
 ELF = REPO / "analysis" / "elf"
-FULL = ELF / "pclntab_functions_full.json.tmp_p01"
+FULL = ELF / "pclntab_functions_full.json"
 BINARY_ID = "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd"
 EXPECTED_BIN_SHA256 = "774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd"
 # ART-P01-011 registered hash of the pclntab intermediate consumed here.
@@ -57,7 +57,13 @@ def package_of(name: str) -> str:
 
 
 def resolve_decl_file(dwarf, cu, file_idx, lp_cache):
-    """Resolve DW_AT_decl_file index to a path best-effort across DWARF versions."""
+    """Resolve DW_AT_decl_file index to a path best-effort across DWARF versions.
+
+    DWARF <= 4: file indices are 1-based; dir_index is 1-based into
+    include_directory (0 means compilation unit directory).
+    DWARF 5: file and directory indices are 0-based, and index 0 is the
+    compilation directory (an explicit directory-table entry).
+    """
     if file_idx is None:
         return None
     if cu.cu_offset not in lp_cache:
@@ -71,19 +77,23 @@ def resolve_decl_file(dwarf, cu, file_idx, lp_cache):
         if version >= 5:
             idx = file_idx
             dirs = lp.header.get("directory_entry", lp.header.get("include_directory", []))
+            dir_zero_based = True
         else:
             idx = file_idx - 1
             dirs = lp.header.get("include_directory", [])
+            dir_zero_based = False
         if idx is None or idx < 0 or idx >= len(entries):
             return None
         fe = entries[idx]
         name = fe.name.decode(errors="replace") if isinstance(fe.name, bytes) else fe.name
         di = getattr(fe, "dir_index", None)
-        if di and di > 0 and di <= len(dirs):
-            d = dirs[di - 1]
-            d = d.decode(errors="replace") if isinstance(d, bytes) else d
-            if d and not name.startswith("/"):
-                return f"{d}/{name}"
+        if di is not None:
+            j = di if dir_zero_based else di - 1
+            if j >= 0 and j < len(dirs):
+                d = dirs[j]
+                d = d.decode(errors="replace") if isinstance(d, bytes) else d
+                if d and not name.startswith("/"):
+                    return f"{d}/{name}"
         return name
     except Exception:
         return None
@@ -158,6 +168,11 @@ def walk_dwarf(elf: ELFFile) -> dict:
     result["subprograms_with_low_pc"] = resolved
     result["with_decl_file_resolved"] = resolved_with_path
     result["unresolved_decl_file_count"] = resolved - resolved_with_path
+    # .debug_line version distribution: makes which code path resolved which
+    # paths assertable (v5 dir handling differs; AUDIT-12).
+    from collections import Counter as _C2
+    lp_versions = _C2(lp.header.version for lp in lp_cache.values() if lp is not None)
+    result["line_program_versions"] = {str(k): v for k, v in sorted(lp_versions.items())}
     return result
 
 

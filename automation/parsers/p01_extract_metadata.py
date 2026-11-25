@@ -333,10 +333,10 @@ def extract_pclntab(elf: ELFFile) -> dict:
     result["first_functions_preview"] = preview
     result["total_functions_extracted"] = len(funcs)
     # Keep the full function list out of P01: P02 builds function_master from it.
-    (OUT / "pclntab_functions_full.json.tmp_p01").write_text(
+    (OUT / "pclntab_functions_full.json").write_text(
         json.dumps({"note": "P02 input; produced by P01 pclntab pass", "text_start": hex(text_start), "functions": funcs}, indent=1),
         encoding="utf-8")
-    result["full_function_list"] = "pclntab_functions_full.json.tmp_p01 (P02 will promote this into function_master)"
+    result["full_function_list"] = "pclntab_functions_full.json (renamed from pclntab_functions_full.json.tmp_p01 in the P02 audit remediation; ART-P01-011)"
     return result
 
 
