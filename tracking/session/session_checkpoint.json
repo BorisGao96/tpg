@@ -22,7 +22,7 @@
   ],
   "last_checkpoint_time": "2026-11-25T09:49:14Z",
   "status": "P03_COMPLETED_P04_READY",
-  "notes": "P01+P02+P03 完成（S-20261125-003）。P03 归属结果：28214 函数全部归类，UNKNOWN=0——GO_RUNTIME 1495 / GO_STDLIB 9796 / GENERATED 1071 / THIRD_PARTY 15148 / PROJECT_BUSINESS 704（40 包，main 包 CU 名特判）；置信度 A=17380（DWARF 声明路径直接归因：/usr/local/go/src GOROOT + /go/src/app 含 vendor 剥离）/ B=10834 / U=0。依赖：buildinfo 82 个登记 DEP-001..082，72 个有函数命中，10 个零命中（模块图与链接代码差异，如实记录）；version_confidence=B（上游 E4 特征匹配未做）；构建为 vendor 模式（/go/src/app/vendor）。关键工程事实：业务恢复率分母以 PROJECT_BUSINESS=704 计（第三方不计入，AGENTS 5.7）。产物 ART-P01-001..013、ART-P02-001..006（master v2 含分类镜像列）、ART-P03-001..006；证据 EV-P01-001..007、EV-P02-001..005、EV-P03-001..004。交付提交 SHA 见 session_history.csv。遗留：ISSUE-P02-001（DWARF 回填，P05/P06）。",
+  "notes": "P01+P02+P03 完成（S-20261125-003）。P03 归属结果：28214 函数全部归类，UNKNOWN=0——GO_RUNTIME 1495 / GO_STDLIB 9796 / GENERATED 1071 / THIRD_PARTY 15148 / PROJECT_BUSINESS 704（40 包，main 包 CU 名特判）；置信度 A=17380（DWARF 声明路径直接归因：/usr/local/go/src GOROOT + /go/src/app 含 vendor 剥离）/ B=10834 / U=0。依赖：buildinfo 82 个登记 DEP-001..082，72 个有函数命中，10 个零命中（模块图与链接代码差异，如实记录）；version_confidence=B（上游 E4 特征匹配未做）；构建为 vendor 模式（/go/src/app/vendor）。关键工程事实：业务恢复率分母以 PROJECT_BUSINESS=704 计（第三方不计入，AGENTS 5.7）。产物 ART-P01-001..013、ART-P02-001..006（master v2 含分类镜像列）、ART-P03-001..006；证据 EV-P01-001..007、EV-P02-001..005、EV-P03-001..004。交付提交：P01=195d309，P02=4a76bd6，P03=21d2892（审计整改与勘误提交 SHA 见 git log）。遗留：ISSUE-P02-001（DWARF 回填，P05/P06）。",
   "category_summary": {
     "GO_RUNTIME": 1495,
     "GO_STDLIB": 9796,
