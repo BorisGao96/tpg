@@ -1,9 +1,10 @@
 {
- "db_version": "v1.1",
- "generated_at": "2026-11-25T12:57:48Z",
+ "db_version": "v1.2",
+ "generated_at": "2026-11-25T13:32:12Z",
  "input_pins": {
   "binary_sha256": "774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
   "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "binary_md5": "14037bbf8d134eb838686e77c6d45f54",
   "function_master_sha256": "845424d1afe0e71220843d4be4d753080572805b5ba139297da292717269682a",
   "function_master_registered_as": "ART-P02-001",
   "pin_checks": [
@@ -12,6 +13,31 @@
    "manifest.original_assets[app]==EXPECTED",
    "function_master==ART-P02-001"
   ]
+ },
+ "program_identity": {
+  "expected_binary_sha256": "774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "expected_binary_md5": "14037bbf8d134eb838686e77c6d45f54",
+  "methods": [
+   "DomainFile.metadata[Executable MD5] == md5(original/app) == 14037bbf8d134eb838686e77c6d45f54",
+   ".text full comparison: 11179505 bytes identical to original/app (file offset 0x1000)"
+  ],
+  "passed": true,
+  "domain_metadata": {
+   "Address Size": "64",
+   "Executable Format": "Executable and Linking Format (ELF)",
+   "Executable MD5": "14037bbf8d134eb838686e77c6d45f54",
+   "Executable SHA256": "774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+   "Golang app path": "app",
+   "Golang main package path": "app"
+  },
+  "text_comparison": {
+   "block": ".text",
+   "va_start": "0x401000",
+   "file_offset": 4096,
+   "compared_bytes": 11179505,
+   "mismatch_bytes": 0,
+   "mapping": "file_offset = VA - imageBase (non-PIE, imageBase=0x400000)"
+  }
  },
  "ghidra_version": "12.2 PUBLIC 20261016",
  "ghidra_project": "ghidra_proj/tpg_app.gpr (program: app)",
@@ -25,28 +51,62 @@
   "functions_in_memory": 28355,
   "functions_external": 39,
   "call_edges": 175852,
-  "call_instructions_total": 175754,
-  "jump_edges": 275813,
-  "references": 1725629,
+  "call_stats": {
+   "callsite_count": 175754,
+   "edge_count": 175852,
+   "multi_target_callsite_count": 32,
+   "kind_counts": {
+    "CALL_COMPUTED": 2674,
+    "CALL_DIRECT": 162743,
+    "CALL_INDIRECT": 10435
+   },
+   "reference_type_counts": {
+    "COMPUTED_CALL": 2674,
+    "UNCONDITIONAL_CALL": 162743
+   },
+   "target_resolution_counts": {
+    "COMPUTED_CANDIDATE": 2674,
+    "DIRECT": 162743,
+    "UNRESOLVED": 10435
+   },
+   "note": "callsite_count counts CALL instructions in function bodies; edge_count counts rows (one per call reference, target_index disambiguates multi-target callsites); determined edges = target_resolution DIRECT only; CALL_COMPUTED rows are candidates even when Ghidra resolved a target"
+  },
+  "jump_edges_v1_1_unchanged": 275813,
+  "references_v1_1_unchanged": 1725629,
   "basic_blocks_v1_unchanged": 424201,
   "instructions_v1_unchanged": 2376227
  },
  "call_edge_semantics": {
-  "CALL_DIRECT": "CALL with static flow target resolving to a function entry (incl. external thunks)",
-  "CALL_UNRESOLVED": "CALL with static flow target that is not a function entry (P05 candidate)",
-  "CALL_INDIRECT": "CALL with no static flow target; to=null",
-  "note": "call_edges.jsonl.gz is NOT a complete resolved call graph; see P05 three-class edge model (determined/candidate/unresolved) in p04_tool_evaluation_report.md"
+  "schema": "v3 callsite model (2nd AUDIT P04-B2)",
+  "callsite_id": "CS-<instruction VA>; one CALL instruction = one callsite",
+  "target_index": "0-based index of this edge within its callsite (multi-target callsites)",
+  "reference_type": "raw Ghidra RefType name of the call reference (null when no static ref)",
+  "target_resolution": {
+   "DIRECT": "UNCONDITIONAL_CALL (direct-encoded) reference; determined edge when to_fn known",
+   "COMPUTED_CANDIDATE": "COMPUTED_CALL / COMPUTED_CALL_TERMINATOR reference; candidate edge even when a target resolved (itab/funval/switch analysis in P05)",
+   "UNRESOLVED": "no static call reference; to=null"
+  },
+  "kind": {
+   "CALL_DIRECT": "direct reference resolved to a function entry (determined edge)",
+   "CALL_COMPUTED": "computed reference (candidate edge, regardless of resolution)",
+   "CALL_UNRESOLVED": "direct reference whose target is not a function entry",
+   "CALL_INDIRECT": "no static reference (to=null)"
+  },
+  "determined_edges": "target_resolution=DIRECT AND to_fn != null only",
+  "note": "call_edges.jsonl.gz is NOT a complete resolved call graph; see P05 three-class edge model in p04_tool_evaluation_report.md"
  },
  "files": [
-  "functions_ghidra.jsonl",
-  "call_edges.jsonl.gz",
-  "jump_edges.jsonl.gz",
-  "references.jsonl.gz",
+  "functions_ghidra.jsonl (v1.1 bytes unchanged)",
+  "call_edges.jsonl.gz (v3 schema)",
+  "jump_edges.jsonl.gz (v1.1)",
+  "references.jsonl.gz (v1.1)",
   "basic_blocks.jsonl.gz (v1)",
   "instructions.jsonl.gz (v1)"
  ],
  "regenerated_this_run": [
-  "none (v1 files kept byte-stable)"
+  "call_edges.jsonl.gz",
+  "boundaries_compare.json",
+  "db_metadata.json"
  ],
  "export_script": "automation/parsers/p04_ghidra_export.py"
 }

@@ -68,7 +68,7 @@ def main() -> int:
                  f"indirect~{st.get('indirect_call_like')} direct={st.get('direct_calls')} "
                  f"xrefs={st.get('xrefs_to_entry')}; decompile {'OK' if ifc_b else 'FAILED'} "
                  f"({ifc_b}B, readability {readability}/5); det/bound=measured vs pclntab "
-                 f"(boundaries_compare v2); cf/ind/readability=qualitative")
+                 f"(boundaries_compare v3/DB v1.2); cf/ind/readability=qualitative")
         row("Ghidra", GHIDRA_VER, s, **ghidra_base,
             overall="PASS", decision="PRIMARY_DISASSEMBLER",
             issues="DWARF Bad-value warnings (non-fatal Go quirks); cgo sample picked colliding section-marker symbol name 'net(.text)' (pclntab name kept authoritative in DB)",

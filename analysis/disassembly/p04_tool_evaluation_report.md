@@ -1,8 +1,8 @@
-# P04 反汇编工具评估报告（v2 — 审计整改版）
+# P04 反汇编工具评估报告（v3 — 第二轮审计整改版）
 
-- v2 生成：2026-11-25T13:05Z；会话 S-20261125-004；对应外部审核意见 P04-A～H（ISSUE-P04-001..008）
-- v1：2026-11-25T11:05Z（S-20261125-003）
-- 输入：`original/app`（Go 1.21.5 / linux-amd64 / 42,229,345B，导出前三重哈希钉扎校验通过）
+- v3 生成：2026-11-25T13:33Z；会话 S-20261125-005；对应第二轮外部审核（DB v1.2；ISSUE-P04-009/010/011）
+- v2：2026-11-25T13:05Z（S-20261125-004，第一轮 P04-A..H 整改）；v1：2026-11-25T11:05Z（S-20261125-003）
+- 输入：`original/app`（Go 1.21.5 / linux-amd64 / 42,229,345B，导出前哈希钉扎 + **Ghidra 工程身份双重验证**通过）
 - 地面真值：pclntab 全量 28,214 函数（function_master.csv，P02 三方交叉验证）
 - 样本：9 个，覆盖 AGENTS §6 全部类别，见 `p04_samples.json`
 
@@ -69,58 +69,89 @@ v1 报告称"141 条均为 libc 外部导入符号"——**经逐条枚举（`gh
 
 差异定性：边界语义差异（Ghidra 函数体排除 pclntab 范围内的 NOP 填充与个别未被收录的代码块），不是解码分歧；两工具机器码层面完全一致。go objdump 独有能力为 Go 源码行号（Ghidra 导出未含行信息——pclntab 行表回填为 ISSUE-P02-001，P05/P06 处理）。
 
-## 统一反汇编数据库（DB v1.1 — AUDIT P04-A/B/E 整改）
+## 统一反汇编数据库（DB v1.2 — 第二轮审计整改）
 
-位置 `analysis/disassembly/db/`，元数据与输入钉扎见 `db/db_metadata.json`：
+位置 `analysis/disassembly/db/`，元数据/钉扎/身份验证见 `db/db_metadata.json`：
 
-| 文件 | v2 行数 | 说明 |
+| 文件 | 行数 | 说明 |
 |---|---|---|
-| `functions_ghidra.jsonl` | 28,394 | v2：新增 space 字段；含 39 个 EXTERNAL 对象（v1 缺失） |
-| `call_edges.jsonl.gz` | 175,852 | **v2 语义**：仅 CALL；175,754 条 CALL 指令全记录（98 条多目标计算调用展开） |
-| `jump_edges.jsonl.gz` | 275,813 | **新增**：JMP/Jcc 独立控制流边（原 v1 混在 call_edges 内） |
-| `references.jsonl.gz` | 1,725,629 | **新增（AUDIT P04-A）**：全量交叉引用 |
-| `basic_blocks.jsonl.gz` | 424,201 | v1 不变（仍有效） |
-| `instructions.jsonl.gz` | 2,376,227 | v1 不变（仍有效） |
+| `functions_ghidra.jsonl` | 28,394 | v1.1 字节不变（28,355 内存 + 39 EXTERNAL） |
+| `call_edges.jsonl.gz` | 175,852 | **v3 调用点模型**（详见下节） |
+| `jump_edges.jsonl.gz` | 275,813 | v1.1 不变 |
+| `references.jsonl.gz` | 1,725,629 | v1.1 不变 |
+| `basic_blocks.jsonl.gz` | 424,201 | v1 不变 |
+| `instructions.jsonl.gz` | 2,376,227 | v1 不变 |
 
-### call_edges v2 语义（AUDIT P04-B 修复）
+### call_edges v3：调用点/调用边模型（第二轮 AUDIT P04-B2 闭环）
 
-- v1 缺陷：CALL 与 JMP 混流、报告称 255,138 条"CALL 边"；且仅写 `getFlows()` 有引用的指令，**无静态目标的间接调用完全漏记**。
-- v2：每条 CALL 指令必产一条记录；`kind ∈ {CALL_DIRECT: 165,417, CALL_INDIRECT: 10,435（to=null，调用存在但目标不可静态解析）, CALL_UNRESOLVED: 0（本轮无流目标落在非函数入口的情况）}`；字段含 from/at/to/to_fn/to_external/mnemonic/operand/inference。
-- JMP 拆分至 `jump_edges.jsonl.gz`：`kind ∈ {JUMP_DIRECT, JUMP_CONDITIONAL, JUMP_INDIRECT}`，间接/计算跳转保留操作数与推断说明。
+v2 的两个缺陷（多目标展开不可核实、计算调用混入 CALL_DIRECT）已修复，schema 变更：
+
+- `callsite_id`：CS-<指令 VA>，一条 CALL 指令 = 一个调用点；
+- `reference_type`：Ghidra 原始引用类型（UNCONDITIONAL_CALL / COMPUTED_CALL / null）；
+- `target_index`：同一调用点内多目标的 0 基序号；
+- `target_resolution`：DIRECT / COMPUTED_CANDIDATE / UNRESOLVED；
+- `kind`：CALL_DIRECT / **CALL_COMPUTED（新增，候选边，即使已解析出目标）** / CALL_UNRESOLVED / CALL_INDIRECT。
+
+实测统计（`db_metadata.json` + `boundaries_compare.json` 的 call_stats_v3）：
+
+| 指标 | 数值 | 说明 |
+|---|---|---|
+| callsite_count | **175,754** | CALL 指令数（与 v2 一致） |
+| edge_count | **175,852** | 行数（每引用一行） |
+| multi_target_callsite_count | **32** | 98 条额外边全部来自这 32 个调用点 |
+| CALL_DIRECT | **162,743** | UNCONDITIONAL_CALL 解析到函数入口——**唯一确定边口径** |
+| CALL_COMPUTED | **2,674** | 全部 COMPUTED_CALL；候选边（itab/函数值/switch 推断） |
+| CALL_INDIRECT | 10,435 | 无静态引用，to=null |
+| CALL_UNRESOLVED | 0 | — |
+
+多目标调用点全部为 COMPUTED_CALL（32 个，无 UNCONDITIONAL_CALL 多目标），即第二轮审核指出的"98 条额外记录"全部可由 DB 自身的 reference_type/target_index 核实；且 v2 的 CALL_DIRECT 165,417 = UNCONDITIONAL 162,743 + COMPUTED 2,674，证实 v2 确有计算调用混入确定边口径、v3 已分离。
+
+### Ghidra 工程身份验证（第二轮 AUDIT P04-E2 闭环）
+
+导出脚本在打开工程后对 **Ghidra Program 本身**取证，任一方法通过才继续，否则中止：
+
+1. **DomainFile metadata 校验**：Ghidra 导入时记录的 `Executable MD5` == md5(original/app) == `14037bbf8d134eb838686e77c6d45f54` ✓
+2. **.text 全量字节对照**：打开的 program 的 .text 块（0x401000–0xeaa5f0，11,179,505 字节）逐字节 == original/app 文件偏移 0x1000 起的同长度内容（file_offset = VA − imageBase，非 PIE）✓
+
+两项均通过并写入 `db_metadata.json` 的 program_identity 块。
 
 ### references v2 字段（AUDIT P04-A）
 
 `from / to / to_space / type / from_fn / to_fn（可空）/ to_external`。类型分布：READ 406,961、WRITE 302,206、READ_WRITE 615、DATA 572,861、UNCONDITIONAL_CALL 163,965、CONDITIONAL_JUMP 186,392、UNCONDITIONAL_JUMP 87,694、COMPUTED_CALL 2,677、COMPUTED_JUMP 2,179、COMPUTED_CALL_TERMINATOR 39（指向 39 个外部对象）、INDIRECTION 40。覆盖全局变量读写、类型元数据、字符串、函数地址取值、函数指针表与跳转表引用。
 
-### 对 P05 的调用关系三类口径（沿用审核建议）
+### 对 P05 的调用关系三类口径（沿用审核建议，按 v3 口径更新）
 
-DB v1.1 不应被当作完整已解析调用图。建议 P05 按：
+DB v1.2 不应被当作完整已解析调用图。建议 P05 按：
 
-1. **确定边**：CALL_DIRECT（to_fn 已知；经 PLT thunk 时可沿 references 的 THUNK/INDIRECTION 链续解）；
-2. **候选边**：计算调用/跳转目标（COMPUTED_*，如 itab/函数值/switch 表）及 P05 类型元数据推断的间接目标；
+1. **确定边**：`target_resolution=DIRECT` 且 `to_fn != null`（CALL_DIRECT 162,743；经 PLT thunk 时可沿 references 的 THUNK/INDIRECTION 链续解）；
+2. **候选边**：CALL_COMPUTED 2,674（即使 Ghidra 已解析目标）与 COMPUTED_JUMP 跳转表目标，及 P05 类型元数据（itab/函数值）推断的间接目标；
 3. **未解析边**：CALL_INDIRECT（to=null，10,435 条）——调用确证存在，目标未知，禁止当确定事实使用。
 
-## 输入钉扎（AUDIT P04-E）
+## 输入钉扎与工程身份（AUDIT P04-E + 第二轮 P04-E2）
 
-`p04_ghidra_export.py` v2 在任何导出前强制校验并写入 `db_metadata.json`：original/app SHA256 == 硬编码期望 == manifest.binary_id == manifest.original_assets[app].sha256；function_master.csv SHA256 == ART-P02-001 登记哈希。任一不符即中止（沿用 P03 惯例）。
+`p04_ghidra_export.py` v3 在任何导出前强制执行两层校验并写入 `db_metadata.json`，任一不符即中止：
+
+1. **输入钉扎**：original/app SHA256 == 硬编码期望 == manifest.binary_id == manifest.original_assets[app].sha256；function_master.csv SHA256 == ART-P02-001 登记哈希。
+2. **Ghidra 工程身份**（第二轮新增）：打开的 program 的 DomainFile metadata MD5 == md5(original/app)；.text 全量字节对照（11,179,505B，file_offset = VA − imageBase）完全一致。
 
 ## 命名权威性（不变）
 
 Ghidra 在多符号碰撞地址（如 0x401000 的 `net(.text)` 段标记）会取非 Go 名称；DB 名称以 function_master（pclntab）为权威，Ghidra 名称仅存于 functions_ghidra.jsonl。
 
-## 已知问题与局限（v2 更新）
+## 已知问题与局限（v3 更新）
 
 1. Ghidra DWARF 导入器对 Go DWARF 数组尺寸产生 "Bad value" 告警（非致命）。
-2. CALL_INDIRECT 10,435 条与 COMPUTED_* 目标需 P05 结合 itab/类型元数据推断——已按三类口径建模，不冒充确定边。
+2. CALL_INDIRECT 10,435 条与 CALL_COMPUTED 2,674 条候选边需 P05 结合 itab/类型元数据推断——已按三类口径建模，不冒充确定边。
 3. Ghidra 函数体不收录 pclntab 范围内 NOP 填充与 gopanic 0x43cf6c 尾序列块（实测确认）；P06 语义分析如需该块，从 instructions/pclntab 范围补齐。
 4. GoReSym user/std 切分在本目标失效（go1.21.5）；不影响 Types/Interfaces 价值。
 5. 反编译可读性为定性评分；processMain 170KB 输出需人工梳理。
 6. `go tool objdump` 大符号循环批处理慢，仅作样本级交叉校验，不作全量工具。
-7. basic_blocks/instructions 仍为 v1 文件（指令流未受 v1.1 重建影响，登记哈希不变）。
+7. basic_blocks/instructions/jump_edges/references 为 v1.1 文件（v3 重跑未改写其内容，登记哈希不变；functions_ghidra.jsonl 亦保持 v1.1 字节）。
+8. 样本分类（第二轮 P04-F2）：runtime.morestackc 统一为 `runtime_asm`（p04_samples.json v2），tool_evaluation.csv 与 objdump_crosscheck.json 已同步。
 
 ## 复现
 
-- 钉扎校验+导出（DB v1.1）：`JAVA_HOME=tools/jdk-25.0.5.1+2 GHIDRA_INSTALL_DIR=tools/ghidra_12.2_PUBLIC .venv/bin/python automation/parsers/p04_ghidra_export.py`
-- 可选重建：追加 `--bbs` / `--instructions` / `--samples`（默认关闭以保持 v1 产物哈希稳定）
+- 钉扎+身份验证+导出（DB v1.2）：`JAVA_HOME=tools/jdk-25.0.5.1+2 GHIDRA_INSTALL_DIR=tools/ghidra_12.2_PUBLIC .venv/bin/python automation/parsers/p04_ghidra_export.py`
+- 可选重建：追加 `--functions` / `--bbs` / `--instructions` / `--samples`（默认关闭以保持已登记产物字节稳定）
 - objdump 实测：对 9 样本执行 `go tool objdump -s '<锚定符号正则>' original/app > analysis/disassembly/samples/objdump_fresh/<name>.txt`，然后 `.venv/bin/python automation/parsers/p04_objdump_crosscheck.py`
-- 打分：`.venv/bin/python automation/parsers/p04_score_tools.py`（生成 tool_evaluation.csv v2 + p04_scores_summary.json v2）
+- 打分：`.venv/bin/python automation/parsers/p04_score_tools.py`（生成 tool_evaluation.csv + p04_scores_summary.json）

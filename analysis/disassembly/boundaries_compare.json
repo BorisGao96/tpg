@@ -1,5 +1,6 @@
 {
-  "generated_at": "2026-11-25T12:57:48Z",
+  "generated_at": "2026-11-25T13:32:12Z",
+  "db_version": "v1.2",
   "ground_truth_functions": 28214,
   "ghidra_function_object_count": 28394,
   "ghidra_iterated_in_memory_objects": 28355,
@@ -20,5 +21,32 @@
     "v2_identity": "28394 == 28355 iterated + 39 external: True",
     "delta_objects_vs_unique_entries": 39,
     "explanation": "已解释：getFunctionCount()=28394 = 内存函数对象 28355 + EXTERNAL 空间函数对象 39；getFunctions() 迭代器不产出 EXTERNAL 空间对象，v1 报告的 39 个差额（28394-(28214+141)）即这些外部函数对象（导入 libc 符号），内存唯一入口 28355 与 pclntab 地面真值差恰为 141 个额外入口（见 ghidra_extra_entries.json）"
+  },
+  "call_stats_v3": {
+    "callsite_count": 175754,
+    "edge_count": 175852,
+    "multi_target_callsite_count": 32,
+    "kind_counts": {
+      "CALL_COMPUTED": 2674,
+      "CALL_DIRECT": 162743,
+      "CALL_INDIRECT": 10435
+    },
+    "reference_type_counts": {
+      "COMPUTED_CALL": 2674,
+      "UNCONDITIONAL_CALL": 162743
+    },
+    "target_resolution_counts": {
+      "COMPUTED_CANDIDATE": 2674,
+      "DIRECT": 162743,
+      "UNRESOLVED": 10435
+    },
+    "note": "callsite_count counts CALL instructions in function bodies; edge_count counts rows (one per call reference, target_index disambiguates multi-target callsites); determined edges = target_resolution DIRECT only; CALL_COMPUTED rows are candidates even when Ghidra resolved a target"
+  },
+  "program_identity": {
+    "passed": true,
+    "methods": [
+      "DomainFile.metadata[Executable MD5] == md5(original/app) == 14037bbf8d134eb838686e77c6d45f54",
+      ".text full comparison: 11179505 bytes identical to original/app (file offset 0x1000)"
+    ]
   }
 }
