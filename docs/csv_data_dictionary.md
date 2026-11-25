@@ -5,6 +5,8 @@ CSV：UTF-8、逗号分隔、首行为字段名；空表仅保留表头。字段
 | 文件 | 主键/用途 |
 |---|---|
 | project_tasks.csv | task_id，阶段任务 |
+| binary_manifest.csv | binary_id，原始 ELF 身份/哈希/架构登记 |
+| original_file_manifest.csv | asset_id，全部原始资产登记与入库状态 |
 | module_tasks.csv | module_id，模块任务 |
 | batch_tasks.csv | batch_id，自适应批次 |
 | function_master.csv | function_id，全量函数主表 |
