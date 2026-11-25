@@ -1,9 +1,10 @@
 {
- "self_test": "C2 unresolved-callsite set invariants",
+ "self_test": "C2 callsite set invariants (unresolved + determined)",
  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
  "scenarios": {
   "positive_control": "PASS (accepted)",
-  "negative_duplicate_plus_missing": "PASS (rejected: duplicate UNRESOLVED row for callsite CS-0x401267)"
+  "negative_unresolved_duplicate_plus_missing": "PASS (rejected: duplicate UNRESOLVED row for callsite CS-0x401267)",
+  "negative_determined_duplicate_plus_missing": "PASS (rejected: duplicate DETERMINED row for callsite CS-0x40100d)"
  },
  "overall": "PASS"
 }

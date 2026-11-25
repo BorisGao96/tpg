@@ -141,6 +141,8 @@ def c2_separation(ctx):
             d = json.loads(line)
             det_rows += 1
             cid = d["callsite_id"]
+            # R7-a (5th review): explicit uniqueness, mirroring the unresolved branch
+            assert cid not in det_callsites, f"duplicate DETERMINED row for callsite {cid}"
             det_callsites.add(cid)
             # R5 (3rd review): field-level assertions
             assert d["edge_class"] in ("DETERMINED", "DETERMINED_THUNK"), \
@@ -229,9 +231,17 @@ def c2_separation(ctx):
         f"unresolved callsite set mismatch: artifact-only "
         f"{sorted(unresolved_callsites - db_unresolved)[:5]}, "
         f"missing {sorted(db_unresolved - unresolved_callsites)[:5]}")
+    # R7-a: explicit set equality for DETERMINED callsites as well
+    db_direct = {cid for cid, rows in db.items()
+                 if {r["kind"] for r in rows} == {"CALL_DIRECT"}}
+    assert det_callsites == db_direct, (
+        f"determined callsite set mismatch: artifact-only "
+        f"{sorted(det_callsites - db_direct)[:5]}, "
+        f"missing {sorted(db_direct - det_callsites)[:5]}")
     return {"determined_rows": det_rows, "candidate_rows": n_cand,
             "unresolved_rows": n_unres,
             "unresolved_callsite_set_equality": len(unresolved_callsites),
+            "determined_callsite_set_equality": len(det_callsites),
             "multi_target_computed_callsites": n_multi,
             "join": "row-level (callsite_id, target_index, target address)"}
 
@@ -490,9 +500,10 @@ def c7_pins(ctx):
 
 
 def self_test():
-    """R6-a: prove the unresolved-callsite invariants actually bite.
-    Positive control: unmodified copies pass C2. Negative: duplicate one
-    UNRESOLVED row and drop another (totals unchanged) - C2 must reject."""
+    """R6-a/R7-a: prove the callsite set invariants actually bite.
+    Positive control: unmodified copies pass C2. Negatives: duplicate one row
+    and drop another (totals unchanged) in the unresolved set, then in the
+    determined set - C2 must reject both."""
     import shutil
     import tempfile
     global OUT
@@ -504,6 +515,21 @@ def self_test():
         for f in ("call_graph_determined.jsonl.gz", "call_graph_candidate.jsonl.gz"):
             shutil.copy(OUT / f, tmp / f)
         OUT = tmp
+
+        def mutate(fname, marker):
+            """duplicate one marked row and drop another: totals unchanged"""
+            rows = []
+            with gzip.open(tmp / fname, "rt", encoding="utf-8") as f:
+                for line in f:
+                    rows.append(line)
+            idx = [i for i, l in enumerate(rows) if marker in l]
+            assert len(idx) >= 2, f"self-test needs >=2 rows matching {marker}"
+            dup_line, drop_line = rows[idx[0]], rows[idx[1]]
+            mutated = list(rows)
+            mutated[idx[1]] = dup_line  # duplicate A, drop B: totals unchanged
+            with gzip.open(tmp / fname, "wt", encoding="utf-8") as f:
+                f.writelines(mutated)
+
         try:
             try:
                 c2_separation({})
@@ -511,30 +537,27 @@ def self_test():
             except AssertionError as e:
                 results["positive_control"] = f"FAIL (rejected unmodified data: {str(e)[:100]})"
                 ok = False
-            rows = []
-            with gzip.open(tmp / "call_graph_candidate.jsonl.gz", "rt",
-                           encoding="utf-8") as f:
-                for line in f:
-                    rows.append(line)
-            unres_idx = [i for i, l in enumerate(rows)
-                         if '"edge_class": "UNRESOLVED"' in l]
-            assert len(unres_idx) >= 2, "self-test needs >=2 unresolved rows"
-            dup_line = rows[unres_idx[0]]
-            drop_line = rows[unres_idx[1]]
-            mutated = list(rows)
-            mutated[unres_idx[1]] = dup_line  # duplicate A, drop B: totals unchanged
-            with gzip.open(tmp / "call_graph_candidate.jsonl.gz", "wt",
-                           encoding="utf-8") as f:
-                f.writelines(mutated)
+            # negative 1: unresolved duplicate+missing (totals unchanged)
+            mutate("call_graph_candidate.jsonl.gz", '"edge_class": "UNRESOLVED"')
             try:
                 c2_separation({})
-                results["negative_duplicate_plus_missing"] =                     "FAIL (validator did NOT catch the mutation - BAD)"
+                results["negative_unresolved_duplicate_plus_missing"] = "FAIL (validator did NOT catch the mutation - BAD)"
                 ok = False
             except AssertionError as e:
-                results["negative_duplicate_plus_missing"] =                     f"PASS (rejected: {str(e)[:100]})"
+                results["negative_unresolved_duplicate_plus_missing"] = f"PASS (rejected: {str(e)[:100]})"
+            # restore, then negative 2: determined duplicate+missing
+            shutil.copy(saved / "call_graph_candidate.jsonl.gz",
+                        tmp / "call_graph_candidate.jsonl.gz")
+            mutate("call_graph_determined.jsonl.gz", '"edge_class": "DETERMINED"')
+            try:
+                c2_separation({})
+                results["negative_determined_duplicate_plus_missing"] = "FAIL (validator did NOT catch the mutation - BAD)"
+                ok = False
+            except AssertionError as e:
+                results["negative_determined_duplicate_plus_missing"] = f"PASS (rejected: {str(e)[:100]})"
         finally:
             OUT = saved
-    out = {"self_test": "C2 unresolved-callsite set invariants",
+    out = {"self_test": "C2 callsite set invariants (unresolved + determined)",
            "binary_id": "sha256:" + EXPECTED_BIN_SHA256,
            "scenarios": results, "overall": "PASS" if ok else "FAIL"}
     (ROOT / "analysis/modules/p05_validator_selftest.json").write_text(
@@ -549,7 +572,7 @@ def main():
     for name, fn in CHECKS.items():
         results[name] = fn(results)
         print(f"{name}: PASS {json.dumps(results[name], ensure_ascii=False)[:160]}")
-    out = {"validation_id": "VAL-P05-005",
+    out = {"validation_id": "VAL-P05-006",
            "binary_id": "sha256:" + EXPECTED_BIN_SHA256,
            "input": "frozen DB v1.2 + P05 artifacts + tracking CSVs + pinned ELF (no build intermediates)",
            "history": ("VAL-P05-002 = first validator version (7 checks, weaker C2/C6); "
@@ -570,7 +593,7 @@ def main():
            "result": "PASS", "checks": results}
     (OUT / "p05_call_graph_validation.json").write_text(
         json.dumps(out, ensure_ascii=False, indent=1))
-    print(f"VAL-P05-005: {len(CHECKS)}/{len(CHECKS)} PASS")
+    print(f"VAL-P05-006: {len(CHECKS)}/{len(CHECKS)} PASS")
 
 
 if __name__ == "__main__":
@@ -580,5 +603,5 @@ if __name__ == "__main__":
         try:
             main()
         except AssertionError as e:
-            print(f"VAL-P05-005: FAIL - {e}", file=sys.stderr)
+            print(f"VAL-P05-006: FAIL - {e}", file=sys.stderr)
             sys.exit(1)
