@@ -1,0 +1,117 @@
+{
+  "generated_at": "2026-11-25T08:40:52Z",
+  "pclntab_function_count": 28214,
+  "symtab_stt_func_count": 28215,
+  "only_in_symtab": [
+    {
+      "entry_va": "0xeaa5f0",
+      "name": "runtime.etext"
+    }
+  ],
+  "only_in_pclntab": [],
+  "only_in_pclntab_count": 0,
+  "name_mismatch_count": 259,
+  "name_mismatch_samples": [
+    {
+      "entry_va": "0x4064e0",
+      "pclntab": "internal/cpu.cpuid",
+      "symtab": "internal/cpu.cpuid.abi0"
+    },
+    {
+      "entry_va": "0x406500",
+      "pclntab": "internal/cpu.xgetbv",
+      "symtab": "internal/cpu.xgetbv.abi0"
+    },
+    {
+      "entry_va": "0x406520",
+      "pclntab": "internal/cpu.getGOAMD64level",
+      "symtab": "internal/cpu.getGOAMD64level.abi0"
+    },
+    {
+      "entry_va": "0x4075c0",
+      "pclntab": "internal/bytealg.Count",
+      "symtab": "internal/bytealg.Count.abi0"
+    },
+    {
+      "entry_va": "0x407600",
+      "pclntab": "internal/bytealg.CountString",
+      "symtab": "internal/bytealg.CountString.abi0"
+    },
+    {
+      "entry_va": "0x407ac0",
+      "pclntab": "internal/bytealg.Index",
+      "symtab": "internal/bytealg.Index.abi0"
+    },
+    {
+      "entry_va": "0x407b00",
+      "pclntab": "internal/bytealg.IndexString",
+      "symtab": "internal/bytealg.IndexString.abi0"
+    },
+    {
+      "entry_va": "0x407c60",
+      "pclntab": "internal/bytealg.IndexByte",
+      "symtab": "internal/bytealg.IndexByte.abi0"
+    },
+    {
+      "entry_va": "0x407c80",
+      "pclntab": "internal/bytealg.IndexByteString",
+      "symtab": "internal/bytealg.IndexByteString.abi0"
+    },
+    {
+      "entry_va": "0x407ca0",
+      "pclntab": "internal/bytealg.countGeneric",
+      "symtab": "internal/bytealg.countGeneric.abi0"
+    },
+    {
+      "entry_va": "0x407ce0",
+      "pclntab": "internal/bytealg.countGenericString",
+      "symtab": "internal/bytealg.countGenericString.abi0"
+    },
+    {
+      "entry_va": "0x471a40",
+      "pclntab": "runtime.rt0_go",
+      "symtab": "runtime.rt0_go.abi0"
+    },
+    {
+      "entry_va": "0x471bc0",
+      "pclntab": "runtime.asminit",
+      "symtab": "runtime.asminit.abi0"
+    },
+    {
+      "entry_va": "0x471be0",
+      "pclntab": "runtime.mstart",
+      "symtab": "runtime.mstart.abi0"
+    },
+    {
+      "entry_va": "0x471c00",
+      "pclntab": "runtime.gogo",
+      "symtab": "runtime.gogo.abi0"
+    },
+    {
+      "entry_va": "0x471c80",
+      "pclntab": "runtime.systemstack_switch",
+      "symtab": "runtime.systemstack_switch.abi0"
+    },
+    {
+      "entry_va": "0x471ca0",
+      "pclntab": "runtime.systemstack",
+      "symtab": "runtime.systemstack.abi0"
+    },
+    {
+      "entry_va": "0x471d40",
+      "pclntab": "runtime.morestack",
+      "symtab": "runtime.morestack.abi0"
+    },
+    {
+      "entry_va": "0x471de0",
+      "pclntab": "runtime.morestack_noctxt",
+      "symtab": "runtime.morestack_noctxt.abi0"
+    },
+    {
+      "entry_va": "0x471e00",
+      "pclntab": "runtime.spillArgs",
+      "symtab": "runtime.spillArgs.abi0"
+    }
+  ],
+  "interpretation": "Symbols only in symtab are typically PLT-related stubs or aliases outside Go's pclntab scope (e.g. cgo trampolines); verified by name below."
+}

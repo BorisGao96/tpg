@@ -17,7 +17,7 @@
 
 ## 当前状态
 
-P01 ELF/Go 元信息提取已完成（S-20261125-003）：Go 工具链 go1.21.5（BuildInfo/DWARF/pclntab 三源一致）、主模块 `app (devel)`、82 个依赖、CGO_ENABLED=1、非 PIE（image base 0x400000）；pclntab 解析出 28,214 个函数并与 symtab 28,229 个 STT_FUNC 交叉一致；DWARF 546 个 Go CU 完整保留。产物见 `analysis/elf/`（入口：`p01_metadata_report.md`）。下一步 P02 全量函数索引。待确认：`tpg_common_service.json` 仓库副本哈希（939ab6eb.../47712B）与登记（e5c04ff8.../47713B）不一致，见 ISSUE-P01-001。
+P01 ELF/Go 元信息提取与 P02 全量函数索引已完成（S-20261125-003）：Go 工具链 go1.21.5（BuildInfo/DWARF/pclntab 三源一致）、主模块 `app (devel)`、82 个依赖、CGO_ENABLED=1、非 PIE（image base 0x400000）；**28,214 个函数**已入 `tracking/csv/function_master.csv`（function_id=FUNC-\<entry VA\>），pclntab/symtab/DWARF 三方计数交叉一致；DWARF 源码线索证实原源码树为 `/go/src/app`（843 个业务源文件，16,440 条函数声明路径）。产物入口：`analysis/elf/p01_metadata_report.md`、`analysis/functions/p02_function_index_report.md`。下一步 P03 代码归属分类。待确认：`tpg_common_service.json` 仓库副本哈希（939ab6eb.../47712B）与登记（e5c04ff8.../47713B）不一致，见 ISSUE-P01-001。
 
 ## 安全提醒
 

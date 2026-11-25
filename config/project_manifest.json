@@ -29,7 +29,7 @@
       "status": "UPLOADED"
     }
   ],
-  "status": "P01_COMPLETED_P02_READY",
+  "status": "P02_COMPLETED_P03_READY",
   "design_baseline": {
     "target": "SOURCE_RECONSTRUCTION",
     "third_party_policy": "IDENTIFY_VERSION_ONLY_NO_SOURCE_COPY",
@@ -43,5 +43,5 @@
     "batch_strategy": "ADAPTIVE"
   },
   "created_at": "2026-11-25",
-  "notes": "AGENTS.md is authoritative. Both original assets are present in the private repository. app SHA256 was verified locally and its Git blob SHA matches the remote original/app blob. P01 completed in S-20261125-003: ELF header/sections/segments, Go BuildInfo (go1.21.5, module app, 82 deps, CGO_ENABLED=1), pclntab (28214 functions, textStart matches .text VA), symtab (28229 STT_FUNC cross-checked), DWARF (546 Go CUs) and strings census extracted; see analysis/elf/ and p01_metadata_report.md. Known discrepancy: repository copy of tpg_common_service.json hashes 939ab6eb...(47712B) vs registered e5c04ff8...(47713B); tracked as ISSUE-P01-001, non-blocking for P01/P02."
+  "notes": "AGENTS.md is authoritative. Both original assets are present in the private repository. app SHA256 was verified locally and its Git blob SHA matches the remote original/app blob. P01 completed in S-20261125-003: ELF header/sections/segments, Go BuildInfo (go1.21.5, module app, 82 deps, CGO_ENABLED=1), pclntab (28214 functions, textStart matches .text VA), symtab (28229 STT_FUNC cross-checked), DWARF (546 Go CUs) and strings census extracted; see analysis/elf/ and p01_metadata_report.md. P02 completed in S-20261125-003: full function index of 28214 functions (function_id=FUNC-<entry VA>) in tracking/csv/function_master.csv with DWARF source clues (16440 real decl paths in 1606 files, 843 under /go/src/app proving the original source tree); pclntab/symtab/DWARF counts cross-checked. Known discrepancy: repository copy of tpg_common_service.json hashes 939ab6eb...(47712B) vs registered e5c04ff8...(47713B); tracked as ISSUE-P01-001, non-blocking for static analysis."
 }
