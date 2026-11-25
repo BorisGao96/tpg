@@ -1,9 +1,9 @@
 # P05 模块/调用链恢复报告
 
-- 会话：S-20261125-008（2026-11-25）
-- 输入基线：统一反汇编 DB v1.2（用户冻结 @ 提交 fd10521，`analysis/disassembly/db/`，身份保证见 `db/db_metadata.json`）
+- 会话：S-20261125-008（2026-11-25，主体交付）；S-20261125-009（2026-11-25，外部审计整改 R1–R3：复核撤回/状态统一/独立验证器+钉扎加固）
+- 输入基线：统一反汇编 DB v1.2（用户冻结 @ 提交 fd10521，`analysis/disassembly/db/`，身份保证见 `db/db_metadata.json`；R3 起 DB 文件级哈希钉扎至 artifact_registry 登记值）
 - 函数主表：function_master.csv（ART-P02-001，SHA256 与 DB v1.2 input_pins 一致，本阶段所有脚本均已钉扎校验）
-- 任务：P05-001（调用图）/ P05-002（module_master）/ P05-003（入口与边界解释）/ P05-004（间接调用复核）
+- 任务：P05-001（调用图）/ P05-002（module_master）/ P05-003（入口与边界解释）/ P05-004（间接调用复核）/ P05-R1–R3（审计整改）
 
 ## 1. 三类口径调用图（P05-001）
 
@@ -95,7 +95,7 @@ main.main 确定性可达树共 932 节点/7,195 边（`entry_trace.json`）。�
 - **CALL_INDIRECT 10,435（未解析）**：THIRDPARTY 5,815 / STDLIB 2,609 / RUNTIME 122（库内部分发）；业务侧 1,877：middleware 1,074、chat_service 309、intid 88、openai_model_repo 87、so_model_repo 51、adm_manage 47、sensitive_word 35、chat_handler 30 等。业务包中这些调用点与接口方法调用（repo/service 接口、go-lego Context）形态吻合，按三类口径保留为未解析事实；逐调用点的 itab 推断属 P06 函数级分析，不在模块级强制展开。
 - **JUMP_INDIRECT 2,226**：switch/跳转表分发清单（含操作数），`indirect_call_inventory.json` 全量枚举。
 - 归类规则：候选/未解析边**不进入**任何确定调用结论；本报告所有链路结论仅使用确定边或 itab 直读证据。
-- **CONFLICT 归因复核（113 行，`p05_conflict_review.json`，验证器 `automation/validators/p05_conflict_review.py`）**：以 P05 确定边邻域（与 P03 归因信号相互独立的证据类）做方向感知佐证——**91 行 CONFIRMED_P05_CALLGRAPH**（18 个 GO_STDLIB 行内联闭包：确定邻域全部落在 runtime+stdlib、无任何用户码邻居；73 个 THIRD_PARTY 行：无任何业务码确定邻居——不可能是业务码的候选），review_status 已升级并在 notes 记录依据；**22 行保持 CONFLICT**（11 个 PROJECT_BUSINESS 叶子形态：泛型实例/闭包仅 runtime/stdlib 邻居，一致但不决定性，需 ISSUE-P02-001 行表回填终局；11 个 THIRD_PARTY 零确定边：无邻域证据）。function_classification.csv 升版 v3（91 行变更，ART-P03-001 v3）。
+- **CONFLICT 归因复核（113 行）——v1 升级已撤回（R1，外部审计 S-20261125-009）**：初版复核将 91 行升级为 CONFIRMED_P05_CALLGRAPH（其中 73 个 THIRD_PARTY 行的依据是"无业务码邻居"——这只是无反证，不是正向归属证据；18 个 GO_STDLIB 行的邻域一致性在确定调用图本身不完整（10,435 个未解析间接调用点）的前提下不构成最终证明）。审计判定该推理不成立后已整改：function_classification.csv **逐位恢复**至登记 v2 内容（SHA256 84fcada8… 与 ART-P03-001 v2 登记值精确一致，113 行全部回到 CONFLICT）；`p05_conflict_review.py` 重写为**纯一致性记录器**（不再写任何追踪 CSV），102 行记为 CONSISTENT_NOT_DECISIVE、11 行 NO_EDGE_EVIDENCE；这些行的最终关闭依赖 P03 自身信号的补强或 ISSUE-P02-001 pclntab 行表回填。逐行邻域记录保留于 `p05_conflict_review.json`（v2）。
 
 ## 5. 结论与 P05 退出条件核对
 
@@ -106,9 +106,12 @@ main.main 确定性可达树共 932 节点/7,195 边（`entry_trace.json`）。�
 | module_master 登记 | ✅ | tracking/csv/module_master.csv（40 行）+ module_tasks.csv |
 | 调用图产物登记 | ✅ | call_graph_determined/candidate、package_call_matrix、business_call_graph、indirect_call_inventory、function_degree_stats、entry_trace、route_registration_evidence（登记见 artifact_registry.csv） |
 
-遗留与后续（如实披露）：
+遗留与后续（如实披露，含 R1–R3 审计整改记录）：
 
-1. **P05-004 后半（113 个 CONFLICT 归因复核）**：未在本会话完成，任务保持 IN_PROGRESS，输入 function_classification.csv review_status=CONFLICT 113 行；与 ISSUE-P02-001 行表回填并行推进。
-2. **P05-005（ISSUE-P02-001 DWARF 行表回填）**：未在本会话完成，任务 NOT_STARTED；pclntab pcfile 解码方案已在 issue 中登记。
-3. 路由表完整化（多路由可能经配置动态分发）依赖 P06 中间件语义分析 + P08 配置映射；当前静态显式路由仅 1 条已在 §2.2 如实声明。
-4. module_tasks.csv 40 个模块工作项就绪，为 P06 自适应批次规划提供聚类输入（批次划分按 AGENTS §8 结合复杂度/依赖跨度决定，不按固定大小）。
+1. **CONFLICT 复核结论已按审计整改（R1）**：S-20261125-008 初版曾升级 91 行，该升级在 S-20261125-009 外部审计整改中撤回（详见 §4）；当前 113 行全部保持 CONFLICT，复核结果仅为一致性记录（102 CONSISTENT_NOT_DECISIVE / 11 NO_EDGE_EVIDENCE），最终关闭依赖行表回填或其他独立正向证据。
+2. **P05-005（ISSUE-P02-001 DWARF 行表回填）**：未实施，任务保持 NOT_STARTED；pclntab pcfile 解码方案已在 issue 中登记；10,802 个缺 decl_file 函数与 113 个 CONFLICT 行的终局都依赖它。
+3. **外部仓库审计（S-20261125-009）四项发现已全部整改**：(1) 复核逻辑缺陷→R1 撤回+纯一致性记录器；(2) 报告/README/manifest/checkpoint 状态矛盾→R2 本报告及各状态文件统一（manifest status 现为 P05_COMPLETED_P06_READY，checkpoint last_completed_task_id=P05-R3，pending=P05-005）；(3) VAL-P05-001 无独立验证器→R3 新增 `automation/validators/p05_validate_call_graph.py` 独立复算 7 项不变量（VAL-P05-002 7/7 PASS，VAL-P05-001 已标注 superseded）；(4) 输入钉扎→R3 为 builder 增加 DB 文件级哈希钉扎（对 artifact_registry 登记值），resolve_thunk 增加多目标 AMBIGUOUS 歧义断言（现二进制 87 个 thunk 零多目标，加固后产物解压内容逐位一致）。
+4. 路由表完整化（多路由可能经配置动态分发）依赖 P06 中间件语义分析 + P08 配置映射；当前静态显式路由仅 1 条已在 §2.2 如实声明。
+5. module_tasks.csv 40 个模块工作项就绪，为 P06 自适应批次规划提供聚类输入（批次划分按 AGENTS §8 结合复杂度/依赖跨度决定，不按固定大小）。
+
+**P05 冻结状态说明**：本阶段产物按外部审计判定为"有条件通过"，R1–R3 整改完成后推送复审；P05 的正式冻结声明待复审通过后由用户作出（与 P04 冻结流程一致）。

@@ -71,8 +71,25 @@ def check_pins() -> dict:
     master_sha = sha256_file(MASTER)
     if master_sha != meta["input_pins"]["function_master_sha256"]:
         raise SystemExit("FATAL: function_master != DB v1.2 input pin (ART-P02-001)")
-    print("input pins OK: binary==manifest==expected; function_master==DB v1.2 pin; db_version==v1.2",
-          flush=True)
+    # R3 (external audit S-20261125-009): pin every consumed frozen-DB file
+    # against its artifact_registry registration, so a silently swapped file
+    # cannot pass just because row counts still match the metadata.
+    registry = {}
+    with open(ROOT / "tracking/csv/artifact_registry.csv", newline="",
+              encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            registry[row["artifact_id"]] = row
+    consumed = [(DB / "call_edges.jsonl.gz", "ART-P04-009"),
+                (DB / "jump_edges.jsonl.gz", "ART-P04-017"),
+                (DB / "functions_ghidra.jsonl", "ART-P04-007")]
+    for path, aid in consumed:
+        reg = registry.get(aid)
+        if reg is None or reg["file_path"] != str(path.relative_to(ROOT)):
+            raise SystemExit(f"FATAL: {aid} not registered for {path.name}")
+        if sha256_file(path) != reg["sha256"]:
+            raise SystemExit(f"FATAL: DB file {path.name} != registered {aid} sha256")
+    print("input pins OK: binary==manifest==expected; function_master==DB v1.2 pin; "
+          "db_version==v1.2; DB files==ART-P04-009/017/007", flush=True)
     return {"binary_sha256": bin_sha, "db_metadata": meta}
 
 
@@ -116,12 +133,19 @@ def load_thunk_jump_map(thunk_entries):
 def resolve_thunk(entry, thunk_jumps, ghidra_funcs, depth=0):
     """Follow thunk jump edges to a final target.
     Returns (final_va or None, chain, status) where status in
-    INTERNAL / EXTERNAL / GOT_INDIRECT / NONE / DEPTH."""
+    INTERNAL / EXTERNAL / GOT_INDIRECT / NONE / DEPTH / AMBIGUOUS.
+    R3 (external audit S-20261125-009): if the thunk's jump edges carry more
+    than one DISTINCT target, no target is silently chosen - the edge is
+    recorded with status AMBIGUOUS instead."""
     if depth > THUNK_CHAIN_DEPTH:
         return None, [entry], "DEPTH"
     edges = thunk_jumps.get(entry, [])
     if not edges:
         return None, [entry], "NONE"
+    distinct = {(bool(e.get("to_external")), e.get("to_fn") or e.get("to"))
+                for e in edges}
+    if len(distinct) > 1:
+        return None, [entry], "AMBIGUOUS"
     chain = [entry]
     for e in edges:
         if e.get("to_external"):

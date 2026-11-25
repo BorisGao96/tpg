@@ -1,0 +1,54 @@
+{
+ "validation_id": "VAL-P05-002",
+ "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+ "input": "frozen DB v1.2 + P05 artifacts + tracking CSVs + pinned ELF (no build intermediates)",
+ "checks_total": 7,
+ "checks_passed": 7,
+ "result": "PASS",
+ "checks": {
+  "C1_counts": {
+   "db_kinds": {
+    "CALL_DIRECT": 162743,
+    "CALL_INDIRECT": 10435,
+    "CALL_COMPUTED": 2674
+   },
+   "determined_rows": 162743,
+   "candidate_rows": 13109
+  },
+  "C2_separation": {
+   "determined_rows_verified": true,
+   "candidate_rows_verified": true
+  },
+  "C3_thunk_records": {
+   "thunk_targeted_determined_edges": 59,
+   "statuses": {
+    "GOT_INDIRECT": 58,
+    "NONE": 1
+   }
+  },
+  "C4_business_closure": {
+   "business_nodes": 704,
+   "business_edges": 2082
+  },
+  "C5_module_coverage": {
+   "modules": 40,
+   "business_modules": 39,
+   "functions": 704
+  },
+  "C6_route_evidence": {
+   "mux_slot0": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*mux).Group",
+   "routergroup_slot7": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).POST",
+   "middleware_chain": [
+    "InitParam",
+    "Whitelist",
+    "FreqLimit",
+    "ModelRedirect",
+    "ParamValidate"
+   ],
+   "route": "POST /v1/chat/completions"
+  },
+  "C7_db_file_pins": {
+   "pinned_files": 8
+  }
+ }
+}
