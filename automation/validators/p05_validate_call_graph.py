@@ -70,6 +70,7 @@ ARTIFACT_PINS = {"tracking/csv/function_classification.csv": "ART-P03-001",
                  "analysis/modules/entry_trace.json": "ART-P05-008",
                  "analysis/modules/route_registration_evidence.json": "ART-P05-009",
                  "analysis/modules/p05_conflict_review.json": "ART-P05-011",
+                 "analysis/modules/p05_module_callchain_report.md": "ART-P05-010",
                  "tracking/csv/module_master.csv": "ART-P05-012"}
 
 ITABS = {"Mux": 0x1AFB838, "RouterGroup": 0x1B05FF8,
