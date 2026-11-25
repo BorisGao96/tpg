@@ -1,0 +1,1308 @@
+{
+ "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+ "input": "disassembly DB v1.2 (frozen)",
+ "edge_class": "DETERMINED only",
+ "note": "business packages appear by package path; other targets bucketed by category",
+ "edges": [
+  {
+   "from": "THIRD_PARTY",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 49148
+  },
+  {
+   "from": "GO_STDLIB",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 42507
+  },
+  {
+   "from": "GO_STDLIB",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 18607
+  },
+  {
+   "from": "THIRD_PARTY",
+   "to": "THIRD_PARTY",
+   "determined_callsite_count": 14796
+  },
+  {
+   "from": "GO_RUNTIME",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 9095
+  },
+  {
+   "from": "THIRD_PARTY",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 8008
+  },
+  {
+   "from": "app/internal/router/middleware",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 4196
+  },
+  {
+   "from": "app/internal/web/service/chat_service",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 1914
+  },
+  {
+   "from": "THIRD_PARTY",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 1590
+  },
+  {
+   "from": "GENERATED",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 1538
+  },
+  {
+   "from": "GO_STDLIB",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 1207
+  },
+  {
+   "from": "GENERATED",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 1056
+  },
+  {
+   "from": "app/internal/router/middleware",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 751
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/openai_model_repo",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 598
+  },
+  {
+   "from": "app/internal/router/middleware",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 543
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/sensitive_word_repo",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 421
+  },
+  {
+   "from": "app/internal/web/service/chat_service",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 407
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/adm_manage_api_repo",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 347
+  },
+  {
+   "from": "app/internal/web/service/chat_service",
+   "to": "app/internal/pkg/intid",
+   "determined_callsite_count": 328
+  },
+  {
+   "from": "app/internal/web/service/chat_service",
+   "to": "app/internal/web/service/chat_service",
+   "determined_callsite_count": 298
+  },
+  {
+   "from": "app/internal/web/service/chat_service",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 290
+  },
+  {
+   "from": "app/internal/router/middleware",
+   "to": "app/internal/pkg/log",
+   "determined_callsite_count": 277
+  },
+  {
+   "from": "app/pkg/r3labs/sse",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 249
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/so_model_repo",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 179
+  },
+  {
+   "from": "app/internal/pkg/intid",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 177
+  },
+  {
+   "from": "app/internal/router/middleware",
+   "to": "app/internal/router/middleware",
+   "determined_callsite_count": 175
+  },
+  {
+   "from": "app/internal/web/service/chat_service",
+   "to": "THIRD_PARTY",
+   "determined_callsite_count": 172
+  },
+  {
+   "from": "app/internal/router/middleware",
+   "to": "THIRD_PARTY",
+   "determined_callsite_count": 165
+  },
+  {
+   "from": "app/internal/router/middleware",
+   "to": "app/internal/pkg/intid",
+   "determined_callsite_count": 153
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/openai_model_repo",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 140
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/datasets_repo",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 113
+  },
+  {
+   "from": "app/internal/web/service/chat_service",
+   "to": "app/internal/pkg/log",
+   "determined_callsite_count": 101
+  },
+  {
+   "from": "app/internal/pkg/intid",
+   "to": "app/internal/pkg/util",
+   "determined_callsite_count": 88
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/freq_limit_info_repo",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 83
+  },
+  {
+   "from": "GENERATED",
+   "to": "GENERATED",
+   "determined_callsite_count": 82
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/openai_model_repo",
+   "to": "THIRD_PARTY",
+   "determined_callsite_count": 77
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/so_model_repo",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 77
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/browser_result_repo",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 76
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/adm_manage_api_repo",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 70
+  },
+  {
+   "from": "app/pkg/r3labs/sse",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 68
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/push_to_pingce_repo",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 66
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/openai_model_repo",
+   "to": "app/internal/pkg/log",
+   "determined_callsite_count": 65
+  },
+  {
+   "from": "GO_RUNTIME",
+   "to": "GENERATED",
+   "determined_callsite_count": 64
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/so_model_tokenize_repo",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 64
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/vector_model_repo",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 63
+  },
+  {
+   "from": "GO_RUNTIME",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 61
+  },
+  {
+   "from": "app/internal/web/service/chat_service",
+   "to": "app/internal/pkg/util",
+   "determined_callsite_count": 59
+  },
+  {
+   "from": "app/internal/pkg/cache",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 58
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/sensitive_word_repo",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 58
+  },
+  {
+   "from": "GO_RUNTIME",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 56
+  },
+  {
+   "from": "GENERATED",
+   "to": "THIRD_PARTY",
+   "determined_callsite_count": 53
+  },
+  {
+   "from": "app/internal/web/controller/chat_handler",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 50
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/gpu_usage_api_repo",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 47
+  },
+  {
+   "from": "app/internal/web/service/images_service/entity",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 47
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/search_result_repo",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 44
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/adm_manage_api_repo",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 43
+  },
+  {
+   "from": "app/internal/pkg/cache",
+   "to": "THIRD_PARTY",
+   "determined_callsite_count": 42
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/pot_api_repo",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 41
+  },
+  {
+   "from": "main",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 40
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/openai_model_repo",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 37
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/datasets_repo",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 36
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/sensitive_word_repo",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 35
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/so_model_repo",
+   "to": "THIRD_PARTY",
+   "determined_callsite_count": 35
+  },
+  {
+   "from": "app/internal/web/service/crontab_service",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 35
+  },
+  {
+   "from": "app/internal/router",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 33
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/openai_tokenize_repo",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 32
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/adm_manage_api_repo",
+   "to": "THIRD_PARTY",
+   "determined_callsite_count": 31
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/adm_manage_api_repo",
+   "to": "app/internal/pkg/log",
+   "determined_callsite_count": 28
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/sensitive_word_repo",
+   "to": "THIRD_PARTY",
+   "determined_callsite_count": 28
+  },
+  {
+   "from": "app/internal/web/service/chat_service",
+   "to": "app/pkg/r3labs/sse",
+   "determined_callsite_count": 28
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/adm_manage_api_repo",
+   "to": "app/internal/pkg/intid",
+   "determined_callsite_count": 27
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/search_result_repo",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 26
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/sensitive_word_repo",
+   "to": "app/internal/pkg/intid",
+   "determined_callsite_count": 26
+  },
+  {
+   "from": "app/internal/pkg/log",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 25
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/openai_model_repo",
+   "to": "app/internal/pkg/intid",
+   "determined_callsite_count": 24
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/robot_repo",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 24
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/so_model_repo",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 24
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/location_info_repo",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 24
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/llm_model_repo",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 22
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/sensitive_word_repo",
+   "to": "app/internal/web/repository/api_repo/sensitive_word_repo",
+   "determined_callsite_count": 22
+  },
+  {
+   "from": "app/pkg/r3labs/sse",
+   "to": "app/pkg/r3labs/sse",
+   "determined_callsite_count": 21
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/sensitive_word_repo",
+   "to": "app/internal/pkg/log",
+   "determined_callsite_count": 21
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/so_model_repo",
+   "to": "app/internal/pkg/intid",
+   "determined_callsite_count": 20
+  },
+  {
+   "from": "app/internal/router/middleware",
+   "to": "app/internal/web/repository/api_repo/adm_manage_api_repo",
+   "determined_callsite_count": 19
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/adm_manage_api_repo",
+   "to": "app/internal/web/repository/api_repo/adm_manage_api_repo",
+   "determined_callsite_count": 18
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/gpu_usage_api_repo",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 18
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/datasets_repo",
+   "to": "THIRD_PARTY",
+   "determined_callsite_count": 17
+  },
+  {
+   "from": "THIRD_PARTY",
+   "to": "GENERATED",
+   "determined_callsite_count": 16
+  },
+  {
+   "from": "app/internal/pkg/kafka_reporter",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 16
+  },
+  {
+   "from": "app/internal/router/middleware",
+   "to": "app/internal/pkg/util",
+   "determined_callsite_count": 16
+  },
+  {
+   "from": "app/configs",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 14
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/freq_limit_info_repo",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 14
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/so_model_repo",
+   "to": "app/internal/pkg/log",
+   "determined_callsite_count": 14
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/so_model_tokenize_repo",
+   "to": "THIRD_PARTY",
+   "determined_callsite_count": 14
+  },
+  {
+   "from": "app/internal/pkg/log",
+   "to": "THIRD_PARTY",
+   "determined_callsite_count": 13
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/freq_limit_info_repo",
+   "to": "THIRD_PARTY",
+   "determined_callsite_count": 12
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/so_model_tokenize_repo",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 12
+  },
+  {
+   "from": "app/internal/router/middleware",
+   "to": "app/internal/pkg/config",
+   "determined_callsite_count": 12
+  },
+  {
+   "from": "main",
+   "to": "THIRD_PARTY",
+   "determined_callsite_count": 12
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/robot_repo",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 11
+  },
+  {
+   "from": "app/internal/web/service/chat_service",
+   "to": "app/internal/pkg/config",
+   "determined_callsite_count": 11
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/browser_result_repo",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 11
+  },
+  {
+   "from": "app/internal/pkg/kafka_reporter",
+   "to": "THIRD_PARTY",
+   "determined_callsite_count": 10
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/browser_result_repo",
+   "to": "THIRD_PARTY",
+   "determined_callsite_count": 10
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/gpu_usage_api_repo",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 9
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/openai_model_repo",
+   "to": "app/internal/web/repository/api_repo/openai_model_repo",
+   "determined_callsite_count": 9
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/so_model_tokenize_repo",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 9
+  },
+  {
+   "from": "app/internal/pkg/cache",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 8
+  },
+  {
+   "from": "app/internal/pkg/config",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 8
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/datasets_repo",
+   "to": "app/internal/pkg/log",
+   "determined_callsite_count": 8
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/freq_limit_info_repo",
+   "to": "app/internal/pkg/log",
+   "determined_callsite_count": 8
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/openai_tokenize_repo",
+   "to": "THIRD_PARTY",
+   "determined_callsite_count": 8
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/so_model_tokenize_repo",
+   "to": "app/internal/pkg/log",
+   "determined_callsite_count": 8
+  },
+  {
+   "from": "app/internal/web/service/chat_service",
+   "to": "app/internal/web/repository/api_repo/sensitive_word_repo",
+   "determined_callsite_count": 8
+  },
+  {
+   "from": "app/internal/web/service/crontab_service",
+   "to": "THIRD_PARTY",
+   "determined_callsite_count": 8
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/datasets_repo",
+   "to": "app/internal/pkg/intid",
+   "determined_callsite_count": 7
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/gpu_usage_api_repo",
+   "to": "THIRD_PARTY",
+   "determined_callsite_count": 7
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/pot_api_repo",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 7
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/push_to_pingce_repo",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 7
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/vector_model_repo",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 7
+  },
+  {
+   "from": "app/internal/web/service/moderations_service",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 7
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/browser_result_repo",
+   "to": "app/internal/web/repository/api_repo/browser_result_repo",
+   "determined_callsite_count": 7
+  },
+  {
+   "from": "app/internal/web/service/crontab_service",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 7
+  },
+  {
+   "from": "GO_STDLIB",
+   "to": "GENERATED",
+   "determined_callsite_count": 6
+  },
+  {
+   "from": "app/configs",
+   "to": "THIRD_PARTY",
+   "determined_callsite_count": 6
+  },
+  {
+   "from": "app/internal/pkg/config",
+   "to": "THIRD_PARTY",
+   "determined_callsite_count": 6
+  },
+  {
+   "from": "app/internal/web/code",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 6
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/adm_manage_api_repo/adm_manage_api_entity",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 6
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/adm_manage_api_repo/adm_manage_api_entity",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 6
+  },
+  {
+   "from": "app/internal/pkg/httplib_filter",
+   "to": "THIRD_PARTY",
+   "determined_callsite_count": 6
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/freq_limit_info_repo",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 6
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/gpu_usage_api_repo",
+   "to": "app/internal/pkg/log",
+   "determined_callsite_count": 6
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/gpu_usage_api_repo",
+   "to": "app/internal/web/repository/api_repo/gpu_usage_api_repo",
+   "determined_callsite_count": 6
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/pot_api_repo",
+   "to": "THIRD_PARTY",
+   "determined_callsite_count": 6
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/vector_model_repo",
+   "to": "THIRD_PARTY",
+   "determined_callsite_count": 6
+  },
+  {
+   "from": "app/internal/router/middleware",
+   "to": "app/internal/web/service/images_service/entity",
+   "determined_callsite_count": 6
+  },
+  {
+   "from": "app/internal/web/controller/chat_handler",
+   "to": "THIRD_PARTY",
+   "determined_callsite_count": 6
+  },
+  {
+   "from": "app/internal/pkg/config",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 5
+  },
+  {
+   "from": "app/internal/pkg/log",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 5
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/adm_manage_api_repo",
+   "to": "app/internal/pkg/config",
+   "determined_callsite_count": 5
+  },
+  {
+   "from": "app/internal/web/service/chat_service/entity",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 5
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/openai_model_repo",
+   "to": "app/internal/pkg/config",
+   "determined_callsite_count": 5
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/openai_tokenize_repo",
+   "to": "app/internal/pkg/log",
+   "determined_callsite_count": 5
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/openai_tokenize_repo",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 5
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/pot_api_repo",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 5
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/push_to_pingce_repo",
+   "to": "app/internal/pkg/log",
+   "determined_callsite_count": 5
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/push_to_pingce_repo",
+   "to": "THIRD_PARTY",
+   "determined_callsite_count": 5
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/push_to_pingce_repo",
+   "to": "app/internal/pkg/intid",
+   "determined_callsite_count": 5
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/sensitive_word_repo",
+   "to": "app/internal/pkg/config",
+   "determined_callsite_count": 5
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/vector_model_repo",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 5
+  },
+  {
+   "from": "app/internal/web/controller/chat_handler",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 5
+  },
+  {
+   "from": "app/internal/router",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 5
+  },
+  {
+   "from": "app/internal/pkg/cache",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 4
+  },
+  {
+   "from": "app/internal/pkg/log",
+   "to": "app/internal/pkg/intid",
+   "determined_callsite_count": 4
+  },
+  {
+   "from": "app/internal/web/service/audio_service/entity",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 4
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/adm_manage_api_repo/adm_manage_api_entity",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 4
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/adm_manage_api_repo",
+   "to": "app/internal/pkg/util",
+   "determined_callsite_count": 4
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/datasets_repo",
+   "to": "app/internal/web/repository/api_repo/datasets_repo",
+   "determined_callsite_count": 4
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/freq_limit_info_repo",
+   "to": "app/internal/web/repository/api_repo/freq_limit_info_repo",
+   "determined_callsite_count": 4
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/llm_model_repo",
+   "to": "THIRD_PARTY",
+   "determined_callsite_count": 4
+  },
+  {
+   "from": "app/pkg/r3labs/sse",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 4
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/push_to_pingce_repo",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 4
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/search_result_repo",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 4
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/search_result_repo",
+   "to": "app/internal/web/repository/api_repo/search_result_repo",
+   "determined_callsite_count": 4
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/search_result_repo",
+   "to": "THIRD_PARTY",
+   "determined_callsite_count": 4
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/so_model_repo",
+   "to": "app/internal/pkg/config",
+   "determined_callsite_count": 4
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/so_model_tokenize_repo",
+   "to": "app/internal/web/repository/api_repo/so_model_tokenize_repo",
+   "determined_callsite_count": 4
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/browser_result_repo",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 4
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/browser_result_repo",
+   "to": "app/internal/pkg/log",
+   "determined_callsite_count": 4
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/location_info_repo",
+   "to": "THIRD_PARTY",
+   "determined_callsite_count": 4
+  },
+  {
+   "from": "app/internal/web/controller/chat_handler",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 4
+  },
+  {
+   "from": "app/internal/router",
+   "to": "THIRD_PARTY",
+   "determined_callsite_count": 4
+  },
+  {
+   "from": "main",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 4
+  },
+  {
+   "from": "GENERATED",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 3
+  },
+  {
+   "from": "app/configs",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 3
+  },
+  {
+   "from": "app/internal/pkg/httplib_filter",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 3
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/datasets_repo",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 3
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/llm_model_repo",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 3
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/llm_model_repo",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 3
+  },
+  {
+   "from": "app/pkg/r3labs/sse",
+   "to": "THIRD_PARTY",
+   "determined_callsite_count": 3
+  },
+  {
+   "from": "app/internal/web/service/chat_service/entity",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 3
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/openai_tokenize_repo",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 3
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/pot_api_repo",
+   "to": "app/internal/pkg/log",
+   "determined_callsite_count": 3
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/so_model_repo",
+   "to": "app/internal/web/repository/api_repo/so_model_repo",
+   "determined_callsite_count": 3
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/vector_model_repo",
+   "to": "app/internal/pkg/log",
+   "determined_callsite_count": 3
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/vector_model_repo",
+   "to": "app/internal/web/repository/api_repo/vector_model_repo",
+   "determined_callsite_count": 3
+  },
+  {
+   "from": "app/internal/pkg/kafka_reporter",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 3
+  },
+  {
+   "from": "app/internal/pkg/kafka_reporter",
+   "to": "app/internal/pkg/kafka_reporter",
+   "determined_callsite_count": 3
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/location_info_repo",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 3
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/location_info_repo",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 3
+  },
+  {
+   "from": "app/internal/web/service/crontab_service",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 3
+  },
+  {
+   "from": "app/internal/web/controller/chat_handler",
+   "to": "app/internal/pkg/log",
+   "determined_callsite_count": 3
+  },
+  {
+   "from": "app/internal/web/controller/chat_handler",
+   "to": "app/internal/pkg/intid",
+   "determined_callsite_count": 3
+  },
+  {
+   "from": "app/internal/web/controller/chat_handler",
+   "to": "app/internal/pkg/util",
+   "determined_callsite_count": 3
+  },
+  {
+   "from": "app/internal/pkg/cache",
+   "to": "app/internal/pkg/cache",
+   "determined_callsite_count": 2
+  },
+  {
+   "from": "app/internal/pkg/config",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 2
+  },
+  {
+   "from": "app/internal/pkg/util",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 2
+  },
+  {
+   "from": "app/internal/pkg/intid",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 2
+  },
+  {
+   "from": "app/internal/pkg/log",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 2
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/freq_limit_info_repo",
+   "to": "app/internal/pkg/config",
+   "determined_callsite_count": 2
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/freq_limit_info_repo",
+   "to": "app/internal/pkg/intid",
+   "determined_callsite_count": 2
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/gpu_usage_api_repo",
+   "to": "app/internal/pkg/config",
+   "determined_callsite_count": 2
+  },
+  {
+   "from": "app/internal/web/service/chat_service/entity",
+   "to": "app/internal/web/service/chat_service/entity",
+   "determined_callsite_count": 2
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/openai_model_repo",
+   "to": "app/pkg/r3labs/sse",
+   "determined_callsite_count": 2
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/openai_tokenize_repo",
+   "to": "app/internal/web/repository/api_repo/openai_tokenize_repo",
+   "determined_callsite_count": 2
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/pot_api_repo",
+   "to": "app/internal/pkg/config",
+   "determined_callsite_count": 2
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/pot_api_repo",
+   "to": "app/internal/web/repository/api_repo/pot_api_repo",
+   "determined_callsite_count": 2
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/push_to_pingce_repo",
+   "to": "app/internal/web/repository/api_repo/push_to_pingce_repo",
+   "determined_callsite_count": 2
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/search_result_repo",
+   "to": "app/internal/pkg/intid",
+   "determined_callsite_count": 2
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/search_result_repo",
+   "to": "app/internal/pkg/log",
+   "determined_callsite_count": 2
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/so_model_repo",
+   "to": "app/pkg/r3labs/sse",
+   "determined_callsite_count": 2
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/so_model_repo",
+   "to": "app/internal/pkg/util",
+   "determined_callsite_count": 2
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/so_model_tokenize_repo",
+   "to": "app/internal/pkg/intid",
+   "determined_callsite_count": 2
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/vector_model_repo",
+   "to": "app/internal/pkg/intid",
+   "determined_callsite_count": 2
+  },
+  {
+   "from": "app/internal/web/service/moderations_service",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 2
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/location_info_repo",
+   "to": "app/internal/web/repository/api_repo/location_info_repo",
+   "determined_callsite_count": 2
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/location_info_repo",
+   "to": "app/internal/pkg/log",
+   "determined_callsite_count": 2
+  },
+  {
+   "from": "app/configs",
+   "to": "app/configs",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/docs",
+   "to": "THIRD_PARTY",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/docs",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/pkg/util",
+   "to": "GO_RUNTIME",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/web/code",
+   "to": "app/internal/web/code",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/pkg/intid",
+   "to": "app/internal/pkg/intid",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/pkg/log",
+   "to": "app/internal/pkg/util",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/pkg/log",
+   "to": "app/internal/pkg/log",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/pkg/httplib_filter",
+   "to": "GO_STDLIB",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/datasets_repo",
+   "to": "app/internal/pkg/config",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/gpu_usage_api_repo",
+   "to": "app/internal/pkg/intid",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/llm_model_repo",
+   "to": "app/internal/pkg/config",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/llm_model_repo",
+   "to": "app/internal/pkg/intid",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/llm_model_repo",
+   "to": "app/internal/web/repository/api_repo/llm_model_repo",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/llm_model_repo",
+   "to": "app/internal/pkg/log",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/web/service/chat_service/entity",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/openai_tokenize_repo",
+   "to": "app/internal/pkg/config",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/pot_api_repo",
+   "to": "app/internal/pkg/intid",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/push_to_pingce_repo",
+   "to": "app/internal/pkg/config",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/search_result_repo",
+   "to": "app/internal/pkg/config",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/web/service/images_service/entity",
+   "to": "app/internal/pkg/util",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/web/service/images_service/entity",
+   "to": "app/internal/web/service/images_service/entity",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/so_model_tokenize_repo",
+   "to": "app/internal/pkg/config",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/vector_model_repo",
+   "to": "app/internal/pkg/config",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/pkg/kafka_reporter",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/web/service/chat_service",
+   "to": "app/internal/web/repository/api_repo/adm_manage_api_repo",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/web/service/chat_service",
+   "to": "app/internal/pkg/kafka_reporter",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/web/service/chat_service",
+   "to": "app/internal/web/service/chat_service/entity",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/web/service/moderations_service",
+   "to": "app/internal/pkg/httplib_filter",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/browser_result_repo",
+   "to": "app/internal/pkg/config",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/web/repository/api_repo/location_info_repo",
+   "to": "app/internal/pkg/config",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/router/middleware",
+   "to": "app/internal/web/service/chat_service/entity",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/web/service/crontab_service",
+   "to": "app/internal/web/service/crontab_service",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/web/service/crontab_service",
+   "to": "app/internal/pkg/config",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/router",
+   "to": "app/internal/pkg/cache",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/router",
+   "to": "app/internal/router/middleware",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/router",
+   "to": "app/internal/router",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/router",
+   "to": "app/internal/web/service/crontab_service",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/router",
+   "to": "app/internal/web/service/chat_service",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "app/internal/router",
+   "to": "app/internal/web/controller/chat_handler",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "main",
+   "to": "app/configs",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "main",
+   "to": "GHIDRA_EXTRA",
+   "determined_callsite_count": 1
+  },
+  {
+   "from": "main",
+   "to": "app/internal/router",
+   "determined_callsite_count": 1
+  }
+ ]
+}

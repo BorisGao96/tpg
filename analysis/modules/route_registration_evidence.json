@@ -1,0 +1,1708 @@
+{
+ "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+ "input": "pinned ELF (itab fun[] read directly) + DB v1.2 function_master names",
+ "method_note": "All dispatch facts below are mechanically re-checkable: itab fun[] entries are read from the pinned binary at fixed addresses; path literals are read at (VA, length) pairs whose length immediates were observed in the objdump instruction stream (cited by callsite range); the struct wiring facts (gin-core.New/middleware.New into resource fields 0x00/0x38) were observed in app/internal/router.NewHTTPServer disassembly (router.go:60/84/86, stores at 0xea52e1/0xea5302 and 0xea5323/0xea5340). Full route table registration for routes.csv remains P08 work; this artifact is the P05 entry-explanation evidence.",
+ "registration_chain": [
+  {
+   "step": 1,
+   "what": "main.main -> app/internal/router.NewHTTPServer (determined edge, FUNC-0xea9700 -> FUNC-0xea4e00)"
+  },
+  {
+   "step": 2,
+   "what": "NewHTTPServer: resource+0x00/0x08 = gin-core.New(...) return (go-lego Mux interface)",
+   "evidence": "stores at 0xea52e1/0xea52fd/0xea5302 (router.go:84)"
+  },
+  {
+   "step": 3,
+   "what": "NewHTTPServer: resource+0x38/0x40 = middleware.New(...) return (app middleware.Middleware interface)",
+   "evidence": "stores at 0xea5323/0xea5340 (router.go:86)"
+  },
+  {
+   "step": 4,
+   "what": "NewHTTPServer: goroutine NewHTTPServer.func1 (newproc 0xea5393, router.go:88) + setWebRouter call 0xea53a0 (router.go:99)"
+  },
+  {
+   "step": 5,
+   "what": "setWebRouter: five middleware getter interface calls (middleware.Middleware itab) produce the group handler chain",
+   "middleware_chain": [
+    {
+     "itab_offset": "0xf0",
+     "slot": 27,
+     "middleware_method": "app/internal/router/middleware.(*middleware).InitParam",
+     "callsite": "see setWebRouter dispatch record"
+    },
+    {
+     "itab_offset": "0x270",
+     "slot": 75,
+     "middleware_method": "app/internal/router/middleware.(*middleware).Whitelist",
+     "callsite": "see setWebRouter dispatch record"
+    },
+    {
+     "itab_offset": "0x20",
+     "slot": 1,
+     "middleware_method": "app/internal/router/middleware.(*middleware).FreqLimit",
+     "callsite": "see setWebRouter dispatch record"
+    },
+    {
+     "itab_offset": "0x108",
+     "slot": 30,
+     "middleware_method": "app/internal/router/middleware.(*middleware).ModelRedirect",
+     "callsite": "see setWebRouter dispatch record"
+    },
+    {
+     "itab_offset": "0x118",
+     "slot": 32,
+     "middleware_method": "app/internal/router/middleware.(*middleware).ParamValidate",
+     "callsite": "see setWebRouter dispatch record"
+    }
+   ]
+  },
+  {
+   "step": 6,
+   "what": "setWebRouter: mux.Group(\"v1\", <5 middlewares>) via Mux itab slot 0",
+   "itab_offset": 24,
+   "path_va": 17731071,
+   "path_len": 2,
+   "callsite_range": "0xea57cc-0xea57f1",
+   "handler_count": 5,
+   "resolved_method": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*mux).Group",
+   "path_literal": "v1"
+  },
+  {
+   "step": 7,
+   "what": "setWebRouter: returned RouterGroup .POST(\"/chat/completions\", wrap(handler.Completions(svc))) via RouterGroup itab slot 7",
+   "itab_offset": 80,
+   "path_va": 17822330,
+   "path_len": 17,
+   "callsite_range": "0xea583c-0xea5861",
+   "handler_count": 1,
+   "resolved_method": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).POST",
+   "path_literal": "/chat/completions"
+  },
+  {
+   "step": 8,
+   "what": "chat_handler.(*handler).Completions is called once at registration (0xea5806) as a constructor returning the per-request HandlerFunc closure (allocated 0xea5817 runtime.newobject type 0xf4c8a0)"
+  }
+ ],
+ "effective_route": {
+  "method": "POST",
+  "path": "/v1/chat/completions",
+  "middleware_order": [
+   "InitParam",
+   "Whitelist",
+   "FreqLimit",
+   "ModelRedirect",
+   "ParamValidate"
+  ],
+  "handler_constructor": "app/internal/web/controller/chat_handler.(*handler).Completions",
+  "note": "go-lego wrapHandlers/newContext wraps every handler (see go-lego core.go:298 newContext in (*router).Group.wrapHandlers.func1)"
+ },
+ "itabs": {
+  "go-lego Mux (gin-core.New return)": {
+   "itab_va": "0x1afb838",
+   "inter_type_va": "0xfb99e0",
+   "impl_type_va": "0xfa56a0",
+   "slot_count": 100,
+   "slots": [
+    {
+     "slot": 0,
+     "itab_offset": 24,
+     "code_va": "0xd0f7c0",
+     "method": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*mux).Group"
+    },
+    {
+     "slot": 1,
+     "itab_offset": 32,
+     "code_va": "0xd0f760",
+     "method": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*mux).ServeHTTP"
+    },
+    {
+     "slot": 2,
+     "itab_offset": 40,
+     "code_va": "0xfbc7e0",
+     "method": null
+    },
+    {
+     "slot": 3,
+     "itab_offset": 48,
+     "code_va": "0x104c940",
+     "method": null
+    },
+    {
+     "slot": 4,
+     "itab_offset": 56,
+     "code_va": "0x3ffb4adb",
+     "method": null
+    },
+    {
+     "slot": 5,
+     "itab_offset": 64,
+     "code_va": "0xb68bc0",
+     "method": "github.com/gin-gonic/gin/render.(*Redirect).Render"
+    },
+    {
+     "slot": 6,
+     "itab_offset": 72,
+     "code_va": "0xb68c60",
+     "method": "github.com/gin-gonic/gin/render.(*Redirect).WriteContentType"
+    },
+    {
+     "slot": 7,
+     "itab_offset": 80,
+     "code_va": "0xfbc7e0",
+     "method": null
+    },
+    {
+     "slot": 8,
+     "itab_offset": 88,
+     "code_va": "0x10220c0",
+     "method": null
+    },
+    {
+     "slot": 9,
+     "itab_offset": 96,
+     "code_va": "0x2610f2c3",
+     "method": null
+    },
+    {
+     "slot": 10,
+     "itab_offset": 104,
+     "code_va": "0xb68de0",
+     "method": "github.com/gin-gonic/gin/render.(*String).Render"
+    },
+    {
+     "slot": 11,
+     "itab_offset": 112,
+     "code_va": "0xb68ea0",
+     "method": "github.com/gin-gonic/gin/render.(*String).WriteContentType"
+    },
+    {
+     "slot": 12,
+     "itab_offset": 120,
+     "code_va": "0xfbc7e0",
+     "method": null
+    },
+    {
+     "slot": 13,
+     "itab_offset": 128,
+     "code_va": "0x1021e80",
+     "method": null
+    },
+    {
+     "slot": 14,
+     "itab_offset": 136,
+     "code_va": "0xb0d136d2",
+     "method": null
+    },
+    {
+     "slot": 15,
+     "itab_offset": 144,
+     "code_va": "0xb67b80",
+     "method": "github.com/gin-gonic/gin/render.(*Data).Render"
+    },
+    {
+     "slot": 16,
+     "itab_offset": 152,
+     "code_va": "0xb67c40",
+     "method": "github.com/gin-gonic/gin/render.(*Data).WriteContentType"
+    },
+    {
+     "slot": 17,
+     "itab_offset": 160,
+     "code_va": "0xfbc7e0",
+     "method": null
+    },
+    {
+     "slot": 18,
+     "itab_offset": 168,
+     "code_va": "0xfff140",
+     "method": null
+    },
+    {
+     "slot": 19,
+     "itab_offset": 176,
+     "code_va": "0xdf43e52a",
+     "method": null
+    },
+    {
+     "slot": 20,
+     "itab_offset": 184,
+     "code_va": "0xb68140",
+     "method": "github.com/gin-gonic/gin/render.(*JSON).Render"
+    },
+    {
+     "slot": 21,
+     "itab_offset": 192,
+     "code_va": "0xb681c0",
+     "method": "github.com/gin-gonic/gin/render.(*JSON).WriteContentType"
+    },
+    {
+     "slot": 22,
+     "itab_offset": 200,
+     "code_va": "0xfbc7e0",
+     "method": null
+    },
+    {
+     "slot": 23,
+     "itab_offset": 208,
+     "code_va": "0xfff280",
+     "method": null
+    },
+    {
+     "slot": 24,
+     "itab_offset": 216,
+     "code_va": "0xbae74d6d",
+     "method": null
+    },
+    {
+     "slot": 25,
+     "itab_offset": 224,
+     "code_va": "0xb68760",
+     "method": "github.com/gin-gonic/gin/render.(*PureJSON).Render"
+    },
+    {
+     "slot": 26,
+     "itab_offset": 232,
+     "code_va": "0xb68800",
+     "method": "github.com/gin-gonic/gin/render.(*PureJSON).WriteContentType"
+    },
+    {
+     "slot": 27,
+     "itab_offset": 240,
+     "code_va": "0xfbc7e0",
+     "method": null
+    },
+    {
+     "slot": 28,
+     "itab_offset": 248,
+     "code_va": "0xfff000",
+     "method": null
+    },
+    {
+     "slot": 29,
+     "itab_offset": 256,
+     "code_va": "0xd203b51e",
+     "method": null
+    },
+    {
+     "slot": 30,
+     "itab_offset": 264,
+     "code_va": "0xb68620",
+     "method": "github.com/gin-gonic/gin/render.(*AsciiJSON).Render"
+    },
+    {
+     "slot": 31,
+     "itab_offset": 272,
+     "code_va": "0xb686c0",
+     "method": "github.com/gin-gonic/gin/render.(*AsciiJSON).WriteContentType"
+    },
+    {
+     "slot": 32,
+     "itab_offset": 280,
+     "code_va": "0xfbb4e0",
+     "method": null
+    },
+    {
+     "slot": 33,
+     "itab_offset": 288,
+     "code_va": "0xfaaf20",
+     "method": null
+    },
+    {
+     "slot": 34,
+     "itab_offset": 296,
+     "code_va": "0x6cd0041",
+     "method": null
+    },
+    {
+     "slot": 35,
+     "itab_offset": 304,
+     "code_va": "0xc36860",
+     "method": "go.opentelemetry.io/otel/exporters/jaeger.(*agentUploader).shutdown"
+    },
+    {
+     "slot": 36,
+     "itab_offset": 312,
+     "code_va": "0xc36a20",
+     "method": "go.opentelemetry.io/otel/exporters/jaeger.(*agentUploader).upload"
+    },
+    {
+     "slot": 37,
+     "itab_offset": 320,
+     "code_va": "0xfbb7e0",
+     "method": null
+    },
+    {
+     "slot": 38,
+     "itab_offset": 328,
+     "code_va": "0x1021880",
+     "method": null
+    },
+    {
+     "slot": 39,
+     "itab_offset": 336,
+     "code_va": "0x7397b926",
+     "method": null
+    },
+    {
+     "slot": 40,
+     "itab_offset": 344,
+     "code_va": "0xc30640",
+     "method": "go.opentelemetry.io/otel/sdk/trace.(*parentBased).Description"
+    },
+    {
+     "slot": 41,
+     "itab_offset": 352,
+     "code_va": "0xc30700",
+     "method": "go.opentelemetry.io/otel/sdk/trace.(*parentBased).ShouldSample"
+    },
+    {
+     "slot": 42,
+     "itab_offset": 360,
+     "code_va": "0xfbb7e0",
+     "method": null
+    },
+    {
+     "slot": 43,
+     "itab_offset": 368,
+     "code_va": "0xfd4ae0",
+     "method": null
+    },
+    {
+     "slot": 44,
+     "itab_offset": 376,
+     "code_va": "0x6c086dd3",
+     "method": null
+    },
+    {
+     "slot": 45,
+     "itab_offset": 384,
+     "code_va": "0xc30260",
+     "method": "go.opentelemetry.io/otel/sdk/trace.(*alwaysOnSampler).Description"
+    },
+    {
+     "slot": 46,
+     "itab_offset": 392,
+     "code_va": "0xc302a0",
+     "method": "go.opentelemetry.io/otel/sdk/trace.(*alwaysOnSampler).ShouldSample"
+    },
+    {
+     "slot": 47,
+     "itab_offset": 400,
+     "code_va": "0xfb9a60",
+     "method": null
+    },
+    {
+     "slot": 48,
+     "itab_offset": 408,
+     "code_va": "0xfa5720",
+     "method": null
+    },
+    {
+     "slot": 49,
+     "itab_offset": 416,
+     "code_va": "0xc2f64b90",
+     "method": null
+    },
+    {
+     "slot": 50,
+     "itab_offset": 424,
+     "code_va": "0x4804c0",
+     "method": "sync.(*rlocker).Lock"
+    },
+    {
+     "slot": 51,
+     "itab_offset": 432,
+     "code_va": "0x480520",
+     "method": "sync.(*rlocker).Unlock"
+    },
+    {
+     "slot": 52,
+     "itab_offset": 440,
+     "code_va": "0xfba060",
+     "method": null
+    },
+    {
+     "slot": 53,
+     "itab_offset": 448,
+     "code_va": "0xfa67a0",
+     "method": null
+    },
+    {
+     "slot": 54,
+     "itab_offset": 456,
+     "code_va": "0xc9087038",
+     "method": null
+    },
+    {
+     "slot": 55,
+     "itab_offset": 464,
+     "code_va": "0x50f7e0",
+     "method": "strings.(*singleStringReplacer).Replace"
+    },
+    {
+     "slot": 56,
+     "itab_offset": 472,
+     "code_va": "0x50fce0",
+     "method": "strings.(*singleStringReplacer).WriteString"
+    },
+    {
+     "slot": 57,
+     "itab_offset": 480,
+     "code_va": "0xfba060",
+     "method": null
+    },
+    {
+     "slot": 58,
+     "itab_offset": 488,
+     "code_va": "0xfc2a20",
+     "method": null
+    },
+    {
+     "slot": 59,
+     "itab_offset": 496,
+     "code_va": "0xa1d0831f",
+     "method": null
+    },
+    {
+     "slot": 60,
+     "itab_offset": 504,
+     "code_va": "0x50f380",
+     "method": "strings.(*genericReplacer).Replace"
+    },
+    {
+     "slot": 61,
+     "itab_offset": 512,
+     "code_va": "0x50f460",
+     "method": "strings.(*genericReplacer).WriteString"
+    },
+    {
+     "slot": 62,
+     "itab_offset": 520,
+     "code_va": "0xfba060",
+     "method": null
+    },
+    {
+     "slot": 63,
+     "itab_offset": 528,
+     "code_va": "0xfa6820",
+     "method": null
+    },
+    {
+     "slot": 64,
+     "itab_offset": 536,
+     "code_va": "0x270ebf65",
+     "method": null
+    },
+    {
+     "slot": 65,
+     "itab_offset": 544,
+     "code_va": "0x510000",
+     "method": "strings.(*byteReplacer).Replace"
+    },
+    {
+     "slot": 66,
+     "itab_offset": 552,
+     "code_va": "0x510100",
+     "method": "strings.(*byteReplacer).WriteString"
+    },
+    {
+     "slot": 67,
+     "itab_offset": 560,
+     "code_va": "0xfba060",
+     "method": null
+    },
+    {
+     "slot": 68,
+     "itab_offset": 568,
+     "code_va": "0xfa68a0",
+     "method": null
+    },
+    {
+     "slot": 69,
+     "itab_offset": 576,
+     "code_va": "0xeeeaf684",
+     "method": null
+    },
+    {
+     "slot": 70,
+     "itab_offset": 584,
+     "code_va": "0x5103a0",
+     "method": "strings.(*byteStringReplacer).Replace"
+    },
+    {
+     "slot": 71,
+     "itab_offset": 592,
+     "code_va": "0x510660",
+     "method": "strings.(*byteStringReplacer).WriteString"
+    },
+    {
+     "slot": 72,
+     "itab_offset": 600,
+     "code_va": "0xfba260",
+     "method": null
+    },
+    {
+     "slot": 73,
+     "itab_offset": 608,
+     "code_va": "0xfa7820",
+     "method": null
+    },
+    {
+     "slot": 74,
+     "itab_offset": 616,
+     "code_va": "0x8f84712d",
+     "method": null
+    },
+    {
+     "slot": 75,
+     "itab_offset": 624,
+     "code_va": "0x723660",
+     "method": "crypto/tls.(*certificateVerifyMsg).marshal"
+    },
+    {
+     "slot": 76,
+     "itab_offset": 632,
+     "code_va": "0x723c80",
+     "method": "crypto/tls.(*certificateVerifyMsg).unmarshal"
+    },
+    {
+     "slot": 77,
+     "itab_offset": 640,
+     "code_va": "0xfba260",
+     "method": null
+    },
+    {
+     "slot": 78,
+     "itab_offset": 648,
+     "code_va": "0xfa78a0",
+     "method": null
+    },
+    {
+     "slot": 79,
+     "itab_offset": 656,
+     "code_va": "0x9b216514",
+     "method": null
+    },
+    {
+     "slot": 80,
+     "itab_offset": 664,
+     "code_va": "0x7227e0",
+     "method": "crypto/tls.(*finishedMsg).marshal"
+    },
+    {
+     "slot": 81,
+     "itab_offset": 672,
+     "code_va": "0x722c00",
+     "method": "crypto/tls.(*finishedMsg).unmarshal"
+    },
+    {
+     "slot": 82,
+     "itab_offset": 680,
+     "code_va": "0xfba260",
+     "method": null
+    },
+    {
+     "slot": 83,
+     "itab_offset": 688,
+     "code_va": "0xfa7920",
+     "method": null
+    },
+    {
+     "slot": 84,
+     "itab_offset": 696,
+     "code_va": "0x68887fb",
+     "method": null
+    },
+    {
+     "slot": 85,
+     "itab_offset": 704,
+     "code_va": "0x71e3a0",
+     "method": "crypto/tls.(*certificateRequestMsgTLS13).marshal"
+    },
+    {
+     "slot": 86,
+     "itab_offset": 712,
+     "code_va": "0x71fb60",
+     "method": "crypto/tls.(*certificateRequestMsgTLS13).unmarshal"
+    },
+    {
+     "slot": 87,
+     "itab_offset": 720,
+     "code_va": "0xfba260",
+     "method": null
+    },
+    {
+     "slot": 88,
+     "itab_offset": 728,
+     "code_va": "0xfa79a0",
+     "method": null
+    },
+    {
+     "slot": 89,
+     "itab_offset": 736,
+     "code_va": "0x453961b",
+     "method": null
+    },
+    {
+     "slot": 90,
+     "itab_offset": 744,
+     "code_va": "0x720920",
+     "method": "crypto/tls.(*certificateMsgTLS13).marshal"
+    },
+    {
+     "slot": 91,
+     "itab_offset": 752,
+     "code_va": "0x721440",
+     "method": "crypto/tls.(*certificateMsgTLS13).unmarshal"
+    },
+    {
+     "slot": 92,
+     "itab_offset": 760,
+     "code_va": "0xfba260",
+     "method": null
+    },
+    {
+     "slot": 93,
+     "itab_offset": 768,
+     "code_va": "0xfde840",
+     "method": null
+    },
+    {
+     "slot": 94,
+     "itab_offset": 776,
+     "code_va": "0xfc8a795c",
+     "method": null
+    },
+    {
+     "slot": 95,
+     "itab_offset": 784,
+     "code_va": "0x70f5a0",
+     "method": "crypto/tls.(*clientHelloMsg).marshal"
+    },
+    {
+     "slot": 96,
+     "itab_offset": 792,
+     "code_va": "0x7155c0",
+     "method": "crypto/tls.(*clientHelloMsg).unmarshal"
+    },
+    {
+     "slot": 97,
+     "itab_offset": 800,
+     "code_va": "0xfba260",
+     "method": null
+    },
+    {
+     "slot": 98,
+     "itab_offset": 808,
+     "code_va": "0xfa76a0",
+     "method": null
+    },
+    {
+     "slot": 99,
+     "itab_offset": 816,
+     "code_va": "0xc288d7bc",
+     "method": null
+    }
+   ]
+  },
+  "go-lego RouterGroup (Mux.Group return)": {
+   "itab_va": "0x1b05ff8",
+   "inter_type_va": "0x1009820",
+   "impl_type_va": "0x1053120",
+   "slot_count": 11,
+   "slots": [
+    {
+     "slot": 0,
+     "itab_offset": 24,
+     "code_va": "0xd0e480",
+     "method": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).Any"
+    },
+    {
+     "slot": 1,
+     "itab_offset": 32,
+     "code_va": "0xd0eb80",
+     "method": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).DELETE"
+    },
+    {
+     "slot": 2,
+     "itab_offset": 40,
+     "code_va": "0xd0e6c0",
+     "method": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).GET"
+    },
+    {
+     "slot": 3,
+     "itab_offset": 48,
+     "code_va": "0xd0e200",
+     "method": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).Group"
+    },
+    {
+     "slot": 4,
+     "itab_offset": 56,
+     "code_va": "0xd0f500",
+     "method": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).HEAD"
+    },
+    {
+     "slot": 5,
+     "itab_offset": 64,
+     "code_va": "0xd0f2a0",
+     "method": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).OPTIONS"
+    },
+    {
+     "slot": 6,
+     "itab_offset": 72,
+     "code_va": "0xd0ede0",
+     "method": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).PATCH"
+    },
+    {
+     "slot": 7,
+     "itab_offset": 80,
+     "code_va": "0xd0e920",
+     "method": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).POST"
+    },
+    {
+     "slot": 8,
+     "itab_offset": 88,
+     "code_va": "0xd0f040",
+     "method": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).PUT"
+    },
+    {
+     "slot": 9,
+     "itab_offset": 96,
+     "code_va": "0x10f3cb9",
+     "method": null
+    },
+    {
+     "slot": 10,
+     "itab_offset": 104,
+     "code_va": "0x7",
+     "method": null
+    }
+   ]
+  },
+  "gin Engine -> gin.IRoutes": {
+   "itab_va": "0x1b09090",
+   "inter_type_va": "0x1056ca0",
+   "impl_type_va": "0x10c7560",
+   "slot_count": 34,
+   "slots": [
+    {
+     "slot": 0,
+     "itab_offset": 24,
+     "code_va": "0xba7320",
+     "method": "github.com/gin-gonic/gin.(*Engine).Any"
+    },
+    {
+     "slot": 1,
+     "itab_offset": 32,
+     "code_va": "0xba7400",
+     "method": "github.com/gin-gonic/gin.(*Engine).DELETE"
+    },
+    {
+     "slot": 2,
+     "itab_offset": 40,
+     "code_va": "0xba74c0",
+     "method": "github.com/gin-gonic/gin.(*Engine).GET"
+    },
+    {
+     "slot": 3,
+     "itab_offset": 48,
+     "code_va": "0xba7620",
+     "method": "github.com/gin-gonic/gin.(*Engine).HEAD"
+    },
+    {
+     "slot": 4,
+     "itab_offset": 56,
+     "code_va": "0xba76e0",
+     "method": "github.com/gin-gonic/gin.(*Engine).Handle"
+    },
+    {
+     "slot": 5,
+     "itab_offset": 64,
+     "code_va": "0xba77a0",
+     "method": "github.com/gin-gonic/gin.(*Engine).Match"
+    },
+    {
+     "slot": 6,
+     "itab_offset": 72,
+     "code_va": "0xba7860",
+     "method": "github.com/gin-gonic/gin.(*Engine).OPTIONS"
+    },
+    {
+     "slot": 7,
+     "itab_offset": 80,
+     "code_va": "0xba7920",
+     "method": "github.com/gin-gonic/gin.(*Engine).PATCH"
+    },
+    {
+     "slot": 8,
+     "itab_offset": 88,
+     "code_va": "0xba79e0",
+     "method": "github.com/gin-gonic/gin.(*Engine).POST"
+    },
+    {
+     "slot": 9,
+     "itab_offset": 96,
+     "code_va": "0xba7aa0",
+     "method": "github.com/gin-gonic/gin.(*Engine).PUT"
+    },
+    {
+     "slot": 10,
+     "itab_offset": 104,
+     "code_va": "0xba7b60",
+     "method": "github.com/gin-gonic/gin.(*Engine).Static"
+    },
+    {
+     "slot": 11,
+     "itab_offset": 112,
+     "code_va": "0xba7be0",
+     "method": "github.com/gin-gonic/gin.(*Engine).StaticFS"
+    },
+    {
+     "slot": 12,
+     "itab_offset": 120,
+     "code_va": "0xba7c60",
+     "method": "github.com/gin-gonic/gin.(*Engine).StaticFile"
+    },
+    {
+     "slot": 13,
+     "itab_offset": 128,
+     "code_va": "0xba7d60",
+     "method": "github.com/gin-gonic/gin.(*Engine).StaticFileFS"
+    },
+    {
+     "slot": 14,
+     "itab_offset": 136,
+     "code_va": "0xb9bd60",
+     "method": "github.com/gin-gonic/gin.(*Engine).Use"
+    },
+    {
+     "slot": 15,
+     "itab_offset": 144,
+     "code_va": "0x1056ca0",
+     "method": null
+    },
+    {
+     "slot": 16,
+     "itab_offset": 152,
+     "code_va": "0x10a8220",
+     "method": null
+    },
+    {
+     "slot": 17,
+     "itab_offset": 160,
+     "code_va": "0x9c3aedbb",
+     "method": null
+    },
+    {
+     "slot": 18,
+     "itab_offset": 168,
+     "code_va": "0xba1020",
+     "method": "github.com/gin-gonic/gin.(*RouterGroup).Any"
+    },
+    {
+     "slot": 19,
+     "itab_offset": 176,
+     "code_va": "0xba0d00",
+     "method": "github.com/gin-gonic/gin.(*RouterGroup).DELETE"
+    },
+    {
+     "slot": 20,
+     "itab_offset": 184,
+     "code_va": "0xba0c60",
+     "method": "github.com/gin-gonic/gin.(*RouterGroup).GET"
+    },
+    {
+     "slot": 21,
+     "itab_offset": 192,
+     "code_va": "0xba0f80",
+     "method": "github.com/gin-gonic/gin.(*RouterGroup).HEAD"
+    },
+    {
+     "slot": 22,
+     "itab_offset": 200,
+     "code_va": "0xba0a40",
+     "method": "github.com/gin-gonic/gin.(*RouterGroup).Handle"
+    },
+    {
+     "slot": 23,
+     "itab_offset": 208,
+     "code_va": "0xba1160",
+     "method": "github.com/gin-gonic/gin.(*RouterGroup).Match"
+    },
+    {
+     "slot": 24,
+     "itab_offset": 216,
+     "code_va": "0xba0ee0",
+     "method": "github.com/gin-gonic/gin.(*RouterGroup).OPTIONS"
+    },
+    {
+     "slot": 25,
+     "itab_offset": 224,
+     "code_va": "0xba0da0",
+     "method": "github.com/gin-gonic/gin.(*RouterGroup).PATCH"
+    },
+    {
+     "slot": 26,
+     "itab_offset": 232,
+     "code_va": "0xba0bc0",
+     "method": "github.com/gin-gonic/gin.(*RouterGroup).POST"
+    },
+    {
+     "slot": 27,
+     "itab_offset": 240,
+     "code_va": "0xba0e40",
+     "method": "github.com/gin-gonic/gin.(*RouterGroup).PUT"
+    },
+    {
+     "slot": 28,
+     "itab_offset": 248,
+     "code_va": "0xba1720",
+     "method": "github.com/gin-gonic/gin.(*RouterGroup).Static"
+    },
+    {
+     "slot": 29,
+     "itab_offset": 256,
+     "code_va": "0xba1800",
+     "method": "github.com/gin-gonic/gin.(*RouterGroup).StaticFS"
+    },
+    {
+     "slot": 30,
+     "itab_offset": 264,
+     "code_va": "0xba12c0",
+     "method": "github.com/gin-gonic/gin.(*RouterGroup).StaticFile"
+    },
+    {
+     "slot": 31,
+     "itab_offset": 272,
+     "code_va": "0xba1420",
+     "method": "github.com/gin-gonic/gin.(*RouterGroup).StaticFileFS"
+    },
+    {
+     "slot": 32,
+     "itab_offset": 280,
+     "code_va": "0xba04c0",
+     "method": "github.com/gin-gonic/gin.(*RouterGroup).Use"
+    },
+    {
+     "slot": 33,
+     "itab_offset": 288,
+     "code_va": "0x3",
+     "method": null
+    }
+   ]
+  },
+  "gin RouterGroup -> gin.IRoutes": {
+   "itab_va": "0x1b09120",
+   "inter_type_va": "0x1056ca0",
+   "impl_type_va": "0x10a8220",
+   "slot_count": 16,
+   "slots": [
+    {
+     "slot": 0,
+     "itab_offset": 24,
+     "code_va": "0xba1020",
+     "method": "github.com/gin-gonic/gin.(*RouterGroup).Any"
+    },
+    {
+     "slot": 1,
+     "itab_offset": 32,
+     "code_va": "0xba0d00",
+     "method": "github.com/gin-gonic/gin.(*RouterGroup).DELETE"
+    },
+    {
+     "slot": 2,
+     "itab_offset": 40,
+     "code_va": "0xba0c60",
+     "method": "github.com/gin-gonic/gin.(*RouterGroup).GET"
+    },
+    {
+     "slot": 3,
+     "itab_offset": 48,
+     "code_va": "0xba0f80",
+     "method": "github.com/gin-gonic/gin.(*RouterGroup).HEAD"
+    },
+    {
+     "slot": 4,
+     "itab_offset": 56,
+     "code_va": "0xba0a40",
+     "method": "github.com/gin-gonic/gin.(*RouterGroup).Handle"
+    },
+    {
+     "slot": 5,
+     "itab_offset": 64,
+     "code_va": "0xba1160",
+     "method": "github.com/gin-gonic/gin.(*RouterGroup).Match"
+    },
+    {
+     "slot": 6,
+     "itab_offset": 72,
+     "code_va": "0xba0ee0",
+     "method": "github.com/gin-gonic/gin.(*RouterGroup).OPTIONS"
+    },
+    {
+     "slot": 7,
+     "itab_offset": 80,
+     "code_va": "0xba0da0",
+     "method": "github.com/gin-gonic/gin.(*RouterGroup).PATCH"
+    },
+    {
+     "slot": 8,
+     "itab_offset": 88,
+     "code_va": "0xba0bc0",
+     "method": "github.com/gin-gonic/gin.(*RouterGroup).POST"
+    },
+    {
+     "slot": 9,
+     "itab_offset": 96,
+     "code_va": "0xba0e40",
+     "method": "github.com/gin-gonic/gin.(*RouterGroup).PUT"
+    },
+    {
+     "slot": 10,
+     "itab_offset": 104,
+     "code_va": "0xba1720",
+     "method": "github.com/gin-gonic/gin.(*RouterGroup).Static"
+    },
+    {
+     "slot": 11,
+     "itab_offset": 112,
+     "code_va": "0xba1800",
+     "method": "github.com/gin-gonic/gin.(*RouterGroup).StaticFS"
+    },
+    {
+     "slot": 12,
+     "itab_offset": 120,
+     "code_va": "0xba12c0",
+     "method": "github.com/gin-gonic/gin.(*RouterGroup).StaticFile"
+    },
+    {
+     "slot": 13,
+     "itab_offset": 128,
+     "code_va": "0xba1420",
+     "method": "github.com/gin-gonic/gin.(*RouterGroup).StaticFileFS"
+    },
+    {
+     "slot": 14,
+     "itab_offset": 136,
+     "code_va": "0xba04c0",
+     "method": "github.com/gin-gonic/gin.(*RouterGroup).Use"
+    },
+    {
+     "slot": 15,
+     "itab_offset": 144,
+     "code_va": "0x3",
+     "method": null
+    }
+   ]
+  },
+  "app middleware.Middleware (middleware.New return)": {
+   "itab_va": "0x1b13de8",
+   "inter_type_va": "0x10c0660",
+   "impl_type_va": "0x10d6da0",
+   "slot_count": 100,
+   "slots": [
+    {
+     "slot": 0,
+     "itab_offset": 24,
+     "code_va": "0xe44300",
+     "method": "app/internal/router/middleware.(*middleware).DisableLog"
+    },
+    {
+     "slot": 1,
+     "itab_offset": 32,
+     "code_va": "0xe44320",
+     "method": "app/internal/router/middleware.(*middleware).FreqLimit"
+    },
+    {
+     "slot": 2,
+     "itab_offset": 40,
+     "code_va": "0xe57a20",
+     "method": "app/internal/router/middleware.(*middleware).FreqLimitForAudioSpeech"
+    },
+    {
+     "slot": 3,
+     "itab_offset": 48,
+     "code_va": "0xe44740",
+     "method": "app/internal/router/middleware.(*middleware).FreqLimitForEvaluate"
+    },
+    {
+     "slot": 4,
+     "itab_offset": 56,
+     "code_va": "0xe49200",
+     "method": "app/internal/router/middleware.(*middleware).FreqLimitForImages"
+    },
+    {
+     "slot": 5,
+     "itab_offset": 64,
+     "code_va": "0xe4f080",
+     "method": "app/internal/router/middleware.(*middleware).FreqLimitForImagesAdsPicture"
+    },
+    {
+     "slot": 6,
+     "itab_offset": 72,
+     "code_va": "0xe55f80",
+     "method": "app/internal/router/middleware.(*middleware).FreqLimitForImagesAutoRmWatermark"
+    },
+    {
+     "slot": 7,
+     "itab_offset": 80,
+     "code_va": "0xe4d5e0",
+     "method": "app/internal/router/middleware.(*middleware).FreqLimitForImagesBoxTextGen"
+    },
+    {
+     "slot": 8,
+     "itab_offset": 88,
+     "code_va": "0xe544e0",
+     "method": "app/internal/router/middleware.(*middleware).FreqLimitForImagesChangeBg"
+    },
+    {
+     "slot": 9,
+     "itab_offset": 96,
+     "code_va": "0xe54dc0",
+     "method": "app/internal/router/middleware.(*middleware).FreqLimitForImagesColor"
+    },
+    {
+     "slot": 10,
+     "itab_offset": 104,
+     "code_va": "0xe4dec0",
+     "method": "app/internal/router/middleware.(*middleware).FreqLimitForImagesDocument"
+    },
+    {
+     "slot": 11,
+     "itab_offset": 112,
+     "code_va": "0xe4c420",
+     "method": "app/internal/router/middleware.(*middleware).FreqLimitForImagesDoodle"
+    },
+    {
+     "slot": 12,
+     "itab_offset": 120,
+     "code_va": "0xe51420",
+     "method": "app/internal/router/middleware.(*middleware).FreqLimitForImagesExtractImageFeature"
+    },
+    {
+     "slot": 13,
+     "itab_offset": 128,
+     "code_va": "0xe4e7a0",
+     "method": "app/internal/router/middleware.(*middleware).FreqLimitForImagesIDPicture"
+    },
+    {
+     "slot": 14,
+     "itab_offset": 136,
+     "code_va": "0xe50260",
+     "method": "app/internal/router/middleware.(*middleware).FreqLimitForImagesInPaint"
+    },
+    {
+     "slot": 15,
+     "itab_offset": 144,
+     "code_va": "0xe50b40",
+     "method": "app/internal/router/middleware.(*middleware).FreqLimitForImagesInfer"
+    },
+    {
+     "slot": 16,
+     "itab_offset": 152,
+     "code_va": "0xe556a0",
+     "method": "app/internal/router/middleware.(*middleware).FreqLimitForImagesOcr"
+    },
+    {
+     "slot": 17,
+     "itab_offset": 160,
+     "code_va": "0xe56860",
+     "method": "app/internal/router/middleware.(*middleware).FreqLimitForImagesOcrTable"
+    },
+    {
+     "slot": 18,
+     "itab_offset": 168,
+     "code_va": "0xe4cd00",
+     "method": "app/internal/router/middleware.(*middleware).FreqLimitForImagesPanoramaGen"
+    },
+    {
+     "slot": 19,
+     "itab_offset": 176,
+     "code_va": "0xe4f980",
+     "method": "app/internal/router/middleware.(*middleware).FreqLimitForImagesSR"
+    },
+    {
+     "slot": 20,
+     "itab_offset": 184,
+     "code_va": "0xe525e0",
+     "method": "app/internal/router/middleware.(*middleware).FreqLimitForImagesSamAutoMask"
+    },
+    {
+     "slot": 21,
+     "itab_offset": 192,
+     "code_va": "0xe51d00",
+     "method": "app/internal/router/middleware.(*middleware).FreqLimitForImagesSamClickMatting"
+    },
+    {
+     "slot": 22,
+     "itab_offset": 200,
+     "code_va": "0xe57140",
+     "method": "app/internal/router/middleware.(*middleware).FreqLimitForImagesSimpleDraw"
+    },
+    {
+     "slot": 23,
+     "itab_offset": 208,
+     "code_va": "0xe4bb40",
+     "method": "app/internal/router/middleware.(*middleware).FreqLimitForImagesStyleTransfer"
+    },
+    {
+     "slot": 24,
+     "itab_offset": 216,
+     "code_va": "0xe53400",
+     "method": "app/internal/router/middleware.(*middleware).FreqLimitForModerations"
+    },
+    {
+     "slot": 25,
+     "itab_offset": 224,
+     "code_va": "0xe486c0",
+     "method": "app/internal/router/middleware.(*middleware).FreqLimitForOpenaiImagesGenerations"
+    },
+    {
+     "slot": 26,
+     "itab_offset": 232,
+     "code_va": "0xe52ec0",
+     "method": "app/internal/router/middleware.(*middleware).FreqLimitForProxy"
+    },
+    {
+     "slot": 27,
+     "itab_offset": 240,
+     "code_va": "0xe59280",
+     "method": "app/internal/router/middleware.(*middleware).InitParam"
+    },
+    {
+     "slot": 28,
+     "itab_offset": 248,
+     "code_va": "0xe5b7e0",
+     "method": "app/internal/router/middleware.(*middleware).InitProxyParam"
+    },
+    {
+     "slot": 29,
+     "itab_offset": 256,
+     "code_va": "0xe5bfa0",
+     "method": "app/internal/router/middleware.(*middleware).ModelDispatch"
+    },
+    {
+     "slot": 30,
+     "itab_offset": 264,
+     "code_va": "0xe5d260",
+     "method": "app/internal/router/middleware.(*middleware).ModelRedirect"
+    },
+    {
+     "slot": 31,
+     "itab_offset": 272,
+     "code_va": "0xe5df60",
+     "method": "app/internal/router/middleware.(*middleware).ModelRedirectForEvaluate"
+    },
+    {
+     "slot": 32,
+     "itab_offset": 280,
+     "code_va": "0xe5ec80",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidate"
+    },
+    {
+     "slot": 33,
+     "itab_offset": 288,
+     "code_va": "0xe7a500",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForAudioSpeech"
+    },
+    {
+     "slot": 34,
+     "itab_offset": 296,
+     "code_va": "0xe7e220",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForCreateAssistant"
+    },
+    {
+     "slot": 35,
+     "itab_offset": 304,
+     "code_va": "0xe82560",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForCreateMessage"
+    },
+    {
+     "slot": 36,
+     "itab_offset": 312,
+     "code_va": "0xe83ac0",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForCreateRun"
+    },
+    {
+     "slot": 37,
+     "itab_offset": 320,
+     "code_va": "0xe81b20",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForCreateThread"
+    },
+    {
+     "slot": 38,
+     "itab_offset": 328,
+     "code_va": "0xe84ec0",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForCreateThreadAndRun"
+    },
+    {
+     "slot": 39,
+     "itab_offset": 336,
+     "code_va": "0xe5f360",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForEvaluate"
+    },
+    {
+     "slot": 40,
+     "itab_offset": 344,
+     "code_va": "0xe66160",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForFiles"
+    },
+    {
+     "slot": 41,
+     "itab_offset": 352,
+     "code_va": "0xe65ea0",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForImages"
+    },
+    {
+     "slot": 42,
+     "itab_offset": 360,
+     "code_va": "0xe69440",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForImagesAdsPicture"
+    },
+    {
+     "slot": 43,
+     "itab_offset": 368,
+     "code_va": "0xe7d9e0",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForImagesAutoRmWatermark"
+    },
+    {
+     "slot": 44,
+     "itab_offset": 376,
+     "code_va": "0xe68c00",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForImagesBoxTextGen"
+    },
+    {
+     "slot": 45,
+     "itab_offset": 384,
+     "code_va": "0xe7d1a0",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForImagesChangeBg"
+    },
+    {
+     "slot": 46,
+     "itab_offset": 392,
+     "code_va": "0xe7d460",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForImagesColor"
+    },
+    {
+     "slot": 47,
+     "itab_offset": 400,
+     "code_va": "0xe68ec0",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForImagesDocument"
+    },
+    {
+     "slot": 48,
+     "itab_offset": 408,
+     "code_va": "0xe68680",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForImagesDoodle"
+    },
+    {
+     "slot": 49,
+     "itab_offset": 416,
+     "code_va": "0xe69f40",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForImagesExtractImageFeature"
+    },
+    {
+     "slot": 50,
+     "itab_offset": 424,
+     "code_va": "0xe69180",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForImagesIDPicture"
+    },
+    {
+     "slot": 51,
+     "itab_offset": 432,
+     "code_va": "0xe699c0",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForImagesInPaint"
+    },
+    {
+     "slot": 52,
+     "itab_offset": 440,
+     "code_va": "0xe69c80",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForImagesInfer"
+    },
+    {
+     "slot": 53,
+     "itab_offset": 448,
+     "code_va": "0xe7d720",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForImagesOcr"
+    },
+    {
+     "slot": 54,
+     "itab_offset": 456,
+     "code_va": "0xe7dca0",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForImagesOcrTable"
+    },
+    {
+     "slot": 55,
+     "itab_offset": 464,
+     "code_va": "0xe68940",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForImagesPanoramaGen"
+    },
+    {
+     "slot": 56,
+     "itab_offset": 472,
+     "code_va": "0xe69700",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForImagesSR"
+    },
+    {
+     "slot": 57,
+     "itab_offset": 480,
+     "code_va": "0xe6a4c0",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForImagesSamAutoMask"
+    },
+    {
+     "slot": 58,
+     "itab_offset": 488,
+     "code_va": "0xe6a200",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForImagesSamClickMatting"
+    },
+    {
+     "slot": 59,
+     "itab_offset": 496,
+     "code_va": "0xe7df60",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForImagesSimpleDraw"
+    },
+    {
+     "slot": 60,
+     "itab_offset": 504,
+     "code_va": "0xe67320",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForImagesStyleTransfer"
+    },
+    {
+     "slot": 61,
+     "itab_offset": 512,
+     "code_va": "0xe7fb60",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForListAssistants"
+    },
+    {
+     "slot": 62,
+     "itab_offset": 520,
+     "code_va": "0xe82f20",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForListMessages"
+    },
+    {
+     "slot": 63,
+     "itab_offset": 528,
+     "code_va": "0xe86080",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForListRuns"
+    },
+    {
+     "slot": 64,
+     "itab_offset": 536,
+     "code_va": "0xe7c140",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForModerations"
+    },
+    {
+     "slot": 65,
+     "itab_offset": 544,
+     "code_va": "0xe806a0",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForModifyAssistant"
+    },
+    {
+     "slot": 66,
+     "itab_offset": 552,
+     "code_va": "0xe5f0a0",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForNoFilter"
+    },
+    {
+     "slot": 67,
+     "itab_offset": 560,
+     "code_va": "0xe62600",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForOpenaiImagesGenerations"
+    },
+    {
+     "slot": 68,
+     "itab_offset": 568,
+     "code_va": "0xe86bc0",
+     "method": "app/internal/router/middleware.(*middleware).ParamValidateForProxyModelPermission"
+    },
+    {
+     "slot": 69,
+     "itab_offset": 576,
+     "code_va": "0xe87300",
+     "method": "app/internal/router/middleware.(*middleware).ProcessBrowser"
+    },
+    {
+     "slot": 70,
+     "itab_offset": 584,
+     "code_va": "0xe89560",
+     "method": "app/internal/router/middleware.(*middleware).ProcessPrompt"
+    },
+    {
+     "slot": 71,
+     "itab_offset": 592,
+     "code_va": "0xe8eba0",
+     "method": "app/internal/router/middleware.(*middleware).ProcessRetrieval"
+    },
+    {
+     "slot": 72,
+     "itab_offset": 600,
+     "code_va": "0xe92b00",
+     "method": "app/internal/router/middleware.(*middleware).ProcessWebSearch"
+    },
+    {
+     "slot": 73,
+     "itab_offset": 608,
+     "code_va": "0xe9d0c0",
+     "method": "app/internal/router/middleware.(*middleware).ProcessWebSearchAndRetrieval"
+    },
+    {
+     "slot": 74,
+     "itab_offset": 616,
+     "code_va": "0xe9e760",
+     "method": "app/internal/router/middleware.(*middleware).UpdateLog"
+    },
+    {
+     "slot": 75,
+     "itab_offset": 624,
+     "code_va": "0xe9e780",
+     "method": "app/internal/router/middleware.(*middleware).Whitelist"
+    },
+    {
+     "slot": 76,
+     "itab_offset": 632,
+     "code_va": "0xe9f7a0",
+     "method": "app/internal/router/middleware.(*middleware).WhitelistForEvaluate"
+    },
+    {
+     "slot": 77,
+     "itab_offset": 640,
+     "code_va": "0x4101a0",
+     "method": "runtime.unreachableMethod"
+    },
+    {
+     "slot": 78,
+     "itab_offset": 648,
+     "code_va": "0x10e9ba1",
+     "method": null
+    },
+    {
+     "slot": 79,
+     "itab_offset": 656,
+     "code_va": "0x3",
+     "method": null
+    },
+    {
+     "slot": 80,
+     "itab_offset": 664,
+     "code_va": "0x10e9a81",
+     "method": null
+    },
+    {
+     "slot": 81,
+     "itab_offset": 672,
+     "code_va": "0x3",
+     "method": null
+    },
+    {
+     "slot": 82,
+     "itab_offset": 680,
+     "code_va": "0x10ef2a5",
+     "method": null
+    },
+    {
+     "slot": 83,
+     "itab_offset": 688,
+     "code_va": "0x5",
+     "method": null
+    },
+    {
+     "slot": 84,
+     "itab_offset": 696,
+     "code_va": "0x10e9a84",
+     "method": null
+    },
+    {
+     "slot": 85,
+     "itab_offset": 704,
+     "code_va": "0x3",
+     "method": null
+    },
+    {
+     "slot": 86,
+     "itab_offset": 712,
+     "code_va": "0x10e9a87",
+     "method": null
+    },
+    {
+     "slot": 87,
+     "itab_offset": 720,
+     "code_va": "0x3",
+     "method": null
+    },
+    {
+     "slot": 88,
+     "itab_offset": 728,
+     "code_va": "0x10e9a8a",
+     "method": null
+    },
+    {
+     "slot": 89,
+     "itab_offset": 736,
+     "code_va": "0x3",
+     "method": null
+    },
+    {
+     "slot": 90,
+     "itab_offset": 744,
+     "code_va": "0x10e997f",
+     "method": null
+    },
+    {
+     "slot": 91,
+     "itab_offset": 752,
+     "code_va": "0x3",
+     "method": null
+    },
+    {
+     "slot": 92,
+     "itab_offset": 760,
+     "code_va": "0x10ea9c7",
+     "method": null
+    },
+    {
+     "slot": 93,
+     "itab_offset": 768,
+     "code_va": "0x4",
+     "method": null
+    },
+    {
+     "slot": 94,
+     "itab_offset": 776,
+     "code_va": "0x10ea9cb",
+     "method": null
+    },
+    {
+     "slot": 95,
+     "itab_offset": 784,
+     "code_va": "0x4",
+     "method": null
+    },
+    {
+     "slot": 96,
+     "itab_offset": 792,
+     "code_va": "0x10ef2aa",
+     "method": null
+    },
+    {
+     "slot": 97,
+     "itab_offset": 800,
+     "code_va": "0x5",
+     "method": null
+    },
+    {
+     "slot": 98,
+     "itab_offset": 808,
+     "code_va": "0x10ea9cf",
+     "method": null
+    },
+    {
+     "slot": 99,
+     "itab_offset": 816,
+     "code_va": "0x4",
+     "method": null
+    }
+   ]
+  }
+ }
+}

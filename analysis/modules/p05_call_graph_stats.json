@@ -1,0 +1,48 @@
+{
+ "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+ "input_db": "DB v1.2 (frozen @ fd10521)",
+ "db_metadata_counts": {
+  "callsite_count": 175754,
+  "edge_count": 175852,
+  "multi_target_callsite_count": 32,
+  "kind_counts": {
+   "CALL_COMPUTED": 2674,
+   "CALL_DIRECT": 162743,
+   "CALL_INDIRECT": 10435
+  },
+  "reference_type_counts": {
+   "COMPUTED_CALL": 2674,
+   "UNCONDITIONAL_CALL": 162743,
+   "null": 10435
+  },
+  "target_resolution_counts": {
+   "COMPUTED_CANDIDATE": 2674,
+   "DIRECT": 162743,
+   "UNRESOLVED": 10435
+  },
+  "note": "callsite_count counts CALL instructions in function bodies; edge_count counts rows (one per call reference, target_index disambiguates multi-target callsites); determined edges = target_resolution DIRECT only; CALL_COMPUTED rows are candidates even when Ghidra resolved a target; reference_type_counts includes the 'null' bucket for callsites without a static call reference"
+ },
+ "observed": {
+  "CALL_DIRECT": 162743,
+  "CALL_COMPUTED": 2674,
+  "CALL_INDIRECT": 10435,
+  "total": 175852,
+  "thunks_flagged": 87,
+  "thunk_resolution_status": {
+   "GOT_INDIRECT": 58,
+   "NONE": 1,
+   "INTERNAL": 38
+  }
+ },
+ "derived": {
+  "determined_edges_written": 162743,
+  "candidate_edges_written": 13109,
+  "business_nodes": 704,
+  "business_to_business_determined_edges": 2082,
+  "package_matrix_pairs": 260,
+  "jump_indirect_rows": 2226
+ },
+ "consistency": {
+  "matches_db_metadata": true
+ }
+}

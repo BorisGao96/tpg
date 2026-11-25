@@ -1,0 +1,2871 @@
+{
+ "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+ "method": "determined-edge neighborhood vs attributed category (P03 signals independent)",
+ "conflict_rows_total": 113,
+ "verdict_counts": {
+  "CONFIRMED_P05_CALLGRAPH": 91,
+  "NO_EDGE_EVIDENCE": 11,
+  "CONSISTENT_NOT_DECISIVE": 11
+ },
+ "classification_rows_updated": 91,
+ "review_status_token_added": "CONFIRMED_P05_CALLGRAPH",
+ "rows": [
+  {
+   "function_id": "FUNC-0x760d00",
+   "package": "net/http",
+   "attributed": "GO_STDLIB",
+   "method": "conflict_resolved_pkg_stdlib_exact",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0x766c60",
+   "package": "net/http",
+   "attributed": "GO_STDLIB",
+   "method": "conflict_resolved_pkg_stdlib_exact",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0x767a40",
+   "package": "net/http",
+   "attributed": "GO_STDLIB",
+   "method": "conflict_resolved_pkg_stdlib_exact",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0x775a60",
+   "package": "net/http",
+   "attributed": "GO_STDLIB",
+   "method": "conflict_resolved_pkg_stdlib_exact",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0x775ac0",
+   "package": "net/http",
+   "attributed": "GO_STDLIB",
+   "method": "conflict_resolved_pkg_stdlib_exact",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0x77adc0",
+   "package": "net/http",
+   "attributed": "GO_STDLIB",
+   "method": "conflict_resolved_pkg_stdlib_exact",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0x77ae20",
+   "package": "net/http",
+   "attributed": "GO_STDLIB",
+   "method": "conflict_resolved_pkg_stdlib_exact",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0x7924e0",
+   "package": "net/http",
+   "attributed": "GO_STDLIB",
+   "method": "conflict_resolved_pkg_stdlib_exact",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0x797be0",
+   "package": "net/http",
+   "attributed": "GO_STDLIB",
+   "method": "conflict_resolved_pkg_stdlib_exact",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0x798d80",
+   "package": "net/http",
+   "attributed": "GO_STDLIB",
+   "method": "conflict_resolved_pkg_stdlib_exact",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0x7b1740",
+   "package": "net/http",
+   "attributed": "GO_STDLIB",
+   "method": "conflict_resolved_pkg_stdlib_exact",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0x7b17a0",
+   "package": "net/http",
+   "attributed": "GO_STDLIB",
+   "method": "conflict_resolved_pkg_stdlib_exact",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0x7b19c0",
+   "package": "net/http",
+   "attributed": "GO_STDLIB",
+   "method": "conflict_resolved_pkg_stdlib_exact",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0x7b1a20",
+   "package": "net/http",
+   "attributed": "GO_STDLIB",
+   "method": "conflict_resolved_pkg_stdlib_exact",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0x7bc560",
+   "package": "net/http",
+   "attributed": "GO_STDLIB",
+   "method": "conflict_resolved_pkg_stdlib_exact",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0x7c7580",
+   "package": "net/http",
+   "attributed": "GO_STDLIB",
+   "method": "conflict_resolved_pkg_stdlib_exact",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0x7e8800",
+   "package": "log/slog",
+   "attributed": "GO_STDLIB",
+   "method": "conflict_resolved_pkg_stdlib_exact",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471de0",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x7e7100",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0x8bcb80",
+   "package": "github.com/spf13/viper",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 4,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB",
+    "THIRD_PARTY"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x4a9940",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4b0040",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x827e40",
+     "cat": "THIRD_PARTY"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0x8bcd00",
+   "package": "github.com/spf13/viper",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 4,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x40f940",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x40fdc0",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5119a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0x8bffe0",
+   "package": "github.com/spf13/viper",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 6,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x408980",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x40f940",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x40fca0",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x471de0",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x49a6a0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4d4a80",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xa9c820",
+   "package": "go.uber.org/zap/internal/bufferpool",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 5,
+   "neighbor_categories": [
+    "GO_RUNTIME"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x412380",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x455600",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x471de0",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x473ca0",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x473cc0",
+     "cat": "GO_RUNTIME"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xab5fc0",
+   "package": "github.com/getsentry/sentry-go",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 3,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x407420",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x474060",
+     "cat": "GO_RUNTIME"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xab6780",
+   "package": "github.com/getsentry/sentry-go",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xab67e0",
+   "package": "github.com/getsentry/sentry-go",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xab7fc0",
+   "package": "github.com/getsentry/sentry-go",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x500860",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xab8020",
+   "package": "github.com/getsentry/sentry-go",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x500860",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xab8b60",
+   "package": "github.com/getsentry/sentry-go",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xab8bc0",
+   "package": "github.com/getsentry/sentry-go",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xabb320",
+   "package": "github.com/getsentry/sentry-go",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x500860",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xabb900",
+   "package": "github.com/getsentry/sentry-go",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5005a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xabcac0",
+   "package": "github.com/getsentry/sentry-go",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xac15e0",
+   "package": "github.com/getsentry/sentry-go",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xac1dc0",
+   "package": "github.com/getsentry/sentry-go",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xac3f80",
+   "package": "github.com/getsentry/sentry-go",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xac4e40",
+   "package": "github.com/getsentry/sentry-go",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xac5980",
+   "package": "github.com/getsentry/sentry-go",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x500860",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xac59e0",
+   "package": "github.com/getsentry/sentry-go",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x500860",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xac6860",
+   "package": "github.com/getsentry/sentry-go",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xac6f00",
+   "package": "github.com/getsentry/sentry-go",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x500860",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xac6f60",
+   "package": "github.com/getsentry/sentry-go",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xac7300",
+   "package": "github.com/getsentry/sentry-go",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x500860",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xac7360",
+   "package": "github.com/getsentry/sentry-go",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x500860",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xac7800",
+   "package": "github.com/getsentry/sentry-go",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xac7aa0",
+   "package": "github.com/getsentry/sentry-go",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xac7c00",
+   "package": "github.com/getsentry/sentry-go",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x500860",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xac7d00",
+   "package": "github.com/getsentry/sentry-go",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x500860",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xadf4a0",
+   "package": "v.src.corp.qihoo.net/soweb/go-lego/pkg/logger",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x473cc0",
+     "cat": "GO_RUNTIME"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xadf520",
+   "package": "v.src.corp.qihoo.net/soweb/go-lego/pkg/logger",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x473cc0",
+     "cat": "GO_RUNTIME"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xadf580",
+   "package": "v.src.corp.qihoo.net/soweb/go-lego/pkg/logger",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "NO_EDGE_EVIDENCE",
+   "neighbor_count": 0,
+   "neighbor_categories": [],
+   "neighbors": []
+  },
+  {
+   "function_id": "FUNC-0xadf5a0",
+   "package": "v.src.corp.qihoo.net/soweb/go-lego/pkg/logger",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "THIRD_PARTY"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0xab5a80",
+     "cat": "THIRD_PARTY"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xb75f00",
+   "package": "golang.org/x/net/http2",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xb75f60",
+   "package": "golang.org/x/net/http2",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xb75fc0",
+   "package": "golang.org/x/net/http2",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xb76020",
+   "package": "golang.org/x/net/http2",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xb7aa20",
+   "package": "golang.org/x/net/http2",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xb7aa80",
+   "package": "golang.org/x/net/http2",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xb88f60",
+   "package": "golang.org/x/net/http2",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xb90ae0",
+   "package": "golang.org/x/net/http2/h2c",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xb90ba0",
+   "package": "golang.org/x/net/http2/h2c",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xb90c00",
+   "package": "golang.org/x/net/http2/h2c",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5005a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xb96f80",
+   "package": "github.com/gin-gonic/gin",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x500860",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xb99f00",
+   "package": "github.com/gin-gonic/gin",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x500860",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xba1ea0",
+   "package": "github.com/gin-gonic/gin",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 6,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x412380",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x418b20",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x473cc0",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5148c0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x7ad900",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xbd6780",
+   "package": "net/http/pprof",
+   "attributed": "GO_STDLIB",
+   "method": "conflict_resolved_pkg_stdlib_exact",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5005a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xbe7bc0",
+   "package": "go.opentelemetry.io/otel/attribute",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 11,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB",
+    "THIRD_PARTY"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x40f940",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x418c60",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x471de0",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x4a1d60",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4a8920",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4a99a0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4ad9a0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4b01a0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0xbe49c0",
+     "cat": "THIRD_PARTY"
+    },
+    {
+     "id": "FUNC-0xbe9b00",
+     "cat": "THIRD_PARTY"
+    },
+    {
+     "id": "FUNC-0xc27ce0",
+     "cat": "THIRD_PARTY"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xbe7d20",
+   "package": "go.opentelemetry.io/otel/attribute",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 10,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB",
+    "THIRD_PARTY"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x40f940",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x471de0",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x474a60",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x4a1d60",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4a8920",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4a99a0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4ad9a0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4b01a0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0xbe4780",
+     "cat": "THIRD_PARTY"
+    },
+    {
+     "id": "FUNC-0xbe90a0",
+     "cat": "THIRD_PARTY"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xbe7e60",
+   "package": "go.opentelemetry.io/otel/attribute",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 10,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB",
+    "THIRD_PARTY"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x40f940",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x471de0",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x474a60",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x4a1d60",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4a8920",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4a99a0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4ad9a0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4b01a0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0xbe4560",
+     "cat": "THIRD_PARTY"
+    },
+    {
+     "id": "FUNC-0xbe9580",
+     "cat": "THIRD_PARTY"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xbe7fa0",
+   "package": "go.opentelemetry.io/otel/attribute",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 10,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB",
+    "THIRD_PARTY"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x40f940",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x471de0",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x474a60",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x4a1d60",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4a8920",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4a99a0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4ad9a0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4b01a0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0xbe40e0",
+     "cat": "THIRD_PARTY"
+    },
+    {
+     "id": "FUNC-0xbe8d00",
+     "cat": "THIRD_PARTY"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xbe8200",
+   "package": "go.opentelemetry.io/otel/attribute",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 15,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB",
+    "THIRD_PARTY"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x40f940",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x471de0",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x4a1d60",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4a8920",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4a99a0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4aa4a0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4ad9a0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4ae280",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4aefa0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4b01a0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0xbe7040",
+     "cat": "THIRD_PARTY"
+    },
+    {
+     "id": "FUNC-0xbe7120",
+     "cat": "THIRD_PARTY"
+    },
+    {
+     "id": "FUNC-0xbe74c0",
+     "cat": "THIRD_PARTY"
+    },
+    {
+     "id": "FUNC-0xbea2c0",
+     "cat": "THIRD_PARTY"
+    },
+    {
+     "id": "FUNC-0xc27ce0",
+     "cat": "THIRD_PARTY"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xbe8440",
+   "package": "go.opentelemetry.io/otel/attribute",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 14,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB",
+    "THIRD_PARTY"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x40f940",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x471de0",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x4a1d60",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4a8920",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4a99a0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4aa4a0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4ad9a0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4ae280",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4aefa0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4b01a0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0xbe6f20",
+     "cat": "THIRD_PARTY"
+    },
+    {
+     "id": "FUNC-0xbe7120",
+     "cat": "THIRD_PARTY"
+    },
+    {
+     "id": "FUNC-0xbe74c0",
+     "cat": "THIRD_PARTY"
+    },
+    {
+     "id": "FUNC-0xbe9fa0",
+     "cat": "THIRD_PARTY"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xbe8680",
+   "package": "go.opentelemetry.io/otel/attribute",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 14,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB",
+    "THIRD_PARTY"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x40f940",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x471de0",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x4a1d60",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4a8920",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4a99a0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4aa4a0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4ad9a0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4ae280",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4aefa0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4b01a0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0xbe6e00",
+     "cat": "THIRD_PARTY"
+    },
+    {
+     "id": "FUNC-0xbe7120",
+     "cat": "THIRD_PARTY"
+    },
+    {
+     "id": "FUNC-0xbe74c0",
+     "cat": "THIRD_PARTY"
+    },
+    {
+     "id": "FUNC-0xbea0e0",
+     "cat": "THIRD_PARTY"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xbe88c0",
+   "package": "go.opentelemetry.io/otel/attribute",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 14,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB",
+    "THIRD_PARTY"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x40f940",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x471de0",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x4a1d60",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4a8920",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4a99a0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4aa4a0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4ad9a0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4ae280",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4aefa0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0x4b01a0",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0xbe6ce0",
+     "cat": "THIRD_PARTY"
+    },
+    {
+     "id": "FUNC-0xbe7120",
+     "cat": "THIRD_PARTY"
+    },
+    {
+     "id": "FUNC-0xbe74c0",
+     "cat": "THIRD_PARTY"
+    },
+    {
+     "id": "FUNC-0xbe9e60",
+     "cat": "THIRD_PARTY"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xbf5340",
+   "package": "go.opentelemetry.io/otel",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5005a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xc35e40",
+   "package": "go.opentelemetry.io/otel/exporters/jaeger",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x5002a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xc3a6a0",
+   "package": "go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "NO_EDGE_EVIDENCE",
+   "neighbor_count": 0,
+   "neighbor_categories": [],
+   "neighbors": []
+  },
+  {
+   "function_id": "FUNC-0xc3a760",
+   "package": "go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "NO_EDGE_EVIDENCE",
+   "neighbor_count": 0,
+   "neighbor_categories": [],
+   "neighbors": []
+  },
+  {
+   "function_id": "FUNC-0xcd25a0",
+   "package": "github.com/prometheus/client_golang/prometheus",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 1,
+   "neighbor_categories": [
+    "GO_RUNTIME"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x474060",
+     "cat": "GO_RUNTIME"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xcd3680",
+   "package": "github.com/prometheus/client_golang/prometheus",
+   "attributed": "THIRD_PARTY",
+   "method": "conflict_resolved_pkg_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 1,
+   "neighbor_categories": [
+    "GO_RUNTIME"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x474060",
+     "cat": "GO_RUNTIME"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xd0c140",
+   "package": "v.src.corp.qihoo.net/soweb/go-lego/gin-core",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x473cc0",
+     "cat": "GO_RUNTIME"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xd0c360",
+   "package": "v.src.corp.qihoo.net/soweb/go-lego/gin-core",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x473cc0",
+     "cat": "GO_RUNTIME"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xd13700",
+   "package": "v.src.corp.qihoo.net/soweb/go-lego/gin-core",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x40fe80",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xd13780",
+   "package": "v.src.corp.qihoo.net/soweb/go-lego/gin-core",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "NO_EDGE_EVIDENCE",
+   "neighbor_count": 0,
+   "neighbor_categories": [],
+   "neighbors": []
+  },
+  {
+   "function_id": "FUNC-0xd137a0",
+   "package": "v.src.corp.qihoo.net/soweb/go-lego/gin-core",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x473cc0",
+     "cat": "GO_RUNTIME"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xd13f20",
+   "package": "v.src.corp.qihoo.net/soweb/go-lego/gin-core",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "NO_EDGE_EVIDENCE",
+   "neighbor_count": 0,
+   "neighbor_categories": [],
+   "neighbors": []
+  },
+  {
+   "function_id": "FUNC-0xd13fa0",
+   "package": "v.src.corp.qihoo.net/soweb/go-lego/gin-core",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 4,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "THIRD_PARTY"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0xbf53a0",
+     "cat": "THIRD_PARTY"
+    },
+    {
+     "id": "FUNC-0xc1f7c0",
+     "cat": "THIRD_PARTY"
+    },
+    {
+     "id": "FUNC-0xc1fbe0",
+     "cat": "THIRD_PARTY"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xd14040",
+   "package": "v.src.corp.qihoo.net/soweb/go-lego/gin-core",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 5,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "THIRD_PARTY"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x412380",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x473ca0",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0xc31a80",
+     "cat": "THIRD_PARTY"
+    },
+    {
+     "id": "FUNC-0xc32b40",
+     "cat": "THIRD_PARTY"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xd14420",
+   "package": "v.src.corp.qihoo.net/soweb/go-lego/gin-core",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 6,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB",
+    "THIRD_PARTY"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x412380",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x448540",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x471de0",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x473ca0",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x4d8300",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0xb935a0",
+     "cat": "THIRD_PARTY"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xd14500",
+   "package": "v.src.corp.qihoo.net/soweb/go-lego/gin-core",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 14,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB",
+    "THIRD_PARTY"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x40fca0",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x40fd20",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x417e60",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x45a600",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x473cc0",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x4d7e20",
+     "cat": "GO_STDLIB"
+    },
+    {
+     "id": "FUNC-0xa77060",
+     "cat": "THIRD_PARTY"
+    },
+    {
+     "id": "FUNC-0xa77d60",
+     "cat": "THIRD_PARTY"
+    },
+    {
+     "id": "FUNC-0xa77da0",
+     "cat": "THIRD_PARTY"
+    },
+    {
+     "id": "FUNC-0xcf9920",
+     "cat": "THIRD_PARTY"
+    },
+    {
+     "id": "FUNC-0xcf9940",
+     "cat": "THIRD_PARTY"
+    },
+    {
+     "id": "FUNC-0xcf9c60",
+     "cat": "THIRD_PARTY"
+    },
+    {
+     "id": "FUNC-0xcf9fe0",
+     "cat": "THIRD_PARTY"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xd1c4a0",
+   "package": "app/internal/pkg/log",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "NO_EDGE_EVIDENCE",
+   "neighbor_count": 0,
+   "neighbor_categories": [],
+   "neighbors": []
+  },
+  {
+   "function_id": "FUNC-0xd1c4c0",
+   "package": "app/internal/pkg/log",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "NO_EDGE_EVIDENCE",
+   "neighbor_count": 0,
+   "neighbor_categories": [],
+   "neighbors": []
+  },
+  {
+   "function_id": "FUNC-0xd1c4e0",
+   "package": "app/internal/pkg/log",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "NO_EDGE_EVIDENCE",
+   "neighbor_count": 0,
+   "neighbor_categories": [],
+   "neighbors": []
+  },
+  {
+   "function_id": "FUNC-0xd36c20",
+   "package": "app/internal/web/repository/api_repo/openai_model_repo",
+   "attributed": "PROJECT_BUSINESS",
+   "method": "dwarf_declfile_main_module",
+   "verdict": "CONSISTENT_NOT_DECISIVE",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x473cc0",
+     "cat": "GO_RUNTIME"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xd36c80",
+   "package": "app/internal/web/repository/api_repo/openai_model_repo",
+   "attributed": "PROJECT_BUSINESS",
+   "method": "dwarf_declfile_main_module",
+   "verdict": "CONSISTENT_NOT_DECISIVE",
+   "neighbor_count": 3,
+   "neighbor_categories": [
+    "GO_RUNTIME"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x417e60",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x473cc0",
+     "cat": "GO_RUNTIME"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xd36d00",
+   "package": "app/internal/web/repository/api_repo/openai_model_repo",
+   "attributed": "PROJECT_BUSINESS",
+   "method": "dwarf_declfile_main_module",
+   "verdict": "CONSISTENT_NOT_DECISIVE",
+   "neighbor_count": 3,
+   "neighbor_categories": [
+    "GO_RUNTIME"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x417e60",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x473cc0",
+     "cat": "GO_RUNTIME"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xd36d80",
+   "package": "app/internal/web/repository/api_repo/openai_model_repo",
+   "attributed": "PROJECT_BUSINESS",
+   "method": "dwarf_declfile_main_module",
+   "verdict": "CONSISTENT_NOT_DECISIVE",
+   "neighbor_count": 3,
+   "neighbor_categories": [
+    "GO_RUNTIME"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x417e60",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x473cc0",
+     "cat": "GO_RUNTIME"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xd36e00",
+   "package": "app/internal/web/repository/api_repo/openai_model_repo",
+   "attributed": "PROJECT_BUSINESS",
+   "method": "dwarf_declfile_main_module",
+   "verdict": "CONSISTENT_NOT_DECISIVE",
+   "neighbor_count": 3,
+   "neighbor_categories": [
+    "GO_RUNTIME"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x417e60",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x473cc0",
+     "cat": "GO_RUNTIME"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xd40960",
+   "package": "app/internal/web/repository/api_repo/openai_model_repo",
+   "attributed": "PROJECT_BUSINESS",
+   "method": "dwarf_declfile_main_module",
+   "verdict": "CONSISTENT_NOT_DECISIVE",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471de0",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x473ca0",
+     "cat": "GO_RUNTIME"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xd51ba0",
+   "package": "app/internal/web/repository/api_repo/so_model_repo",
+   "attributed": "PROJECT_BUSINESS",
+   "method": "dwarf_declfile_main_module",
+   "verdict": "CONSISTENT_NOT_DECISIVE",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x473cc0",
+     "cat": "GO_RUNTIME"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xd51c00",
+   "package": "app/internal/web/repository/api_repo/so_model_repo",
+   "attributed": "PROJECT_BUSINESS",
+   "method": "dwarf_declfile_main_module",
+   "verdict": "CONSISTENT_NOT_DECISIVE",
+   "neighbor_count": 3,
+   "neighbor_categories": [
+    "GO_RUNTIME"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x417e60",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x473cc0",
+     "cat": "GO_RUNTIME"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xd51c80",
+   "package": "app/internal/web/repository/api_repo/so_model_repo",
+   "attributed": "PROJECT_BUSINESS",
+   "method": "dwarf_declfile_main_module",
+   "verdict": "CONSISTENT_NOT_DECISIVE",
+   "neighbor_count": 3,
+   "neighbor_categories": [
+    "GO_RUNTIME"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x417e60",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x473cc0",
+     "cat": "GO_RUNTIME"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xd54800",
+   "package": "app/internal/web/repository/api_repo/so_model_repo",
+   "attributed": "PROJECT_BUSINESS",
+   "method": "dwarf_declfile_main_module",
+   "verdict": "CONSISTENT_NOT_DECISIVE",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471de0",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x473ca0",
+     "cat": "GO_RUNTIME"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xdc3680",
+   "package": "github.com/segmentio/kafka-go/compress/zstd",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 3,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x40c200",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x47c6a0",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xdc3b80",
+   "package": "github.com/segmentio/kafka-go/compress/zstd",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "NO_EDGE_EVIDENCE",
+   "neighbor_count": 0,
+   "neighbor_categories": [],
+   "neighbors": []
+  },
+  {
+   "function_id": "FUNC-0xdc3ba0",
+   "package": "github.com/segmentio/kafka-go/compress/zstd",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x4fd300",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xdc3c00",
+   "package": "github.com/segmentio/kafka-go/compress/zstd",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x4fd300",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xe2b3e0",
+   "package": "app/internal/web/service/moderations_service",
+   "attributed": "PROJECT_BUSINESS",
+   "method": "dwarf_declfile_main_module",
+   "verdict": "CONSISTENT_NOT_DECISIVE",
+   "neighbor_count": 6,
+   "neighbor_categories": [
+    "GO_RUNTIME",
+    "GO_STDLIB"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x412380",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x448540",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x473ca0",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x473ce0",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x4d8300",
+     "cat": "GO_STDLIB"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xea5520",
+   "package": "app/internal/router",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x418b20",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xea58a0",
+   "package": "app/internal/router",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "NO_EDGE_EVIDENCE",
+   "neighbor_count": 0,
+   "neighbor_categories": [],
+   "neighbors": []
+  },
+  {
+   "function_id": "FUNC-0xea8900",
+   "package": "go.uber.org/automaxprocs",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x473cc0",
+     "cat": "GO_RUNTIME"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xeaa4a0",
+   "package": "main",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x473cc0",
+     "cat": "GO_RUNTIME"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xeaa500",
+   "package": "main",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 2,
+   "neighbor_categories": [
+    "GO_RUNTIME"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x473cc0",
+     "cat": "GO_RUNTIME"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xeaa560",
+   "package": "main",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "CONFIRMED_P05_CALLGRAPH",
+   "neighbor_count": 3,
+   "neighbor_categories": [
+    "GO_RUNTIME"
+   ],
+   "neighbors": [
+    {
+     "id": "FUNC-0x417e60",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x471d40",
+     "cat": "GO_RUNTIME"
+    },
+    {
+     "id": "FUNC-0x473cc0",
+     "cat": "GO_RUNTIME"
+    }
+   ]
+  },
+  {
+   "function_id": "FUNC-0xeaa5e0",
+   "package": "main",
+   "attributed": "THIRD_PARTY",
+   "method": "dwarf_declfile_buildinfo_module",
+   "verdict": "NO_EDGE_EVIDENCE",
+   "neighbor_count": 0,
+   "neighbor_categories": [],
+   "neighbors": []
+  }
+ ]
+}
