@@ -1,6 +1,8 @@
 # Original binaries/configuration and sensitive runtime data must stay local unless intentionally reviewed.
 original/*
 !original/.gitkeep
+!original/app
+!original/tpg_common_service.json
 secrets/
 .env
 .env.*
