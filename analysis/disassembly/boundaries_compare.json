@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-25T13:32:12Z",
+  "generated_at": "2026-11-25T13:45:28Z",
   "db_version": "v1.2",
   "ground_truth_functions": 28214,
   "ghidra_function_object_count": 28394,
@@ -33,20 +33,21 @@
     },
     "reference_type_counts": {
       "COMPUTED_CALL": 2674,
-      "UNCONDITIONAL_CALL": 162743
+      "UNCONDITIONAL_CALL": 162743,
+      "null": 10435
     },
     "target_resolution_counts": {
       "COMPUTED_CANDIDATE": 2674,
       "DIRECT": 162743,
       "UNRESOLVED": 10435
     },
-    "note": "callsite_count counts CALL instructions in function bodies; edge_count counts rows (one per call reference, target_index disambiguates multi-target callsites); determined edges = target_resolution DIRECT only; CALL_COMPUTED rows are candidates even when Ghidra resolved a target"
+    "note": "callsite_count counts CALL instructions in function bodies; edge_count counts rows (one per call reference, target_index disambiguates multi-target callsites); determined edges = target_resolution DIRECT only; CALL_COMPUTED rows are candidates even when Ghidra resolved a target; reference_type_counts includes the 'null' bucket for callsites without a static call reference"
   },
   "program_identity": {
     "passed": true,
     "methods": [
-      "DomainFile.metadata[Executable MD5] == md5(original/app) == 14037bbf8d134eb838686e77c6d45f54",
-      ".text full comparison: 11179505 bytes identical to original/app (file offset 0x1000)"
+      "DomainFile.metadata[Executable MD5] == expected md5 == 14037bbf8d134eb838686e77c6d45f54",
+      ".text full comparison: 11179505 bytes identical to pinned ELF (file offset 0x1000)"
     ]
   }
 }

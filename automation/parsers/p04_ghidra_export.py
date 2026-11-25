@@ -12,16 +12,21 @@ Second audit round remediation (2nd AUDIT P04-B2/E2, ISSUE-P04-009/010):
    resolved a target - they never enter the determined-edge class. Stats
    callsite_count / edge_count / multi_target_callsite_count are written to
    db_metadata.json and boundaries_compare.json.
- - P04-E2: after opening the project the script verifies the Ghidra Program
-   itself is the pinned ELF: DomainFile metadata checksum vs md5(original/app)
-   plus a full .text byte comparison against the file bytes at
-   (VA - imageBase); verification failure aborts the export.
 
-First audit round remediation (kept from v2; see git history):
- - input hash pinning (binary/binary_id/manifest/function_master) before any
-   export; pins recorded in db_metadata.json.
- - full references and jump edges DBs (unchanged since v1.1; not rewritten
-   by v3 runs - registered v1.1 files stay byte-stable).
+Third audit round remediation (3rd AUDIT P04-E3, ISSUE-P04-012):
+ - program identity is enforced with AND semantics: export proceeds ONLY if
+   BOTH the DomainFile metadata checksum matches md5(original/app) AND the
+   full .text block is byte-identical to the pinned ELF. The verification
+   runs BEFORE any artifact write; on failure nothing is created or
+   overwritten.
+ - --self-test proves the enforcement: three negative scenarios (metadata
+   mismatch, .text mismatch, both) must all refuse export, plus a positive
+   control. Results land in analysis/disassembly/program_identity_selftest.json.
+
+First audit round remediation (kept; see git history):
+ - input hash pinning (binary/binary_id/manifest/function_master) before
+   anything else; pins recorded in db_metadata.json.
+ - full references and jump edges DBs (unchanged since v1.1).
 
 Optional regenerations (flags): --functions (rewrite functions_ghidra.jsonl),
 --bbs, --instructions, --samples. Default v3 run touches only call_edges,
@@ -111,12 +116,116 @@ def load_master():
     return master
 
 
+# ---- program identity verification (2nd AUDIT P04-E2, enforced per 3rd AUDIT P04-E3) ----
+def verify_program_identity(program, memory, expected_md5, binary_path, text_file_offset=None):
+    """Both checks must pass (AND semantics, 3rd AUDIT P04-E3).
+
+    text_file_offset: override for the assumed .text file offset (self-test
+    corruption hook only; production leaves it None => VA - imageBase).
+    Returns a dict with passed, methods (auditable per check) and details.
+    """
+    identity = {"expected_binary_md5": expected_md5, "requirement": "text_ok AND metadata_ok",
+                "methods": [], "metadata_ok": False, "text_ok": False, "passed": False}
+    # Method 1: DomainFile metadata checksum (import-recorded source-file checksum)
+    try:
+        meta = {str(k): str(v) for k, v in program.getDomainFile().getMetadata().items()}
+        keep = {k: v for k, v in meta.items()
+                if any(t in k.lower() for t in ("checksum", "md5", "sha", "size", "path", "format"))}
+        identity["domain_metadata"] = keep
+        hit = next((k for k, v in meta.items() if v.strip().lower() == expected_md5), None)
+        if hit:
+            identity["metadata_ok"] = True
+            identity["methods"].append(f"DomainFile.metadata[{hit}] == expected md5 == {expected_md5}")
+        else:
+            identity["methods"].append("DomainFile.metadata: no checksum equal to expected md5")
+    except Exception as e:
+        identity["methods"].append(f"DomainFile.metadata unavailable: {e}")
+    # Method 2: full .text byte comparison against the pinned ELF (VA - imageBase)
+    try:
+        tb = None
+        for b in memory.getBlocks():  # returns MemoryBlock[] (array), directly iterable
+            if b.getName() == ".text":
+                tb = b
+                break
+        if tb is None:
+            raise RuntimeError(".text memory block not found")
+        base = program.getImageBase().getOffset()
+        va_start = tb.getStart().getOffset()
+        length = tb.getSize() if hasattr(tb, "getSize") else tb.getLength()
+        fo_start = text_file_offset if text_file_offset is not None else va_start - base
+        if fo_start < 0 or fo_start + length > binary_path.stat().st_size:
+            raise RuntimeError(f".text file range out of bounds: off={fo_start} len={length}")
+        import jpype
+        from java.lang.reflect import Array as JavaArray
+        from java.lang import Byte as JavaByte
+        buf = JavaArray.newInstance(JavaByte.TYPE, jpype.JInt(length))
+        memory.getBytes(tb.getStart(), buf)
+        mem_bytes = bytes(buf)
+        with binary_path.open("rb") as f:
+            f.seek(fo_start)
+            file_bytes = f.read(length)
+        mismatch = sum(1 for a, b in zip(mem_bytes, file_bytes) if a != b)
+        identity["text_comparison"] = {
+            "block": ".text", "va_start": hex(va_start), "file_offset": fo_start,
+            "compared_bytes": length, "mismatch_bytes": mismatch,
+            "mapping": "file_offset = VA - imageBase (non-PIE, imageBase=" + hex(base) + ")"}
+        if mismatch == 0:
+            identity["text_ok"] = True
+            identity["methods"].append(
+                f".text full comparison: {length} bytes identical to pinned ELF (file offset {hex(fo_start)})")
+        else:
+            raise RuntimeError(f".text comparison mismatched {mismatch}/{length} bytes")
+    except Exception as e:
+        identity["methods"].append(f".text comparison failed: {e}")
+    identity["passed"] = identity["text_ok"] and identity["metadata_ok"]
+    return identity
+
+
+def run_identity_selftest(program, memory, expected_md5, binary_path):
+    """3rd AUDIT P04-E3: prove AND enforcement. Three negative scenarios must
+    refuse (passed=False); the positive control must accept. Writes nothing
+    here; the caller persists the report only if every expectation holds."""
+    scenarios = {}
+    s = verify_program_identity(program, memory, "0" * 32, binary_path)
+    scenarios["A_metadata_mismatch"] = {
+        "expected": "refuse", "passed": s["passed"], "metadata_ok": s["metadata_ok"],
+        "text_ok": s["text_ok"], "ok": (not s["passed"]) and s["text_ok"] and not s["metadata_ok"]}
+    shift = 5_000_000
+    s = verify_program_identity(program, memory, expected_md5, binary_path,
+                                text_file_offset=(program.getImageBase().getOffset() + shift))
+    scenarios["B_text_mismatch"] = {
+        "expected": "refuse", "passed": s["passed"], "metadata_ok": s["metadata_ok"],
+        "text_ok": s["text_ok"], "ok": (not s["passed"]) and s["metadata_ok"] and not s["text_ok"],
+        "forced_file_offset": hex(program.getImageBase().getOffset() + shift)}
+    s = verify_program_identity(program, memory, "0" * 32, binary_path,
+                                text_file_offset=(program.getImageBase().getOffset() + shift))
+    scenarios["C_both_mismatch"] = {
+        "expected": "refuse", "passed": s["passed"], "metadata_ok": s["metadata_ok"],
+        "text_ok": s["text_ok"], "ok": (not s["passed"]) and not s["metadata_ok"] and not s["text_ok"]}
+    s = verify_program_identity(program, memory, expected_md5, binary_path)
+    scenarios["D_positive_control"] = {
+        "expected": "accept", "passed": s["passed"], "metadata_ok": s["metadata_ok"],
+        "text_ok": s["text_ok"], "ok": s["passed"] and s["metadata_ok"] and s["text_ok"],
+        "methods": s["methods"]}
+    all_ok = all(v["ok"] for v in scenarios.values())
+    return {
+        "generated_at": NOW,
+        "requirement": ("program identity enforcement: passed requires BOTH DomainFile metadata MD5 "
+                        "match AND full .text byte comparison (AND semantics, 3rd AUDIT P04-E3); "
+                        "any single-check failure must refuse export"),
+        "script": "automation/parsers/p04_ghidra_export.py --self-test",
+        "expected_binary_md5": expected_md5,
+        "all_scenarios_ok": all_ok,
+        "scenarios": scenarios,
+    }
+
+
 def main() -> int:
+    do_selftest = "--self-test" in sys.argv
     do_functions = "--functions" in sys.argv
     do_bbs = "--bbs" in sys.argv
     do_instructions = "--instructions" in sys.argv
     do_samples = "--samples" in sys.argv
-    (OUT / "db").mkdir(parents=True, exist_ok=True)
 
     pins = check_pins()
     master = load_master()
@@ -134,6 +243,29 @@ def main() -> int:
     ref_mgr = program.getReferenceManager()
     memory = program.getMemory()
 
+    # ---- --self-test: prove AND enforcement, write only the test report ----
+    if do_selftest:
+        report = run_identity_selftest(program, memory, pins["binary_md5"], BINARY)
+        if not report["all_scenarios_ok"]:
+            project.close()
+            print("SELF-TEST FAILED: " + json.dumps(report["scenarios"], indent=1), file=sys.stderr)
+            return 1
+        (OUT / "program_identity_selftest.json").write_text(
+            json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        print("identity self-test PASS: all 3 negative scenarios refuse, positive control accepts", flush=True)
+        project.close()
+        return 0
+
+    # ---- program identity enforcement BEFORE any artifact write (3rd AUDIT P04-E3) ----
+    program_identity = verify_program_identity(program, memory, pins["binary_md5"], BINARY)
+    if not program_identity["passed"]:
+        project.close()
+        raise SystemExit(f"FATAL: Ghidra program identity verification failed "
+                         f"(requirement: {program_identity['requirement']}): "
+                         f"{program_identity['methods']} - refusing to export; no artifacts written")
+    print("program identity OK (AND semantics):", "; ".join(program_identity["methods"]), flush=True)
+
+    (OUT / "db").mkdir(parents=True, exist_ok=True)
     n_funcs = fm.getFunctionCount()
     print(f"Ghidra getFunctionCount(): {n_funcs}", flush=True)
 
@@ -220,72 +352,6 @@ def main() -> int:
                                     "size": 0, "is_external": True, "is_thunk": False,
                                     "source": rec["source"], "space": "EXTERNAL"}) + "\n")
 
-    # ---- program identity verification (2nd AUDIT P04-E2) ----
-    program_identity = {"expected_binary_sha256": EXPECTED_BIN_SHA256,
-                        "expected_binary_md5": pins["binary_md5"], "methods": [], "passed": False}
-    metadata_ok = False
-    text_ok = False
-    # Method 1: DomainFile metadata checksum (import-recorded source-file checksum)
-    try:
-        meta = {str(k): str(v) for k, v in program.getDomainFile().getMetadata().items()}
-        keep = {k: v for k, v in meta.items()
-                if any(t in k.lower() for t in ("checksum", "md5", "sha", "size", "path", "format"))}
-        program_identity["domain_metadata"] = keep
-        hit = next((k for k, v in meta.items() if v.strip().lower() == pins["binary_md5"]), None)
-        if hit:
-            metadata_ok = True
-            program_identity["methods"].append(
-                f"DomainFile.metadata[{hit}] == md5(original/app) == {pins['binary_md5']}")
-        else:
-            program_identity["methods"].append("DomainFile.metadata: no checksum equal to md5(original/app)")
-    except Exception as e:
-        program_identity["methods"].append(f"DomainFile.metadata unavailable: {e}")
-    # Method 2: full .text byte comparison against original/app (VA - imageBase)
-    try:
-        tb = None
-        for b in memory.getBlocks():  # returns MemoryBlock[] (array), directly iterable
-            if b.getName() == ".text":
-                tb = b
-                break
-        if tb is None:
-            raise RuntimeError(".text memory block not found")
-        base = program.getImageBase().getOffset()
-        va_start = tb.getStart().getOffset()
-        length = tb.getSize() if hasattr(tb, "getSize") else tb.getLength()
-        fo_start = va_start - base
-        if fo_start < 0 or fo_start + length > BINARY.stat().st_size:
-            raise RuntimeError(f".text file range out of bounds: off={fo_start} len={length}")
-        import jpype
-        from java.lang.reflect import Array as JavaArray
-        from java.lang import Byte as JavaByte
-        buf = JavaArray.newInstance(JavaByte.TYPE, jpype.JInt(length))
-        memory.getBytes(tb.getStart(), buf)
-        mem_bytes = bytes(buf)
-        with BINARY.open("rb") as f:
-            f.seek(fo_start)
-            file_bytes = f.read(length)
-        mismatch = sum(1 for a, b in zip(mem_bytes, file_bytes) if a != b)
-        program_identity["text_comparison"] = {
-            "block": ".text", "va_start": hex(va_start), "file_offset": fo_start,
-            "compared_bytes": length, "mismatch_bytes": mismatch,
-            "mapping": "file_offset = VA - imageBase (non-PIE, imageBase=" + hex(base) + ")"}
-        if mismatch == 0:
-            text_ok = True
-            program_identity["methods"].append(
-                f".text full comparison: {length} bytes identical to original/app (file offset {hex(fo_start)})")
-        else:
-            raise RuntimeError(f".text comparison mismatched {mismatch}/{length} bytes")
-    except Exception as e:
-        program_identity["methods"].append(f".text comparison failed: {e}")
-    # conclusive either way: full .text match, or the importer's own recorded
-    # checksum of the source file matching the pinned binary
-    program_identity["passed"] = text_ok or metadata_ok
-    if not program_identity["passed"]:
-        project.close()
-        raise SystemExit(f"FATAL: Ghidra program identity verification failed: "
-                         f"{program_identity['methods']} - refusing to export")
-    print("program identity OK:", "; ".join(program_identity["methods"]), flush=True)
-
     # ---- function lookup helpers ----
     fn_range_items = sorted(default_entries.items())
     fn_starts = [e for e, _ in fn_range_items]
@@ -346,6 +412,7 @@ def main() -> int:
                         "inference": "indirect call without statically resolvable target"}) + "\n")
                     n_kind["CALL_INDIRECT"] += 1
                     n_resolution["UNRESOLVED"] += 1
+                    n_rtype["null"] += 1
                     edges += 1
                     continue
                 if len(crefs) > 1:
@@ -393,7 +460,8 @@ def main() -> int:
         "note": ("callsite_count counts CALL instructions in function bodies; edge_count counts rows "
                  "(one per call reference, target_index disambiguates multi-target callsites); "
                  "determined edges = target_resolution DIRECT only; CALL_COMPUTED rows are candidates "
-                 "even when Ghidra resolved a target"),
+                 "even when Ghidra resolved a target; reference_type_counts includes the 'null' bucket "
+                 "for callsites without a static call reference"),
     }
     print(f"call edges v3: {json.dumps(call_stats['kind_counts'])} "
           f"callsites={callsites} edges={edges} multi_target={multi_target_callsites}", flush=True)
@@ -497,6 +565,12 @@ def main() -> int:
         "generated_at": NOW,
         "input_pins": pins,
         "program_identity": program_identity,
+        "program_identity_enforcement": {
+            "semantics": "passed requires text_ok AND metadata_ok (3rd AUDIT P04-E3); verification runs "
+                         "before any artifact write; failure aborts with no artifacts created or overwritten",
+            "self_test": "analysis/disassembly/program_identity_selftest.json "
+                         "(3 negative scenarios refuse, positive control accepts)",
+        },
         "ghidra_version": GHIDRA_VER,
         "ghidra_project": "ghidra_proj/tpg_app.gpr (program: app)",
         "binary": {"path": "original/app", "go_version": "go1.21.5",

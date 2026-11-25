@@ -1,0 +1,42 @@
+{
+ "generated_at": "2026-11-25T13:43:53Z",
+ "requirement": "program identity enforcement: passed requires BOTH DomainFile metadata MD5 match AND full .text byte comparison (AND semantics, 3rd AUDIT P04-E3); any single-check failure must refuse export",
+ "script": "automation/parsers/p04_ghidra_export.py --self-test",
+ "expected_binary_md5": "14037bbf8d134eb838686e77c6d45f54",
+ "all_scenarios_ok": true,
+ "scenarios": {
+  "A_metadata_mismatch": {
+   "expected": "refuse",
+   "passed": false,
+   "metadata_ok": false,
+   "text_ok": true,
+   "ok": true
+  },
+  "B_text_mismatch": {
+   "expected": "refuse",
+   "passed": false,
+   "metadata_ok": true,
+   "text_ok": false,
+   "ok": true,
+   "forced_file_offset": "0x8c4b40"
+  },
+  "C_both_mismatch": {
+   "expected": "refuse",
+   "passed": false,
+   "metadata_ok": false,
+   "text_ok": false,
+   "ok": true
+  },
+  "D_positive_control": {
+   "expected": "accept",
+   "passed": true,
+   "metadata_ok": true,
+   "text_ok": true,
+   "ok": true,
+   "methods": [
+    "DomainFile.metadata[Executable MD5] == expected md5 == 14037bbf8d134eb838686e77c6d45f54",
+    ".text full comparison: 11179505 bytes identical to pinned ELF (file offset 0x1000)"
+   ]
+  }
+ }
+}

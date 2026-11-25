@@ -1,8 +1,8 @@
-# P04 反汇编工具评估报告（v3 — 第二轮审计整改版）
+# P04 反汇编工具评估报告（v4 — 第三轮审计整改版）
 
-- v3 生成：2026-11-25T13:33Z；会话 S-20261125-005；对应第二轮外部审核（DB v1.2；ISSUE-P04-009/010/011）
-- v2：2026-11-25T13:05Z（S-20261125-004，第一轮 P04-A..H 整改）；v1：2026-11-25T11:05Z（S-20261125-003）
-- 输入：`original/app`（Go 1.21.5 / linux-amd64 / 42,229,345B，导出前哈希钉扎 + **Ghidra 工程身份双重验证**通过）
+- v4 生成：2026-11-25T13:46Z；会话 S-20261125-006；对应第三轮外部审核（ISSUE-P04-012/013/014）
+- v3：2026-11-25T13:33Z（S-20261125-005，第二轮）；v2：2026-11-25T13:05Z（S-20261125-004，第一轮）；v1：2026-11-25T11:05Z（S-20261125-003）
+- 输入：`original/app`（Go 1.21.5 / linux-amd64 / 42,229,345B，输入钉扎 + **AND 强制**的工程身份双重验证通过，负场景自测通过）
 - 地面真值：pclntab 全量 28,214 函数（function_master.csv，P02 三方交叉验证）
 - 样本：9 个，覆盖 AGENTS §6 全部类别，见 `p04_samples.json`
 
@@ -106,14 +106,18 @@ v2 的两个缺陷（多目标展开不可核实、计算调用混入 CALL_DIREC
 
 多目标调用点全部为 COMPUTED_CALL（32 个，无 UNCONDITIONAL_CALL 多目标），即第二轮审核指出的"98 条额外记录"全部可由 DB 自身的 reference_type/target_index 核实；且 v2 的 CALL_DIRECT 165,417 = UNCONDITIONAL 162,743 + COMPUTED 2,674，证实 v2 确有计算调用混入确定边口径、v3 已分离。
 
-### Ghidra 工程身份验证（第二轮 AUDIT P04-E2 闭环）
+### Ghidra 工程身份验证（第二轮 AUDIT P04-E2，第三轮 E3 强制化）
 
-导出脚本在打开工程后对 **Ghidra Program 本身**取证，任一方法通过才继续，否则中止：
+导出脚本在**任何产物写入之前**对 **Ghidra Program 本身**取证，**AND 语义**（两项必须全部通过）才继续导出，任一失败即中止且不创建/覆盖任何正式 DB 产物：
 
-1. **DomainFile metadata 校验**：Ghidra 导入时记录的 `Executable MD5` == md5(original/app) == `14037bbf8d134eb838686e77c6d45f54` ✓
-2. **.text 全量字节对照**：打开的 program 的 .text 块（0x401000–0xeaa5f0，11,179,505 字节）逐字节 == original/app 文件偏移 0x1000 起的同长度内容（file_offset = VA − imageBase，非 PIE）✓
+1. **DomainFile metadata 校验**：Ghidra 导入时记录的 `Executable MD5` == md5(original/app) == `14037bbf8d134eb838686e77c6d45f54`
+2. **.text 全量字节对照**：打开的 program 的 .text 块（0x401000–0xeaa5f0，11,179,505 字节）逐字节 == original/app 文件偏移 0x1000 起的同长度内容（file_offset = VA − imageBase，非 PIE）
 
-两项均通过并写入 `db_metadata.json` 的 program_identity 块。
+两项通过并写入 `db_metadata.json` 的 `program_identity` 块（含每项的 metadata_ok/text_ok 布尔与方法描述，均可审计）。
+
+**失败自测**（`--self-test`，3rd AUDIT P04-E3）：`program_identity_selftest.json` 记录四个场景——A 仅 MD5 不匹配（拒绝，.text 项仍绿）、B 仅 .text 不匹配（拒绝，MD5 项仍绿）、C 双不匹配（拒绝）、D 正对照（接受）——全部符合 AND 预期。
+
+**独立验证器**（3rd AUDIT P04-B3）：`automation/validators/p04_validate_call_edges.py` 仅从已提交的 DB 文件独立复算全部结构不变量（VAL-P04-001，`call_edges_validation.json`）：175,852 边 / 175,754 唯一调用点 / target_index 全部从 0 连续 / 32 个多目标调用点全部 COMPUTED_CALL / kind↔resolution↔reference_type↔to_fn 全量一致性 / 各计数与 db_metadata 精确一致（含 null 桶 10,435）/ 确定边 162,743 全部 DIRECT 且 to_fn 非空——**6/6 检查 PASS**。
 
 ### references v2 字段（AUDIT P04-A）
 
@@ -146,12 +150,14 @@ Ghidra 在多符号碰撞地址（如 0x401000 的 `net(.text)` 段标记）会�
 4. GoReSym user/std 切分在本目标失效（go1.21.5）；不影响 Types/Interfaces 价值。
 5. 反编译可读性为定性评分；processMain 170KB 输出需人工梳理。
 6. `go tool objdump` 大符号循环批处理慢，仅作样本级交叉校验，不作全量工具。
-7. basic_blocks/instructions/jump_edges/references 为 v1.1 文件（v3 重跑未改写其内容，登记哈希不变；functions_ghidra.jsonl 亦保持 v1.1 字节）。
+7. basic_blocks/instructions/jump_edges/references/functions_ghidra 为 v1.1/v3 内容（本轮重跑未改写，登记哈希不变）；call_edges/boundaries/db_metadata 在 AND 强制脚本下重生成（call_edges 行内容与 v3 一致，reference_type null 桶统计补全至 db_metadata，经 VAL-P04-001 独立复核）。
 8. 样本分类（第二轮 P04-F2）：runtime.morestackc 统一为 `runtime_asm`（p04_samples.json v2），tool_evaluation.csv 与 objdump_crosscheck.json 已同步。
 
 ## 复现
 
-- 钉扎+身份验证+导出（DB v1.2）：`JAVA_HOME=tools/jdk-25.0.5.1+2 GHIDRA_INSTALL_DIR=tools/ghidra_12.2_PUBLIC .venv/bin/python automation/parsers/p04_ghidra_export.py`
+- 钉扎+身份验证+导出（DB v1.2，AND 强制）：`JAVA_HOME=tools/jdk-25.0.5.1+2 GHIDRA_INSTALL_DIR=tools/ghidra_12.2_PUBLIC .venv/bin/python automation/parsers/p04_ghidra_export.py`
+- 身份校验失败自测：同上命令追加 `--self-test`（写 program_identity_selftest.json；3 负场景必须拒绝+正对照必须接受，否则退出码 1 且不写报告）
+- call_edges 独立验证：`.venv/bin/python automation/validators/p04_validate_call_edges.py`（VAL-P04-001；任何不变量违反退出码非 0）
 - 可选重建：追加 `--functions` / `--bbs` / `--instructions` / `--samples`（默认关闭以保持已登记产物字节稳定）
 - objdump 实测：对 9 样本执行 `go tool objdump -s '<锚定符号正则>' original/app > analysis/disassembly/samples/objdump_fresh/<name>.txt`，然后 `.venv/bin/python automation/parsers/p04_objdump_crosscheck.py`
 - 打分：`.venv/bin/python automation/parsers/p04_score_tools.py`（生成 tool_evaluation.csv + p04_scores_summary.json）
