@@ -17,7 +17,7 @@
 
 ## 当前状态
 
-当前处于 P00 资产登记阶段：`tpg_common_service.json` 已上传至 `original/` 并完成内容核对；`app`（42,229,345 bytes）的 SHA256 已登记，但二进制尚需通过本地 Git push 提交到 `original/app`。P00 未验收，P01 ELF/Go 元信息提取尚未开始。不要把工程初始化或空 CSV 误认为已完成逆向分析。
+P00 项目初始化已完成：original/app（42,229,345 bytes）已推送至私有仓库；本地 SHA256 为 774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd，本地 Git blob SHA 与 GitHub 远端 blob SHA 一致。tpg_common_service.json 已上传并在此前会话完成内容核对。P01 ELF/Go 元信息提取尚未开始。
 
 ## 安全提醒
 
