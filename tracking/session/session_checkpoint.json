@@ -19,8 +19,8 @@
     "P05 退出条件：主要入口和模块边界可解释；module_master + 调用图产物登记",
     "业务批次规划输入就绪：PROJECT_BUSINESS 704 函数/40 包（app_packages_inventory.json）"
   ],
-  "last_checkpoint_time": "2026-11-25T11:07:06Z",
-  "status": "P03_COMPLETED_P04_READY",
+  "last_checkpoint_time": "2026-11-25T12:55:03Z",
+  "status": "P04_COMPLETED_P05_READY",
   "notes": "P01+P02+P03 完成（S-20261125-003）。P03 归属结果：28214 函数全部归类，UNKNOWN=0——GO_RUNTIME 1495 / GO_STDLIB 9754 / GENERATED 1071 / THIRD_PARTY 15190 / PROJECT_BUSINESS 704（40 包，main 包 CU 名特判）；置信度 A=17267 / B=10947 / U=0；复核 CONFLICT=113（其中 42 个内联假象已重归因，见 EV-P03-005）；独立验证器 11 项全 PASS（VAL-P03-001，ART-P03-008）。依赖：buildinfo 82 个登记 DEP-001..082，72 个有函数命中，10 个零命中（模块图与链接代码差异，如实记录）；version_confidence=B（上游 E4 特征匹配未做）；构建为 vendor 模式（/go/src/app/vendor）。关键工程事实：业务恢复率分母以 PROJECT_BUSINESS=704 计（第三方不计入，AGENTS 5.7）。产物 ART-P01-001..013、ART-P02-001..006（master v2 含分类镜像列）、ART-P03-001..006；证据 EV-P01-001..007、EV-P02-001..005、EV-P03-001..004。交付提交：P01=195d309，P02=4a76bd6，P03=21d2892（审计整改与勘误提交 SHA 见 git log）。遗留：ISSUE-P02-001（DWARF 回填，P05/P06）。 第三轮审计整改交付提交：6f0789a。 P04 工具准备完成（P04-001）：Ghidra 12.2+JDK25+GoReSym 3.4.1+pyghidra 冒烟全过（EV-P04-001），工具位于 gitignored tools/。交付提交：10e4144。 P04 完成（P04-001 工具准备 + P04-002 评估+DB）：决策 Ghidra 12.2 主反汇编工具（pclntab 100% 精确检出，141 额外条目全为 libc 导入）；GoReSym 3.4.1 元信息辅助（边界 99.99%、Types 340977、Interfaces 126266、user/std 切分失效如实记录）；官方工具链对照辅助。统一反汇编 DB v1：28394 函数/424201 基本块/255138 调用边/2376227 指令（analysis/disassembly/db/）。tool_evaluation.csv 27 行（EVAL-P04-001..027）。交付提交 SHA 见 session_history。P04 交付提交：P04-001=10e4144，P04-002=df488b7。",
   "category_summary": {
     "GO_RUNTIME": 1495,
