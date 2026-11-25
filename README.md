@@ -1,22 +1,24 @@
-# TPG Reverse Engineering Project
+# TPG Go 逆向工程项目
 
-Go ELF reverse engineering and source reconstruction workspace.
+本仓库用于 Go ELF 服务的系统化逆向分析与源码重建。
 
-## Project baseline
+> **AI 智能体和协作者的第一条规则：开始任何工作前，必须先完整阅读根目录 [AGENTS.md](./AGENTS.md)。**
+>
+> AGENTS.md 是本项目唯一权威工作规范，包含目标、冻结决策、阶段流程、完整目录结构、函数级进度管理、第三方依赖识别、工具评估、证据要求、验证安全边界和跨会话续接协议。其他文档不得另行定义冲突规则。
 
-- Goal: source-level reconstruction, aiming for a buildable Go project.
-- Third-party dependencies: identify module versions; do not vendor or copy dependency source.
-- Disassembly: maintain a unified analysis database; export critical functions separately.
-- Tooling: evaluate a primary tool and auxiliary tools before selection.
-- Dynamic validation: only after static analysis, in an isolated environment.
-- Reconstruction: balance buildability and behavioral fidelity; temporary placeholders must be explicitly marked and cannot pass final acceptance.
-- Configuration: map keys, types, defaults, runtime overrides, and consuming functions.
-- Function batches: adaptive, based on complexity, dependency relationships, and measured effort.
+## 项目入口
 
-## Repository layout
+- [AGENTS.md — 智能体工作总则与完整工程规范](./AGENTS.md)
+- [CSV 数据字典](./docs/csv_data_dictionary.md)
+- [项目 Manifest](./config/project_manifest.json)
+- [会话断点](./tracking/session/session_checkpoint.json)
+- [函数主表](./tracking/csv/function_master.csv)
+- [函数进度表](./tracking/csv/function_progress.csv)
 
-See `docs/workflow_spec.md` and `docs/project_structure.md`.
+## 当前状态
 
-## Status
+当前仓库为工程骨架阶段。原始输入为用户提供的 `app` 和 `tpg_common_service.json`；必须先完成原件只读登记和 SHA256，再进入 P01 ELF/Go 元信息提取。不要把初始化目录或空 CSV 误认为已完成逆向分析。
 
-Project scaffolding only. No binary analysis or function reconstruction has been performed by this repository initialization commit.
+## 安全提醒
+
+原始二进制和配置文件可能包含内部网络地址、服务拓扑或敏感配置。即使仓库为私有仓库，也不得提交真实凭据、API Key、Token、密码、私钥或生产数据。详见 [AGENTS.md](./AGENTS.md)。
