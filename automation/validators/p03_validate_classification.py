@@ -1,0 +1,278 @@
+#!/usr/bin/env python3
+"""P03 independent classification validator (AUDIT P03-D).
+
+Re-checks function_classification.csv against raw inputs WITHOUT importing the
+classifier: identity, domain, rule invariants, A-grade dual-signal agreement,
+dependency bookkeeping, inventory consistency, and evidence references.
+Writes analysis/dependencies/p03_validation_report.json and appends a row to
+tracking/csv/validation_results.csv.
+
+Exit code 0 only when every check passes; nonzero otherwise.
+"""
+import csv
+import hashlib
+import json
+import sys
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[3] if (Path(__file__).resolve().parents[2].name == "automation" and Path(__file__).resolve().parents[1].name == "tpg") else None
+# resolve repo robustly
+REPO = Path(__file__).resolve()
+for cand in REPO.parents:
+    if (cand / "AGENTS.md").exists():
+        REPO = cand
+        break
+
+BIN = REPO / "original" / "app"
+MASTER = REPO / "tracking/csv/function_master.csv"
+CLS = REPO / "tracking/csv/function_classification.csv"
+DEPS = REPO / "tracking/csv/dependency_master.csv"
+REGISTRY = REPO / "tracking/csv/artifact_registry.csv"
+EVIDENCE = REPO / "tracking/csv/evidence_registry.csv"
+BUILDINFO = REPO / "analysis/elf/go_buildinfo.json"
+STDLIST = REPO / "analysis/dependencies/go_std_packages.txt"
+INVENTORY = REPO / "analysis/modules/app_packages_inventory.json"
+REPORT = REPO / "analysis/dependencies/p03_validation_report.json"
+VALCSV = REPO / "tracking/csv/validation_results.csv"
+BINARY_ID = "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd"
+MAIN_MODULE = "app"
+NOW = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+ALLOWED_CATEGORIES = {"GO_RUNTIME", "GO_STDLIB", "GENERATED", "THIRD_PARTY", "PROJECT_BUSINESS", "UNKNOWN"}
+ALLOWED_CONF = {"A", "B", "C", "D", "U"}
+ALLOWED_REVIEW = {"AUTO", "SINGLE_SIGNAL", "CONFLICT"}
+ALLOWED_DEP_STATUS = {"PACKAGE_PREFIX_PRESENT", "PACKAGE_ABSENT_IN_BINARY"}
+
+
+def sha256_file(p: Path) -> str:
+    h = hashlib.sha256()
+    with p.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def registered_hash_for(art_id):
+    with REGISTRY.open(newline="", encoding="utf-8") as f:
+        for row in csv.reader(f):
+            if row and row[0] == art_id:
+                return row[9]
+    raise RuntimeError(f"{art_id} missing")
+
+
+def read_csv(p):
+    with p.open(newline="", encoding="utf-8") as f:
+        return list(csv.reader(f))
+
+
+def decl_pkg_of(src: str) -> str:
+    if src.startswith("/usr/local/go/src/"):
+        ip = src[len("/usr/local/go/src/"):]
+        return ip.rsplit("/", 1)[0] if "/" in ip else ""
+    if src.startswith("/go/src/"):
+        ip = src[len("/go/src/"):]
+        if "/vendor/" in ip:
+            ip = ip.split("/vendor/", 1)[1]
+        return ip.rsplit("/", 1)[0] if "/" in ip else ""
+    return ""
+
+
+def equivalent(a: str, b: str) -> bool:
+    return a == b or (a == MAIN_MODULE and b == "main") or (a == "main" and b == MAIN_MODULE)
+
+
+def main() -> int:
+    results = {}
+
+    if sha256_file(BIN) != BINARY_ID.split(":", 1)[1]:
+        results["input_binary_hash"] = "FAIL"
+        print("FATAL: binary hash mismatch", file=sys.stderr)
+        return 2
+    results["input_binary_hash"] = "PASS"
+    if sha256_file(MASTER) != registered_hash_for("ART-P02-001"):
+        results["master_vs_registry"] = "FAIL"
+    else:
+        results["master_vs_registry"] = "PASS"
+    if sha256_file(BUILDINFO) != registered_hash_for("ART-P01-003"):
+        results["buildinfo_vs_registry"] = "FAIL"
+    else:
+        results["buildinfo_vs_registry"] = "PASS"
+
+    master = read_csv(MASTER)
+    mhdr = master[0]
+    mid = mhdr.index("function_id")
+    mids = [r[mid] for r in master[1:]]
+
+    cls = read_csv(CLS)
+    chdr = cls[0]
+    c = {n: i for i, n in enumerate(chdr)}
+    crows = cls[1:]
+
+    # V1 identity
+    cids = [r[c["function_id"]] for r in crows]
+    v1 = sorted(mids) == sorted(cids) and len(set(cids)) == len(cids)
+    results["V1_function_id_sets_identical"] = "PASS" if v1 else f"FAIL (master={len(mids)} cls={len(cids)} dup={len(cids)-len(set(cids))})"
+
+    # V2 domains + row width
+    bad_cat = [r[c["function_id"]] for r in crows if r[c["code_category"]] not in ALLOWED_CATEGORIES]
+    bad_conf = [r[c["function_id"]] for r in crows if r[c["classification_confidence"]] not in ALLOWED_CONF]
+    bad_rev = [r[c["function_id"]] for r in crows if r[c["review_status"]] not in ALLOWED_REVIEW]
+    results["V2_domain_values"] = "PASS" if not (bad_cat or bad_conf or bad_rev) else f"FAIL cat={bad_cat[:5]} conf={bad_conf[:5]} rev={bad_rev[:5]}"
+
+    m = {r[mid]: r for r in master[1:]}
+    msi = mhdr.index("source_file")
+
+    # V3 rule invariants
+    v3_bad = []
+    for r in crows:
+        src = m[r[c["function_id"]]][msi]
+        if src == "<autogenerated>" and r[c["code_category"]] != "GENERATED":
+            v3_bad.append(r[c["function_id"]])
+        if src == "_cgo_gotypes.go" and r[c["code_category"]] != "GENERATED":
+            v3_bad.append(r[c["function_id"]])
+    results["V3_autogen_and_cgo_source_invariant"] = "PASS" if not v3_bad else f"FAIL n={len(v3_bad)} {v3_bad[:5]}"
+
+    # V4 A-grade dual-signal agreement (AUDIT P03-B)
+    v4_bad = []
+    v4_stats = Counter()
+    for r in crows:
+        fid = r[c["function_id"]]
+        cat, conf, rev = r[c["code_category"]], r[c["classification_confidence"]], r[c["review_status"]]
+        src = m[fid][msi]
+        dpkg = decl_pkg_of(src)
+        pkg = r[c["package_path"]]
+        if conf == "A" and cat != "GENERATED":
+            if not dpkg:
+                v4_bad.append((fid, "A but decl path yields no package"))
+            elif not (pkg and equivalent(dpkg, pkg)):
+                v4_bad.append((fid, f"A but decl={dpkg} pkg={pkg}"))
+            else:
+                v4_stats["verified_dual_agree"] += 1
+        elif cat != "GENERATED" and dpkg and (not pkg or not equivalent(dpkg, pkg)):
+            # attribution came from another rule despite decl path disagreement:
+            # must be flagged SINGLE_SIGNAL/CONFLICT and downgraded to B
+            if conf != "B" or rev not in ("SINGLE_SIGNAL", "CONFLICT"):
+                v4_bad.append((fid, f"decl/pkg disagree but conf={conf} review={rev}"))
+        if cat == "GENERATED" and conf == "A":
+            v4_stats["generated_A_direct_evidence"] += 1
+    for r in crows:
+        if r[c["review_status"]] == "CONFLICT" and r[c["classification_confidence"]] != "B":
+            v4_bad.append((r[c["function_id"]], "CONFLICT not downgraded"))
+        if r[c["review_status"]] == "SINGLE_SIGNAL" and r[c["classification_confidence"]] != "B":
+            v4_bad.append((r[c["function_id"]], "SINGLE_SIGNAL not downgraded"))
+    results["V4_a_grade_dual_signal"] = "PASS" if not v4_bad else f"FAIL n={len(v4_bad)} {v4_bad[:8]}"
+    results["V4_stats"] = dict(v4_stats)
+
+    # V5/V6 dependency bookkeeping
+    deps = read_csv(DEPS)
+    dhdr = deps[0]
+    d = {n: i for i, n in enumerate(dhdr)}
+    dep_ids = {r[d["dependency_id"]] for r in deps[1:]}
+    per_dep = Counter()
+    v5_bad = []
+    for r in crows:
+        if r[c["code_category"]] == "THIRD_PARTY":
+            if r[c["dependency_id"]] not in dep_ids:
+                v5_bad.append((r[c["function_id"]], r[c["dependency_id"]]))
+            else:
+                per_dep[r[c["dependency_id"]]] += 1
+    mismatch = []
+    for r in deps[1:]:
+        if int(r[d["function_count"]]) != per_dep.get(r[d["dependency_id"]], 0):
+            mismatch.append((r[d["dependency_id"]], r[d["function_count"]], per_dep.get(r[d["dependency_id"]], 0)))
+        if r[d["binary_match_status"]] not in ALLOWED_DEP_STATUS:
+            mismatch.append((r[d["dependency_id"]], "bad token " + r[d["binary_match_status"]]))
+    status_counts = Counter(r[d["binary_match_status"]] for r in deps[1:])
+    results["V5_third_party_dep_bookkeeping"] = "PASS" if not v5_bad else f"FAIL {v5_bad[:5]}"
+    results["V6_dependency_counts_and_tokens"] = "PASS" if not mismatch else f"FAIL {mismatch[:8]}"
+    results["V6_dependency_status_distribution"] = dict(status_counts)
+    results["V6_dependency_count_total"] = len(deps) - 1
+    if len(deps) - 1 != status_counts.get("PACKAGE_PREFIX_PRESENT", 0) + status_counts.get("PACKAGE_ABSENT_IN_BINARY", 0):
+        results["V6_dependency_counts_and_tokens"] = "FAIL (status sum != row count)"
+
+    # V7 inventory consistency: the inventory is keyed by the ATTRIBUTION
+    # package while classification rows carry the P02 package column (DWARF CU
+    # or name heuristic) - the two groupings legitimately differ per key, so
+    # this check enforces totals, key shape, and file list sanity only.
+    inv = json.loads(INVENTORY.read_text(encoding="utf-8"))
+    biz = Counter()
+    biz_pkgs = set()
+    for r in crows:
+        if r[c["code_category"]] == "PROJECT_BUSINESS":
+            biz_pkgs.add(r[c["package_path"]])
+            biz[r[c["package_path"]]] += 1
+    v7_bad = []
+    if inv["function_count_total"] != sum(biz.values()):
+        v7_bad.append(f"inventory total {inv['function_count_total']} != csv business rows {sum(biz.values())}")
+    if inv["package_count"] != len(inv["packages"]):
+        v7_bad.append("package_count field mismatch")
+    for k in inv["packages"]:
+        if not (k == "main" or k == MAIN_MODULE or k.startswith(MAIN_MODULE + "/")):
+            v7_bad.append(f"bad inventory key {k}")
+    n_files = sum(len(v["source_files"]) for v in inv["packages"].values())
+    if n_files == 0:
+        v7_bad.append("no source files collected across inventory")
+    results["V7_inventory_consistency"] = "PASS" if not v7_bad else f"FAIL {v7_bad[:5]}"
+    results["V7_stats"] = {
+        "csv_business_rows": sum(biz.values()),
+        "inventory_total": inv["function_count_total"],
+        "inventory_keys": inv["package_count"],
+        "csv_pkg_column_distinct": len(biz_pkgs),
+        "note": "per-key grouping differs by design (attribution pkg vs P02 pkg column); totals must match",
+    }
+
+    # V8 std list sanity
+    std_lines = [ln for ln in STDLIST.read_text(encoding="utf-8").splitlines() if ln]
+    stdlib_pkgs = {r[c["package_path"]] for r in crows if r[c["code_category"]] == "GO_STDLIB"}
+    outside = {p for p in stdlib_pkgs if p not in set(std_lines) and p != "main"}
+    results["V8_std_list_baseline"] = "PASS" if len(std_lines) == 276 and not outside else f"FAIL lines={len(std_lines)} outside={sorted(outside)[:8]}"
+
+    # V9 business shape
+    v9_bad = [r[c["function_id"]] for r in crows
+              if r[c["code_category"]] == "PROJECT_BUSINESS"
+              and not (r[c["package_path"]] == "main" or r[c["package_path"]] == MAIN_MODULE or r[c["package_path"]].startswith(MAIN_MODULE + "/"))]
+    results["V9_business_package_shape"] = "PASS" if not v9_bad else f"FAIL {v9_bad[:5]}"
+
+    # V10 unknown retention
+    unk = [r[c["function_id"]] for r in crows if r[c["code_category"]] == "UNKNOWN"]
+    results["V10_unknown_count"] = len(unk)
+    results["V10_unknown_ids"] = unk[:50]
+
+    # V11 evidence references exist
+    ev_ids = {r[0] for r in read_csv(EVIDENCE)[1:]}
+    referenced = set()
+    for r in crows:
+        referenced.update(x for x in r[c["classification_evidence_ids"]].split(";") if x)
+    missing_ev = sorted(referenced - ev_ids)
+    results["V11_evidence_references"] = "PASS" if not missing_ev else f"FAIL missing={missing_ev}"
+
+    check_strings = {k: v for k, v in results.items() if isinstance(v, str) and (v.startswith("PASS") or v.startswith("FAIL"))}
+    overall = "PASS" if all(v == "PASS" for v in check_strings.values()) else "FAIL"
+    report = {
+        "generated_at": NOW,
+        "validator": "automation/validators/p03_validate_classification.py",
+        "scope": "P03 function classification + dependency registration",
+        "overall": overall,
+        "checks": results,
+    }
+    REPORT.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    with VALCSV.open("a", newline="", encoding="utf-8") as f:
+        csv.writer(f, lineterminator="\n").writerows([
+            ["VAL-P03-001", "STATIC_CONSISTENCY", "PHASE", "P03", "p03_validate_classification",
+             "python 3.13.5 .venv", BINARY_ID, "N/A (analysis-side)",
+             "all 11 checks PASS", json.dumps({k: v for k, v in results.items() if isinstance(v, str) and v.startswith(("PASS", "FAIL"))}, ensure_ascii=False),
+             overall,
+             "; ".join(k for k, v in results.items() if isinstance(v, str) and v.startswith("FAIL")) or "none",
+             "EV-P03-005", "ART-P03-007;ART-P03-008", NOW,
+             "AUDIT P03-D independent validator; V10 unknown retention is informational"],
+        ])
+
+    print(json.dumps(report, indent=2, ensure_ascii=False))
+    return 0 if overall == "PASS" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

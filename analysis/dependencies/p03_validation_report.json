@@ -1,0 +1,39 @@
+{
+  "generated_at": "2026-11-25T10:30:39Z",
+  "validator": "automation/validators/p03_validate_classification.py",
+  "scope": "P03 function classification + dependency registration",
+  "overall": "PASS",
+  "checks": {
+    "input_binary_hash": "PASS",
+    "master_vs_registry": "PASS",
+    "buildinfo_vs_registry": "PASS",
+    "V1_function_id_sets_identical": "PASS",
+    "V2_domain_values": "PASS",
+    "V3_autogen_and_cgo_source_invariant": "PASS",
+    "V4_a_grade_dual_signal": "PASS",
+    "V4_stats": {
+      "verified_dual_agree": 16323,
+      "generated_A_direct_evidence": 944
+    },
+    "V5_third_party_dep_bookkeeping": "PASS",
+    "V6_dependency_counts_and_tokens": "PASS",
+    "V6_dependency_status_distribution": {
+      "PACKAGE_ABSENT_IN_BINARY": 10,
+      "PACKAGE_PREFIX_PRESENT": 72
+    },
+    "V6_dependency_count_total": 82,
+    "V7_inventory_consistency": "PASS",
+    "V7_stats": {
+      "csv_business_rows": 704,
+      "inventory_total": 704,
+      "inventory_keys": 40,
+      "csv_pkg_column_distinct": 39,
+      "note": "per-key grouping differs by design (attribution pkg vs P02 pkg column); totals must match"
+    },
+    "V8_std_list_baseline": "PASS",
+    "V9_business_package_shape": "PASS",
+    "V10_unknown_count": 0,
+    "V10_unknown_ids": [],
+    "V11_evidence_references": "PASS"
+  }
+}
