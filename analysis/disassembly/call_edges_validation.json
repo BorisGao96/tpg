@@ -1,0 +1,39 @@
+{
+ "validation_id": "VAL-P04-001",
+ "generated_at": "2026-11-25T13:46:29Z",
+ "validator": "automation/validators/p04_validate_call_edges.py",
+ "inputs": [
+  "analysis/disassembly/db/call_edges.jsonl.gz",
+  "analysis/disassembly/db/db_metadata.json"
+ ],
+ "independent_recount": true,
+ "edges_read": 175852,
+ "unique_callsites": 175754,
+ "multi_target_callsites": 32,
+ "kind_counts_recomputed": {
+  "CALL_DIRECT": 162743,
+  "CALL_INDIRECT": 10435,
+  "CALL_COMPUTED": 2674
+ },
+ "target_resolution_counts_recomputed": {
+  "DIRECT": 162743,
+  "UNRESOLVED": 10435,
+  "COMPUTED_CANDIDATE": 2674
+ },
+ "reference_type_counts_recomputed": {
+  "UNCONDITIONAL_CALL": 162743,
+  "null": 10435,
+  "COMPUTED_CALL": 2674
+ },
+ "determined_edges": 162743,
+ "checks": {
+  "V1_callsite_uniqueness": "PASS",
+  "V2_target_index_contiguous": "PASS",
+  "V3_multi_target_all_computed": "PASS",
+  "V4_field_consistency": "PASS",
+  "V5_counts_match_metadata": "PASS",
+  "V6_determined_edges": "PASS"
+ },
+ "failures": [],
+ "verdict": "PASS"
+}
