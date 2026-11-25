@@ -1,0 +1,18 @@
+# Original binaries/configuration and sensitive runtime data must stay local unless intentionally reviewed.
+original/*
+!original/.gitkeep
+secrets/
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.db
+*.sqlite
+*.log
+__pycache__/
+.venv/
+venv/
+.DS_Store
