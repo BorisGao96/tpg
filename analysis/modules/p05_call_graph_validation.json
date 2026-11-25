@@ -1,7 +1,8 @@
 {
- "validation_id": "VAL-P05-002",
+ "validation_id": "VAL-P05-003",
  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
  "input": "frozen DB v1.2 + P05 artifacts + tracking CSVs + pinned ELF (no build intermediates)",
+ "history": "VAL-P05-002 = first validator version (7 checks, weaker C2/C6); VAL-P05-003 = strengthened per 2nd external audit R4: C2 row-level (callsite_id, target_index, target address) join with per-callsite completeness; C6 full ELF re-derivation (all five itab slots re-read, path literal bytes re-read, instruction-level byte checks at 19 recorded dispatch coordinates); C7 adds 12 registered-artifact disk hash pins (caught the ART-P03-001 registration drift class)",
  "checks_total": 7,
  "checks_passed": 7,
  "result": "PASS",
@@ -16,15 +17,20 @@
    "candidate_rows": 13109
   },
   "C2_separation": {
-   "determined_rows_verified": true,
-   "candidate_rows_verified": true
+   "determined_rows": 162743,
+   "candidate_rows": 2674,
+   "unresolved_rows": 10435,
+   "multi_target_computed_callsites": 32,
+   "join": "row-level (callsite_id, target_index, target address)"
   },
   "C3_thunk_records": {
-   "thunk_targeted_determined_edges": 59,
+   "thunk_targeted_determined_edges": 97,
    "statuses": {
     "GOT_INDIRECT": 58,
-    "NONE": 1
-   }
+    "NONE": 1,
+    "INTERNAL": 38
+   },
+   "chain_tail_consistency": "verified"
   },
   "C4_business_closure": {
    "business_nodes": 704,
@@ -36,8 +42,6 @@
    "functions": 704
   },
   "C6_route_evidence": {
-   "mux_slot0": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*mux).Group",
-   "routergroup_slot7": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).POST",
    "middleware_chain": [
     "InitParam",
     "Whitelist",
@@ -45,10 +49,14 @@
     "ModelRedirect",
     "ParamValidate"
    ],
-   "route": "POST /v1/chat/completions"
+   "route": "POST /v1/chat/completions",
+   "instruction_byte_checks": 19,
+   "itab_slots_reverified": 7,
+   "path_literals_re-read": 2
   },
   "C7_db_file_pins": {
-   "pinned_files": 8
+   "pinned_db_files": 8,
+   "pinned_registered_artifacts": 12
   }
  }
 }

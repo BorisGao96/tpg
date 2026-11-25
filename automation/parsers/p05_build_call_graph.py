@@ -219,8 +219,20 @@ def main():
                 if to in thunk_entries:
                     fin_va, chain, status = resolve_thunk(to, thunk_jumps, ghidra_funcs)
                     thunk_resolutions[status] += 1
+                    ann0 = {"to_callsite_target": d["to_fn"], "thunk_chain": chain,
+                            "thunk_status": status, "edge_class": "DETERMINED_THUNK"}
                     if fin_va is not None:
+                        # R4 (2nd external audit): resolved thunk rows carry the
+                        # same resolution metadata as unresolved ones; earlier
+                        # v1/v2 rows here silently dropped thunk_status /
+                        # to_callsite_target / the DETERMINED_THUNK class.
                         to = fin_va
+                        ann = annotate(to, master, ghidra_funcs)
+                        rec = {"callsite_id": d["callsite_id"], "at": d["at"],
+                               "from": d["from"], "from_function_id": from_fid,
+                               "from_package": from_pkg, "from_category": from_cat,
+                               **ann0, "to": to, **ann}
+                        fdet.write(json.dumps(rec, ensure_ascii=False) + "\n")
                     else:
                         ann = {"to_function_id": None, "to_package": None,
                                "to_category": f"THUNK_{status}", "to_name":
@@ -228,16 +240,27 @@ def main():
                         rec = {"callsite_id": d["callsite_id"], "at": d["at"],
                                "from": d["from"], "from_function_id": from_fid,
                                "from_package": from_pkg, "from_category": from_cat,
-                               "to_callsite_target": d["to_fn"], "thunk_chain": chain,
-                               "thunk_status": status, "edge_class": "DETERMINED_THUNK",
-                               **ann}
+                               **ann0, **ann}
                         fdet.write(json.dumps(rec, ensure_ascii=False) + "\n")
-                        continue
+                    if from_fid and fin_va is not None:
+                        to_ann = annotate(fin_va, master, ghidra_funcs)
+                        pk = to_ann["to_category"]
+                        if to_ann["to_master"]:
+                            pk = to_ann["to_package"] if to_ann["to_category"] == BIZ else to_ann["to_category"]
+                        package_edges[(from_cat if from_cat != BIZ else from_pkg, pk)] += 1
+                        if from_cat == BIZ and to_ann["to_master"] and to_ann["to_category"] == BIZ:
+                            biz_biz_edges.append({"from": from_fid, "to": to_ann["to_function_id"],
+                                                  "at": d["at"], "from_pkg": from_pkg,
+                                                  "to_pkg": to_ann["to_package"]})
+                        if from_fid and to_ann["to_master"]:
+                            deg_out[from_fid].add(to_ann["to_function_id"])
+                            deg_in[to_ann["to_function_id"]].add(from_fid)
+                    continue
                 ann = annotate(to, master, ghidra_funcs)
                 rec = {"callsite_id": d["callsite_id"], "at": d["at"], "from": d["from"],
                        "from_function_id": from_fid, "from_package": from_pkg,
                        "from_category": from_cat, "to": to,
-                       "thunk_chain": chain, "edge_class": "DETERMINED", **ann}
+                       "edge_class": "DETERMINED", **ann}
                 fdet.write(json.dumps(rec, ensure_ascii=False) + "\n")
                 if from_fid and ann["to_master"]:
                     deg_out[from_fid].add(ann["to_function_id"])
