@@ -2,27 +2,25 @@
   "project_id": "TPG-RE",
   "schema_version": "1.0",
   "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
-  "current_phase": "P03_COMPLETED_P04_READY",
+  "current_phase": "P04_IN_PROGRESS_TOOLING_READY",
   "current_module_id": null,
   "current_batch_id": null,
   "last_session_id": "S-20261125-003",
-  "last_completed_task_id": "P03-006",
+  "last_completed_task_id": "P04-001",
   "pending_task_ids": [],
   "blocked_task_ids": [],
   "open_issue_ids": [
     "ISSUE-P02-001"
   ],
   "next_session_plan": [
-    "P04 工具评估：选定代表性函数样本（覆盖普通/复杂控制流/interface 调用/闭包/泛型实例/defer-panic-recover/编译器生成函数），评估 Ghidra headless 与辅助工具",
-    "评估维度按 AGENTS 第 6 节：边界准确性/元信息恢复/控制流/间接调用/可读性/自动化/导出/可复现，登记 tool_evaluation.csv",
-    "先确认可用工具：ghidra/ida/goresym 是否安装（P00 环境记录显示均不在 PATH，需要安装或申请）",
-    "评估通过后建立统一反汇编数据库（P04 后半段）；之前可先行静态调用图（P05 预研）",
-    "业务恢复率分母参考：PROJECT_BUSINESS=704 函数/40 包（app_packages_inventory.json）；P06 批次规划以此为输入",
-    "P05/P06 时处理 ISSUE-P02-001：pclntab 行表回填 10802 个无 decl_file 函数"
+    "P04-002 代表性样本评估：从 function_classification 按 AGENTS §6 选 8 类样本（普通/复杂控制流/interface 动态调用/闭包/泛型实例/defer-panic-recover/编译器生成/cgo），优先 PROJECT_BUSINESS 与关键 runtime 函数",
+    "对样本运行 Ghidra 12.2 headless（pyghidra 脚本）与 GoReSym v3.4.1，按 8 个维度打分登记 tool_evaluation.csv",
+    "评估通过后建立统一反汇编数据库（analysis/disassembly/），全量函数入库、重要函数单独导出",
+    "GoReSym 可先行对 original/app 全量跑一次（快速），作为 P02 元信息的独立交叉源"
   ],
-  "last_checkpoint_time": "2026-11-25T10:31:27Z",
+  "last_checkpoint_time": "2026-11-25T10:43:25Z",
   "status": "P03_COMPLETED_P04_READY",
-  "notes": "P01+P02+P03 完成（S-20261125-003）。P03 归属结果：28214 函数全部归类，UNKNOWN=0——GO_RUNTIME 1495 / GO_STDLIB 9754 / GENERATED 1071 / THIRD_PARTY 15190 / PROJECT_BUSINESS 704（40 包，main 包 CU 名特判）；置信度 A=17267 / B=10947 / U=0；复核 CONFLICT=113（其中 42 个内联假象已重归因，见 EV-P03-005）；独立验证器 11 项全 PASS（VAL-P03-001，ART-P03-008）。依赖：buildinfo 82 个登记 DEP-001..082，72 个有函数命中，10 个零命中（模块图与链接代码差异，如实记录）；version_confidence=B（上游 E4 特征匹配未做）；构建为 vendor 模式（/go/src/app/vendor）。关键工程事实：业务恢复率分母以 PROJECT_BUSINESS=704 计（第三方不计入，AGENTS 5.7）。产物 ART-P01-001..013、ART-P02-001..006（master v2 含分类镜像列）、ART-P03-001..006；证据 EV-P01-001..007、EV-P02-001..005、EV-P03-001..004。交付提交：P01=195d309，P02=4a76bd6，P03=21d2892（审计整改与勘误提交 SHA 见 git log）。遗留：ISSUE-P02-001（DWARF 回填，P05/P06）。 第三轮审计整改交付提交：6f0789a。",
+  "notes": "P01+P02+P03 完成（S-20261125-003）。P03 归属结果：28214 函数全部归类，UNKNOWN=0——GO_RUNTIME 1495 / GO_STDLIB 9754 / GENERATED 1071 / THIRD_PARTY 15190 / PROJECT_BUSINESS 704（40 包，main 包 CU 名特判）；置信度 A=17267 / B=10947 / U=0；复核 CONFLICT=113（其中 42 个内联假象已重归因，见 EV-P03-005）；独立验证器 11 项全 PASS（VAL-P03-001，ART-P03-008）。依赖：buildinfo 82 个登记 DEP-001..082，72 个有函数命中，10 个零命中（模块图与链接代码差异，如实记录）；version_confidence=B（上游 E4 特征匹配未做）；构建为 vendor 模式（/go/src/app/vendor）。关键工程事实：业务恢复率分母以 PROJECT_BUSINESS=704 计（第三方不计入，AGENTS 5.7）。产物 ART-P01-001..013、ART-P02-001..006（master v2 含分类镜像列）、ART-P03-001..006；证据 EV-P01-001..007、EV-P02-001..005、EV-P03-001..004。交付提交：P01=195d309，P02=4a76bd6，P03=21d2892（审计整改与勘误提交 SHA 见 git log）。遗留：ISSUE-P02-001（DWARF 回填，P05/P06）。 第三轮审计整改交付提交：6f0789a。 P04 工具准备完成（P04-001）：Ghidra 12.2+JDK25+GoReSym 3.4.1+pyghidra 冒烟全过（EV-P04-001），工具位于 gitignored tools/。",
   "category_summary": {
     "GO_RUNTIME": 1495,
     "GO_STDLIB": 9754,

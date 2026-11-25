@@ -1,21 +1,22 @@
 {
-  "recorded_at": "2026-11-25T08:21:39Z",
+  "recorded_at": "2026-11-25T10:43:03Z",
   "recorded_session_id": "S-20261125-003",
   "environment_scope": "workstation where P01 extraction ran (automation/parsers/p01_extract_metadata.py via .venv)",
   "os": "Linux 5.15.0-139-generic x86_64 (Ubuntu)",
   "architecture": "amd64",
   "go_version": "go1.24.9 linux/amd64 (gvm-managed; used for go version -m inspection only, not for building)",
   "target_binary_go_version": "go1.21.5",
-  "ghidra_version": null,
+  "ghidra_version": "12.2 PUBLIC (build 20261016; extracted at tools/ghidra_12.2_PUBLIC, gitignored)",
   "ida_version": null,
-  "goresym_version": null,
+  "goresym_version": "v3.4.1 (tools/goresym/GoReSym, gitignored)",
   "python_version": "3.13.5 (.venv at repo root; gitignored)",
   "python_packages": {
-    "pyelftools": "0.33"
+    "pyelftools": "0.33",
+    "pyghidra": "installed via pip; GHIDRA_INSTALL_DIR=tools/ghidra_12.2_PUBLIC"
   },
   "binutils_version": "GNU readelf 2.34 (Ubuntu)",
   "scripts_commit": null,
-  "notes": "P01 environment. Ghidra/IDA/GoReSym not yet installed or evaluated (P04 pending). scripts_commit is null because automation scripts and this record land in the same commit; the P01 commit SHA is recorded in session_history.csv. The P00 finalization session (S-20261125-002) ran in a different temporary container; its record is preserved below.",
+  "notes": "P04 tooling ready. Ghidra headless smoke: import+analysis succeeded on a tiny Go binary; GoReSym smoke: 74 user functions parsed; pyghidra smoke: 1804 functions counted. ghidraRun GUI untested (headless only). Note: environment.json content hash changes per update; ART-P01-012 tracks it.",
   "p00_finalization_container_record": {
     "recorded_at": "2026-11-25T07:51:54Z",
     "environment_scope": "temporary analysis execution container; not the user's workstation",
@@ -25,5 +26,20 @@
     "python_version": "3.13.5",
     "git_version": "2.47.3",
     "notes": "Original record from S-20261125-002 config/environment.json; merged by S-20261125-003 when P01 overwrote this file."
+  },
+  "ghidra_jdk": "Temurin OpenJDK 25.0.5.1+2 (tools/jdk-25.0.5.1+2; Ghidra 12.2 requires java.min=25)",
+  "tool_downloads": {
+    "ghidra_12.2.zip": {
+      "sha256": "2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67",
+      "source": "github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip"
+    },
+    "GoReSym-linux.zip": {
+      "sha256": "a557124857f95a589f8ce3525119c2d18c7c7fc7c4225c92ff94e3effb38748d",
+      "source": "github.com/mandiant/GoReSym/releases/download/v3.4.1/GoReSym-linux.zip"
+    },
+    "jdk25.tar.gz": {
+      "sha256": "760f91b22c3efc9bd1b64ff950598231be82928cc807e30691a0e7a2995a62c0",
+      "source": "api.adoptium.net/v3/binary/latest/25/ga/linux/x64/jdk/hotspot/normal/eclipse"
+    }
   }
 }
