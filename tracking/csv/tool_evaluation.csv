@@ -1,0 +1,1 @@
+evaluation_id,tool_name,tool_version,plugin_version,test_function_id,test_category,function_detection_score,boundary_accuracy_score,go_metadata_score,control_flow_score,indirect_call_score,automation_score,export_score,reproducibility_score,overall_result,issues,decision,notes

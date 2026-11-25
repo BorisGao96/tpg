@@ -1,0 +1,11 @@
+{
+  "os": "",
+  "architecture": "",
+  "go_version": "",
+  "ghidra_version": "",
+  "ida_version": "",
+  "goresym_version": "",
+  "python_version": "",
+  "scripts_commit": "",
+  "notes": "Fill with observed versions; do not infer."
+}

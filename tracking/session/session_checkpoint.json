@@ -1,0 +1,21 @@
+{
+  "project_id": "TPG-RE",
+  "schema_version": "1.0",
+  "binary_id": null,
+  "current_phase": "P00",
+  "current_module_id": null,
+  "current_batch_id": null,
+  "last_session_id": null,
+  "last_completed_task_id": null,
+  "pending_task_ids": [
+    "P00-001"
+  ],
+  "blocked_task_ids": [],
+  "next_session_plan": [
+    "导入原始 ELF 和配置文件（本地只读）",
+    "计算 SHA256 并登记资产",
+    "记录真实分析环境"
+  ],
+  "last_checkpoint_time": "2026-11-25T00:00:00Z",
+  "status": "WAITING_FOR_ASSET_IMPORT"
+}

@@ -1,0 +1,1 @@
+validation_id,validation_type,scope_type,scope_id,test_name,test_environment,original_binary_id,reconstruction_version,expected_result,actual_result,result,difference_description,evidence_ids,artifact_ids,executed_at,notes

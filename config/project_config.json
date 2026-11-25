@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "csv_encoding": "UTF-8",
+  "csv_delimiter": ",",
+  "timestamp_format": "ISO-8601 UTC",
+  "address_format": "hex; explicitly record VA or file offset",
+  "immutable_paths": [
+    "original/"
+  ],
+  "excluded_from_public_repo": [
+    "original/*",
+    "secrets/*",
+    "production-data/*",
+    "third-party-source/*"
+  ],
+  "function_batching": {
+    "strategy": "adaptive",
+    "fixed_size": null
+  },
+  "dynamic_analysis": {
+    "after_static_completion": true,
+    "isolated_environment_required": true,
+    "production_access": false
+  },
+  "placeholder_policy": {
+    "allowed": true,
+    "required_marker": "TODO_RECONSTRUCTION",
+    "accepted_for_final": false
+  }
+}

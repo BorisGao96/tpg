@@ -1,0 +1,1 @@
+function_id,binary_id,function_name,package_path,entry_address,end_address,function_size,source_file,source_line,code_category,dependency_id,priority,complexity_level,is_inlined,is_generated,is_generic,caller_count,callee_count,analysis_status,reconstruction_status,source_unit_id,batch_id,evidence_ids,notes
