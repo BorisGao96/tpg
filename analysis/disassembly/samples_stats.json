@@ -1,0 +1,95 @@
+{
+ "generated_at": "2026-11-25T11:04:22Z",
+ "samples": {
+  "FUNC-0xa5e200": {
+   "found": true,
+   "ghidra_name": "app/internal/pkg/cache.(*cacheRepo).Client",
+   "instructions": 2,
+   "indirect_call_like": 0,
+   "direct_calls": 0,
+   "basic_blocks": 1,
+   "xrefs_to_entry": 6,
+   "decompiled_bytes": 732
+  },
+  "FUNC-0xe07040": {
+   "found": true,
+   "ghidra_name": "app/internal/web/service/chat_service.(*service).processMain",
+   "instructions": 4712,
+   "indirect_call_like": 34,
+   "direct_calls": 440,
+   "basic_blocks": 677,
+   "xrefs_to_entry": 8,
+   "decompiled_bytes": 170673
+  },
+  "FUNC-0xd2f980": {
+   "found": true,
+   "ghidra_name": "app/pkg/r3labs/sse.(*Server).ServeHTTP",
+   "instructions": 587,
+   "indirect_call_like": 7,
+   "direct_calls": 64,
+   "basic_blocks": 76,
+   "xrefs_to_entry": 9,
+   "decompiled_bytes": 16266
+  },
+  "FUNC-0x8c08c0": {
+   "found": true,
+   "ghidra_name": "app/configs.Init.func1",
+   "instructions": 22,
+   "indirect_call_like": 0,
+   "direct_calls": 3,
+   "basic_blocks": 7,
+   "xrefs_to_entry": 5,
+   "decompiled_bytes": 1052
+  },
+  "FUNC-0x7ccfa0": {
+   "found": true,
+   "ghidra_name": "sync/atomic.(*Pointer[net/http.response]).CompareAndSwap",
+   "instructions": 26,
+   "indirect_call_like": 0,
+   "direct_calls": 2,
+   "basic_blocks": 6,
+   "xrefs_to_entry": 5,
+   "decompiled_bytes": 1595
+  },
+  "FUNC-0x43cbc0": {
+   "found": true,
+   "ghidra_name": "runtime.gopanic",
+   "instructions": 387,
+   "indirect_call_like": 1,
+   "direct_calls": 70,
+   "basic_blocks": 83,
+   "xrefs_to_entry": 3232,
+   "decompiled_bytes": 9176
+  },
+  "FUNC-0x8c0b40": {
+   "found": true,
+   "ghidra_name": "type:.eq.app/configs.RedisConfig",
+   "instructions": 47,
+   "indirect_call_like": 0,
+   "direct_calls": 4,
+   "basic_blocks": 9,
+   "xrefs_to_entry": 7,
+   "decompiled_bytes": 1148
+  },
+  "FUNC-0x401000": {
+   "found": true,
+   "ghidra_name": "net(.text)",
+   "instructions": 28,
+   "indirect_call_like": 0,
+   "direct_calls": 4,
+   "basic_blocks": 1,
+   "xrefs_to_entry": 8,
+   "decompiled_bytes": 828
+  },
+  "FUNC-0x470400": {
+   "found": true,
+   "ghidra_name": "runtime.morestackc",
+   "instructions": 6,
+   "indirect_call_like": 0,
+   "direct_calls": 1,
+   "basic_blocks": 1,
+   "xrefs_to_entry": 4,
+   "decompiled_bytes": 526
+  }
+ }
+}

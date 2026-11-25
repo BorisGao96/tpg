@@ -1,0 +1,651 @@
+TEXT app/pkg/r3labs/sse.(*Server).ServeHTTP(SB) /go/src/app/pkg/r3labs/sse/http.go
+  http.go:16		0xd2f980		4c8da424c0feffff		LEAQ 0xfffffec0(SP), R12					
+  http.go:16		0xd2f988		4d3b6610			CMPQ R12, 0x10(R14)						
+  http.go:16		0xd2f98c		0f867d0c0000			JBE 0xd3060f							
+  http.go:16		0xd2f992		55				PUSHQ BP							
+  http.go:16		0xd2f993		4889e5				MOVQ SP, BP							
+  http.go:16		0xd2f996		4881ecb8010000			SUBQ $0x1b8, SP							
+  http.go:16		0xd2f99d		48899c24d0010000		MOVQ BX, 0x1d0(SP)						
+  http.go:16		0xd2f9a5		4889bc24e0010000		MOVQ DI, 0x1e0(SP)						
+  http.go:16		0xd2f9ad		48898424c8010000		MOVQ AX, 0x1c8(SP)						
+  http.go:16		0xd2f9b5		48898c24d8010000		MOVQ CX, 0x1d8(SP)						
+  http.go:16		0xd2f9bd		48899c2430010000		MOVQ BX, 0x130(SP)						
+  http.go:17		0xd2f9c5		488d05d44a2700			LEAQ 0x274ad4(IP), AX						
+  http.go:17		0xd2f9cc		e8af056eff			CALL runtime.assertI2I2(SB)					
+  http.go:17		0xd2f9d1		4885c0				TESTQ AX, AX							
+  http.go:18		0xd2f9d4		0f84af020000			JE 0xd2fc89							
+  http.go:72		0xd2f9da		48899c24e0000000		MOVQ BX, 0xe0(SP)						
+  http.go:17		0xd2f9e2		4889442470			MOVQ AX, 0x70(SP)						
+  http.go:23		0xd2f9e7		488b8c2430010000		MOVQ 0x130(SP), CX						
+  http.go:23		0xd2f9ef		488b5118			MOVQ 0x18(CX), DX						
+  http.go:23		0xd2f9f3		488b8424d8010000		MOVQ 0x1d8(SP), AX						
+  http.go:23		0xd2f9fb		ffd2				CALL DX								
+  http.go:23		0xd2f9fd		48898424d8000000		MOVQ AX, 0xd8(SP)						
+  header.go:40		0xd2fa05		90				NOPL								
+  header.go:22		0xd2fa06		bb0c000000			MOVL $0xc, BX							
+  header.go:22		0xd2fa0b		488d058ba13c00			LEAQ 0x3ca18b(IP), AX						
+  header.go:22		0xd2fa12		e8e918a1ff			CALL net/textproto.CanonicalMIMEHeaderKey(SB)			
+  header.go:22		0xd2fa17		4889842428010000		MOVQ AX, 0x128(SP)						
+  header.go:22		0xd2fa1f		48899c2488000000		MOVQ BX, 0x88(SP)						
+  header.go:22		0xd2fa27		488d05d2dd2100			LEAQ 0x21ddd2(IP), AX						
+  header.go:22		0xd2fa2e		e84d296eff			CALL runtime.newobject(SB)					
+  header.go:22		0xd2fa33		4889842420010000		MOVQ AX, 0x120(SP)						
+  header.go:22		0xd2fa3b		48c7400811000000		MOVQ $0x11, 0x8(AX)						
+  header.go:22		0xd2fa43		488d0d82fb3c00			LEAQ 0x3cfb82(IP), CX						
+  header.go:22		0xd2fa4a		488908				MOVQ CX, 0(AX)							
+  header.go:22		0xd2fa4d		488b9c24d8000000		MOVQ 0xd8(SP), BX						
+  header.go:22		0xd2fa55		488b8c2428010000		MOVQ 0x128(SP), CX						
+  header.go:22		0xd2fa5d		488bbc2488000000		MOVQ 0x88(SP), DI						
+  header.go:22		0xd2fa65		488d05f48e3000			LEAQ 0x308ef4(IP), AX						
+  header.go:22		0xd2fa6c		e8ef836eff			CALL runtime.mapassign_faststr(SB)				
+  header.go:22		0xd2fa71		48c7400801000000		MOVQ $0x1, 0x8(AX)						
+  header.go:22		0xd2fa79		48c7401001000000		MOVQ $0x1, 0x10(AX)						
+  header.go:22		0xd2fa81		833d589b560100			CMPL runtime.writeBarrier(SB), $0x0				
+  header.go:22		0xd2fa88		750a				JNE 0xd2fa94							
+  header.go:22		0xd2fa8a		488b8c2420010000		MOVQ 0x120(SP), CX						
+  header.go:22		0xd2fa92		eb17				JMP 0xd2faab							
+  header.go:22		0xd2fa94		e8274274ff			CALL runtime.gcWriteBarrier2(SB)				
+  header.go:22		0xd2fa99		488b8c2420010000		MOVQ 0x120(SP), CX						
+  header.go:22		0xd2faa1		49890b				MOVQ CX, 0(R11)							
+  header.go:22		0xd2faa4		488b10				MOVQ 0(AX), DX							
+  header.go:22		0xd2faa7		49895308			MOVQ DX, 0x8(R11)						
+  header.go:22		0xd2faab		488908				MOVQ CX, 0(AX)							
+  http.go:24		0xd2faae		488b8c2430010000		MOVQ 0x130(SP), CX						
+  http.go:24		0xd2fab6		488b5118			MOVQ 0x18(CX), DX						
+  http.go:24		0xd2faba		488b8424d8010000		MOVQ 0x1d8(SP), AX						
+  http.go:24		0xd2fac2		ffd2				CALL DX								
+  http.go:24		0xd2fac4		48898424d0000000		MOVQ AX, 0xd0(SP)						
+  header.go:40		0xd2facc		90				NOPL								
+  header.go:22		0xd2facd		bb0d000000			MOVL $0xd, BX							
+  header.go:22		0xd2fad2		488d05e8b13c00			LEAQ 0x3cb1e8(IP), AX						
+  header.go:22		0xd2fad9		e82218a1ff			CALL net/textproto.CanonicalMIMEHeaderKey(SB)			
+  header.go:22		0xd2fade		4889842428010000		MOVQ AX, 0x128(SP)						
+  header.go:22		0xd2fae6		48899c2488000000		MOVQ BX, 0x88(SP)						
+  header.go:22		0xd2faee		488d050bdd2100			LEAQ 0x21dd0b(IP), AX						
+  header.go:22		0xd2faf5		e886286eff			CALL runtime.newobject(SB)					
+  header.go:22		0xd2fafa		4889842418010000		MOVQ AX, 0x118(SP)						
+  header.go:22		0xd2fb02		48c7400808000000		MOVQ $0x8, 0x8(AX)						
+  header.go:22		0xd2fb0a		488d0d96593c00			LEAQ 0x3c5996(IP), CX						
+  header.go:22		0xd2fb11		488908				MOVQ CX, 0(AX)							
+  header.go:22		0xd2fb14		488b9c24d0000000		MOVQ 0xd0(SP), BX						
+  header.go:22		0xd2fb1c		488b8c2428010000		MOVQ 0x128(SP), CX						
+  header.go:22		0xd2fb24		488bbc2488000000		MOVQ 0x88(SP), DI						
+  header.go:22		0xd2fb2c		488d052d8e3000			LEAQ 0x308e2d(IP), AX						
+  header.go:22		0xd2fb33		e828836eff			CALL runtime.mapassign_faststr(SB)				
+  header.go:22		0xd2fb38		48c7400801000000		MOVQ $0x1, 0x8(AX)						
+  header.go:22		0xd2fb40		48c7401001000000		MOVQ $0x1, 0x10(AX)						
+  header.go:22		0xd2fb48		833d919a560100			CMPL runtime.writeBarrier(SB), $0x0				
+  header.go:22		0xd2fb4f		750f				JNE 0xd2fb60							
+  header.go:22		0xd2fb51		488b8c2418010000		MOVQ 0x118(SP), CX						
+  header.go:22		0xd2fb59		eb1c				JMP 0xd2fb77							
+  header.go:22		0xd2fb5b		0f1f440000			NOPL 0(AX)(AX*1)						
+  header.go:22		0xd2fb60		e85b4174ff			CALL runtime.gcWriteBarrier2(SB)				
+  header.go:22		0xd2fb65		488b8c2418010000		MOVQ 0x118(SP), CX						
+  header.go:22		0xd2fb6d		49890b				MOVQ CX, 0(R11)							
+  header.go:22		0xd2fb70		488b10				MOVQ 0(AX), DX							
+  header.go:22		0xd2fb73		49895308			MOVQ DX, 0x8(R11)						
+  header.go:22		0xd2fb77		488908				MOVQ CX, 0(AX)							
+  http.go:25		0xd2fb7a		488b8c2430010000		MOVQ 0x130(SP), CX						
+  http.go:25		0xd2fb82		488b5118			MOVQ 0x18(CX), DX						
+  http.go:25		0xd2fb86		488b8424d8010000		MOVQ 0x1d8(SP), AX						
+  http.go:25		0xd2fb8e		ffd2				CALL DX								
+  http.go:25		0xd2fb90		48898424c8000000		MOVQ AX, 0xc8(SP)						
+  header.go:22		0xd2fb98		bb0a000000			MOVL $0xa, BX							
+  header.go:22		0xd2fb9d		488d059a7e3c00			LEAQ 0x3c7e9a(IP), AX						
+  header.go:22		0xd2fba4		e85717a1ff			CALL net/textproto.CanonicalMIMEHeaderKey(SB)			
+  header.go:22		0xd2fba9		4889842428010000		MOVQ AX, 0x128(SP)						
+  header.go:22		0xd2fbb1		48899c2488000000		MOVQ BX, 0x88(SP)						
+  header.go:22		0xd2fbb9		488d0540dc2100			LEAQ 0x21dc40(IP), AX						
+  header.go:22		0xd2fbc0		e8bb276eff			CALL runtime.newobject(SB)					
+  header.go:22		0xd2fbc5		4889842410010000		MOVQ AX, 0x110(SP)						
+  header.go:22		0xd2fbcd		48c740080a000000		MOVQ $0xa, 0x8(AX)						
+  header.go:22		0xd2fbd5		488d0d027f3c00			LEAQ 0x3c7f02(IP), CX						
+  header.go:22		0xd2fbdc		488908				MOVQ CX, 0(AX)							
+  header.go:22		0xd2fbdf		488b9c24c8000000		MOVQ 0xc8(SP), BX						
+  header.go:22		0xd2fbe7		488b8c2428010000		MOVQ 0x128(SP), CX						
+  header.go:22		0xd2fbef		488bbc2488000000		MOVQ 0x88(SP), DI						
+  header.go:22		0xd2fbf7		488d05628d3000			LEAQ 0x308d62(IP), AX						
+  header.go:22		0xd2fbfe		6690				NOPW								
+  header.go:22		0xd2fc00		e85b826eff			CALL runtime.mapassign_faststr(SB)				
+  header.go:22		0xd2fc05		48c7400801000000		MOVQ $0x1, 0x8(AX)						
+  header.go:22		0xd2fc0d		48c7401001000000		MOVQ $0x1, 0x10(AX)						
+  header.go:22		0xd2fc15		833dc499560100			CMPL runtime.writeBarrier(SB), $0x0				
+  header.go:22		0xd2fc1c		750a				JNE 0xd2fc28							
+  header.go:22		0xd2fc1e		488b942410010000		MOVQ 0x110(SP), DX						
+  header.go:22		0xd2fc26		eb17				JMP 0xd2fc3f							
+  header.go:22		0xd2fc28		e8934074ff			CALL runtime.gcWriteBarrier2(SB)				
+  header.go:22		0xd2fc2d		488b942410010000		MOVQ 0x110(SP), DX						
+  header.go:22		0xd2fc35		498913				MOVQ DX, 0(R11)							
+  header.go:22		0xd2fc38		488b30				MOVQ 0(AX), SI							
+  header.go:22		0xd2fc3b		49897308			MOVQ SI, 0x8(R11)						
+  header.go:22		0xd2fc3f		488910				MOVQ DX, 0(AX)							
+  http.go:27		0xd2fc42		488b9424c8010000		MOVQ 0x1c8(SP), DX						
+  http.go:27		0xd2fc4a		488b1a				MOVQ 0(DX), BX							
+  http.go:27		0xd2fc4d		488dbc2458010000		LEAQ 0x158(SP), DI						
+  http.go:27		0xd2fc55		488d7fe0			LEAQ -0x20(DI), DI						
+  http.go:27		0xd2fc59		0f1f8000000000			NOPL 0(AX)							
+  http.go:27		0xd2fc60		48896c24f0			MOVQ BP, -0x10(SP)						
+  http.go:27		0xd2fc65		488d6c24f0			LEAQ -0x10(SP), BP						
+  http.go:27		0xd2fc6a		e81c4774ff			CALL 0x47438b							
+  http.go:27		0xd2fc6f		488b6d00			MOVQ 0(BP), BP							
+  http.go:27		0xd2fc73		488d05e6c52500			LEAQ 0x25c5e6(IP), AX						
+  http.go:27		0xd2fc7a		488d8c2458010000		LEAQ 0x158(SP), CX						
+  http.go:27		0xd2fc82		e839456eff			CALL runtime.mapiterinit(SB)					
+  header.go:40		0xd2fc87		eb3f				JMP 0xd2fcc8							
+  http.go:19		0xd2fc89		488b842430010000		MOVQ 0x130(SP), AX						
+  http.go:19		0xd2fc91		488b9c24d8010000		MOVQ 0x1d8(SP), BX						
+  http.go:19		0xd2fc99		488d0de8603d00			LEAQ 0x3d60e8(IP), CX						
+  http.go:19		0xd2fca0		bf16000000			MOVL $0x16, DI							
+  http.go:19		0xd2fca5		bef4010000			MOVL $0x1f4, SI							
+  http.go:19		0xd2fcaa		e8f1d9a7ff			CALL net/http.Error(SB)						
+  http.go:20		0xd2fcaf		4881c4b8010000			ADDQ $0x1b8, SP							
+  http.go:20		0xd2fcb6		5d				POPQ BP								
+  http.go:20		0xd2fcb7		c3				RET								
+  header.go:22		0xd2fcb8		488908				MOVQ CX, 0(AX)							
+  http.go:27		0xd2fcbb		488d842458010000		LEAQ 0x158(SP), AX						
+  http.go:27		0xd2fcc3		e898476eff			CALL runtime.mapiternext(SB)					
+  http.go:27		0xd2fcc8		488b8c2458010000		MOVQ 0x158(SP), CX						
+  http.go:27		0xd2fcd0		4885c9				TESTQ CX, CX							
+  http.go:27		0xd2fcd3		0f8423010000			JE 0xd2fdfc							
+  http.go:27		0xd2fcd9		488b11				MOVQ 0(CX), DX							
+  http.go:27		0xd2fcdc		48899424b8000000		MOVQ DX, 0xb8(SP)						
+  http.go:27		0xd2fce4		488b4908			MOVQ 0x8(CX), CX						
+  http.go:27		0xd2fce8		48894c2460			MOVQ CX, 0x60(SP)						
+  http.go:27		0xd2fced		488b9c2460010000		MOVQ 0x160(SP), BX						
+  http.go:27		0xd2fcf5		488b7308			MOVQ 0x8(BX), SI						
+  http.go:27		0xd2fcf9		4889742458			MOVQ SI, 0x58(SP)						
+  http.go:28		0xd2fcfe		488bbc2430010000		MOVQ 0x130(SP), DI						
+  http.go:28		0xd2fd06		4c8b4718			MOVQ 0x18(DI), R8						
+  http.go:27		0xd2fd0a		488b1b				MOVQ 0(BX), BX							
+  http.go:27		0xd2fd0d		48899c24a0000000		MOVQ BX, 0xa0(SP)						
+  http.go:28		0xd2fd15		488b8424d8010000		MOVQ 0x1d8(SP), AX						
+  http.go:28		0xd2fd1d		0f1f00				NOPL 0(AX)							
+  http.go:28		0xd2fd20		41ffd0				CALL R8								
+  http.go:28		0xd2fd23		48898424c0000000		MOVQ AX, 0xc0(SP)						
+  header.go:40		0xd2fd2b		90				NOPL								
+  header.go:22		0xd2fd2c		488b5c2460			MOVQ 0x60(SP), BX						
+  header.go:22		0xd2fd31		488b8424b8000000		MOVQ 0xb8(SP), AX						
+  header.go:22		0xd2fd39		e8c215a1ff			CALL net/textproto.CanonicalMIMEHeaderKey(SB)			
+  header.go:22		0xd2fd3e		4889842428010000		MOVQ AX, 0x128(SP)						
+  header.go:22		0xd2fd46		48899c2488000000		MOVQ BX, 0x88(SP)						
+  header.go:22		0xd2fd4e		488d05abda2100			LEAQ 0x21daab(IP), AX						
+  header.go:22		0xd2fd55		e826266eff			CALL runtime.newobject(SB)					
+  header.go:22		0xd2fd5a		488b4c2458			MOVQ 0x58(SP), CX						
+  header.go:22		0xd2fd5f		48894808			MOVQ CX, 0x8(AX)						
+  header.go:22		0xd2fd63		833d7698560100			CMPL runtime.writeBarrier(SB), $0x0				
+  header.go:22		0xd2fd6a		750a				JNE 0xd2fd76							
+  header.go:22		0xd2fd6c		488b9424a0000000		MOVQ 0xa0(SP), DX						
+  header.go:22		0xd2fd74		eb10				JMP 0xd2fd86							
+  header.go:22		0xd2fd76		e8253f74ff			CALL runtime.gcWriteBarrier1(SB)				
+  header.go:22		0xd2fd7b		488b9424a0000000		MOVQ 0xa0(SP), DX						
+  header.go:22		0xd2fd83		498913				MOVQ DX, 0(R11)							
+  header.go:22		0xd2fd86		4889842408010000		MOVQ AX, 0x108(SP)						
+  header.go:22		0xd2fd8e		488910				MOVQ DX, 0(AX)							
+  header.go:22		0xd2fd91		488b9c24c0000000		MOVQ 0xc0(SP), BX						
+  header.go:22		0xd2fd99		488b8c2428010000		MOVQ 0x128(SP), CX						
+  header.go:22		0xd2fda1		488bbc2488000000		MOVQ 0x88(SP), DI						
+  header.go:22		0xd2fda9		488d05b08b3000			LEAQ 0x308bb0(IP), AX						
+  header.go:22		0xd2fdb0		e8ab806eff			CALL runtime.mapassign_faststr(SB)				
+  header.go:22		0xd2fdb5		48c7400801000000		MOVQ $0x1, 0x8(AX)						
+  header.go:22		0xd2fdbd		48c7401001000000		MOVQ $0x1, 0x10(AX)						
+  header.go:22		0xd2fdc5		833d1498560100			CMPL runtime.writeBarrier(SB), $0x0				
+  header.go:22		0xd2fdcc		7512				JNE 0xd2fde0							
+  header.go:22		0xd2fdce		488b8c2408010000		MOVQ 0x108(SP), CX						
+  header.go:22		0xd2fdd6		e9ddfeffff			JMP 0xd2fcb8							
+  header.go:22		0xd2fddb		0f1f440000			NOPL 0(AX)(AX*1)						
+  header.go:22		0xd2fde0		e8db3e74ff			CALL runtime.gcWriteBarrier2(SB)				
+  header.go:22		0xd2fde5		488b8c2408010000		MOVQ 0x108(SP), CX						
+  header.go:22		0xd2fded		49890b				MOVQ CX, 0(R11)							
+  header.go:22		0xd2fdf0		488b10				MOVQ 0(AX), DX							
+  header.go:22		0xd2fdf3		49895308			MOVQ DX, 0x8(R11)						
+  header.go:22		0xd2fdf7		e9bcfeffff			JMP 0xd2fcb8							
+  http.go:32		0xd2fdfc		488b8c24e0010000		MOVQ 0x1e0(SP), CX						
+  http.go:32		0xd2fe04		488b4110			MOVQ 0x10(CX), AX						
+  http.go:32		0xd2fe08		e8f3f585ff			CALL net/url.(*URL).Query(SB)					
+  url.go:886		0xd2fe0d		4889c3				MOVQ AX, BX							
+  url.go:886		0xd2fe10		488d0ddb013c00			LEAQ 0x3c01db(IP), CX						
+  url.go:886		0xd2fe17		bf06000000			MOVL $0x6, DI							
+  url.go:886		0xd2fe1c		488d059dab3100			LEAQ 0x31ab9d(IP), AX						
+  url.go:886		0xd2fe23		e898786eff			CALL runtime.mapaccess1_faststr(SB)				
+  url.go:886		0xd2fe28		4883780800			CMPQ 0x8(AX), $0x0						
+  url.go:887		0xd2fe2d		7507				JNE 0xd2fe36							
+  url.go:887		0xd2fe2f		4531c0				XORL R8, R8							
+  url.go:887		0xd2fe32		31d2				XORL DX, DX							
+  http.go:32		0xd2fe34		eb0a				JMP 0xd2fe40							
+  url.go:886		0xd2fe36		488b10				MOVQ 0(AX), DX							
+  url.go:890		0xd2fe39		4c8b4208			MOVQ 0x8(DX), R8						
+  url.go:890		0xd2fe3d		488b12				MOVQ 0(DX), DX							
+  http.go:33		0xd2fe40		4d85c0				TESTQ R8, R8							
+  http.go:33		0xd2fe43		0f8425020000			JE 0xd3006e							
+  http.go:32		0xd2fe49		4c89442450			MOVQ R8, 0x50(SP)						
+  http.go:32		0xd2fe4e		4889942498000000		MOVQ DX, 0x98(SP)						
+  http.go:38		0xd2fe56		488b8424c8010000		MOVQ 0x1c8(SP), AX						
+  http.go:38		0xd2fe5e		4889d3				MOVQ DX, BX							
+  http.go:38		0xd2fe61		4c89c1				MOVQ R8, CX							
+  http.go:38		0xd2fe64		e897120000			CALL app/pkg/r3labs/sse.(*Server).getStream(SB)			
+  http.go:40		0xd2fe69		4885c0				TESTQ AX, AX							
+  http.go:40		0xd2fe6c		752a				JNE 0xd2fe98							
+  http.go:41		0xd2fe6e		488b8424c8010000		MOVQ 0x1c8(SP), AX						
+  http.go:41		0xd2fe76		80781a00			CMPB 0x1a(AX), $0x0						
+  http.go:41		0xd2fe7a		660f1f440000			NOPW 0(AX)(AX*1)						
+  http.go:41		0xd2fe80		0f84b7010000			JE 0xd3003d							
+  http.go:45		0xd2fe86		488b9c2498000000		MOVQ 0x98(SP), BX						
+  http.go:45		0xd2fe8e		488b4c2450			MOVQ 0x50(SP), CX						
+  http.go:45		0xd2fe93		e8880a0000			CALL app/pkg/r3labs/sse.(*Server).CreateStream(SB)		
+  http.go:59		0xd2fe98		48898424b0000000		MOVQ AX, 0xb0(SP)						
+  http.go:49		0xd2fea0		488b9424e0010000		MOVQ 0x1e0(SP), DX						
+  http.go:49		0xd2fea8		488b7238			MOVQ 0x38(DX), SI						
+  header.go:50		0xd2feac		488d1dbfb03c00			LEAQ 0x3cb0bf(IP), BX						
+  header.go:50		0xd2feb3		b90d000000			MOVL $0xd, CX							
+  header.go:50		0xd2feb8		4889f0				MOVQ SI, AX							
+  header.go:50		0xd2febb		0f1f440000			NOPL 0(AX)(AX*1)						
+  header.go:50		0xd2fec0		e8fbeca0ff			CALL net/textproto.MIMEHeader.Get(SB)				
+  http.go:49		0xd2fec5		4885db				TESTQ BX, BX							
+  http.go:49		0xd2fec8		7504				JNE 0xd2fece							
+  http.go:49		0xd2feca		31c0				XORL AX, AX							
+  http.go:49		0xd2fecc		eb0e				JMP 0xd2fedc							
+  http.go:51		0xd2fece		e8ad8a75ff			CALL strconv.Atoi(SB)						
+  http.go:52		0xd2fed3		4885db				TESTQ BX, BX							
+  http.go:52		0xd2fed6		0f8532010000			JNE 0xd3000e							
+  http.go:59		0xd2fedc		488b9424e0010000		MOVQ 0x1e0(SP), DX						
+  http.go:59		0xd2fee4		488b4a10			MOVQ 0x10(DX), CX						
+  http.go:59		0xd2fee8		4889c3				MOVQ AX, BX							
+  http.go:59		0xd2feeb		488b8424b0000000		MOVQ 0xb0(SP), AX						
+  http.go:59		0xd2fef3		e868160000			CALL app/pkg/r3labs/sse.(*Stream).addSubscriber(SB)		
+  http.go:59		0xd2fef8		48898424a8000000		MOVQ AX, 0xa8(SP)						
+  http.go:61		0xd2ff00		488d05b90d3300			LEAQ 0x330db9(IP), AX						
+  http.go:61		0xd2ff07		e874246eff			CALL runtime.newobject(SB)					
+  http.go:61		0xd2ff0c		488d154d070000			LEAQ app/pkg/r3labs/sse.(*Server).ServeHTTP.func1(SB), DX	
+  http.go:61		0xd2ff13		488910				MOVQ DX, 0(AX)							
+  http.go:61		0xd2ff16		833dc396560100			CMPL runtime.writeBarrier(SB), $0x0				
+  http.go:61		0xd2ff1d		7523				JNE 0xd2ff42							
+  http.go:61		0xd2ff1f		488b8c24e0010000		MOVQ 0x1e0(SP), CX						
+  http.go:61		0xd2ff27		488b9424a8000000		MOVQ 0xa8(SP), DX						
+  http.go:61		0xd2ff2f		488b9c24c8010000		MOVQ 0x1c8(SP), BX						
+  http.go:61		0xd2ff37		488bb424b0000000		MOVQ 0xb0(SP), SI						
+  http.go:61		0xd2ff3f		90				NOPL								
+  http.go:61		0xd2ff40		eb34				JMP 0xd2ff76							
+  http.go:61		0xd2ff42		e8b93d74ff			CALL runtime.gcWriteBarrier4(SB)				
+  http.go:61		0xd2ff47		488b8c24e0010000		MOVQ 0x1e0(SP), CX						
+  http.go:61		0xd2ff4f		49890b				MOVQ CX, 0(R11)							
+  http.go:61		0xd2ff52		488b9424a8000000		MOVQ 0xa8(SP), DX						
+  http.go:61		0xd2ff5a		49895308			MOVQ DX, 0x8(R11)						
+  http.go:61		0xd2ff5e		488b9c24c8010000		MOVQ 0x1c8(SP), BX						
+  http.go:61		0xd2ff66		49895b10			MOVQ BX, 0x10(R11)						
+  http.go:61		0xd2ff6a		488bb424b0000000		MOVQ 0xb0(SP), SI						
+  http.go:61		0xd2ff72		49897318			MOVQ SI, 0x18(R11)						
+  http.go:61		0xd2ff76		48894808			MOVQ CX, 0x8(AX)						
+  http.go:61		0xd2ff7a		48895010			MOVQ DX, 0x10(AX)						
+  http.go:61		0xd2ff7e		48895818			MOVQ BX, 0x18(AX)						
+  http.go:61		0xd2ff82		48897020			MOVQ SI, 0x20(AX)						
+  http.go:61		0xd2ff86		488b4c2450			MOVQ 0x50(SP), CX						
+  http.go:61		0xd2ff8b		48894830			MOVQ CX, 0x30(AX)						
+  http.go:61		0xd2ff8f		833d4a96560100			CMPL runtime.writeBarrier(SB), $0x0				
+  http.go:61		0xd2ff96		750a				JNE 0xd2ffa2							
+  http.go:61		0xd2ff98		488b8c2498000000		MOVQ 0x98(SP), CX						
+  http.go:61		0xd2ffa0		eb10				JMP 0xd2ffb2							
+  http.go:61		0xd2ffa2		e8f93c74ff			CALL runtime.gcWriteBarrier1(SB)				
+  http.go:61		0xd2ffa7		488b8c2498000000		MOVQ 0x98(SP), CX						
+  http.go:61		0xd2ffaf		49890b				MOVQ CX, 0(R11)							
+  http.go:61		0xd2ffb2		48894828			MOVQ CX, 0x28(AX)						
+  http.go:61		0xd2ffb6		e8858571ff			CALL runtime.newproc(SB)					
+  http.go:71		0xd2ffbb		488b8c2430010000		MOVQ 0x130(SP), CX						
+  http.go:71		0xd2ffc3		488b5128			MOVQ 0x28(CX), DX						
+  http.go:71		0xd2ffc7		488b8424d8010000		MOVQ 0x1d8(SP), AX						
+  http.go:71		0xd2ffcf		bbc8000000			MOVL $0xc8, BX							
+  http.go:71		0xd2ffd4		ffd2				CALL DX								
+  http.go:72		0xd2ffd6		488b4c2470			MOVQ 0x70(SP), CX						
+  http.go:72		0xd2ffdb		488b5118			MOVQ 0x18(CX), DX						
+  http.go:72		0xd2ffdf		488b8424e0000000		MOVQ 0xe0(SP), AX						
+  http.go:72		0xd2ffe7		ffd2				CALL DX								
+  http.go:74		0xd2ffe9		488b8c24a8000000		MOVQ 0xa8(SP), CX						
+  http.go:74		0xd2fff1		488b4108			MOVQ 0x8(CX), AX						
+  http.go:74		0xd2fff5		4889842400010000		MOVQ AX, 0x100(SP)						
+  http.go:74		0xd2fffd		48c78424f000000000000000	MOVQ $0x0, 0xf0(SP)						
+  http.go:74		0xd30009		e997000000			JMP 0xd300a5							
+  http.go:53		0xd3000e		488b842430010000		MOVQ 0x130(SP), AX						
+  http.go:53		0xd30016		488b9c24d8010000		MOVQ 0x1d8(SP), BX						
+  http.go:53		0xd3001e		488d0d65233e00			LEAQ 0x3e2365(IP), CX						
+  http.go:53		0xd30025		bf1f000000			MOVL $0x1f, DI							
+  http.go:53		0xd3002a		be90010000			MOVL $0x190, SI							
+  http.go:53		0xd3002f		e86cd6a7ff			CALL net/http.Error(SB)						
+  http.go:54		0xd30034		4881c4b8010000			ADDQ $0x1b8, SP							
+  http.go:54		0xd3003b		5d				POPQ BP								
+  http.go:54		0xd3003c		c3				RET								
+  http.go:42		0xd3003d		488b842430010000		MOVQ 0x130(SP), AX						
+  http.go:42		0xd30045		488b9c24d8010000		MOVQ 0x1d8(SP), BX						
+  http.go:42		0xd3004d		488d0d89f53c00			LEAQ 0x3cf589(IP), CX						
+  http.go:42		0xd30054		bf11000000			MOVL $0x11, DI							
+  http.go:42		0xd30059		bef4010000			MOVL $0x1f4, SI							
+  http.go:42		0xd3005e		6690				NOPW								
+  http.go:42		0xd30060		e83bd6a7ff			CALL net/http.Error(SB)						
+  http.go:43		0xd30065		4881c4b8010000			ADDQ $0x1b8, SP							
+  http.go:43		0xd3006c		5d				POPQ BP								
+  http.go:43		0xd3006d		c3				RET								
+  http.go:34		0xd3006e		488b842430010000		MOVQ 0x130(SP), AX						
+  http.go:34		0xd30076		488b9c24d8010000		MOVQ 0x1d8(SP), BX						
+  http.go:34		0xd3007e		488d0d57883d00			LEAQ 0x3d8857(IP), CX						
+  http.go:34		0xd30085		bf18000000			MOVL $0x18, DI							
+  http.go:34		0xd3008a		bef4010000			MOVL $0x1f4, SI							
+  http.go:34		0xd3008f		e80cd6a7ff			CALL net/http.Error(SB)						
+  http.go:35		0xd30094		4881c4b8010000			ADDQ $0x1b8, SP							
+  http.go:35		0xd3009b		5d				POPQ BP								
+  http.go:35		0xd3009c		c3				RET								
+  http.go:74		0xd3009d		488b842400010000		MOVQ 0x100(SP), AX						
+  http.go:74		0xd300a5		488d9c24f0000000		LEAQ 0xf0(SP), BX						
+  http.go:74		0xd300ad		e86eb16dff			CALL runtime.chanrecv2(SB)					
+  http.go:74		0xd300b2		84c0				TESTL AL, AL							
+  http.go:74		0xd300b4		0f8497030000			JE 0xd30451							
+  http.go:74		0xd300ba		488b9424f0000000		MOVQ 0xf0(SP), DX						
+  http.go:74		0xd300c2		48c78424f000000000000000	MOVQ $0x0, 0xf0(SP)						
+  http.go:77		0xd300ce		48837a3800			CMPQ 0x38(DX), $0x0						
+  http.go:77		0xd300d3		7511				JNE 0xd300e6							
+  http.go:77		0xd300d5		4883ba8000000000		CMPQ 0x80(DX), $0x0						
+  http.go:77		0xd300dd		0f1f00				NOPL 0(AX)							
+  http.go:77		0xd300e0		0f8421030000			JE 0xd30407							
+  http.go:74		0xd300e6		48899424e8000000		MOVQ DX, 0xe8(SP)						
+  http.go:83		0xd300ee		4c8b9c24c8010000		MOVQ 0x1c8(SP), R11						
+  http.go:83		0xd300f6		49837b0800			CMPQ 0x8(R11), $0x0						
+  http.go:83		0xd300fb		7508				JNE 0xd30105							
+  http.go:83		0xd300fd		31c0				XORL AX, AX							
+  http.go:83		0xd300ff		90				NOPL								
+  http.go:83		0xd30100		e97d000000			JMP 0xd30182							
+  http.go:83		0xd30105		e8f6817aff			CALL time.Now(SB)						
+  http.go:83		0xd3010a		4889842480000000		MOVQ AX, 0x80(SP)						
+  http.go:83		0xd30112		48895c2478			MOVQ BX, 0x78(SP)						
+  http.go:83		0xd30117		48898c24f8000000		MOVQ CX, 0xf8(SP)						
+  http.go:83		0xd3011f		488b9424e8000000		MOVQ 0xe8(SP), DX						
+  http.go:83		0xd30127		488b32				MOVQ 0(DX), SI							
+  http.go:83		0xd3012a		488b7a08			MOVQ 0x8(DX), DI						
+  http.go:83		0xd3012e		4c8b4210			MOVQ 0x10(DX), R8						
+  http.go:83		0xd30132		4c8b8c24c8010000		MOVQ 0x1c8(SP), R9						
+  http.go:83		0xd3013a		4d8b5108			MOVQ 0x8(R9), R10						
+  http.go:83		0xd3013e		4889f0				MOVQ SI, AX							
+  http.go:83		0xd30141		4889fb				MOVQ DI, BX							
+  http.go:83		0xd30144		4c89c1				MOVQ R8, CX							
+  http.go:83		0xd30147		4c89d7				MOVQ R10, DI							
+  http.go:83		0xd3014a		e871797aff			CALL time.Time.Add(SB)						
+  http.go:83		0xd3014f		4889c7				MOVQ AX, DI							
+  http.go:83		0xd30152		4889de				MOVQ BX, SI							
+  http.go:83		0xd30155		4989c8				MOVQ CX, R8							
+  http.go:83		0xd30158		488b842480000000		MOVQ 0x80(SP), AX						
+  http.go:83		0xd30160		488b5c2478			MOVQ 0x78(SP), BX						
+  http.go:83		0xd30165		488b8c24f8000000		MOVQ 0xf8(SP), CX						
+  http.go:83		0xd3016d		e84e637aff			CALL time.Time.After(SB)					
+  http.go:87		0xd30172		488b9424e8000000		MOVQ 0xe8(SP), DX						
+  http.go:88		0xd3017a		4c8b9c24c8010000		MOVQ 0x1c8(SP), R11						
+  http.go:83		0xd30182		84c0				TESTL AL, AL							
+  http.go:83		0xd30184		0f8513ffffff			JNE 0xd3009d							
+  http.go:87		0xd3018a		48837a3800			CMPQ 0x38(DX), $0x0						
+  http.go:87		0xd3018f		0f8476010000			JE 0xd3030b							
+  http.go:88		0xd30195		41807b1900			CMPB 0x19(R11), $0x0						
+  http.go:88		0xd3019a		660f1f440000			NOPW 0(AX)(AX*1)						
+  http.go:88		0xd301a0		0f8524010000			JNE 0xd302ca							
+  http.go:94		0xd301a6		c64424463a			MOVB $0x3a, 0x46(SP)						
+  http.go:94		0xd301ab		48837a3800			CMPQ 0x38(DX), $0x0						
+  bytes.go:562		0xd301b0		7504				JNE 0xd301b6							
+  bytes.go:562		0xd301b2		31c0				XORL AX, AX							
+  bytes.go:562		0xd301b4		eb23				JMP 0xd301d9							
+  http.go:94		0xd301b6		488b4230			MOVQ 0x30(DX), AX						
+  bytes.go:20		0xd301ba		488d5c2446			LEAQ 0x46(SP), BX						
+  bytes.go:20		0xd301bf		b901000000			MOVL $0x1, CX							
+  bytes.go:20		0xd301c4		e8b7756dff			CALL runtime.memequal(SB)					
+  http.go:95		0xd301c9		488b9424e8000000		MOVQ 0xe8(SP), DX						
+  http.go:83		0xd301d1		4c8b9c24c8010000		MOVQ 0x1c8(SP), R11						
+  http.go:94		0xd301d9		84c0				TESTL AL, AL							
+  http.go:94		0xd301db		7477				JE 0xd30254							
+  http.go:95		0xd301dd		440f11bc2448010000		MOVUPS X15, 0x148(SP)						
+  http.go:95		0xd301e6		488b4230			MOVQ 0x30(DX), AX						
+  http.go:95		0xd301ea		488b5a38			MOVQ 0x38(DX), BX						
+  http.go:95		0xd301ee		488b4a40			MOVQ 0x40(DX), CX						
+  http.go:95		0xd301f2		e8c9fb6dff			CALL runtime.convTslice(SB)					
+  http.go:95		0xd301f7		488d15e2911f00			LEAQ 0x1f91e2(IP), DX						
+  http.go:95		0xd301fe		4889942448010000		MOVQ DX, 0x148(SP)						
+  http.go:95		0xd30206		4889842450010000		MOVQ AX, 0x150(SP)						
+  http.go:95		0xd3020e		488d058b572700			LEAQ 0x27578b(IP), AX						
+  http.go:95		0xd30215		488b9c2430010000		MOVQ 0x130(SP), BX						
+  http.go:95		0xd3021d		0f1f00				NOPL 0(AX)							
+  http.go:95		0xd30220		e85bfc6dff			CALL runtime.convI2I(SB)					
+  http.go:95		0xd30225		488b9c24d8010000		MOVQ 0x1d8(SP), BX						
+  http.go:95		0xd3022d		488d0d36973b00			LEAQ 0x3b9736(IP), CX						
+  http.go:95		0xd30234		bf03000000			MOVL $0x3, DI							
+  http.go:95		0xd30239		488db42448010000		LEAQ 0x148(SP), SI						
+  http.go:95		0xd30241		41b801000000			MOVL $0x1, R8							
+  http.go:95		0xd30247		4d89c1				MOVQ R8, R9							
+  http.go:95		0xd3024a		e851fe7cff			CALL fmt.Fprintf(SB)						
+  http.go:95		0xd3024f		e9a4020000			JMP 0xd304f8							
+  http.go:97		0xd30254		440f11bc2448010000		MOVUPS X15, 0x148(SP)						
+  http.go:97		0xd3025d		488b4230			MOVQ 0x30(DX), AX						
+  http.go:97		0xd30261		488b5a38			MOVQ 0x38(DX), BX						
+  http.go:97		0xd30265		488b4a40			MOVQ 0x40(DX), CX						
+  http.go:97		0xd30269		e852fb6dff			CALL runtime.convTslice(SB)					
+  http.go:97		0xd3026e		488d156b911f00			LEAQ 0x1f916b(IP), DX						
+  http.go:97		0xd30275		4889942448010000		MOVQ DX, 0x148(SP)						
+  http.go:97		0xd3027d		4889842450010000		MOVQ AX, 0x150(SP)						
+  http.go:97		0xd30285		488d0514572700			LEAQ 0x275714(IP), AX						
+  http.go:97		0xd3028c		488b9c2430010000		MOVQ 0x130(SP), BX						
+  http.go:97		0xd30294		e8e7fb6dff			CALL runtime.convI2I(SB)					
+  http.go:97		0xd30299		488b9c24d8010000		MOVQ 0x1d8(SP), BX						
+  http.go:97		0xd302a1		488d0d14673c00			LEAQ 0x3c6714(IP), CX						
+  http.go:97		0xd302a8		bf09000000			MOVL $0x9, DI							
+  http.go:97		0xd302ad		488db42448010000		LEAQ 0x148(SP), SI						
+  http.go:97		0xd302b5		41b801000000			MOVL $0x1, R8							
+  http.go:97		0xd302bb		4d89c1				MOVQ R8, R9							
+  http.go:97		0xd302be		6690				NOPW								
+  http.go:97		0xd302c0		e8dbfd7cff			CALL fmt.Fprintf(SB)						
+  http.go:97		0xd302c5		e92e020000			JMP 0xd304f8							
+  http.go:89		0xd302ca		c64424470a			MOVB $0xa, 0x47(SP)						
+  http.go:89		0xd302cf		488b4230			MOVQ 0x30(DX), AX						
+  http.go:89		0xd302d3		488b5a38			MOVQ 0x38(DX), BX						
+  http.go:89		0xd302d7		488b4a40			MOVQ 0x40(DX), CX						
+  bytes.go:406		0xd302db		488d7c2447			LEAQ 0x47(SP), DI						
+  bytes.go:406		0xd302e0		be01000000			MOVL $0x1, SI							
+  bytes.go:406		0xd302e5		4989f0				MOVQ SI, R8							
+  bytes.go:406		0xd302e8		4531c9				XORL R9, R9							
+  bytes.go:406		0xd302eb		49c7c2ffffffff			MOVQ $-0x1, R10							
+  bytes.go:406		0xd302f2		e8297b7eff			CALL bytes.genSplit(SB)						
+  http.go:90		0xd302f7		48895c2448			MOVQ BX, 0x48(SP)						
+  http.go:91		0xd302fc		4889842490000000		MOVQ AX, 0x90(SP)						
+  bytes.go:406		0xd30304		31c9				XORL CX, CX							
+  http.go:90		0xd30306		e9e4010000			JMP 0xd304ef							
+  http.go:110		0xd3030b		4883ba8000000000		CMPQ 0x80(DX), $0x0						
+  http.go:110		0xd30313		747a				JE 0xd3038f							
+  http.go:111		0xd30315		440f11bc2448010000		MOVUPS X15, 0x148(SP)						
+  http.go:111		0xd3031e		488b4278			MOVQ 0x78(DX), AX						
+  http.go:111		0xd30322		488b9a80000000			MOVQ 0x80(DX), BX						
+  http.go:111		0xd30329		488b8a88000000			MOVQ 0x88(DX), CX						
+  http.go:111		0xd30330		e88bfa6dff			CALL runtime.convTslice(SB)					
+  http.go:111		0xd30335		488d15a4901f00			LEAQ 0x1f90a4(IP), DX						
+  http.go:111		0xd3033c		4889942448010000		MOVQ DX, 0x148(SP)						
+  http.go:111		0xd30344		4889842450010000		MOVQ AX, 0x150(SP)						
+  http.go:111		0xd3034c		488d054d562700			LEAQ 0x27564d(IP), AX						
+  http.go:111		0xd30353		488b9c2430010000		MOVQ 0x130(SP), BX						
+  http.go:111		0xd3035b		0f1f440000			NOPL 0(AX)(AX*1)						
+  http.go:111		0xd30360		e81bfb6dff			CALL runtime.convI2I(SB)					
+  http.go:111		0xd30365		488b9c24d8010000		MOVQ 0x1d8(SP), BX						
+  http.go:111		0xd3036d		488d0d8feb3b00			LEAQ 0x3beb8f(IP), CX						
+  http.go:111		0xd30374		bf05000000			MOVL $0x5, DI							
+  http.go:111		0xd30379		488db42448010000		LEAQ 0x148(SP), SI						
+  http.go:111		0xd30381		41b801000000			MOVL $0x1, R8							
+  http.go:111		0xd30387		4d89c1				MOVQ R8, R9							
+  http.go:111		0xd3038a		e811fd7cff			CALL fmt.Fprintf(SB)						
+  http.go:114		0xd3038f		440f11bc2448010000		MOVUPS X15, 0x148(SP)						
+  http.go:114		0xd30398		488d0d21a12000			LEAQ 0x20a121(IP), CX						
+  http.go:114		0xd3039f		48898c2448010000		MOVQ CX, 0x148(SP)						
+  http.go:114		0xd303a7		488d159214dc00			LEAQ 0xdc1492(IP), DX						
+  http.go:114		0xd303ae		4889942450010000		MOVQ DX, 0x150(SP)						
+  http.go:114		0xd303b6		488d05e3552700			LEAQ 0x2755e3(IP), AX						
+  http.go:114		0xd303bd		488b9c2430010000		MOVQ 0x130(SP), BX						
+  http.go:114		0xd303c5		e8b6fa6dff			CALL runtime.convI2I(SB)					
+  http.go:114		0xd303ca		488b9c24d8010000		MOVQ 0x1d8(SP), BX						
+  http.go:114		0xd303d2		488d8c2448010000		LEAQ 0x148(SP), CX						
+  http.go:114		0xd303da		bf01000000			MOVL $0x1, DI							
+  http.go:114		0xd303df		4889fe				MOVQ DI, SI							
+  http.go:114		0xd303e2		e839007dff			CALL fmt.Fprint(SB)						
+  http.go:116		0xd303e7		488b4c2470			MOVQ 0x70(SP), CX						
+  http.go:116		0xd303ec		488b5118			MOVQ 0x18(CX), DX						
+  http.go:116		0xd303f0		488b8424e0000000		MOVQ 0xe0(SP), AX						
+  http.go:116		0xd303f8		ffd2				CALL DX								
+  http.go:83		0xd303fa		4c8b9c24c8010000		MOVQ 0x1c8(SP), R11						
+  http.go:116		0xd30402		e996fcffff			JMP 0xd3009d							
+  http.go:78		0xd30407		440f11bc2438010000		MOVUPS X15, 0x138(SP)						
+  http.go:78		0xd30410		488d15a9a02000			LEAQ 0x20a0a9(IP), DX						
+  http.go:78		0xd30417		4889942438010000		MOVQ DX, 0x138(SP)						
+  http.go:78		0xd3041f		488d159a18dc00			LEAQ 0xdc189a(IP), DX						
+  http.go:78		0xd30426		4889942440010000		MOVQ DX, 0x140(SP)						
+  print.go:314		0xd3042e		488b1d3b175301			MOVQ os.Stdout(SB), BX						
+  print.go:314		0xd30435		488d05a461dc00			LEAQ go:itab.*os.File,io.Writer(SB), AX				
+  print.go:314		0xd3043c		488d8c2438010000		LEAQ 0x138(SP), CX						
+  print.go:314		0xd30444		bf01000000			MOVL $0x1, DI							
+  print.go:314		0xd30449		4889fe				MOVQ DI, SI							
+  print.go:314		0xd3044c		e88f027dff			CALL fmt.Fprintln(SB)						
+  http.go:118		0xd30451		4881c4b8010000			ADDQ $0x1b8, SP							
+  http.go:118		0xd30458		5d				POPQ BP								
+  http.go:118		0xd30459		c3				RET								
+  http.go:90		0xd3045a		48894c2468			MOVQ CX, 0x68(SP)						
+  http.go:91		0xd3045f		440f11bc2448010000		MOVUPS X15, 0x148(SP)						
+  http.go:91		0xd30468		488d1449			LEAQ 0(CX)(CX*2), DX						
+  http.go:91		0xd3046c		488b34d0			MOVQ 0(AX)(DX*8), SI						
+  http.go:91		0xd30470		488b5cd008			MOVQ 0x8(AX)(DX*8), BX						
+  http.go:91		0xd30475		488b54d010			MOVQ 0x10(AX)(DX*8), DX						
+  http.go:91		0xd3047a		4889f0				MOVQ SI, AX							
+  http.go:91		0xd3047d		4889d1				MOVQ DX, CX							
+  http.go:91		0xd30480		e83bf96dff			CALL runtime.convTslice(SB)					
+  http.go:91		0xd30485		488d15548f1f00			LEAQ 0x1f8f54(IP), DX						
+  http.go:91		0xd3048c		4889942448010000		MOVQ DX, 0x148(SP)						
+  http.go:91		0xd30494		4889842450010000		MOVQ AX, 0x150(SP)						
+  http.go:91		0xd3049c		488d05fd542700			LEAQ 0x2754fd(IP), AX						
+  http.go:91		0xd304a3		488b9c2430010000		MOVQ 0x130(SP), BX						
+  http.go:91		0xd304ab		e8d0f96dff			CALL runtime.convI2I(SB)					
+  http.go:91		0xd304b0		488b9c24d8010000		MOVQ 0x1d8(SP), BX						
+  http.go:91		0xd304b8		488d0dfd643c00			LEAQ 0x3c64fd(IP), CX						
+  http.go:91		0xd304bf		bf09000000			MOVL $0x9, DI							
+  http.go:91		0xd304c4		488db42448010000		LEAQ 0x148(SP), SI						
+  http.go:91		0xd304cc		41b801000000			MOVL $0x1, R8							
+  http.go:91		0xd304d2		4d89c1				MOVQ R8, R9							
+  http.go:91		0xd304d5		e8c6fb7cff			CALL fmt.Fprintf(SB)						
+  http.go:90		0xd304da		488b4c2468			MOVQ 0x68(SP), CX						
+  http.go:90		0xd304df		48ffc1				INCQ CX								
+  http.go:91		0xd304e2		488b842490000000		MOVQ 0x90(SP), AX						
+  http.go:90		0xd304ea		488b5c2448			MOVQ 0x48(SP), BX						
+  http.go:90		0xd304ef		4839cb				CMPQ BX, CX							
+  http.go:90		0xd304f2		0f8f62ffffff			JG 0xd3045a							
+  http.go:101		0xd304f8		488b9424e8000000		MOVQ 0xe8(SP), DX						
+  http.go:101		0xd30500		48837a5000			CMPQ 0x50(DX), $0x0						
+  http.go:101		0xd30505		747b				JE 0xd30582							
+  http.go:102		0xd30507		440f11bc2448010000		MOVUPS X15, 0x148(SP)						
+  http.go:102		0xd30510		488b4248			MOVQ 0x48(DX), AX						
+  http.go:102		0xd30514		488b5a50			MOVQ 0x50(DX), BX						
+  http.go:102		0xd30518		488b4a58			MOVQ 0x58(DX), CX						
+  http.go:102		0xd3051c		0f1f4000			NOPL 0(AX)							
+  http.go:102		0xd30520		e89bf86dff			CALL runtime.convTslice(SB)					
+  http.go:102		0xd30525		488d15b48e1f00			LEAQ 0x1f8eb4(IP), DX						
+  http.go:102		0xd3052c		4889942448010000		MOVQ DX, 0x148(SP)						
+  http.go:102		0xd30534		4889842450010000		MOVQ AX, 0x150(SP)						
+  http.go:102		0xd3053c		488d055d542700			LEAQ 0x27545d(IP), AX						
+  http.go:102		0xd30543		488b9c2430010000		MOVQ 0x130(SP), BX						
+  http.go:102		0xd3054b		e830f96dff			CALL runtime.convI2I(SB)					
+  http.go:102		0xd30550		488b9c24d8010000		MOVQ 0x1d8(SP), BX						
+  http.go:102		0xd30558		488d0d9b773c00			LEAQ 0x3c779b(IP), CX						
+  http.go:102		0xd3055f		bf0a000000			MOVL $0xa, DI							
+  http.go:102		0xd30564		488db42448010000		LEAQ 0x148(SP), SI						
+  http.go:102		0xd3056c		41b801000000			MOVL $0x1, R8							
+  http.go:102		0xd30572		4d89c1				MOVQ R8, R9							
+  http.go:102		0xd30575		e826fb7cff			CALL fmt.Fprintf(SB)						
+  http.go:105		0xd3057a		488b9424e8000000		MOVQ 0xe8(SP), DX						
+  http.go:105		0xd30582		48837a6800			CMPQ 0x68(DX), $0x0						
+  http.go:105		0xd30587		7479				JE 0xd30602							
+  http.go:106		0xd30589		440f11bc2448010000		MOVUPS X15, 0x148(SP)						
+  http.go:106		0xd30592		488b4260			MOVQ 0x60(DX), AX						
+  http.go:106		0xd30596		488b5a68			MOVQ 0x68(DX), BX						
+  http.go:106		0xd3059a		488b4a70			MOVQ 0x70(DX), CX						
+  http.go:106		0xd3059e		6690				NOPW								
+  http.go:106		0xd305a0		e81bf86dff			CALL runtime.convTslice(SB)					
+  http.go:106		0xd305a5		488d15348e1f00			LEAQ 0x1f8e34(IP), DX						
+  http.go:106		0xd305ac		4889942448010000		MOVQ DX, 0x148(SP)						
+  http.go:106		0xd305b4		4889842450010000		MOVQ AX, 0x150(SP)						
+  http.go:106		0xd305bc		488d05dd532700			LEAQ 0x2753dd(IP), AX						
+  http.go:106		0xd305c3		488b9c2430010000		MOVQ 0x130(SP), BX						
+  http.go:106		0xd305cb		e8b0f86dff			CALL runtime.convI2I(SB)					
+  http.go:106		0xd305d0		488b9c24d8010000		MOVQ 0x1d8(SP), BX						
+  http.go:106		0xd305d8		488d0d25773c00			LEAQ 0x3c7725(IP), CX						
+  http.go:106		0xd305df		bf0a000000			MOVL $0xa, DI							
+  http.go:106		0xd305e4		488db42448010000		LEAQ 0x148(SP), SI						
+  http.go:106		0xd305ec		41b801000000			MOVL $0x1, R8							
+  http.go:106		0xd305f2		4d89c1				MOVQ R8, R9							
+  http.go:106		0xd305f5		e8a6fa7cff			CALL fmt.Fprintf(SB)						
+  http.go:110		0xd305fa		488b9424e8000000		MOVQ 0xe8(SP), DX						
+  http.go:83		0xd30602		4c8b9c24c8010000		MOVQ 0x1c8(SP), R11						
+  http.go:83		0xd3060a		e9fcfcffff			JMP 0xd3030b							
+  http.go:16		0xd3060f		4889442408			MOVQ AX, 0x8(SP)						
+  http.go:16		0xd30614		48895c2410			MOVQ BX, 0x10(SP)						
+  http.go:16		0xd30619		48894c2418			MOVQ CX, 0x18(SP)						
+  http.go:16		0xd3061e		48897c2420			MOVQ DI, 0x20(SP)						
+  http.go:16		0xd30623		e8b81774ff			CALL runtime.morestack_noctxt.abi0(SB)				
+  http.go:16		0xd30628		488b442408			MOVQ 0x8(SP), AX						
+  http.go:16		0xd3062d		488b5c2410			MOVQ 0x10(SP), BX						
+  http.go:16		0xd30632		488b4c2418			MOVQ 0x18(SP), CX						
+  http.go:16		0xd30637		488b7c2420			MOVQ 0x20(SP), DI						
+  http.go:16		0xd3063c		0f1f4000			NOPL 0(AX)							
+  http.go:16		0xd30640		e93bf3ffff			JMP app/pkg/r3labs/sse.(*Server).ServeHTTP(SB)			
+
+TEXT app/pkg/r3labs/sse.(*Server).ServeHTTP.func1(SB) /go/src/app/pkg/r3labs/sse/http.go
+  http.go:61		0xd30660		493b6610		CMPQ SP, 0x10(R14)						
+  http.go:61		0xd30664		0f86d1000000		JBE 0xd3073b							
+  http.go:61		0xd3066a		55			PUSHQ BP							
+  http.go:61		0xd3066b		4889e5			MOVQ SP, BP							
+  http.go:61		0xd3066e		4883ec48		SUBQ $0x48, SP							
+  http.go:61		0xd30672		488b4a08		MOVQ 0x8(DX), CX						
+  request.go:346	0xd30676		488b99e8000000		MOVQ 0xe8(CX), BX						
+  http.go:61		0xd3067d		488b7218		MOVQ 0x18(DX), SI						
+  http.go:61		0xd30681		4889742438		MOVQ SI, 0x38(SP)						
+  http.go:61		0xd30686		488b7a20		MOVQ 0x20(DX), DI						
+  http.go:61		0xd3068a		48897c2430		MOVQ DI, 0x30(SP)						
+  http.go:61		0xd3068f		4c8b4228		MOVQ 0x28(DX), R8						
+  http.go:61		0xd30693		4c89442428		MOVQ R8, 0x28(SP)						
+  http.go:61		0xd30698		4c8b4a30		MOVQ 0x30(DX), R9						
+  http.go:61		0xd3069c		4c894c2418		MOVQ R9, 0x18(SP)						
+  request.go:346	0xd306a1		4885db			TESTQ BX, BX							
+  request.go:346	0xd306a4		7409			JE 0xd306af							
+  request.go:346	0xd306a6		488b89f0000000		MOVQ 0xf0(CX), CX						
+  http.go:62		0xd306ad		eb0e			JMP 0xd306bd							
+  http.go:62		0xd306af		488d1dfa00dd00		LEAQ go:itab.context.backgroundCtx,context.Context(SB), BX	
+  http.go:62		0xd306b6		488d0d03875601		LEAQ 0x1568703(IP), CX						
+  http.go:61		0xd306bd		488b5210		MOVQ 0x10(DX), DX						
+  http.go:61		0xd306c1		4889542420		MOVQ DX, 0x20(SP)						
+  http.go:62		0xd306c6		488b5b20		MOVQ 0x20(BX), BX						
+  http.go:62		0xd306ca		4889c8			MOVQ CX, AX							
+  http.go:62		0xd306cd		ffd3			CALL BX								
+  http.go:62		0xd306cf		31db			XORL BX, BX							
+  http.go:62		0xd306d1		e82aab6dff		CALL runtime.chanrecv1(SB)					
+  http.go:64		0xd306d6		488b4c2420		MOVQ 0x20(SP), CX						
+  http.go:64		0xd306db		48894c2440		MOVQ CX, 0x40(SP)						
+  subscriber.go:20	0xd306e0		488b01			MOVQ 0(CX), AX							
+  subscriber.go:20	0xd306e3		488d5c2440		LEAQ 0x40(SP), BX						
+  subscriber.go:20	0xd306e8		e8f39d6dff		CALL runtime.chansend1(SB)					
+  subscriber.go:21	0xd306ed		488b4c2440		MOVQ 0x40(SP), CX						
+  subscriber.go:21	0xd306f2		488b4110		MOVQ 0x10(CX), AX						
+  subscriber.go:21	0xd306f6		4885c0			TESTQ AX, AX							
+  subscriber.go:21	0xd306f9		740a			JE 0xd30705							
+  subscriber.go:22	0xd306fb		31db			XORL BX, BX							
+  subscriber.go:22	0xd306fd		0f1f00			NOPL 0(AX)							
+  subscriber.go:22	0xd30700		e8fbaa6dff		CALL runtime.chanrecv1(SB)					
+  http.go:66		0xd30705		488b442438		MOVQ 0x38(SP), AX						
+  http.go:66		0xd3070a		80781a00		CMPB 0x1a(AX), $0x0						
+  http.go:66		0xd3070e		7425			JE 0xd30735							
+  http.go:66		0xd30710		80781b00		CMPB 0x1b(AX), $0x0						
+  http.go:66		0xd30714		751f			JNE 0xd30735							
+  stream.go:152		0xd30716		488b542430		MOVQ 0x30(SP), DX						
+  stream.go:152		0xd3071b		8b5270			MOVL 0x70(DX), DX						
+  stream.go:152		0xd3071e		4863d2			MOVSXD DX, DX							
+  http.go:66		0xd30721		4885d2			TESTQ DX, DX							
+  http.go:66		0xd30724		750f			JNE 0xd30735							
+  http.go:67		0xd30726		488b5c2428		MOVQ 0x28(SP), BX						
+  http.go:67		0xd3072b		488b4c2418		MOVQ 0x18(SP), CX						
+  http.go:67		0xd30730		e8ab050000		CALL app/pkg/r3labs/sse.(*Server).RemoveStream(SB)		
+  http.go:69		0xd30735		4883c448		ADDQ $0x48, SP							
+  http.go:69		0xd30739		5d			POPQ BP								
+  http.go:69		0xd3073a		c3			RET								
+  http.go:61		0xd3073b		0f1f440000		NOPL 0(AX)(AX*1)						
+  http.go:61		0xd30740		e8fb1574ff		CALL runtime.morestack.abi0(SB)					
+  http.go:61		0xd30745		e916ffffff		JMP app/pkg/r3labs/sse.(*Server).ServeHTTP.func1(SB)		

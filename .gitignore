@@ -19,3 +19,5 @@ __pycache__/
 venv/
 .DS_Store
 tools/
+ghidra_proj/
+analysis/disassembly/goresym_app_full.json

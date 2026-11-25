@@ -1,0 +1,16 @@
+{
+ "generated_at": "2026-11-25T11:02:59Z",
+ "rows": 27,
+ "ghidra": {
+  "detection": 1.0,
+  "functions": 28394,
+  "extra": 141
+ },
+ "goresym": {
+  "user_functions": 15656,
+  "coverage": 0.5549,
+  "boundary_agreement": 0.9999,
+  "types": 340977,
+  "interfaces": 126266
+ }
+}

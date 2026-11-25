@@ -1,0 +1,2 @@
+00a5e200	MOV	MOV RAX,qword ptr [RAX + 0x8]
+00a5e204	RET	RET

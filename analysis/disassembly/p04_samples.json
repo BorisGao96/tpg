@@ -1,0 +1,97 @@
+{
+ "generated_at": "2026-11-25T10:46:10Z",
+ "rule": "AGENTS section 6 representative samples; deterministic picks with rationale",
+ "sample_count": 9,
+ "samples": [
+  {
+   "function_id": "FUNC-0xa5e200",
+   "name": "app/internal/pkg/cache.(*cacheRepo).Client",
+   "pkg": "app/internal/pkg/cache",
+   "entry": "0xa5e200",
+   "size": 32,
+   "tool_category": "ordinary",
+   "attribution_category": "PROJECT_BUSINESS",
+   "selection_rationale": "24-48B PROJECT_BUSINESS non-generic function; simple body"
+  },
+  {
+   "function_id": "FUNC-0xe07040",
+   "name": "app/internal/web/service/chat_service.(*service).processMain",
+   "pkg": "app/internal/web/service/chat_service",
+   "entry": "0xe07040",
+   "size": 25856,
+   "tool_category": "complex_control_flow",
+   "attribution_category": "PROJECT_BUSINESS",
+   "selection_rationale": "largest PROJECT_BUSINESS function (25856B)"
+  },
+  {
+   "function_id": "FUNC-0xd2f980",
+   "name": "app/pkg/r3labs/sse.(*Server).ServeHTTP",
+   "pkg": "app/pkg/r3labs/sse",
+   "entry": "0xd2f980",
+   "size": 3296,
+   "tool_category": "interface_dynamic",
+   "attribution_category": "PROJECT_BUSINESS",
+   "selection_rationale": "business handler; expected itab-driven interface calls"
+  },
+  {
+   "function_id": "FUNC-0x8c08c0",
+   "name": "app/configs.Init.func1",
+   "pkg": "app/configs",
+   "entry": "0x8c08c0",
+   "size": 96,
+   "tool_category": "closure",
+   "attribution_category": "PROJECT_BUSINESS",
+   "selection_rationale": "PROJECT_BUSINESS function literal (.func)"
+  },
+  {
+   "function_id": "FUNC-0x7ccfa0",
+   "name": "sync/atomic.(*Pointer[net/http.response]).CompareAndSwap",
+   "pkg": "main",
+   "entry": "0x7ccfa0",
+   "size": 96,
+   "tool_category": "generic_instance",
+   "attribution_category": "PROJECT_BUSINESS",
+   "selection_rationale": "PROJECT_BUSINESS-tree generic instance"
+  },
+  {
+   "function_id": "FUNC-0x43cbc0",
+   "name": "runtime.gopanic",
+   "pkg": "runtime",
+   "entry": "0x43cbc0",
+   "size": 1824,
+   "tool_category": "defer_panic_recover",
+   "attribution_category": "GO_RUNTIME",
+   "selection_rationale": "key runtime function runtime.gopanic"
+  },
+  {
+   "function_id": "FUNC-0x8c0b40",
+   "name": "type:.eq.app/configs.RedisConfig",
+   "pkg": "app/configs",
+   "entry": "0x8c0b40",
+   "size": 192,
+   "tool_category": "compiler_generated",
+   "attribution_category": "GENERATED",
+   "selection_rationale": "GENERATED row (type eq/hash or wrapper)"
+  },
+  {
+   "function_id": "FUNC-0x401000",
+   "name": "_cgo_9c8efe9babca_C2func_getaddrinfo",
+   "pkg": "",
+   "entry": "0x401000",
+   "size": 96,
+   "tool_category": "cgo",
+   "attribution_category": "GO_RUNTIME",
+   "selection_rationale": "cgo support function (CGO_ENABLED=1 binary)"
+  },
+  {
+   "function_id": "FUNC-0x470400",
+   "name": "runtime.morestackc",
+   "pkg": "runtime",
+   "entry": "0x470400",
+   "size": 32,
+   "tool_category": "ordinary",
+   "attribution_category": "GO_RUNTIME",
+   "selection_rationale": "key runtime asm function (morestack)"
+  }
+ ]
+}

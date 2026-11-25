@@ -1,0 +1,26 @@
+007ccfa0	CMP	CMP RSP,qword ptr [R14 + 0x10]
+007ccfa4	JBE	JBE 0x007ccfc4
+007ccfa6	PUSH	PUSH RBP
+007ccfa7	MOV	MOV RBP,RSP
+007ccfaa	SUB	SUB RSP,0x18
+007ccfae	MOV	MOV R12,qword ptr [R14 + 0x20]
+007ccfb2	TEST	TEST R12,R12
+007ccfb5	JNZ	JNZ 0x007ccfe9
+007ccfb7	TEST	TEST byte ptr [RAX],AL
+007ccfb9	CALL	CALL 0x0046c540
+007ccfbe	ADD	ADD RSP,0x18
+007ccfc2	POP	POP RBP
+007ccfc3	RET	RET
+007ccfc4	MOV	MOV qword ptr [RSP + 0x8],RAX
+007ccfc9	MOV	MOV qword ptr [RSP + 0x10],RBX
+007ccfce	MOV	MOV qword ptr [RSP + 0x18],RCX
+007ccfd3	CALL	CALL 0x00471de0
+007ccfd8	MOV	MOV RAX,qword ptr [RSP + 0x8]
+007ccfdd	MOV	MOV RBX,qword ptr [RSP + 0x10]
+007ccfe2	MOV	MOV RCX,qword ptr [RSP + 0x18]
+007ccfe7	JMP	JMP 0x007ccfa0
+007ccfe9	LEA	LEA R13,[RSP + 0x28]
+007ccfee	CMP	CMP qword ptr [R12],R13
+007ccff2	JNZ	JNZ 0x007ccfb7
+007ccff4	MOV	MOV qword ptr [R12],RSP
+007ccff8	JMP	JMP 0x007ccfb7

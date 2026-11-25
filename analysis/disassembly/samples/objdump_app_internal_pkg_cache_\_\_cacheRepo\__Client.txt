@@ -1,0 +1,3 @@
+TEXT app/internal/pkg/cache.(*cacheRepo).Client(SB) /go/src/app/internal/pkg/cache/redis.go
+  redis.go:127		0xa5e200		488b4008		MOVQ 0x8(AX), AX	
+  redis.go:127		0xa5e204		c3			RET			

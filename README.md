@@ -17,7 +17,7 @@
 
 ## 当前状态
 
-P01–P03 已完成并经三轮外部审计整改（S-20261125-003）：Go 1.21.5 / linux-amd64 / 非 PIE / CGO_ENABLED=1 / vendor 模式构建；**28,214 个函数全量索引并完成归属分类——GO_RUNTIME 1,495 / GO_STDLIB 9,754 / GENERATED 1,071 / THIRD_PARTY 15,190 / PROJECT_BUSINESS 704（40 包），UNKNOWN=0**，分类经独立验证器 11 项检查全 PASS；82 个依赖登记（72 个在二进制中有包路径命中，10 个零命中如实记录）。产物入口：`analysis/elf/p01_metadata_report.md`、`analysis/functions/p02_function_index_report.md`、`analysis/dependencies/p03_attribution_report.md`。下一步 P04 反汇编工具评估。遗留跟踪：DWARF 声明回填（ISSUE-P02-001，P05/P06 处理）。
+P01–P03 已完成并经三轮外部审计整改（S-20261125-003）：Go 1.21.5 / linux-amd64 / 非 PIE / CGO_ENABLED=1 / vendor 模式构建；**28,214 个函数全量索引并完成归属分类——GO_RUNTIME 1,495 / GO_STDLIB 9,754 / GENERATED 1,071 / THIRD_PARTY 15,190 / PROJECT_BUSINESS 704（40 包），UNKNOWN=0**，分类经独立验证器 11 项检查全 PASS；82 个依赖登记（72 个在二进制中有包路径命中，10 个零命中如实记录）。产物入口：`analysis/elf/p01_metadata_report.md`、`analysis/functions/p02_function_index_report.md`、`analysis/dependencies/p03_attribution_report.md`。P04 工具评估完成：Ghidra 12.2 主反汇编工具（pclntab 边界 100% 精确检出）、GoReSym 元信息辅助；统一反汇编数据库已建立（28,394 函数 / 424,201 基本块 / 255,138 调用边 / 2,376,227 指令，见 `analysis/disassembly/db/`）。下一步 P05 模块/调用链恢复。遗留跟踪：DWARF 声明回填（ISSUE-P02-001，P05/P06 处理）。
 
 ## 安全提醒
 

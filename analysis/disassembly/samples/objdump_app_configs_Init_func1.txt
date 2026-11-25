@@ -1,0 +1,24 @@
+TEXT app/configs.Init.func1(SB) /go/src/app/configs/configs.go
+  configs.go:233	0x8c08c0		493b6610		CMPQ SP, 0x10(R14)					
+  configs.go:233	0x8c08c4		7640			JBE 0x8c0906						
+  configs.go:233	0x8c08c6		55			PUSHQ BP						
+  configs.go:233	0x8c08c7		4889e5			MOVQ SP, BP						
+  configs.go:233	0x8c08ca		4883ec30		SUBQ $0x30, SP						
+  configs.go:234	0x8c08ce		488b0d2b0e9a01		MOVQ app/configs.config(SB), CX				
+  viper.go:1114		0x8c08d5		488b050c129a01		MOVQ github.com/spf13/viper.v(SB), AX			
+  viper.go:1114		0x8c08dc		488d1dbdc16400		LEAQ 0x64c1bd(IP), BX					
+  viper.go:1114		0x8c08e3		31ff			XORL DI, DI						
+  viper.go:1114		0x8c08e5		31f6			XORL SI, SI						
+  viper.go:1114		0x8c08e7		4989f0			MOVQ SI, R8						
+  viper.go:1114		0x8c08ea		e8d1bfffff		CALL github.com/spf13/viper.(*Viper).Unmarshal(SB)	
+  configs.go:234	0x8c08ef		4885c0			TESTQ AX, AX						
+  configs.go:234	0x8c08f2		7506			JNE 0x8c08fa						
+  configs.go:237	0x8c08f4		4883c430		ADDQ $0x30, SP						
+  configs.go:237	0x8c08f8		5d			POPQ BP							
+  configs.go:237	0x8c08f9		c3			RET							
+  configs.go:235	0x8c08fa		7404			JE 0x8c0900						
+  configs.go:235	0x8c08fc		488b4008		MOVQ 0x8(AX), AX					
+  configs.go:235	0x8c0900		e8bbc2b7ff		CALL runtime.gopanic(SB)				
+  configs.go:235	0x8c0905		90			NOPL							
+  configs.go:233	0x8c0906		e8d514bbff		CALL runtime.morestack_noctxt.abi0(SB)			
+  configs.go:233	0x8c090b		ebb3			JMP app/configs.Init.func1(SB)				
