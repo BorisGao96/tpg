@@ -1,0 +1,1409 @@
+{
+ "generated_at": "2026-11-25T12:57:48Z",
+ "count": 141,
+ "family_counts": {
+  "duff_device_interior_entry": 65,
+  "ghidra_default_name": 1,
+  "text_end_marker": 1,
+  "plt_thunk_or_external_related": 74
+ },
+ "note": "family_guess 由名称模式推断，非断言；inside_master_body 为 pclntab 函数体包含关系（直接证据）。v1 报告『141 条全为 libc 外部导入』不成立，以本清单为准（AUDIT P04-C 勘正）。",
+ "entries": [
+  {
+   "entry_va": "0x474289",
+   "ghidra_name": "runtime.duffzero_00474289",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 73
+   }
+  },
+  {
+   "entry_va": "0x4742b7",
+   "ghidra_name": "runtime.duffzero_004742b7",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 119
+   }
+  },
+  {
+   "entry_va": "0x4742bc",
+   "ghidra_name": "runtime.duffzero_004742bc",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 124
+   }
+  },
+  {
+   "entry_va": "0x4742c1",
+   "ghidra_name": "runtime.duffzero_004742c1",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 129
+   }
+  },
+  {
+   "entry_va": "0x4742ca",
+   "ghidra_name": "runtime.duffzero_004742ca",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 138
+   }
+  },
+  {
+   "entry_va": "0x4742d8",
+   "ghidra_name": "runtime.duffzero_004742d8",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 152
+   }
+  },
+  {
+   "entry_va": "0x4742e1",
+   "ghidra_name": "runtime.duffzero_004742e1",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 161
+   }
+  },
+  {
+   "entry_va": "0x4742ea",
+   "ghidra_name": "runtime.duffzero_004742ea",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 170
+   }
+  },
+  {
+   "entry_va": "0x4742ef",
+   "ghidra_name": "runtime.duffzero_004742ef",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 175
+   }
+  },
+  {
+   "entry_va": "0x4742f8",
+   "ghidra_name": "runtime.duffzero_004742f8",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 184
+   }
+  },
+  {
+   "entry_va": "0x474306",
+   "ghidra_name": "runtime.duffzero_00474306",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 198
+   }
+  },
+  {
+   "entry_va": "0x47430f",
+   "ghidra_name": "runtime.duffzero_0047430f",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 207
+   }
+  },
+  {
+   "entry_va": "0x474318",
+   "ghidra_name": "runtime.duffzero_00474318",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 216
+   }
+  },
+  {
+   "entry_va": "0x47431d",
+   "ghidra_name": "runtime.duffzero_0047431d",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 221
+   }
+  },
+  {
+   "entry_va": "0x474326",
+   "ghidra_name": "runtime.duffzero_00474326",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 230
+   }
+  },
+  {
+   "entry_va": "0x47432a",
+   "ghidra_name": "runtime.duffzero_0047432a",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 234
+   }
+  },
+  {
+   "entry_va": "0x47432f",
+   "ghidra_name": "runtime.duffzero_0047432f",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 239
+   }
+  },
+  {
+   "entry_va": "0x474334",
+   "ghidra_name": "runtime.duffzero_00474334",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 244
+   }
+  },
+  {
+   "entry_va": "0x47433d",
+   "ghidra_name": "runtime.duffzero_0047433d",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 253
+   }
+  },
+  {
+   "entry_va": "0x474346",
+   "ghidra_name": "runtime.duffzero_00474346",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 262
+   }
+  },
+  {
+   "entry_va": "0x47434b",
+   "ghidra_name": "runtime.duffzero_0047434b",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 267
+   }
+  },
+  {
+   "entry_va": "0x474354",
+   "ghidra_name": "runtime.duffzero_00474354",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 276
+   }
+  },
+  {
+   "entry_va": "0x474358",
+   "ghidra_name": "runtime.duffzero_00474358",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 280
+   }
+  },
+  {
+   "entry_va": "0x47435d",
+   "ghidra_name": "runtime.duffzero_0047435d",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 285
+   }
+  },
+  {
+   "entry_va": "0x474362",
+   "ghidra_name": "runtime.duffzero_00474362",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 290
+   }
+  },
+  {
+   "entry_va": "0x47436b",
+   "ghidra_name": "runtime.duffzero_0047436b",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 299
+   }
+  },
+  {
+   "entry_va": "0x47436f",
+   "ghidra_name": "runtime.duffzero_0047436f",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 303
+   }
+  },
+  {
+   "entry_va": "0x474374",
+   "ghidra_name": "runtime.duffzero_00474374",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 308
+   }
+  },
+  {
+   "entry_va": "0x474379",
+   "ghidra_name": "runtime.duffzero_00474379",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 313
+   }
+  },
+  {
+   "entry_va": "0x474382",
+   "ghidra_name": "runtime.duffzero_00474382",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 322
+   }
+  },
+  {
+   "entry_va": "0x474386",
+   "ghidra_name": "runtime.duffzero_00474386",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 326
+   }
+  },
+  {
+   "entry_va": "0x47438b",
+   "ghidra_name": "runtime.duffzero_0047438b",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 331
+   }
+  },
+  {
+   "entry_va": "0x474390",
+   "ghidra_name": "runtime.duffzero_00474390",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x474240",
+    "name": "runtime.duffzero",
+    "offset_into_body": 336
+   }
+  },
+  {
+   "entry_va": "0x474422",
+   "ghidra_name": "runtime.duffcopy_00474422",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x4743c0",
+    "name": "runtime.duffcopy",
+    "offset_into_body": 98
+   }
+  },
+  {
+   "entry_va": "0x474492",
+   "ghidra_name": "runtime.duffcopy_00474492",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x4743c0",
+    "name": "runtime.duffcopy",
+    "offset_into_body": 210
+   }
+  },
+  {
+   "entry_va": "0x4744a0",
+   "ghidra_name": "runtime.duffcopy_004744a0",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x4743c0",
+    "name": "runtime.duffcopy",
+    "offset_into_body": 224
+   }
+  },
+  {
+   "entry_va": "0x4744ae",
+   "ghidra_name": "runtime.duffcopy_004744ae",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x4743c0",
+    "name": "runtime.duffcopy",
+    "offset_into_body": 238
+   }
+  },
+  {
+   "entry_va": "0x47451e",
+   "ghidra_name": "runtime.duffcopy_0047451e",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x4743c0",
+    "name": "runtime.duffcopy",
+    "offset_into_body": 350
+   }
+  },
+  {
+   "entry_va": "0x47452c",
+   "ghidra_name": "runtime.duffcopy_0047452c",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x4743c0",
+    "name": "runtime.duffcopy",
+    "offset_into_body": 364
+   }
+  },
+  {
+   "entry_va": "0x47453a",
+   "ghidra_name": "runtime.duffcopy_0047453a",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x4743c0",
+    "name": "runtime.duffcopy",
+    "offset_into_body": 378
+   }
+  },
+  {
+   "entry_va": "0x474564",
+   "ghidra_name": "runtime.duffcopy_00474564",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x4743c0",
+    "name": "runtime.duffcopy",
+    "offset_into_body": 420
+   }
+  },
+  {
+   "entry_va": "0x474572",
+   "ghidra_name": "runtime.duffcopy_00474572",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x4743c0",
+    "name": "runtime.duffcopy",
+    "offset_into_body": 434
+   }
+  },
+  {
+   "entry_va": "0x474580",
+   "ghidra_name": "runtime.duffcopy_00474580",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x4743c0",
+    "name": "runtime.duffcopy",
+    "offset_into_body": 448
+   }
+  },
+  {
+   "entry_va": "0x4745b8",
+   "ghidra_name": "runtime.duffcopy_004745b8",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x4743c0",
+    "name": "runtime.duffcopy",
+    "offset_into_body": 504
+   }
+  },
+  {
+   "entry_va": "0x4745d4",
+   "ghidra_name": "runtime.duffcopy_004745d4",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x4743c0",
+    "name": "runtime.duffcopy",
+    "offset_into_body": 532
+   }
+  },
+  {
+   "entry_va": "0x4745e2",
+   "ghidra_name": "runtime.duffcopy_004745e2",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x4743c0",
+    "name": "runtime.duffcopy",
+    "offset_into_body": 546
+   }
+  },
+  {
+   "entry_va": "0x4745f0",
+   "ghidra_name": "runtime.duffcopy_004745f0",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x4743c0",
+    "name": "runtime.duffcopy",
+    "offset_into_body": 560
+   }
+  },
+  {
+   "entry_va": "0x47460c",
+   "ghidra_name": "runtime.duffcopy_0047460c",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x4743c0",
+    "name": "runtime.duffcopy",
+    "offset_into_body": 588
+   }
+  },
+  {
+   "entry_va": "0x47461a",
+   "ghidra_name": "runtime.duffcopy_0047461a",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x4743c0",
+    "name": "runtime.duffcopy",
+    "offset_into_body": 602
+   }
+  },
+  {
+   "entry_va": "0x474628",
+   "ghidra_name": "runtime.duffcopy_00474628",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x4743c0",
+    "name": "runtime.duffcopy",
+    "offset_into_body": 616
+   }
+  },
+  {
+   "entry_va": "0x474636",
+   "ghidra_name": "runtime.duffcopy_00474636",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x4743c0",
+    "name": "runtime.duffcopy",
+    "offset_into_body": 630
+   }
+  },
+  {
+   "entry_va": "0x474644",
+   "ghidra_name": "runtime.duffcopy_00474644",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x4743c0",
+    "name": "runtime.duffcopy",
+    "offset_into_body": 644
+   }
+  },
+  {
+   "entry_va": "0x474652",
+   "ghidra_name": "runtime.duffcopy_00474652",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x4743c0",
+    "name": "runtime.duffcopy",
+    "offset_into_body": 658
+   }
+  },
+  {
+   "entry_va": "0x474660",
+   "ghidra_name": "runtime.duffcopy_00474660",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x4743c0",
+    "name": "runtime.duffcopy",
+    "offset_into_body": 672
+   }
+  },
+  {
+   "entry_va": "0x47466e",
+   "ghidra_name": "runtime.duffcopy_0047466e",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x4743c0",
+    "name": "runtime.duffcopy",
+    "offset_into_body": 686
+   }
+  },
+  {
+   "entry_va": "0x47467c",
+   "ghidra_name": "runtime.duffcopy_0047467c",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x4743c0",
+    "name": "runtime.duffcopy",
+    "offset_into_body": 700
+   }
+  },
+  {
+   "entry_va": "0x47468a",
+   "ghidra_name": "runtime.duffcopy_0047468a",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x4743c0",
+    "name": "runtime.duffcopy",
+    "offset_into_body": 714
+   }
+  },
+  {
+   "entry_va": "0x474698",
+   "ghidra_name": "runtime.duffcopy_00474698",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x4743c0",
+    "name": "runtime.duffcopy",
+    "offset_into_body": 728
+   }
+  },
+  {
+   "entry_va": "0x4746a6",
+   "ghidra_name": "runtime.duffcopy_004746a6",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x4743c0",
+    "name": "runtime.duffcopy",
+    "offset_into_body": 742
+   }
+  },
+  {
+   "entry_va": "0x4746b4",
+   "ghidra_name": "runtime.duffcopy_004746b4",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x4743c0",
+    "name": "runtime.duffcopy",
+    "offset_into_body": 756
+   }
+  },
+  {
+   "entry_va": "0x4746c2",
+   "ghidra_name": "runtime.duffcopy_004746c2",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x4743c0",
+    "name": "runtime.duffcopy",
+    "offset_into_body": 770
+   }
+  },
+  {
+   "entry_va": "0x4746d0",
+   "ghidra_name": "runtime.duffcopy_004746d0",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x4743c0",
+    "name": "runtime.duffcopy",
+    "offset_into_body": 784
+   }
+  },
+  {
+   "entry_va": "0x4746de",
+   "ghidra_name": "runtime.duffcopy_004746de",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x4743c0",
+    "name": "runtime.duffcopy",
+    "offset_into_body": 798
+   }
+  },
+  {
+   "entry_va": "0x4746ec",
+   "ghidra_name": "runtime.duffcopy_004746ec",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x4743c0",
+    "name": "runtime.duffcopy",
+    "offset_into_body": 812
+   }
+  },
+  {
+   "entry_va": "0x4746fa",
+   "ghidra_name": "runtime.duffcopy_004746fa",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "duff_device_interior_entry",
+   "inside_master_body": {
+    "function_id": "FUNC-0x4743c0",
+    "name": "runtime.duffcopy",
+    "offset_into_body": 826
+   }
+  },
+  {
+   "entry_va": "0x54355f",
+   "ghidra_name": "FUN_0054355f",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "ghidra_default_name",
+   "inside_master_body": {
+    "function_id": "FUNC-0x543540",
+    "name": "crypto/internal/boring/sig.StandardCrypto",
+    "offset_into_body": 31
+   }
+  },
+  {
+   "entry_va": "0xeaa5f0",
+   "ghidra_name": "runtime.etext",
+   "is_thunk": false,
+   "source": null,
+   "family_guess": "text_end_marker",
+   "inside_master_body": {
+    "function_id": "FUNC-0xeaa5e0",
+    "name": "main.main.WithInfoLevel.func7",
+    "offset_into_body": 16
+   }
+  },
+  {
+   "entry_va": "0xeaa610",
+   "ghidra_name": "__errno_location",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa620",
+   "ghidra_name": "getaddrinfo",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa630",
+   "ghidra_name": "free",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa650",
+   "ghidra_name": "gai_strerror",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa660",
+   "ghidra_name": "fwrite",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa670",
+   "ghidra_name": "vfprintf",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa680",
+   "ghidra_name": "fputc",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa690",
+   "ghidra_name": "abort",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa6a0",
+   "ghidra_name": "pthread_mutex_lock",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa6b0",
+   "ghidra_name": "pthread_cond_wait",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa6c0",
+   "ghidra_name": "pthread_mutex_unlock",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa6d0",
+   "ghidra_name": "pthread_key_create",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa6f0",
+   "ghidra_name": "pthread_cond_broadcast",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa700",
+   "ghidra_name": "pthread_create",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa710",
+   "ghidra_name": "nanosleep",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa720",
+   "ghidra_name": "pthread_detach",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa730",
+   "ghidra_name": "strerror",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa740",
+   "ghidra_name": "fprintf",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa750",
+   "ghidra_name": "malloc",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa760",
+   "ghidra_name": "pthread_attr_init",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa770",
+   "ghidra_name": "pthread_attr_getstacksize",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa780",
+   "ghidra_name": "pthread_attr_destroy",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa790",
+   "ghidra_name": "sigfillset",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa7a0",
+   "ghidra_name": "pthread_sigmask",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa7b0",
+   "ghidra_name": "mmap",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa7c0",
+   "ghidra_name": "munmap",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa7f0",
+   "ghidra_name": "sigemptyset",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa800",
+   "ghidra_name": "sigaddset",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa810",
+   "ghidra_name": "sigaction",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa820",
+   "ghidra_name": "sigismember",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa830",
+   "ghidra_name": "getgrgid_r",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa840",
+   "ghidra_name": "getgrnam_r",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa850",
+   "ghidra_name": "getpwnam_r",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa860",
+   "ghidra_name": "getpwuid_r",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0xeaa870",
+   "ghidra_name": "sysconf",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad000",
+   "ghidra_name": "__errno_location",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad008",
+   "ghidra_name": "getaddrinfo",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad010",
+   "ghidra_name": "free",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad018",
+   "ghidra_name": "freeaddrinfo",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad020",
+   "ghidra_name": "gai_strerror",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad030",
+   "ghidra_name": "fwrite",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad038",
+   "ghidra_name": "vfprintf",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad040",
+   "ghidra_name": "fputc",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad048",
+   "ghidra_name": "abort",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad050",
+   "ghidra_name": "pthread_mutex_lock",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad058",
+   "ghidra_name": "pthread_cond_wait",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad060",
+   "ghidra_name": "pthread_mutex_unlock",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad068",
+   "ghidra_name": "pthread_key_create",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad070",
+   "ghidra_name": "pthread_setspecific",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad078",
+   "ghidra_name": "pthread_cond_broadcast",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad080",
+   "ghidra_name": "pthread_create",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad088",
+   "ghidra_name": "nanosleep",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad090",
+   "ghidra_name": "pthread_detach",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad098",
+   "ghidra_name": "strerror",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad0a0",
+   "ghidra_name": "fprintf",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad0a8",
+   "ghidra_name": "malloc",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad0b0",
+   "ghidra_name": "pthread_attr_init",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad0b8",
+   "ghidra_name": "pthread_attr_getstacksize",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad0c0",
+   "ghidra_name": "pthread_attr_destroy",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad0c8",
+   "ghidra_name": "sigfillset",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad0d0",
+   "ghidra_name": "pthread_sigmask",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad0d8",
+   "ghidra_name": "mmap",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad0e0",
+   "ghidra_name": "munmap",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad0e8",
+   "ghidra_name": "setenv",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad0f0",
+   "ghidra_name": "unsetenv",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad0f8",
+   "ghidra_name": "sigemptyset",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad100",
+   "ghidra_name": "sigaddset",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad108",
+   "ghidra_name": "sigaction",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad110",
+   "ghidra_name": "sigismember",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad118",
+   "ghidra_name": "getgrgid_r",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad120",
+   "ghidra_name": "getgrnam_r",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad128",
+   "ghidra_name": "getpwnam_r",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad130",
+   "ghidra_name": "getpwuid_r",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  },
+  {
+   "entry_va": "0x22ad138",
+   "ghidra_name": "sysconf",
+   "is_thunk": true,
+   "source": null,
+   "family_guess": "plt_thunk_or_external_related",
+   "inside_master_body": null
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "db_version": "v1.1",
+ "generated_at": "2026-11-25T12:57:48Z",
+ "input_pins": {
+  "binary_sha256": "774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_master_sha256": "845424d1afe0e71220843d4be4d753080572805b5ba139297da292717269682a",
+  "function_master_registered_as": "ART-P02-001",
+  "pin_checks": [
+   "original/app==EXPECTED",
+   "manifest.binary_id==EXPECTED",
+   "manifest.original_assets[app]==EXPECTED",
+   "function_master==ART-P02-001"
+  ]
+ },
+ "ghidra_version": "12.2 PUBLIC 20261016",
+ "ghidra_project": "ghidra_proj/tpg_app.gpr (program: app)",
+ "binary": {
+  "path": "original/app",
+  "go_version": "go1.21.5",
+  "size_bytes": 42229345
+ },
+ "row_counts": {
+  "functions_objects_total": 28394,
+  "functions_in_memory": 28355,
+  "functions_external": 39,
+  "call_edges": 175852,
+  "call_instructions_total": 175754,
+  "jump_edges": 275813,
+  "references": 1725629,
+  "basic_blocks_v1_unchanged": 424201,
+  "instructions_v1_unchanged": 2376227
+ },
+ "call_edge_semantics": {
+  "CALL_DIRECT": "CALL with static flow target resolving to a function entry (incl. external thunks)",
+  "CALL_UNRESOLVED": "CALL with static flow target that is not a function entry (P05 candidate)",
+  "CALL_INDIRECT": "CALL with no static flow target; to=null",
+  "note": "call_edges.jsonl.gz is NOT a complete resolved call graph; see P05 three-class edge model (determined/candidate/unresolved) in p04_tool_evaluation_report.md"
+ },
+ "files": [
+  "functions_ghidra.jsonl",
+  "call_edges.jsonl.gz",
+  "jump_edges.jsonl.gz",
+  "references.jsonl.gz",
+  "basic_blocks.jsonl.gz (v1)",
+  "instructions.jsonl.gz (v1)"
+ ],
+ "regenerated_this_run": [
+  "none (v1 files kept byte-stable)"
+ ],
+ "export_script": "automation/parsers/p04_ghidra_export.py"
+}

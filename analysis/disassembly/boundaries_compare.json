@@ -1,10 +1,24 @@
 {
-  "generated_at": "2026-11-25T11:04:22Z",
+  "generated_at": "2026-11-25T12:57:48Z",
   "ground_truth_functions": 28214,
-  "ghidra_functions": 28394,
+  "ghidra_function_object_count": 28394,
+  "ghidra_iterated_in_memory_objects": 28355,
+  "ghidra_external_function_count": 39,
+  "external_enumeration_method": "fm.getExternalFunctions()",
+  "ghidra_unique_entry_count": 28355,
+  "ghidra_duplicate_entry_count": 0,
+  "ghidra_duplicate_entries_detail": {},
+  "ghidra_thunk_count": 87,
   "exact_entry_matches": 28214,
   "detection_rate_exact": 1.0,
   "missing_from_ghidra_count": 0,
   "missing_samples": [],
-  "ghidra_extra_entries": 141
+  "ghidra_unique_extra_entry_count": 141,
+  "audit_p04c_reconciliation": {
+    "v1_reported_ghidra_functions": 28394,
+    "v1_reported_extras_total": 141,
+    "v2_identity": "28394 == 28355 iterated + 39 external: True",
+    "delta_objects_vs_unique_entries": 39,
+    "explanation": "已解释：getFunctionCount()=28394 = 内存函数对象 28355 + EXTERNAL 空间函数对象 39；getFunctions() 迭代器不产出 EXTERNAL 空间对象，v1 报告的 39 个差额（28394-(28214+141)）即这些外部函数对象（导入 libc 符号），内存唯一入口 28355 与 pclntab 地面真值差恰为 141 个额外入口（见 ghidra_extra_entries.json）"
+  }
 }
