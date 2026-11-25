@@ -573,7 +573,7 @@ def main():
     for name, fn in CHECKS.items():
         results[name] = fn(results)
         print(f"{name}: PASS {json.dumps(results[name], ensure_ascii=False)[:160]}")
-    out = {"validation_id": "VAL-P05-007",
+    out = {"validation_id": "VAL-P05-008",
            "binary_id": "sha256:" + EXPECTED_BIN_SHA256,
            "input": "frozen DB v1.2 + P05 artifacts + tracking CSVs + pinned ELF (no build intermediates)",
            "history": ("VAL-P05-002 = first validator version (7 checks, weaker C2/C6); "
@@ -605,12 +605,18 @@ def main():
                        "VAL-P05-007 = R8 doc-sync per 6th review: this history "
                        "field itself brought up to date (R6/R7 entries were "
                        "missing here though the checks were present); no check "
-                       "semantics changed"),
+                       "semantics changed; "
+                       "VAL-P05-008 = R15 per 13th review: check-semantics "
+                       "change (not doc-only) - C7's ARTIFACT_PINS grew from 12 "
+                       "to 13 with the addition of ART-P05-010 (the report "
+                       "artifact whose R13-era drift had escaped every previous "
+                       "gate), so the validation record version is bumped per "
+                       "audit rule"),
            "checks_total": len(CHECKS), "checks_passed": len(CHECKS),
            "result": "PASS", "checks": results}
     (OUT / "p05_call_graph_validation.json").write_text(
         json.dumps(out, ensure_ascii=False, indent=1))
-    print(f"VAL-P05-007: {len(CHECKS)}/{len(CHECKS)} PASS")
+    print(f"VAL-P05-008: {len(CHECKS)}/{len(CHECKS)} PASS")
 
 
 if __name__ == "__main__":
@@ -620,5 +626,5 @@ if __name__ == "__main__":
         try:
             main()
         except AssertionError as e:
-            print(f"VAL-P05-007: FAIL - {e}", file=sys.stderr)
+            print(f"VAL-P05-008: FAIL - {e}", file=sys.stderr)
             sys.exit(1)

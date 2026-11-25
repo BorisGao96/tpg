@@ -1,9 +1,9 @@
 # P05 模块/调用链恢复报告
 
-- 会话：S-20261125-008（主体交付）；S-20261125-009～S-20261126-001（外部复审整改 R1–R13 共十三轮，逐轮明细以 issue_tracker / session_history / 提交历史为准，不再于本头部逐轮罗列）
+- 会话：主体交付 S-20261125-008；其后外部复审整改系列（多轮）的逐轮明细以 issue_tracker / session_history / 提交历史为准，本头部不罗列轮次与范围（结构约定：任何轮次枚举都会再次过期）。
 - 输入基线：统一反汇编 DB v1.2（用户冻结 @ 提交 fd10521，`analysis/disassembly/db/`，身份保证见 `db/db_metadata.json`；R3 起 DB 文件级哈希钉扎至 artifact_registry 登记值）
 - 函数主表：function_master.csv（ART-P02-001，SHA256 与 DB v1.2 input_pins 一致，本阶段所有脚本均已钉扎校验）
-- 任务：P05-001～006（主体任务）+ P05-R1～R13（审计整改轮次），明细以 project_tasks.csv 为准
+- 任务：P05 主体任务与历次整改任务，明细以 project_tasks.csv 为准（本头部不罗列具体任务号范围）。
 
 ## 1. 三类口径调用图（P05-001）
 
