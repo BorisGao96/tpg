@@ -1,0 +1,17 @@
+{
+  "recorded_at": "2026-11-25T07:51:54Z",
+  "environment_scope": "current temporary analysis execution container; not the user's workstation",
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "kernel": "Linux 6.18.57 x86_64",
+  "architecture": "x86_64",
+  "go_version": "go1.23.2 linux/amd64",
+  "target_binary_go_version": "go1.21.5",
+  "ghidra_version": null,
+  "ida_version": null,
+  "goresym_version": null,
+  "python_version": "3.13.5",
+  "git_version": "2.47.3",
+  "scripts_commit": null,
+  "tool_availability_notes": "ghidraRun, analyzeHeadless, ida, idat, GoReSym and goresym were not found on PATH. This records PATH detection only, not a full filesystem inventory.",
+  "notes": "This is a temporary execution environment. Do not treat these versions as the user's local workstation setup. Candidate reverse-engineering tools still require installation and sample-based evaluation in P04."
+}

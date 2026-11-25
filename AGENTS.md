@@ -259,9 +259,9 @@ HTTP 200、进程启动成功或单个 happy path 不等于行为一致。对照
 
 - 原始输入文件由用户提供：`app`（42,229,345 bytes）和 `tpg_common_service.json`（47,713 bytes）。
 - `tpg_common_service.json` 已上传至 `original/tpg_common_service.json`，并与当前会话源文件逐字核对一致；JSON 可正常解析。该配置包含内网地址、模型路由/安全策略和业务配置，不包含本次扫描识别到的明显非空 API Key/Token/Password 模式；仍应按敏感内部配置管理。
-- `app` 的 SHA256 已在当前会话计算并登记，但由于当前 GitHub 连接器仅提供文本文件写入能力，42 MB ELF 尚未推送到仓库。入库路径预留为 `original/app`，状态见 `tracking/csv/original_file_manifest.csv`。
+- `app`（42,229,345 bytes）已推送至私有仓库 `original/app`。本地原件 SHA256 与 manifest 一致；本地 `git hash-object` 与 GitHub 远端 blob SHA 均为 `00c27ccf242aaf62e64db2557073b4c9f422a459`。上传提交为 `7102bc0a8e485bb0aa27cd1406f67f422a023347`。原始文件只读，状态见 `tracking/csv/original_file_manifest.csv`。
 - 原始文件应只读保存；任何工具处理均使用只读原件或校验过的副本。`binary_id` 等于 app 的 SHA256，若后续二进制哈希不同，必须建立新的 binary_id，不得沿用旧分析结果。
-- 当前仓库已完成智能体规范和资产初步登记；**P00 仍未验收，P01 ELF 分析尚未开始**。不得把项目初始化提交误报为逆向分析完成。
+- 当前仓库已完成智能体规范、原始资产入库和环境登记；**P00 已完成，P01 ELF/Go 元信息提取尚未开始**。不得把项目初始化误报为逆向分析完成。
 
 ## 15. 规范变更
 

@@ -5,23 +5,17 @@
   "current_phase": "P00",
   "current_module_id": null,
   "current_batch_id": null,
-  "last_session_id": "S-20261125-001",
-  "last_completed_task_id": null,
-  "pending_task_ids": [
-    "P00-001",
-    "P00-002",
-    "P00-003"
-  ],
-  "blocked_task_ids": [
-    "P00-002"
-  ],
+  "last_session_id": "S-20261125-002",
+  "last_completed_task_id": "P00-003",
+  "pending_task_ids": [],
+  "blocked_task_ids": [],
   "next_session_plan": [
-    "将本地原始 app 文件提交到私有仓库 original/app（42,229,345 bytes；SHA256 已登记）",
-    "从仓库重新下载 original/tpg_common_service.json 并核对 SHA256",
-    "记录实际分析环境和工具版本",
-    "完成 P00 验收后开始 P01 ELF/Go 元信息提取"
+    "开始 P01：提取并登记 ELF 头、架构、端序、入口点、程序头/节区、BuildInfo、Go 版本、Build ID、符号、PCLN 和 DWARF 可用性",
+    "生成原始元信息导出及可复核报告，所有输出登记 artifact_registry 并计算 SHA256",
+    "保持原始 original/app 只读；所有分析使用只读访问或校验副本",
+    "在 P01 证据建立后再生成全量函数索引，不提前猜测业务函数"
   ],
-  "last_checkpoint_time": "2026-11-25T07:40:00Z",
-  "status": "P00_IN_PROGRESS_APP_UPLOAD_PENDING",
-  "notes": "配置文件已入库。app 已在当前会话文件中计算 SHA256，但当前 GitHub 文本型连接器不支持二进制上传；需本地 git push。"
+  "last_checkpoint_time": "2026-11-25T07:51:54Z",
+  "status": "P00_COMPLETED_P01_NOT_STARTED",
+  "notes": "P00 三项任务均完成。app 的本地 SHA256 与 manifest 一致；本地 git hash-object 与 GitHub 远端 original/app blob SHA 均为 00c27ccf242aaf62e64db2557073b4c9f422a459。上传提交：7102bc0a8e485bb0aa27cd1406f67f422a023347。环境记录仅代表本次临时分析容器。P01 尚未执行。"
 }

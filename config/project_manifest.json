@@ -15,7 +15,9 @@
       "size_bytes": 42229345,
       "sha256": "774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
       "kind": "ELF_EXECUTABLE",
-      "status": "LOCAL_ONLY_PENDING_GITHUB_UPLOAD"
+      "status": "UPLOADED",
+      "github_blob_sha": "00c27ccf242aaf62e64db2557073b4c9f422a459",
+      "upload_commit": "7102bc0a8e485bb0aa27cd1406f67f422a023347"
     },
     {
       "asset_id": "ASSET-CONFIG-001",
@@ -27,7 +29,7 @@
       "status": "UPLOADED"
     }
   ],
-  "status": "P00_IN_PROGRESS_APP_UPLOAD_PENDING",
+  "status": "P00_COMPLETED",
   "design_baseline": {
     "target": "SOURCE_RECONSTRUCTION",
     "third_party_policy": "IDENTIFY_VERSION_ONLY_NO_SOURCE_COPY",
@@ -41,5 +43,5 @@
     "batch_strategy": "ADAPTIVE"
   },
   "created_at": "2026-11-25",
-  "notes": "AGENTS.md is the authoritative project instruction file. Config file is uploaded; app ELF hash is recorded but binary transfer through the current GitHub text connector is unsupported. No P01 analysis has started."
+  "notes": "AGENTS.md is authoritative. Both original assets are present in the private repository. app SHA256 was verified locally and its Git blob SHA matches the remote original/app blob. P00 completed; P01 has not started."
 }
