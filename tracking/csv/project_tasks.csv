@@ -1,1 +1,4 @@
 task_id,phase_id,task_name,description,predecessor_task_ids,priority,status,owner,batch_id,input_artifacts,output_artifacts,acceptance_criteria,started_at,completed_at,notes
+P00-001,P00,原始资产识别与哈希,识别 app 和配置文件并计算 SHA256,,P0_CRITICAL,COMPLETED,AI,,ASSET-APP-001;ASSET-CONFIG-001,config/project_manifest.json;tracking/csv/original_file_manifest.csv;tracking/csv/binary_manifest.csv,两个文件身份与 SHA256 可复核,2026-11-25T07:35:00Z,2026-11-25T07:40:00Z,app 尚未上传仓库但已在当前输入文件中计算哈希
+P00-002,P00,原始 app 入库,将 app ELF 提交至私有仓库 original/app,P00-001,P0_CRITICAL,BLOCKED,USER,,ASSET-APP-001,,仓库中存在原始 ELF 且 SHA256 一致,,,,当前 GitHub 连接器仅支持文本文件写入；需本地 git push 或 Git LFS
+P00-003,P00,环境登记,记录 OS 架构 Go 和逆向工具版本,P00-001,P1_HIGH,NOT_STARTED,AI,,environment,config/environment.example.json,实际环境信息完整且可复现,,,,
