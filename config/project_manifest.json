@@ -23,10 +23,11 @@
       "asset_id": "ASSET-CONFIG-001",
       "name": "tpg_common_service.json",
       "path": "original/tpg_common_service.json",
-      "size_bytes": 47713,
-      "sha256": "e5c04ff85e0d64f740476a776be5c871ba2ad47f589831298b16d85a47e6d671",
+      "size_bytes": 47712,
+      "sha256": "939ab6eba2aada1d99f7e0c277b4a1150a52581ec727fa4797b476c384c7c764",
       "kind": "JSON_CONFIGURATION",
-      "status": "UPLOADED"
+      "status": "UPLOADED",
+      "hash_note": "Repository copy accepted as authoritative by user (S-20261125-003); original registration e5c04ff8...(47713B) differed by 1 byte; ISSUE-P01-001 closed."
     }
   ],
   "status": "P02_COMPLETED_P03_READY",
@@ -43,5 +44,5 @@
     "batch_strategy": "ADAPTIVE"
   },
   "created_at": "2026-11-25",
-  "notes": "AGENTS.md is authoritative. Both original assets are present in the private repository. app SHA256 was verified locally and its Git blob SHA matches the remote original/app blob. P01 completed in S-20261125-003: ELF header/sections/segments, Go BuildInfo (go1.21.5, module app, 82 deps, CGO_ENABLED=1), pclntab (28214 functions, textStart matches .text VA), symtab (28229 STT_FUNC cross-checked), DWARF (546 Go CUs) and strings census extracted; see analysis/elf/ and p01_metadata_report.md. P02 completed in S-20261125-003: full function index of 28214 functions (function_id=FUNC-<entry VA>) in tracking/csv/function_master.csv with DWARF source clues (16440 real decl paths in 1606 files, 843 under /go/src/app proving the original source tree); pclntab/symtab/DWARF counts cross-checked. Known discrepancy: repository copy of tpg_common_service.json hashes 939ab6eb...(47712B) vs registered e5c04ff8...(47713B); tracked as ISSUE-P01-001, non-blocking for static analysis."
+  "notes": "AGENTS.md is authoritative. Both original assets are present in the private repository. app SHA256 was verified locally and its Git blob SHA matches the remote original/app blob. P01 completed in S-20261125-003: ELF header/sections/segments, Go BuildInfo (go1.21.5, module app, 82 deps, CGO_ENABLED=1), pclntab (28214 functions, textStart matches .text VA), symtab (28229 STT_FUNC cross-checked), DWARF (546 Go CUs) and strings census extracted; see analysis/elf/ and p01_metadata_report.md. P02 completed in S-20261125-003: full function index of 28214 functions (function_id=FUNC-<entry VA>) in tracking/csv/function_master.csv with DWARF source clues (16440 real decl paths in 1606 files, 843 under /go/src/app proving the original source tree); pclntab/symtab/DWARF counts cross-checked. Known discrepancy: repository copy of tpg_common_service.json hashes 939ab6eb...(47712B) vs registered e5c04ff8...(47713B); tracked as ISSUE-P01-001, non-blocking for static analysis. RESOLVED: user accepted the repository copy as authoritative (2026-11-25); manifest and original_file_manifest updated to the actual copy; ISSUE-P01-001 closed."
 }
