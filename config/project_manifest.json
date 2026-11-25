@@ -4,10 +4,30 @@
   "schema_version": "1.0",
   "workflow_version": "1.0",
   "repository": "https://github.com/BorisGao96/tpg",
+  "visibility": "private",
   "default_branch": "main",
-  "binary_id": null,
-  "original_assets": [],
-  "status": "SCAFFOLD_INITIALIZED",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "original_assets": [
+    {
+      "asset_id": "ASSET-APP-001",
+      "name": "app",
+      "path": "original/app",
+      "size_bytes": 42229345,
+      "sha256": "774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+      "kind": "ELF_EXECUTABLE",
+      "status": "LOCAL_ONLY_PENDING_GITHUB_UPLOAD"
+    },
+    {
+      "asset_id": "ASSET-CONFIG-001",
+      "name": "tpg_common_service.json",
+      "path": "original/tpg_common_service.json",
+      "size_bytes": 47713,
+      "sha256": "e5c04ff85e0d64f740476a776be5c871ba2ad47f589831298b16d85a47e6d671",
+      "kind": "JSON_CONFIGURATION",
+      "status": "UPLOADED"
+    }
+  ],
+  "status": "P00_IN_PROGRESS_APP_UPLOAD_PENDING",
   "design_baseline": {
     "target": "SOURCE_RECONSTRUCTION",
     "third_party_policy": "IDENTIFY_VERSION_ONLY_NO_SOURCE_COPY",
@@ -21,5 +41,5 @@
     "batch_strategy": "ADAPTIVE"
   },
   "created_at": "2026-11-25",
-  "notes": "Scaffold only; no binary analysis performed."
+  "notes": "AGENTS.md is the authoritative project instruction file. Config file is uploaded; app ELF hash is recorded but binary transfer through the current GitHub text connector is unsupported. No P01 analysis has started."
 }
