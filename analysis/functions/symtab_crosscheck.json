@@ -1,7 +1,19 @@
 {
-  "generated_at": "2026-11-25T08:40:52Z",
+  "generated_at": "2026-11-25T09:09:16Z",
+  "input_verification": {
+    "binary_sha256": "774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+    "pclntab_intermediate_sha256": "5ee30e3b80dbb3759c0092b2ded3e67654a294d3eec369135ca1bec76bc9ab8d",
+    "both_match_registered": true
+  },
+  "counting_standards": {
+    "pclntab_functions": 28214,
+    "symtab_unique_va_named_func_symbols": 28215,
+    "symtab_raw_func_symbol_entries": 28229,
+    "symtab_unnamed_func_symbols": 0,
+    "note": "These three numbers are NOT interchangeable; use pclntab_functions as the canonical Go function count."
+  },
   "pclntab_function_count": 28214,
-  "symtab_stt_func_count": 28215,
+  "symtab_stt_func_count": 28229,
   "only_in_symtab": [
     {
       "entry_va": "0xeaa5f0",
@@ -10,8 +22,73 @@
   ],
   "only_in_pclntab": [],
   "only_in_pclntab_count": 0,
-  "name_mismatch_count": 259,
-  "name_mismatch_samples": [
+  "name_mismatch_count": 272,
+  "name_mismatch_full": [
+    {
+      "entry_va": "0x401000",
+      "pclntab": "_cgo_9c8efe9babca_C2func_getaddrinfo",
+      "symtab": "runtime.text"
+    },
+    {
+      "entry_va": "0x4010f0",
+      "pclntab": "fatalf",
+      "symtab": "runtime/cgo(.text)"
+    },
+    {
+      "entry_va": "0x4011c0",
+      "pclntab": "pthread_key_destructor",
+      "symtab": "runtime/cgo(.text)"
+    },
+    {
+      "entry_va": "0x401430",
+      "pclntab": "threadentry",
+      "symtab": "runtime/cgo(.text)"
+    },
+    {
+      "entry_va": "0x4015f0",
+      "pclntab": "x_cgo_mmap",
+      "symtab": "runtime/cgo(.text)"
+    },
+    {
+      "entry_va": "0x401636",
+      "pclntab": "x_cgo_munmap.cold",
+      "symtab": "runtime/cgo(.text.unlikely)"
+    },
+    {
+      "entry_va": "0x401650",
+      "pclntab": "x_cgo_setenv",
+      "symtab": "runtime/cgo(.text)"
+    },
+    {
+      "entry_va": "0x401680",
+      "pclntab": "x_cgo_sigaction",
+      "symtab": "runtime/cgo(.text)"
+    },
+    {
+      "entry_va": "0x4017f0",
+      "pclntab": "x_cgo_getstackbound",
+      "symtab": "runtime/cgo(.text)"
+    },
+    {
+      "entry_va": "0x401850",
+      "pclntab": "x_cgo_callers",
+      "symtab": "runtime/cgo(.text)"
+    },
+    {
+      "entry_va": "0x4018a0",
+      "pclntab": "x_cgo_thread_start",
+      "symtab": "runtime/cgo(.text)"
+    },
+    {
+      "entry_va": "0x4018f0",
+      "pclntab": "crosscall_amd64",
+      "symtab": "runtime/cgo(.text)"
+    },
+    {
+      "entry_va": "0x401910",
+      "pclntab": "_cgo_6f668e16310a_Cfunc_mygetgrgid_r",
+      "symtab": "os/user(.text)"
+    },
     {
       "entry_va": "0x4064e0",
       "pclntab": "internal/cpu.cpuid",
@@ -111,7 +188,1268 @@
       "entry_va": "0x471e00",
       "pclntab": "runtime.spillArgs",
       "symtab": "runtime.spillArgs.abi0"
+    },
+    {
+      "entry_va": "0x471ec0",
+      "pclntab": "runtime.unspillArgs",
+      "symtab": "runtime.unspillArgs.abi0"
+    },
+    {
+      "entry_va": "0x471f80",
+      "pclntab": "runtime.reflectcall",
+      "symtab": "runtime.reflectcall.abi0"
+    },
+    {
+      "entry_va": "0x472180",
+      "pclntab": "runtime.call16",
+      "symtab": "runtime.call16.abi0"
+    },
+    {
+      "entry_va": "0x472220",
+      "pclntab": "runtime.call32",
+      "symtab": "runtime.call32.abi0"
+    },
+    {
+      "entry_va": "0x4722c0",
+      "pclntab": "runtime.call64",
+      "symtab": "runtime.call64.abi0"
+    },
+    {
+      "entry_va": "0x472360",
+      "pclntab": "runtime.call128",
+      "symtab": "runtime.call128.abi0"
+    },
+    {
+      "entry_va": "0x472420",
+      "pclntab": "runtime.call256",
+      "symtab": "runtime.call256.abi0"
+    },
+    {
+      "entry_va": "0x472500",
+      "pclntab": "runtime.call512",
+      "symtab": "runtime.call512.abi0"
+    },
+    {
+      "entry_va": "0x4725e0",
+      "pclntab": "runtime.call1024",
+      "symtab": "runtime.call1024.abi0"
+    },
+    {
+      "entry_va": "0x4726c0",
+      "pclntab": "runtime.call2048",
+      "symtab": "runtime.call2048.abi0"
+    },
+    {
+      "entry_va": "0x4727a0",
+      "pclntab": "runtime.call4096",
+      "symtab": "runtime.call4096.abi0"
+    },
+    {
+      "entry_va": "0x472880",
+      "pclntab": "runtime.call8192",
+      "symtab": "runtime.call8192.abi0"
+    },
+    {
+      "entry_va": "0x472960",
+      "pclntab": "runtime.call16384",
+      "symtab": "runtime.call16384.abi0"
+    },
+    {
+      "entry_va": "0x472a40",
+      "pclntab": "runtime.call32768",
+      "symtab": "runtime.call32768.abi0"
+    },
+    {
+      "entry_va": "0x472b20",
+      "pclntab": "runtime.call65536",
+      "symtab": "runtime.call65536.abi0"
+    },
+    {
+      "entry_va": "0x472c00",
+      "pclntab": "runtime.call131072",
+      "symtab": "runtime.call131072.abi0"
+    },
+    {
+      "entry_va": "0x472ce0",
+      "pclntab": "runtime.call262144",
+      "symtab": "runtime.call262144.abi0"
+    },
+    {
+      "entry_va": "0x472dc0",
+      "pclntab": "runtime.call524288",
+      "symtab": "runtime.call524288.abi0"
+    },
+    {
+      "entry_va": "0x472ea0",
+      "pclntab": "runtime.call1048576",
+      "symtab": "runtime.call1048576.abi0"
+    },
+    {
+      "entry_va": "0x472f80",
+      "pclntab": "runtime.call2097152",
+      "symtab": "runtime.call2097152.abi0"
+    },
+    {
+      "entry_va": "0x473060",
+      "pclntab": "runtime.call4194304",
+      "symtab": "runtime.call4194304.abi0"
+    },
+    {
+      "entry_va": "0x473140",
+      "pclntab": "runtime.call8388608",
+      "symtab": "runtime.call8388608.abi0"
+    },
+    {
+      "entry_va": "0x473220",
+      "pclntab": "runtime.call16777216",
+      "symtab": "runtime.call16777216.abi0"
+    },
+    {
+      "entry_va": "0x473300",
+      "pclntab": "runtime.call33554432",
+      "symtab": "runtime.call33554432.abi0"
+    },
+    {
+      "entry_va": "0x4733e0",
+      "pclntab": "runtime.call67108864",
+      "symtab": "runtime.call67108864.abi0"
+    },
+    {
+      "entry_va": "0x4734c0",
+      "pclntab": "runtime.call134217728",
+      "symtab": "runtime.call134217728.abi0"
+    },
+    {
+      "entry_va": "0x4735a0",
+      "pclntab": "runtime.call268435456",
+      "symtab": "runtime.call268435456.abi0"
+    },
+    {
+      "entry_va": "0x473680",
+      "pclntab": "runtime.call536870912",
+      "symtab": "runtime.call536870912.abi0"
+    },
+    {
+      "entry_va": "0x473760",
+      "pclntab": "runtime.call1073741824",
+      "symtab": "runtime.call1073741824.abi0"
+    },
+    {
+      "entry_va": "0x473840",
+      "pclntab": "runtime.procyield",
+      "symtab": "runtime.procyield.abi0"
+    },
+    {
+      "entry_va": "0x473880",
+      "pclntab": "runtime.asmcgocall",
+      "symtab": "runtime.asmcgocall.abi0"
+    },
+    {
+      "entry_va": "0x473940",
+      "pclntab": "runtime.cgocallback",
+      "symtab": "runtime.cgocallback.abi0"
+    },
+    {
+      "entry_va": "0x473aa0",
+      "pclntab": "runtime.setg",
+      "symtab": "runtime.setg.abi0"
+    },
+    {
+      "entry_va": "0x473ac0",
+      "pclntab": "runtime.abort",
+      "symtab": "runtime.abort.abi0"
+    },
+    {
+      "entry_va": "0x473ae0",
+      "pclntab": "runtime.stackcheck",
+      "symtab": "runtime.stackcheck.abi0"
+    },
+    {
+      "entry_va": "0x473b00",
+      "pclntab": "runtime.cputicks",
+      "symtab": "runtime.cputicks.abi0"
+    },
+    {
+      "entry_va": "0x473c00",
+      "pclntab": "runtime.checkASM",
+      "symtab": "runtime.checkASM.abi0"
+    },
+    {
+      "entry_va": "0x473c20",
+      "pclntab": "runtime.return0",
+      "symtab": "runtime.return0.abi0"
+    },
+    {
+      "entry_va": "0x473c60",
+      "pclntab": "runtime.goexit",
+      "symtab": "runtime.goexit.abi0"
+    },
+    {
+      "entry_va": "0x473c80",
+      "pclntab": "runtime.sigpanic0",
+      "symtab": "runtime.sigpanic0.abi0"
+    },
+    {
+      "entry_va": "0x474020",
+      "pclntab": "runtime.debugCallPanicked",
+      "symtab": "runtime.debugCallPanicked.abi0"
+    },
+    {
+      "entry_va": "0x475120",
+      "pclntab": "runtime.asyncPreempt",
+      "symtab": "runtime.asyncPreempt.abi0"
+    },
+    {
+      "entry_va": "0x475380",
+      "pclntab": "runtime.exit",
+      "symtab": "runtime.exit.abi0"
+    },
+    {
+      "entry_va": "0x4753a0",
+      "pclntab": "runtime.exitThread",
+      "symtab": "runtime.exitThread.abi0"
+    },
+    {
+      "entry_va": "0x4753c0",
+      "pclntab": "runtime.open",
+      "symtab": "runtime.open.abi0"
+    },
+    {
+      "entry_va": "0x475400",
+      "pclntab": "runtime.closefd",
+      "symtab": "runtime.closefd.abi0"
+    },
+    {
+      "entry_va": "0x475420",
+      "pclntab": "runtime.write1",
+      "symtab": "runtime.write1.abi0"
+    },
+    {
+      "entry_va": "0x475440",
+      "pclntab": "runtime.read",
+      "symtab": "runtime.read.abi0"
+    },
+    {
+      "entry_va": "0x475460",
+      "pclntab": "runtime.pipe2",
+      "symtab": "runtime.pipe2.abi0"
+    },
+    {
+      "entry_va": "0x475480",
+      "pclntab": "runtime.usleep",
+      "symtab": "runtime.usleep.abi0"
+    },
+    {
+      "entry_va": "0x4754c0",
+      "pclntab": "runtime.gettid",
+      "symtab": "runtime.gettid.abi0"
+    },
+    {
+      "entry_va": "0x4754e0",
+      "pclntab": "runtime.raise",
+      "symtab": "runtime.raise.abi0"
+    },
+    {
+      "entry_va": "0x475520",
+      "pclntab": "runtime.raiseproc",
+      "symtab": "runtime.raiseproc.abi0"
+    },
+    {
+      "entry_va": "0x475540",
+      "pclntab": "runtime.getpid",
+      "symtab": "runtime.getpid.abi0"
+    },
+    {
+      "entry_va": "0x475560",
+      "pclntab": "runtime.tgkill",
+      "symtab": "runtime.tgkill.abi0"
+    },
+    {
+      "entry_va": "0x475580",
+      "pclntab": "runtime.setitimer",
+      "symtab": "runtime.setitimer.abi0"
+    },
+    {
+      "entry_va": "0x4755a0",
+      "pclntab": "runtime.timer_create",
+      "symtab": "runtime.timer_create.abi0"
+    },
+    {
+      "entry_va": "0x4755c0",
+      "pclntab": "runtime.timer_settime",
+      "symtab": "runtime.timer_settime.abi0"
+    },
+    {
+      "entry_va": "0x4755e0",
+      "pclntab": "runtime.timer_delete",
+      "symtab": "runtime.timer_delete.abi0"
+    },
+    {
+      "entry_va": "0x475600",
+      "pclntab": "runtime.mincore",
+      "symtab": "runtime.mincore.abi0"
+    },
+    {
+      "entry_va": "0x475620",
+      "pclntab": "runtime.nanotime1",
+      "symtab": "runtime.nanotime1.abi0"
+    },
+    {
+      "entry_va": "0x4756e0",
+      "pclntab": "runtime.rtsigprocmask",
+      "symtab": "runtime.rtsigprocmask.abi0"
+    },
+    {
+      "entry_va": "0x475720",
+      "pclntab": "runtime.rt_sigaction",
+      "symtab": "runtime.rt_sigaction.abi0"
+    },
+    {
+      "entry_va": "0x475740",
+      "pclntab": "runtime.callCgoSigaction",
+      "symtab": "runtime.callCgoSigaction.abi0"
+    },
+    {
+      "entry_va": "0x475780",
+      "pclntab": "runtime.sigfwd",
+      "symtab": "runtime.sigfwd.abi0"
+    },
+    {
+      "entry_va": "0x4757c0",
+      "pclntab": "runtime.sigtramp",
+      "symtab": "runtime.sigtramp.abi0"
+    },
+    {
+      "entry_va": "0x475840",
+      "pclntab": "runtime.cgoSigtramp",
+      "symtab": "runtime.cgoSigtramp.abi0"
+    },
+    {
+      "entry_va": "0x475900",
+      "pclntab": "runtime.sigreturn__sigaction",
+      "symtab": "runtime.sigreturn__sigaction.abi0"
+    },
+    {
+      "entry_va": "0x475920",
+      "pclntab": "runtime.sysMmap",
+      "symtab": "runtime.sysMmap.abi0"
+    },
+    {
+      "entry_va": "0x475980",
+      "pclntab": "runtime.callCgoMmap",
+      "symtab": "runtime.callCgoMmap.abi0"
+    },
+    {
+      "entry_va": "0x4759e0",
+      "pclntab": "runtime.sysMunmap",
+      "symtab": "runtime.sysMunmap.abi0"
+    },
+    {
+      "entry_va": "0x475a20",
+      "pclntab": "runtime.callCgoMunmap",
+      "symtab": "runtime.callCgoMunmap.abi0"
+    },
+    {
+      "entry_va": "0x475a60",
+      "pclntab": "runtime.madvise",
+      "symtab": "runtime.madvise.abi0"
+    },
+    {
+      "entry_va": "0x475a80",
+      "pclntab": "runtime.futex",
+      "symtab": "runtime.futex.abi0"
+    },
+    {
+      "entry_va": "0x475ac0",
+      "pclntab": "runtime.clone",
+      "symtab": "runtime.clone.abi0"
+    },
+    {
+      "entry_va": "0x475b60",
+      "pclntab": "runtime.sigaltstack",
+      "symtab": "runtime.sigaltstack.abi0"
+    },
+    {
+      "entry_va": "0x475ba0",
+      "pclntab": "runtime.settls",
+      "symtab": "runtime.settls.abi0"
+    },
+    {
+      "entry_va": "0x475be0",
+      "pclntab": "runtime.osyield",
+      "symtab": "runtime.osyield.abi0"
+    },
+    {
+      "entry_va": "0x475c00",
+      "pclntab": "runtime.sched_getaffinity",
+      "symtab": "runtime.sched_getaffinity.abi0"
+    },
+    {
+      "entry_va": "0x4762c0",
+      "pclntab": "runtime.cgocallbackg",
+      "symtab": "runtime.cgocallbackg.abi0"
+    },
+    {
+      "entry_va": "0x476300",
+      "pclntab": "runtime.debugCallCheck",
+      "symtab": "runtime.debugCallCheck.abi0"
+    },
+    {
+      "entry_va": "0x476340",
+      "pclntab": "runtime.debugCallWrap",
+      "symtab": "runtime.debugCallWrap.abi0"
+    },
+    {
+      "entry_va": "0x476380",
+      "pclntab": "runtime.reflectcallmove",
+      "symtab": "runtime.reflectcallmove.abi0"
+    },
+    {
+      "entry_va": "0x4763c0",
+      "pclntab": "runtime.wbBufFlush",
+      "symtab": "runtime.wbBufFlush.abi0"
+    },
+    {
+      "entry_va": "0x4763e0",
+      "pclntab": "runtime.osinit",
+      "symtab": "runtime.osinit.abi0"
+    },
+    {
+      "entry_va": "0x476420",
+      "pclntab": "runtime.asyncPreempt2",
+      "symtab": "runtime.asyncPreempt2.abi0"
+    },
+    {
+      "entry_va": "0x476440",
+      "pclntab": "runtime.badmcall",
+      "symtab": "runtime.badmcall.abi0"
+    },
+    {
+      "entry_va": "0x476480",
+      "pclntab": "runtime.badmcall2",
+      "symtab": "runtime.badmcall2.abi0"
+    },
+    {
+      "entry_va": "0x4764c0",
+      "pclntab": "runtime.badreflectcall",
+      "symtab": "runtime.badreflectcall.abi0"
+    },
+    {
+      "entry_va": "0x4764e0",
+      "pclntab": "runtime.badmorestackg0",
+      "symtab": "runtime.badmorestackg0.abi0"
+    },
+    {
+      "entry_va": "0x476500",
+      "pclntab": "runtime.badmorestackgsignal",
+      "symtab": "runtime.badmorestackgsignal.abi0"
+    },
+    {
+      "entry_va": "0x476520",
+      "pclntab": "runtime.schedinit",
+      "symtab": "runtime.schedinit.abi0"
+    },
+    {
+      "entry_va": "0x476540",
+      "pclntab": "runtime.mstart0",
+      "symtab": "runtime.mstart0.abi0"
+    },
+    {
+      "entry_va": "0x476560",
+      "pclntab": "runtime.dropm",
+      "symtab": "runtime.dropm.abi0"
+    },
+    {
+      "entry_va": "0x476580",
+      "pclntab": "runtime.goexit1",
+      "symtab": "runtime.goexit1.abi0"
+    },
+    {
+      "entry_va": "0x4765a0",
+      "pclntab": "runtime.newproc",
+      "symtab": "runtime.newproc.abi0"
+    },
+    {
+      "entry_va": "0x4765e0",
+      "pclntab": "runtime.args",
+      "symtab": "runtime.args.abi0"
+    },
+    {
+      "entry_va": "0x476620",
+      "pclntab": "runtime.check",
+      "symtab": "runtime.check.abi0"
+    },
+    {
+      "entry_va": "0x476640",
+      "pclntab": "runtime.newstack",
+      "symtab": "runtime.newstack.abi0"
+    },
+    {
+      "entry_va": "0x476660",
+      "pclntab": "runtime.morestackc",
+      "symtab": "runtime.morestackc.abi0"
+    },
+    {
+      "entry_va": "0x476680",
+      "pclntab": "runtime.badsystemstack",
+      "symtab": "runtime.badsystemstack.abi0"
+    },
+    {
+      "entry_va": "0x4766a0",
+      "pclntab": "runtime.memmove",
+      "symtab": "runtime.memmove.abi0"
+    },
+    {
+      "entry_va": "0x476780",
+      "pclntab": "runtime.write",
+      "symtab": "runtime.write.abi0"
+    },
+    {
+      "entry_va": "0x484540",
+      "pclntab": "math.archMax",
+      "symtab": "math.archMax.abi0"
+    },
+    {
+      "entry_va": "0x4845e0",
+      "pclntab": "math.archExp",
+      "symtab": "math.archExp.abi0"
+    },
+    {
+      "entry_va": "0x484840",
+      "pclntab": "math.archFloor",
+      "symtab": "math.archFloor.abi0"
+    },
+    {
+      "entry_va": "0x4848a0",
+      "pclntab": "math.archCeil",
+      "symtab": "math.archCeil.abi0"
+    },
+    {
+      "entry_va": "0x484920",
+      "pclntab": "math.archTrunc",
+      "symtab": "math.archTrunc.abi0"
+    },
+    {
+      "entry_va": "0x484980",
+      "pclntab": "math.archLog",
+      "symtab": "math.archLog.abi0"
+    },
+    {
+      "entry_va": "0x4b3e80",
+      "pclntab": "reflect.makeFuncStub",
+      "symtab": "reflect.makeFuncStub.abi0"
+    },
+    {
+      "entry_va": "0x4b3f20",
+      "pclntab": "reflect.methodValueCall",
+      "symtab": "reflect.methodValueCall.abi0"
+    },
+    {
+      "entry_va": "0x4b7ae0",
+      "pclntab": "reflect.moveMakeFuncArgPtrs",
+      "symtab": "reflect.moveMakeFuncArgPtrs.abi0"
+    },
+    {
+      "entry_va": "0x4b7b20",
+      "pclntab": "reflect.callReflect",
+      "symtab": "reflect.callReflect.abi0"
+    },
+    {
+      "entry_va": "0x4b7b80",
+      "pclntab": "reflect.callMethod",
+      "symtab": "reflect.callMethod.abi0"
+    },
+    {
+      "entry_va": "0x4cc220",
+      "pclntab": "syscall.rawVforkSyscall",
+      "symtab": "syscall.rawVforkSyscall.abi0"
+    },
+    {
+      "entry_va": "0x4cc280",
+      "pclntab": "syscall.rawSyscallNoError",
+      "symtab": "syscall.rawSyscallNoError.abi0"
+    },
+    {
+      "entry_va": "0x4ccae0",
+      "pclntab": "syscall.RawSyscall",
+      "symtab": "syscall.RawSyscall.abi0"
+    },
+    {
+      "entry_va": "0x4ccb40",
+      "pclntab": "syscall.Syscall",
+      "symtab": "syscall.Syscall.abi0"
+    },
+    {
+      "entry_va": "0x4ccba0",
+      "pclntab": "syscall.Syscall6",
+      "symtab": "syscall.Syscall6.abi0"
+    },
+    {
+      "entry_va": "0x53b5c0",
+      "pclntab": "golang.org/x/sys/unix.Syscall",
+      "symtab": "golang.org/x/sys/unix.Syscall.abi0"
+    },
+    {
+      "entry_va": "0x53b5e0",
+      "pclntab": "golang.org/x/sys/unix.Syscall6",
+      "symtab": "golang.org/x/sys/unix.Syscall6.abi0"
+    },
+    {
+      "entry_va": "0x53b600",
+      "pclntab": "golang.org/x/sys/unix.RawSyscall",
+      "symtab": "golang.org/x/sys/unix.RawSyscall.abi0"
+    },
+    {
+      "entry_va": "0x540940",
+      "pclntab": "crypto/subtle.xorBytes",
+      "symtab": "crypto/subtle.xorBytes.abi0"
+    },
+    {
+      "entry_va": "0x543540",
+      "pclntab": "crypto/internal/boring/sig.StandardCrypto",
+      "symtab": "crypto/internal/boring/sig.StandardCrypto.abi0"
+    },
+    {
+      "entry_va": "0x5444a0",
+      "pclntab": "crypto/sha256.block",
+      "symtab": "crypto/sha256.block.abi0"
+    },
+    {
+      "entry_va": "0x558e20",
+      "pclntab": "runtime/cgo.set_crosscall2",
+      "symtab": "runtime/cgo.set_crosscall2.abi0"
+    },
+    {
+      "entry_va": "0x585240",
+      "pclntab": "net._C2func_getaddrinfo",
+      "symtab": "net._C2func_getaddrinfo.abi0"
+    },
+    {
+      "entry_va": "0x585360",
+      "pclntab": "net._Cfunc_freeaddrinfo",
+      "symtab": "net._Cfunc_freeaddrinfo.abi0"
+    },
+    {
+      "entry_va": "0x5853e0",
+      "pclntab": "net._Cfunc_gai_strerror",
+      "symtab": "net._Cfunc_gai_strerror.abi0"
+    },
+    {
+      "entry_va": "0x58a0e0",
+      "pclntab": "type:.eq.net.dialResult·2",
+      "symtab": "type:.eq.net.dialResult.2"
+    },
+    {
+      "entry_va": "0x58a240",
+      "pclntab": "type:.eq.net.result[go.shape.int]·1",
+      "symtab": "type:.eq.net.result[go.shape.int].1"
+    },
+    {
+      "entry_va": "0x58a2c0",
+      "pclntab": "type:.eq.net.result[int]·1",
+      "symtab": "type:.eq.net.result[int].1"
+    },
+    {
+      "entry_va": "0x591460",
+      "pclntab": "golang.org/x/sys/cpu.cpuid",
+      "symtab": "golang.org/x/sys/cpu.cpuid.abi0"
+    },
+    {
+      "entry_va": "0x591480",
+      "pclntab": "golang.org/x/sys/cpu.xgetbv",
+      "symtab": "golang.org/x/sys/cpu.xgetbv.abi0"
+    },
+    {
+      "entry_va": "0x5924e0",
+      "pclntab": "golang.org/x/crypto/sha3.keccakF1600",
+      "symtab": "golang.org/x/crypto/sha3.keccakF1600.abi0"
+    },
+    {
+      "entry_va": "0x647f60",
+      "pclntab": "crypto/aes.encryptBlockAsm",
+      "symtab": "crypto/aes.encryptBlockAsm.abi0"
+    },
+    {
+      "entry_va": "0x648020",
+      "pclntab": "crypto/aes.decryptBlockAsm",
+      "symtab": "crypto/aes.decryptBlockAsm.abi0"
+    },
+    {
+      "entry_va": "0x6480e0",
+      "pclntab": "crypto/aes.expandKeyAsm",
+      "symtab": "crypto/aes.expandKeyAsm.abi0"
+    },
+    {
+      "entry_va": "0x6482c0",
+      "pclntab": "crypto/aes.gcmAesFinish",
+      "symtab": "crypto/aes.gcmAesFinish.abi0"
+    },
+    {
+      "entry_va": "0x6483c0",
+      "pclntab": "crypto/aes.gcmAesInit",
+      "symtab": "crypto/aes.gcmAesInit.abi0"
+    },
+    {
+      "entry_va": "0x6485c0",
+      "pclntab": "crypto/aes.gcmAesData",
+      "symtab": "crypto/aes.gcmAesData.abi0"
+    },
+    {
+      "entry_va": "0x648a20",
+      "pclntab": "crypto/aes.gcmAesEnc",
+      "symtab": "crypto/aes.gcmAesEnc.abi0"
+    },
+    {
+      "entry_va": "0x649e60",
+      "pclntab": "crypto/aes.gcmAesDec",
+      "symtab": "crypto/aes.gcmAesDec.abi0"
+    },
+    {
+      "entry_va": "0x6698a0",
+      "pclntab": "crypto/internal/nistec.p256OrdLittleToBig",
+      "symtab": "crypto/internal/nistec.p256OrdLittleToBig.abi0"
+    },
+    {
+      "entry_va": "0x6698c0",
+      "pclntab": "crypto/internal/nistec.p256OrdBigToLittle",
+      "symtab": "crypto/internal/nistec.p256OrdBigToLittle.abi0"
+    },
+    {
+      "entry_va": "0x6698e0",
+      "pclntab": "crypto/internal/nistec.p256LittleToBig",
+      "symtab": "crypto/internal/nistec.p256LittleToBig.abi0"
+    },
+    {
+      "entry_va": "0x669900",
+      "pclntab": "crypto/internal/nistec.p256BigToLittle",
+      "symtab": "crypto/internal/nistec.p256BigToLittle.abi0"
+    },
+    {
+      "entry_va": "0x669940",
+      "pclntab": "crypto/internal/nistec.p256MovCond",
+      "symtab": "crypto/internal/nistec.p256MovCond.abi0"
+    },
+    {
+      "entry_va": "0x669a40",
+      "pclntab": "crypto/internal/nistec.p256NegCond",
+      "symtab": "crypto/internal/nistec.p256NegCond.abi0"
+    },
+    {
+      "entry_va": "0x669ac0",
+      "pclntab": "crypto/internal/nistec.p256Sqr",
+      "symtab": "crypto/internal/nistec.p256Sqr.abi0"
+    },
+    {
+      "entry_va": "0x669ca0",
+      "pclntab": "crypto/internal/nistec.p256Mul",
+      "symtab": "crypto/internal/nistec.p256Mul.abi0"
+    },
+    {
+      "entry_va": "0x669f00",
+      "pclntab": "crypto/internal/nistec.p256FromMont",
+      "symtab": "crypto/internal/nistec.p256FromMont.abi0"
+    },
+    {
+      "entry_va": "0x66a000",
+      "pclntab": "crypto/internal/nistec.p256Select",
+      "symtab": "crypto/internal/nistec.p256Select.abi0"
+    },
+    {
+      "entry_va": "0x66a0e0",
+      "pclntab": "crypto/internal/nistec.p256SelectAffine",
+      "symtab": "crypto/internal/nistec.p256SelectAffine.abi0"
+    },
+    {
+      "entry_va": "0x66a1e0",
+      "pclntab": "crypto/internal/nistec.p256OrdMul",
+      "symtab": "crypto/internal/nistec.p256OrdMul.abi0"
+    },
+    {
+      "entry_va": "0x66a560",
+      "pclntab": "crypto/internal/nistec.p256OrdSqr",
+      "symtab": "crypto/internal/nistec.p256OrdSqr.abi0"
+    },
+    {
+      "entry_va": "0x66acc0",
+      "pclntab": "crypto/internal/nistec.p256PointAddAffineAsm",
+      "symtab": "crypto/internal/nistec.p256PointAddAffineAsm.abi0"
+    },
+    {
+      "entry_va": "0x66b440",
+      "pclntab": "crypto/internal/nistec.p256PointAddAsm",
+      "symtab": "crypto/internal/nistec.p256PointAddAsm.abi0"
+    },
+    {
+      "entry_va": "0x66bb80",
+      "pclntab": "crypto/internal/nistec.p256PointDoubleAsm",
+      "symtab": "crypto/internal/nistec.p256PointDoubleAsm.abi0"
+    },
+    {
+      "entry_va": "0x66dd60",
+      "pclntab": "crypto/internal/edwards25519/field.feMul",
+      "symtab": "crypto/internal/edwards25519/field.feMul.abi0"
+    },
+    {
+      "entry_va": "0x66dfa0",
+      "pclntab": "crypto/internal/edwards25519/field.feSquare",
+      "symtab": "crypto/internal/edwards25519/field.feSquare.abi0"
+    },
+    {
+      "entry_va": "0x696c60",
+      "pclntab": "math/big.addVV",
+      "symtab": "math/big.addVV.abi0"
+    },
+    {
+      "entry_va": "0x696d00",
+      "pclntab": "math/big.subVV",
+      "symtab": "math/big.subVV.abi0"
+    },
+    {
+      "entry_va": "0x696da0",
+      "pclntab": "math/big.addVW",
+      "symtab": "math/big.addVW.abi0"
+    },
+    {
+      "entry_va": "0x696e40",
+      "pclntab": "math/big.subVW",
+      "symtab": "math/big.subVW.abi0"
+    },
+    {
+      "entry_va": "0x696ee0",
+      "pclntab": "math/big.shlVU",
+      "symtab": "math/big.shlVU.abi0"
+    },
+    {
+      "entry_va": "0x696f40",
+      "pclntab": "math/big.shrVU",
+      "symtab": "math/big.shrVU.abi0"
+    },
+    {
+      "entry_va": "0x696fc0",
+      "pclntab": "math/big.mulAddVWW",
+      "symtab": "math/big.mulAddVWW.abi0"
+    },
+    {
+      "entry_va": "0x697080",
+      "pclntab": "math/big.addMulVVW",
+      "symtab": "math/big.addMulVVW.abi0"
+    },
+    {
+      "entry_va": "0x6979e0",
+      "pclntab": "math/big.addVWlarge",
+      "symtab": "math/big.addVWlarge.abi0"
+    },
+    {
+      "entry_va": "0x697a40",
+      "pclntab": "math/big.subVWlarge",
+      "symtab": "math/big.subVWlarge.abi0"
+    },
+    {
+      "entry_va": "0x6a17a0",
+      "pclntab": "crypto/internal/bigmod.addMulVVW1024",
+      "symtab": "crypto/internal/bigmod.addMulVVW1024.abi0"
+    },
+    {
+      "entry_va": "0x6a1b40",
+      "pclntab": "crypto/internal/bigmod.addMulVVW1536",
+      "symtab": "crypto/internal/bigmod.addMulVVW1536.abi0"
+    },
+    {
+      "entry_va": "0x6a2100",
+      "pclntab": "crypto/internal/bigmod.addMulVVW2048",
+      "symtab": "crypto/internal/bigmod.addMulVVW2048.abi0"
+    },
+    {
+      "entry_va": "0x6a3f40",
+      "pclntab": "crypto/sha512.blockAMD64",
+      "symtab": "crypto/sha512.blockAMD64.abi0"
+    },
+    {
+      "entry_va": "0x6a7e60",
+      "pclntab": "crypto/sha512.blockAVX2",
+      "symtab": "crypto/sha512.blockAVX2.abi0"
+    },
+    {
+      "entry_va": "0x6cdce0",
+      "pclntab": "crypto/md5.block",
+      "symtab": "crypto/md5.block.abi0"
+    },
+    {
+      "entry_va": "0x6cf700",
+      "pclntab": "crypto/sha1.blockAMD64",
+      "symtab": "crypto/sha1.blockAMD64.abi0"
+    },
+    {
+      "entry_va": "0x6d0a80",
+      "pclntab": "crypto/sha1.blockAVX2",
+      "symtab": "crypto/sha1.blockAVX2.abi0"
+    },
+    {
+      "entry_va": "0x6e5f80",
+      "pclntab": "vendor/golang.org/x/sys/cpu.cpuid",
+      "symtab": "vendor/golang.org/x/sys/cpu.cpuid.abi0"
+    },
+    {
+      "entry_va": "0x6e5fa0",
+      "pclntab": "vendor/golang.org/x/sys/cpu.xgetbv",
+      "symtab": "vendor/golang.org/x/sys/cpu.xgetbv.abi0"
+    },
+    {
+      "entry_va": "0x6e7c80",
+      "pclntab": "vendor/golang.org/x/crypto/internal/poly1305.update",
+      "symtab": "vendor/golang.org/x/crypto/internal/poly1305.update.abi0"
+    },
+    {
+      "entry_va": "0x6e9480",
+      "pclntab": "vendor/golang.org/x/crypto/chacha20poly1305.chacha20Poly1305Open",
+      "symtab": "vendor/golang.org/x/crypto/chacha20poly1305.chacha20Poly1305Open.abi0"
+    },
+    {
+      "entry_va": "0x6edd20",
+      "pclntab": "vendor/golang.org/x/crypto/chacha20poly1305.chacha20Poly1305Seal",
+      "symtab": "vendor/golang.org/x/crypto/chacha20poly1305.chacha20Poly1305Seal.abi0"
+    },
+    {
+      "entry_va": "0x7482c0",
+      "pclntab": "mime/multipart.writerOnly·1.Write",
+      "symtab": "mime/multipart.writerOnly.1.Write"
+    },
+    {
+      "entry_va": "0x748360",
+      "pclntab": "mime/multipart.(*writerOnly·1).Write",
+      "symtab": "mime/multipart.(*writerOnly.1).Write"
+    },
+    {
+      "entry_va": "0x749840",
+      "pclntab": "hash/crc32.castagnoliSSE42",
+      "symtab": "hash/crc32.castagnoliSSE42.abi0"
+    },
+    {
+      "entry_va": "0x749900",
+      "pclntab": "hash/crc32.castagnoliSSE42Triple",
+      "symtab": "hash/crc32.castagnoliSSE42Triple.abi0"
+    },
+    {
+      "entry_va": "0x749980",
+      "pclntab": "hash/crc32.ieeeCLMUL",
+      "symtab": "hash/crc32.ieeeCLMUL.abi0"
+    },
+    {
+      "entry_va": "0x8e3500",
+      "pclntab": "type:.eq.os/exec.goroutineStatus·1",
+      "symtab": "type:.eq.os/exec.goroutineStatus.1"
+    },
+    {
+      "entry_va": "0x9605c0",
+      "pclntab": "type:.eq.go/types.methodInfo·1",
+      "symtab": "type:.eq.go/types.methodInfo.1"
+    },
+    {
+      "entry_va": "0x96d080",
+      "pclntab": "github.com/cespare/xxhash/v2.writeBlocks",
+      "symtab": "github.com/cespare/xxhash/v2.writeBlocks.abi0"
+    },
+    {
+      "entry_va": "0xacaa80",
+      "pclntab": "type:.eq.github.com/getsentry/sentry-go.traceContext·7",
+      "symtab": "type:.eq.github.com/getsentry/sentry-go.traceContext.7"
+    },
+    {
+      "entry_va": "0xacae20",
+      "pclntab": "type:.eq.struct { github.com/getsentry/sentry-go.span = *github.com/getsentry/sentry-go.span·6; ParentSpanID string \"json:\\\"parent_span_id,omitempty\\\"\" }",
+      "symtab": "type:.eq.struct { github.com/getsentry/sentry-go.span = *github.com/getsentry/sentry-go.span.6; ParentSpanID string \"json:\\\"parent_span_id,omitempty\\\"\" }"
+    },
+    {
+      "entry_va": "0xacae80",
+      "pclntab": "type:.eq.struct { github.com/getsentry/sentry-go.traceContext = *github.com/getsentry/sentry-go.traceContext·7; ParentSpanID string \"json:\\\"parent_span_id,omitempty\\\"\" }",
+      "symtab": "type:.eq.struct { github.com/getsentry/sentry-go.traceContext = *github.com/getsentry/sentry-go.traceContext.7; ParentSpanID string \"json:\\\"parent_span_id,omitempty\\\"\" }"
+    },
+    {
+      "entry_va": "0xbd3480",
+      "pclntab": "type:.eq.runtime/pprof.newFunc·1",
+      "symtab": "type:.eq.runtime/pprof.newFunc.1"
+    },
+    {
+      "entry_va": "0xc1cd00",
+      "pclntab": "os/user._Cfunc_mygetpwuid_r",
+      "symtab": "os/user._Cfunc_mygetpwuid_r.abi0"
+    },
+    {
+      "entry_va": "0xd70f20",
+      "pclntab": "github.com/klauspost/compress/flate.matchLen",
+      "symtab": "github.com/klauspost/compress/flate.matchLen.abi0"
+    },
+    {
+      "entry_va": "0xd77160",
+      "pclntab": "github.com/pierrec/lz4/v4/internal/lz4block.decodeBlock",
+      "symtab": "github.com/pierrec/lz4/v4/internal/lz4block.decodeBlock.abi0"
+    },
+    {
+      "entry_va": "0xd81f80",
+      "pclntab": "github.com/klauspost/compress/s2.s2Decode",
+      "symtab": "github.com/klauspost/compress/s2.s2Decode.abi0"
+    },
+    {
+      "entry_va": "0xd82280",
+      "pclntab": "github.com/klauspost/compress/s2.encodeSnappyBlockAsm",
+      "symtab": "github.com/klauspost/compress/s2.encodeSnappyBlockAsm.abi0"
+    },
+    {
+      "entry_va": "0xd82d40",
+      "pclntab": "github.com/klauspost/compress/s2.encodeSnappyBlockAsm64K",
+      "symtab": "github.com/klauspost/compress/s2.encodeSnappyBlockAsm64K.abi0"
+    },
+    {
+      "entry_va": "0xd83700",
+      "pclntab": "github.com/klauspost/compress/s2.encodeSnappyBlockAsm12B",
+      "symtab": "github.com/klauspost/compress/s2.encodeSnappyBlockAsm12B.abi0"
+    },
+    {
+      "entry_va": "0xd840c0",
+      "pclntab": "github.com/klauspost/compress/s2.encodeSnappyBlockAsm10B",
+      "symtab": "github.com/klauspost/compress/s2.encodeSnappyBlockAsm10B.abi0"
+    },
+    {
+      "entry_va": "0xd84a60",
+      "pclntab": "github.com/klauspost/compress/s2.encodeSnappyBlockAsm8B",
+      "symtab": "github.com/klauspost/compress/s2.encodeSnappyBlockAsm8B.abi0"
+    },
+    {
+      "entry_va": "0xd85400",
+      "pclntab": "github.com/klauspost/compress/s2.encodeSnappyBetterBlockAsm",
+      "symtab": "github.com/klauspost/compress/s2.encodeSnappyBetterBlockAsm.abi0"
+    },
+    {
+      "entry_va": "0xd85c20",
+      "pclntab": "github.com/klauspost/compress/s2.encodeSnappyBetterBlockAsm64K",
+      "symtab": "github.com/klauspost/compress/s2.encodeSnappyBetterBlockAsm64K.abi0"
+    },
+    {
+      "entry_va": "0xd86380",
+      "pclntab": "github.com/klauspost/compress/s2.encodeSnappyBetterBlockAsm12B",
+      "symtab": "github.com/klauspost/compress/s2.encodeSnappyBetterBlockAsm12B.abi0"
+    },
+    {
+      "entry_va": "0xd86ae0",
+      "pclntab": "github.com/klauspost/compress/s2.encodeSnappyBetterBlockAsm10B",
+      "symtab": "github.com/klauspost/compress/s2.encodeSnappyBetterBlockAsm10B.abi0"
+    },
+    {
+      "entry_va": "0xd87240",
+      "pclntab": "github.com/klauspost/compress/s2.encodeSnappyBetterBlockAsm8B",
+      "symtab": "github.com/klauspost/compress/s2.encodeSnappyBetterBlockAsm8B.abi0"
+    },
+    {
+      "entry_va": "0xd87980",
+      "pclntab": "github.com/klauspost/compress/s2.emitLiteral",
+      "symtab": "github.com/klauspost/compress/s2.emitLiteral.abi0"
+    },
+    {
+      "entry_va": "0xd87b80",
+      "pclntab": "github.com/klauspost/compress/s2.emitCopyNoRepeat",
+      "symtab": "github.com/klauspost/compress/s2.emitCopyNoRepeat.abi0"
+    },
+    {
+      "entry_va": "0xd8f780",
+      "pclntab": "github.com/klauspost/compress/internal/cpuinfo.x86extensions",
+      "symtab": "github.com/klauspost/compress/internal/cpuinfo.x86extensions.abi0"
+    },
+    {
+      "entry_va": "0xd978e0",
+      "pclntab": "github.com/klauspost/compress/huff0.decompress4x_main_loop_amd64",
+      "symtab": "github.com/klauspost/compress/huff0.decompress4x_main_loop_amd64.abi0"
+    },
+    {
+      "entry_va": "0xd97b20",
+      "pclntab": "github.com/klauspost/compress/huff0.decompress4x_8b_main_loop_amd64",
+      "symtab": "github.com/klauspost/compress/huff0.decompress4x_8b_main_loop_amd64.abi0"
+    },
+    {
+      "entry_va": "0xd97e20",
+      "pclntab": "github.com/klauspost/compress/huff0.decompress1x_main_loop_amd64",
+      "symtab": "github.com/klauspost/compress/huff0.decompress1x_main_loop_amd64.abi0"
+    },
+    {
+      "entry_va": "0xd97f60",
+      "pclntab": "github.com/klauspost/compress/huff0.decompress1x_main_loop_bmi2",
+      "symtab": "github.com/klauspost/compress/huff0.decompress1x_main_loop_bmi2.abi0"
+    },
+    {
+      "entry_va": "0xd98d00",
+      "pclntab": "github.com/klauspost/compress/zstd/internal/xxhash.writeBlocks",
+      "symtab": "github.com/klauspost/compress/zstd/internal/xxhash.writeBlocks.abi0"
+    },
+    {
+      "entry_va": "0xdbf9a0",
+      "pclntab": "github.com/klauspost/compress/zstd.buildDtable_asm",
+      "symtab": "github.com/klauspost/compress/zstd.buildDtable_asm.abi0"
+    },
+    {
+      "entry_va": "0xdbfae0",
+      "pclntab": "github.com/klauspost/compress/zstd.matchLen",
+      "symtab": "github.com/klauspost/compress/zstd.matchLen.abi0"
+    },
+    {
+      "entry_va": "0xdbfb60",
+      "pclntab": "github.com/klauspost/compress/zstd.sequenceDecs_decode_amd64",
+      "symtab": "github.com/klauspost/compress/zstd.sequenceDecs_decode_amd64.abi0"
+    },
+    {
+      "entry_va": "0xdbff00",
+      "pclntab": "github.com/klauspost/compress/zstd.sequenceDecs_decode_56_amd64",
+      "symtab": "github.com/klauspost/compress/zstd.sequenceDecs_decode_56_amd64.abi0"
+    },
+    {
+      "entry_va": "0xdc0240",
+      "pclntab": "github.com/klauspost/compress/zstd.sequenceDecs_decode_bmi2",
+      "symtab": "github.com/klauspost/compress/zstd.sequenceDecs_decode_bmi2.abi0"
+    },
+    {
+      "entry_va": "0xdc05a0",
+      "pclntab": "github.com/klauspost/compress/zstd.sequenceDecs_decode_56_bmi2",
+      "symtab": "github.com/klauspost/compress/zstd.sequenceDecs_decode_56_bmi2.abi0"
+    },
+    {
+      "entry_va": "0xdc08c0",
+      "pclntab": "github.com/klauspost/compress/zstd.sequenceDecs_executeSimple_amd64",
+      "symtab": "github.com/klauspost/compress/zstd.sequenceDecs_executeSimple_amd64.abi0"
+    },
+    {
+      "entry_va": "0xdc0b60",
+      "pclntab": "github.com/klauspost/compress/zstd.sequenceDecs_executeSimple_safe_amd64",
+      "symtab": "github.com/klauspost/compress/zstd.sequenceDecs_executeSimple_safe_amd64.abi0"
+    },
+    {
+      "entry_va": "0xdc0f00",
+      "pclntab": "github.com/klauspost/compress/zstd.sequenceDecs_decodeSync_safe_amd64",
+      "symtab": "github.com/klauspost/compress/zstd.sequenceDecs_decodeSync_safe_amd64.abi0"
+    },
+    {
+      "entry_va": "0xdc16c0",
+      "pclntab": "github.com/klauspost/compress/zstd.sequenceDecs_decodeSync_safe_bmi2",
+      "symtab": "github.com/klauspost/compress/zstd.sequenceDecs_decodeSync_safe_bmi2.abi0"
+    },
+    {
+      "entry_va": "0xddfa00",
+      "pclntab": "type:.eq.github.com/segmentio/kafka-go/protocol/listoffsets.topicPartition·1",
+      "symtab": "type:.eq.github.com/segmentio/kafka-go/protocol/listoffsets.topicPartition.1"
+    },
+    {
+      "entry_va": "0xddfa60",
+      "pclntab": "type:.hash.github.com/segmentio/kafka-go/protocol/listoffsets.topicPartition·1",
+      "symtab": "type:.hash.github.com/segmentio/kafka-go/protocol/listoffsets.topicPartition.1"
+    },
+    {
+      "entry_va": "0xe2b0c0",
+      "pclntab": "type:.eq.app/internal/web/service/chat_service.PromptJsonStruct·3",
+      "symtab": "type:.eq.app/internal/web/service/chat_service.PromptJsonStruct.3"
+    },
+    {
+      "entry_va": "0xe2b160",
+      "pclntab": "type:.eq.app/internal/web/service/chat_service.SensitiveAnswerRst·6",
+      "symtab": "type:.eq.app/internal/web/service/chat_service.SensitiveAnswerRst.6"
+    },
+    {
+      "entry_va": "0xe436c0",
+      "pclntab": "type:.eq.app/internal/web/repository/api_repo/browser_result_repo.TrimParam·1",
+      "symtab": "type:.eq.app/internal/web/repository/api_repo/browser_result_repo.TrimParam.1"
+    },
+    {
+      "entry_va": "0xea26c0",
+      "pclntab": "type:.eq.app/internal/router/middleware.PromptTemplateParam·11",
+      "symtab": "type:.eq.app/internal/router/middleware.PromptTemplateParam.11"
+    },
+    {
+      "entry_va": "0xea27c0",
+      "pclntab": "type:.eq.app/internal/router/middleware.PromptJsonStruct·12",
+      "symtab": "type:.eq.app/internal/router/middleware.PromptJsonStruct.12"
+    },
+    {
+      "entry_va": "0xea2840",
+      "pclntab": "type:.eq.app/internal/router/middleware.PromptJsonStruct·3",
+      "symtab": "type:.eq.app/internal/router/middleware.PromptJsonStruct.3"
+    },
+    {
+      "entry_va": "0xea28e0",
+      "pclntab": "type:.eq.app/internal/router/middleware.PromptJsonStruct·6",
+      "symtab": "type:.eq.app/internal/router/middleware.PromptJsonStruct.6"
+    },
+    {
+      "entry_va": "0xea2980",
+      "pclntab": "type:.eq.app/internal/router/middleware.PromptJsonStruct·9",
+      "symtab": "type:.eq.app/internal/router/middleware.PromptJsonStruct.9"
+    },
+    {
+      "entry_va": "0xea2a20",
+      "pclntab": "type:.eq.app/internal/router/middleware.ToolStruct·1",
+      "symtab": "type:.eq.app/internal/router/middleware.ToolStruct.1"
     }
   ],
-  "interpretation": "Symbols only in symtab are typically PLT-related stubs or aliases outside Go's pclntab scope (e.g. cgo trampolines); verified by name below."
+  "name_mismatch_pattern_verification": {
+    "symtab_is_pclntab_plus_abi0": 237,
+    "section_marker_symbol_collisions": 13,
+    "middle_dot_sanitized_dot": 22,
+    "unclassified": 0,
+    "unclassified_entries": [],
+    "classification_note": "All mismatches are naming-convention differences at identical VAs; pclntab names are the canonical Go names kept in function_master."
+  },
+  "same_va_alias_groups": {
+    "0x401000": [
+      "runtime.text",
+      "net(.text)",
+      "_cgo_9c8efe9babca_C2func_getaddrinfo"
+    ],
+    "0x4010f0": [
+      "runtime/cgo(.text)",
+      "fatalf"
+    ],
+    "0x4011c0": [
+      "runtime/cgo(.text)",
+      "pthread_key_destructor"
+    ],
+    "0x401430": [
+      "runtime/cgo(.text)",
+      "threadentry"
+    ],
+    "0x4015f0": [
+      "runtime/cgo(.text)",
+      "x_cgo_mmap"
+    ],
+    "0x401636": [
+      "runtime/cgo(.text.unlikely)",
+      "x_cgo_munmap.cold"
+    ],
+    "0x401650": [
+      "runtime/cgo(.text)",
+      "x_cgo_setenv"
+    ],
+    "0x401680": [
+      "runtime/cgo(.text)",
+      "x_cgo_sigaction"
+    ],
+    "0x4017f0": [
+      "runtime/cgo(.text)",
+      "x_cgo_getstackbound"
+    ],
+    "0x401850": [
+      "runtime/cgo(.text)",
+      "x_cgo_callers"
+    ],
+    "0x4018a0": [
+      "runtime/cgo(.text)",
+      "x_cgo_thread_start"
+    ],
+    "0x4018f0": [
+      "runtime/cgo(.text)",
+      "crosscall_amd64"
+    ],
+    "0x401910": [
+      "os/user(.text)",
+      "_cgo_6f668e16310a_Cfunc_mygetgrgid_r"
+    ]
+  },
+  "same_va_alias_group_count": 13,
+  "same_va_alias_note": "VAs carrying multiple symtab names are section markers (runtime.text, pkg(.text)) colliding with function starts, NOT function aliases; enumerated in full here.",
+  "scope_statement": "This index enumerates Go functions recorded in .gopclntab (Go source functions incl. Go assembly and compiler-generated). PLT trampolines and external libc entry stubs are NOT Go functions and are out of scope by design; they are visible via .rela.plt/.dynsym.",
+  "interpretation": "Verified over the full mismatch list: symtab appends '.abi0' to the pclntab name for ABI0 wrapper symbols; see pattern_verification for exact counts."
 }
