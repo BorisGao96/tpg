@@ -17,7 +17,7 @@
 
 ## 当前状态
 
-当前仓库为工程骨架阶段。原始输入为用户提供的 `app` 和 `tpg_common_service.json`；必须先完成原件只读登记和 SHA256，再进入 P01 ELF/Go 元信息提取。不要把初始化目录或空 CSV 误认为已完成逆向分析。
+当前处于 P00 资产登记阶段：`tpg_common_service.json` 已上传至 `original/` 并完成内容核对；`app`（42,229,345 bytes）的 SHA256 已登记，但二进制尚需通过本地 Git push 提交到 `original/app`。P00 未验收，P01 ELF/Go 元信息提取尚未开始。不要把工程初始化或空 CSV 误认为已完成逆向分析。
 
 ## 安全提醒
 
