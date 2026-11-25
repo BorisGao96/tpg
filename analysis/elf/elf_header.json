@@ -1,0 +1,111 @@
+{
+  "generated_at": "2026-11-25T08:15:55Z",
+  "source": {
+    "path": "original/app",
+    "sha256": "774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd"
+  },
+  "address_convention": "All addresses are virtual addresses (VA) of a non-PIE ELF; image_base is the p_vaddr of the PT_LOAD at file offset 0.",
+  "elf_class": "ELFCLASS64",
+  "endianness": "ELFDATA2LSB",
+  "osabi": "ELFOSABI_SYSV",
+  "e_type": "ET_EXEC",
+  "e_machine": "EM_X86_64",
+  "e_entry_va": "0x4752e0",
+  "e_flags": "0x0",
+  "e_phoff": 64,
+  "e_shoff": 568,
+  "e_shnum": 36,
+  "e_shstrndx": 9,
+  "image_base": "0x400000",
+  "interpreter": "/lib/ld-musl-x86_64.so.1",
+  "notes": [
+    {
+      "n_name": "Go",
+      "n_type": "NT_GNU_GOLD_VERSION",
+      "n_desc": "H5MeqEeyGSX37OTSrtVq/InhcomcpVcF3fEBQd89M/eXK3MP7fwRPKetMstlVt/iAe66j0hU2MDGpYsbcwQ"
+    }
+  ],
+  "segments": [
+    {
+      "p_type": "PT_PHDR",
+      "p_offset": "0x40",
+      "p_vaddr": "0x400040",
+      "p_filesz": 504,
+      "p_memsz": 504,
+      "p_flags": "0x4",
+      "p_align": 4096
+    },
+    {
+      "p_type": "PT_INTERP",
+      "p_offset": "0xfe7",
+      "p_vaddr": "0x400fe7",
+      "p_filesz": 25,
+      "p_memsz": 25,
+      "p_flags": "0x4",
+      "p_align": 1
+    },
+    {
+      "p_type": "PT_NOTE",
+      "p_offset": "0xf80",
+      "p_vaddr": "0x400f80",
+      "p_filesz": 100,
+      "p_memsz": 100,
+      "p_flags": "0x4",
+      "p_align": 4
+    },
+    {
+      "p_type": "PT_LOAD",
+      "p_offset": "0x0",
+      "p_vaddr": "0x400000",
+      "p_filesz": 11184256,
+      "p_memsz": 11184256,
+      "p_flags": "0x5",
+      "p_align": 4096
+    },
+    {
+      "p_type": "PT_LOAD",
+      "p_offset": "0xaab000",
+      "p_vaddr": "0xeab000",
+      "p_filesz": 20239464,
+      "p_memsz": 20239464,
+      "p_flags": "0x4",
+      "p_align": 4096
+    },
+    {
+      "p_type": "PT_LOAD",
+      "p_offset": "0x1df9000",
+      "p_vaddr": "0x21f9000",
+      "p_filesz": 427776,
+      "p_memsz": 734800,
+      "p_flags": "0x6",
+      "p_align": 4096
+    },
+    {
+      "p_type": "PT_DYNAMIC",
+      "p_offset": "0x1df9e80",
+      "p_vaddr": "0x21f9e80",
+      "p_filesz": 240,
+      "p_memsz": 240,
+      "p_flags": "0x6",
+      "p_align": 8
+    },
+    {
+      "p_type": "PT_TLS",
+      "p_offset": "0x0",
+      "p_vaddr": "0x0",
+      "p_filesz": 0,
+      "p_memsz": 8,
+      "p_flags": "0x4",
+      "p_align": 8
+    },
+    {
+      "p_type": "PT_GNU_STACK",
+      "p_offset": "0x0",
+      "p_vaddr": "0x0",
+      "p_filesz": 0,
+      "p_memsz": 0,
+      "p_flags": "0x6",
+      "p_align": 8
+    }
+  ]
+}

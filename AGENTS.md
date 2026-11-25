@@ -261,7 +261,8 @@ HTTP 200、进程启动成功或单个 happy path 不等于行为一致。对照
 - `tpg_common_service.json` 已上传至 `original/tpg_common_service.json`，并与当前会话源文件逐字核对一致；JSON 可正常解析。该配置包含内网地址、模型路由/安全策略和业务配置，不包含本次扫描识别到的明显非空 API Key/Token/Password 模式；仍应按敏感内部配置管理。
 - `app`（42,229,345 bytes）已推送至私有仓库 `original/app`。本地原件 SHA256 与 manifest 一致；本地 `git hash-object` 与 GitHub 远端 blob SHA 均为 `00c27ccf242aaf62e64db2557073b4c9f422a459`。上传提交为 `7102bc0a8e485bb0aa27cd1406f67f422a023347`。原始文件只读，状态见 `tracking/csv/original_file_manifest.csv`。
 - 原始文件应只读保存；任何工具处理均使用只读原件或校验过的副本。`binary_id` 等于 app 的 SHA256，若后续二进制哈希不同，必须建立新的 binary_id，不得沿用旧分析结果。
-- 当前仓库已完成智能体规范、原始资产入库和环境登记；**P00 已完成，P01 ELF/Go 元信息提取尚未开始**。不得把项目初始化误报为逆向分析完成。
+- 当前仓库已完成智能体规范、原始资产入库和环境登记；P00 已完成。**P01 ELF/Go 元信息提取已完成（S-20261125-003）**：目标二进制为 Go 1.21.5、linux/amd64、非 PIE、CGO_ENABLED=1、musl 动态链接，主模块 `app (devel)`，82 个第三方依赖；pclntab 解析 28,214 函数并与 symtab/DWARF 交叉一致，产物与证据见 `analysis/elf/` 与 tracking CSV。不得把元信息提取误报为语义分析或源码恢复完成。
+- 状态勘误（S-20261125-003 发现）：`tpg_common_service.json` 仓库副本实测 SHA256 `939ab6eb...`（47,712 bytes）与上会话登记的 `e5c04ff8...`（47,713 bytes）不一致，"逐字核对一致"仅对当时上传源成立；差异根因待用户确认（ISSUE-P01-001），不阻塞以 app 为输入的静态分析。
 
 ## 15. 规范变更
 

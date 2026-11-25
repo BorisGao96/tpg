@@ -1,0 +1,381 @@
+{
+  "generated_at": "2026-11-25T08:15:55Z",
+  "address_convention": "addr_va is the virtual address; offset is the file offset.",
+  "section_count": 36,
+  "go_specific_sections_present": {
+    "gopclntab": true,
+    "gosymtab": true,
+    "gobuildinfo": true
+  },
+  "dwarf_sections_present": [
+    ".debug_abbrev",
+    ".debug_frame",
+    ".debug_gdb_scripts",
+    ".debug_info",
+    ".debug_line",
+    ".debug_loc",
+    ".debug_ranges"
+  ],
+  "sections": [
+    {
+      "index": 0,
+      "name": "",
+      "type": "SHT_NULL",
+      "addr_va": "0x0",
+      "offset": "0x0",
+      "size": 0,
+      "flags": "",
+      "entsize": 0
+    },
+    {
+      "index": 1,
+      "name": ".text",
+      "type": "SHT_PROGBITS",
+      "addr_va": "0x401000",
+      "offset": "0x1000",
+      "size": 11179505,
+      "flags": "AX",
+      "entsize": 0
+    },
+    {
+      "index": 2,
+      "name": ".plt",
+      "type": "SHT_PROGBITS",
+      "addr_va": "0xeaa600",
+      "offset": "0xaaa600",
+      "size": 640,
+      "flags": "AX",
+      "entsize": 16
+    },
+    {
+      "index": 3,
+      "name": ".rodata",
+      "type": "SHT_PROGBITS",
+      "addr_va": "0xeab000",
+      "offset": "0xaab000",
+      "size": 13259824,
+      "flags": "A",
+      "entsize": 0
+    },
+    {
+      "index": 4,
+      "name": ".gnu.version_r",
+      "type": "SHT_PROGBITS",
+      "addr_va": "0x1b50430",
+      "offset": "0x1750430",
+      "size": 0,
+      "flags": "A",
+      "entsize": 0
+    },
+    {
+      "index": 5,
+      "name": ".rela",
+      "type": "SHT_RELA",
+      "addr_va": "0x1b50430",
+      "offset": "0x1750430",
+      "size": 24,
+      "flags": "A",
+      "entsize": 24
+    },
+    {
+      "index": 6,
+      "name": ".rela.plt",
+      "type": "SHT_RELA",
+      "addr_va": "0x1b50448",
+      "offset": "0x1750448",
+      "size": 936,
+      "flags": "A",
+      "entsize": 24
+    },
+    {
+      "index": 7,
+      "name": ".gnu.version",
+      "type": "SHT_PROGBITS",
+      "addr_va": "0x1b50800",
+      "offset": "0x1750800",
+      "size": 88,
+      "flags": "A",
+      "entsize": 0
+    },
+    {
+      "index": 8,
+      "name": ".hash",
+      "type": "SHT_HASH",
+      "addr_va": "0x1b50860",
+      "offset": "0x1750860",
+      "size": 212,
+      "flags": "A",
+      "entsize": 4
+    },
+    {
+      "index": 9,
+      "name": ".shstrtab",
+      "type": "SHT_STRTAB",
+      "addr_va": "0x0",
+      "offset": "0x1750940",
+      "size": 371,
+      "flags": "",
+      "entsize": 0
+    },
+    {
+      "index": 10,
+      "name": ".dynstr",
+      "type": "SHT_STRTAB",
+      "addr_va": "0x1b50ac0",
+      "offset": "0x1750ac0",
+      "size": 556,
+      "flags": "A",
+      "entsize": 0
+    },
+    {
+      "index": 11,
+      "name": ".dynsym",
+      "type": "SHT_DYNSYM",
+      "addr_va": "0x1b50d00",
+      "offset": "0x1750d00",
+      "size": 1056,
+      "flags": "A",
+      "entsize": 24
+    },
+    {
+      "index": 12,
+      "name": ".typelink",
+      "type": "SHT_PROGBITS",
+      "addr_va": "0x1b51120",
+      "offset": "0x1751120",
+      "size": 31740,
+      "flags": "A",
+      "entsize": 0
+    },
+    {
+      "index": 13,
+      "name": ".itablink",
+      "type": "SHT_PROGBITS",
+      "addr_va": "0x1b58d20",
+      "offset": "0x1758d20",
+      "size": 11440,
+      "flags": "A",
+      "entsize": 0
+    },
+    {
+      "index": 14,
+      "name": ".gosymtab",
+      "type": "SHT_PROGBITS",
+      "addr_va": "0x1b5b9d0",
+      "offset": "0x175b9d0",
+      "size": 0,
+      "flags": "A",
+      "entsize": 0
+    },
+    {
+      "index": 15,
+      "name": ".gopclntab",
+      "type": "SHT_PROGBITS",
+      "addr_va": "0x1b5b9e0",
+      "offset": "0x175b9e0",
+      "size": 6933128,
+      "flags": "A",
+      "entsize": 0
+    },
+    {
+      "index": 16,
+      "name": ".go.buildinfo",
+      "type": "SHT_PROGBITS",
+      "addr_va": "0x21f9000",
+      "offset": "0x1df9000",
+      "size": 3696,
+      "flags": "WA",
+      "entsize": 0
+    },
+    {
+      "index": 17,
+      "name": ".dynamic",
+      "type": "SHT_DYNAMIC",
+      "addr_va": "0x21f9e80",
+      "offset": "0x1df9e80",
+      "size": 240,
+      "flags": "WA",
+      "entsize": 16
+    },
+    {
+      "index": 18,
+      "name": ".got.plt",
+      "type": "SHT_PROGBITS",
+      "addr_va": "0x21f9f80",
+      "offset": "0x1df9f80",
+      "size": 336,
+      "flags": "WA",
+      "entsize": 8
+    },
+    {
+      "index": 19,
+      "name": ".got",
+      "type": "SHT_PROGBITS",
+      "addr_va": "0x21fa0d0",
+      "offset": "0x1dfa0d0",
+      "size": 8,
+      "flags": "WA",
+      "entsize": 8
+    },
+    {
+      "index": 20,
+      "name": ".noptrdata",
+      "type": "SHT_PROGBITS",
+      "addr_va": "0x21fa0e0",
+      "offset": "0x1dfa0e0",
+      "size": 292450,
+      "flags": "WA",
+      "entsize": 0
+    },
+    {
+      "index": 21,
+      "name": ".data",
+      "type": "SHT_PROGBITS",
+      "addr_va": "0x2241760",
+      "offset": "0x1e41760",
+      "size": 130960,
+      "flags": "WA",
+      "entsize": 0
+    },
+    {
+      "index": 22,
+      "name": ".bss",
+      "type": "SHT_NOBITS",
+      "addr_va": "0x2261700",
+      "offset": "0x1e61700",
+      "size": 227000,
+      "flags": "WA",
+      "entsize": 0
+    },
+    {
+      "index": 23,
+      "name": ".noptrbss",
+      "type": "SHT_NOBITS",
+      "addr_va": "0x2298dc0",
+      "offset": "0x1e98dc0",
+      "size": 80016,
+      "flags": "WA",
+      "entsize": 0
+    },
+    {
+      "index": 24,
+      "name": ".tbss",
+      "type": "SHT_NOBITS",
+      "addr_va": "0x0",
+      "offset": "0x0",
+      "size": 8,
+      "flags": "WA",
+      "entsize": 0
+    },
+    {
+      "index": 25,
+      "name": ".debug_abbrev",
+      "type": "SHT_PROGBITS",
+      "addr_va": "0x0",
+      "offset": "0x1e62000",
+      "size": 309,
+      "flags": "",
+      "entsize": 0
+    },
+    {
+      "index": 26,
+      "name": ".debug_line",
+      "type": "SHT_PROGBITS",
+      "addr_va": "0x0",
+      "offset": "0x1e62135",
+      "size": 1681038,
+      "flags": "",
+      "entsize": 0
+    },
+    {
+      "index": 27,
+      "name": ".debug_frame",
+      "type": "SHT_PROGBITS",
+      "addr_va": "0x0",
+      "offset": "0x1ffc7c3",
+      "size": 400822,
+      "flags": "",
+      "entsize": 0
+    },
+    {
+      "index": 28,
+      "name": ".debug_gdb_scripts",
+      "type": "SHT_PROGBITS",
+      "addr_va": "0x0",
+      "offset": "0x205e579",
+      "size": 42,
+      "flags": "",
+      "entsize": 0
+    },
+    {
+      "index": 29,
+      "name": ".debug_info",
+      "type": "SHT_PROGBITS",
+      "addr_va": "0x0",
+      "offset": "0x205e5a3",
+      "size": 2941595,
+      "flags": "",
+      "entsize": 0
+    },
+    {
+      "index": 30,
+      "name": ".debug_loc",
+      "type": "SHT_PROGBITS",
+      "addr_va": "0x0",
+      "offset": "0x232c83e",
+      "size": 2303680,
+      "flags": "",
+      "entsize": 0
+    },
+    {
+      "index": 31,
+      "name": ".debug_ranges",
+      "type": "SHT_PROGBITS",
+      "addr_va": "0x0",
+      "offset": "0x255eefe",
+      "size": 608163,
+      "flags": "",
+      "entsize": 0
+    },
+    {
+      "index": 32,
+      "name": ".interp",
+      "type": "SHT_PROGBITS",
+      "addr_va": "0x400fe7",
+      "offset": "0xfe7",
+      "size": 25,
+      "flags": "A",
+      "entsize": 0
+    },
+    {
+      "index": 33,
+      "name": ".note.go.buildid",
+      "type": "SHT_NOTE",
+      "addr_va": "0x400f80",
+      "offset": "0xf80",
+      "size": 100,
+      "flags": "A",
+      "entsize": 0
+    },
+    {
+      "index": 34,
+      "name": ".symtab",
+      "type": "SHT_SYMTAB",
+      "addr_va": "0x0",
+      "offset": "0x25f36a8",
+      "size": 819240,
+      "flags": "",
+      "entsize": 24
+    },
+    {
+      "index": 35,
+      "name": ".strtab",
+      "type": "SHT_STRTAB",
+      "addr_va": "0x0",
+      "offset": "0x26bb6d0",
+      "size": 1615761,
+      "flags": "",
+      "entsize": 0
+    }
+  ]
+}

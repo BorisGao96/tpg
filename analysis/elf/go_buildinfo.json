@@ -1,0 +1,446 @@
+{
+  "generated_at": "2026-11-25T08:15:55Z",
+  "toolchain_used": "go version go1.24.9 linux/amd64",
+  "parse_status": "PARSED",
+  "go_version_m_raw": "/home/bas/Projects/tpg/original/app: go1.21.5\n\tpath\tapp\n\tmod\tapp\t(devel)\t\n\tdep\tgithub.com/KyleBanks/depth\tv1.2.1\t\n\tdep\tgithub.com/TheZeroSlave/zapsentry\tv1.8.1\t\n\tdep\tgithub.com/beego/beego/v2\tv2.1.6\t\n\tdep\tgithub.com/beorn7/perks\tv1.0.1\t\n\tdep\tgithub.com/cespare/xxhash/v2\tv2.3.0\t\n\tdep\tgithub.com/dgryski/go-rendezvous\tv0.0.0-20200823014737-9f7001d12a5f\t\n\tdep\tgithub.com/fatih/structs\tv1.1.0\t\n\tdep\tgithub.com/fsnotify/fsnotify\tv1.7.0\t\n\tdep\tgithub.com/gabriel-vasile/mimetype\tv1.4.3\t\n\tdep\tgithub.com/getsentry/sentry-go\tv0.11.0\t\n\tdep\tgithub.com/gin-contrib/pprof\tv1.3.0\t\n\tdep\tgithub.com/gin-contrib/sse\tv0.1.0\t\n\tdep\tgithub.com/gin-gonic/gin\tv1.10.0\t\n\tdep\tgithub.com/go-logr/logr\tv1.2.3\t\n\tdep\tgithub.com/go-logr/stdr\tv1.2.2\t\n\tdep\tgithub.com/go-openapi/jsonpointer\tv0.21.0\t\n\tdep\tgithub.com/go-openapi/jsonreference\tv0.21.0\t\n\tdep\tgithub.com/go-openapi/spec\tv0.21.0\t\n\tdep\tgithub.com/go-openapi/swag\tv0.23.0\t\n\tdep\tgithub.com/go-playground/locales\tv0.14.1\t\n\tdep\tgithub.com/go-playground/universal-translator\tv0.18.1\t\n\tdep\tgithub.com/go-playground/validator/v10\tv10.20.0\t\n\tdep\tgithub.com/go-redis/redis/v8\tv8.11.5\t\n\tdep\tgithub.com/go-sql-driver/mysql\tv1.7.1\t\n\tdep\tgithub.com/google/go-querystring\tv1.1.0\t\n\tdep\tgithub.com/google/uuid\tv1.6.0\t\n\tdep\tgithub.com/hashicorp/hcl\tv1.0.0\t\n\tdep\tgithub.com/jinzhu/inflection\tv1.0.0\t\n\tdep\tgithub.com/jinzhu/now\tv1.1.5\t\n\tdep\tgithub.com/josharian/intern\tv1.0.0\t\n\tdep\tgithub.com/klauspost/compress\tv1.17.0\t\n\tdep\tgithub.com/leodido/go-urn\tv1.4.0\t\n\tdep\tgithub.com/magiconair/properties\tv1.8.7\t\n\tdep\tgithub.com/mailru/easyjson\tv0.7.7\t\n\tdep\tgithub.com/mattn/go-isatty\tv0.0.20\t\n\tdep\tgithub.com/mitchellh/mapstructure\tv1.5.0\t\n\tdep\tgithub.com/pelletier/go-toml/v2\tv2.2.2\t\n\tdep\tgithub.com/pierrec/lz4/v4\tv4.1.15\t\n\tdep\tgithub.com/pkg/errors\tv0.9.1\t\n\tdep\tgithub.com/prometheus/client_golang\tv1.18.0\t\n\tdep\tgithub.com/prometheus/client_model\tv0.5.0\t\n\tdep\tgithub.com/prometheus/common\tv0.46.0\t\n\tdep\tgithub.com/prometheus/procfs\tv0.12.0\t\n\tdep\tgithub.com/rs/cors\tv1.8.0\t\n\tdep\tgithub.com/sagikazarmark/slog-shim\tv0.1.0\t\n\tdep\tgithub.com/segmentio/kafka-go\tv0.4.47\t\n\tdep\tgithub.com/shiena/ansicolor\tv0.0.0-20230509054315-a9deabde6e02\t\n\tdep\tgithub.com/shopspring/decimal\tv1.2.0\t\n\tdep\tgithub.com/sirupsen/logrus\tv1.9.3\t\n\tdep\tgithub.com/spf13/afero\tv1.11.0\t\n\tdep\tgithub.com/spf13/cast\tv1.6.0\t\n\tdep\tgithub.com/spf13/pflag\tv1.0.5\t\n\tdep\tgithub.com/spf13/viper\tv1.18.2\t\n\tdep\tgithub.com/subosito/gotenv\tv1.6.0\t\n\tdep\tgithub.com/swaggo/files/v2\tv2.0.0\t\n\tdep\tgithub.com/swaggo/http-swagger/v2\tv2.0.2\t\n\tdep\tgithub.com/swaggo/swag\tv1.16.3\t\n\tdep\tgithub.com/ugorji/go/codec\tv1.2.12\t\n\tdep\tgo.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin\tv0.29.0\t\n\tdep\tgo.opentelemetry.io/otel\tv1.11.2\t\n\tdep\tgo.opentelemetry.io/otel/exporters/jaeger\tv1.5.0\t\n\tdep\tgo.opentelemetry.io/otel/exporters/stdout/stdouttrace\tv1.11.2\t\n\tdep\tgo.opentelemetry.io/otel/sdk\tv1.11.2\t\n\tdep\tgo.opentelemetry.io/otel/trace\tv1.11.2\t\n\tdep\tgo.uber.org/atomic\tv1.11.0\t\n\tdep\tgo.uber.org/automaxprocs\tv1.5.3\t\n\tdep\tgo.uber.org/multierr\tv1.11.0\t\n\tdep\tgo.uber.org/zap\tv1.24.0\t\n\tdep\tgolang.org/x/crypto\tv0.26.0\t\n\tdep\tgolang.org/x/net\tv0.28.0\t\n\tdep\tgolang.org/x/sys\tv0.23.0\t\n\tdep\tgolang.org/x/text\tv0.17.0\t\n\tdep\tgolang.org/x/tools\tv0.24.0\t\n\tdep\tgoogle.golang.org/grpc\tv1.65.0\t\n\tdep\tgoogle.golang.org/protobuf\tv1.34.2\t\n\tdep\tgopkg.in/cenkalti/backoff.v1\tv1.1.0\t\n\tdep\tgopkg.in/ini.v1\tv1.67.0\t\n\tdep\tgopkg.in/natefinch/lumberjack.v2\tv2.0.0\t\n\tdep\tgopkg.in/yaml.v3\tv3.0.1\t\n\tdep\tgorm.io/driver/mysql\tv1.1.3\t\n\tdep\tgorm.io/gorm\tv1.22.2\t\n\tdep\tv.src.corp.qihoo.net/soweb/go-lego\tv1.12.38\t\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\tCGO_ENABLED=1\n\tbuild\tCGO_CFLAGS=\n\tbuild\tCGO_CPPFLAGS=\n\tbuild\tCGO_CXXFLAGS=\n\tbuild\tCGO_LDFLAGS=\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=linux\n\tbuild\tGOAMD64=v1\n",
+  "go_version_m_stderr": "",
+  "go_version_m_returncode": 0,
+  "go_buildinfo_section": {
+    "addr_va": "0x21f9000",
+    "size": 3696,
+    "magic_ok": true
+  },
+  "go_buildid_note": "H5MeqEeyGSX37OTSrtVq/InhcomcpVcF3fEBQd89M/eXK3MP7fwRPKetMstlVt/iAe66j0hU2MDGpYsbcwQ",
+  "buildinfo": {
+    "go_version": "go1.21.5",
+    "path": "app",
+    "mod": {
+      "path": "app",
+      "version": "(devel)"
+    },
+    "deps": [
+      {
+        "path": "github.com/KyleBanks/depth",
+        "version": "v1.2.1",
+        "hash": null
+      },
+      {
+        "path": "github.com/TheZeroSlave/zapsentry",
+        "version": "v1.8.1",
+        "hash": null
+      },
+      {
+        "path": "github.com/beego/beego/v2",
+        "version": "v2.1.6",
+        "hash": null
+      },
+      {
+        "path": "github.com/beorn7/perks",
+        "version": "v1.0.1",
+        "hash": null
+      },
+      {
+        "path": "github.com/cespare/xxhash/v2",
+        "version": "v2.3.0",
+        "hash": null
+      },
+      {
+        "path": "github.com/dgryski/go-rendezvous",
+        "version": "v0.0.0-20200823014737-9f7001d12a5f",
+        "hash": null
+      },
+      {
+        "path": "github.com/fatih/structs",
+        "version": "v1.1.0",
+        "hash": null
+      },
+      {
+        "path": "github.com/fsnotify/fsnotify",
+        "version": "v1.7.0",
+        "hash": null
+      },
+      {
+        "path": "github.com/gabriel-vasile/mimetype",
+        "version": "v1.4.3",
+        "hash": null
+      },
+      {
+        "path": "github.com/getsentry/sentry-go",
+        "version": "v0.11.0",
+        "hash": null
+      },
+      {
+        "path": "github.com/gin-contrib/pprof",
+        "version": "v1.3.0",
+        "hash": null
+      },
+      {
+        "path": "github.com/gin-contrib/sse",
+        "version": "v0.1.0",
+        "hash": null
+      },
+      {
+        "path": "github.com/gin-gonic/gin",
+        "version": "v1.10.0",
+        "hash": null
+      },
+      {
+        "path": "github.com/go-logr/logr",
+        "version": "v1.2.3",
+        "hash": null
+      },
+      {
+        "path": "github.com/go-logr/stdr",
+        "version": "v1.2.2",
+        "hash": null
+      },
+      {
+        "path": "github.com/go-openapi/jsonpointer",
+        "version": "v0.21.0",
+        "hash": null
+      },
+      {
+        "path": "github.com/go-openapi/jsonreference",
+        "version": "v0.21.0",
+        "hash": null
+      },
+      {
+        "path": "github.com/go-openapi/spec",
+        "version": "v0.21.0",
+        "hash": null
+      },
+      {
+        "path": "github.com/go-openapi/swag",
+        "version": "v0.23.0",
+        "hash": null
+      },
+      {
+        "path": "github.com/go-playground/locales",
+        "version": "v0.14.1",
+        "hash": null
+      },
+      {
+        "path": "github.com/go-playground/universal-translator",
+        "version": "v0.18.1",
+        "hash": null
+      },
+      {
+        "path": "github.com/go-playground/validator/v10",
+        "version": "v10.20.0",
+        "hash": null
+      },
+      {
+        "path": "github.com/go-redis/redis/v8",
+        "version": "v8.11.5",
+        "hash": null
+      },
+      {
+        "path": "github.com/go-sql-driver/mysql",
+        "version": "v1.7.1",
+        "hash": null
+      },
+      {
+        "path": "github.com/google/go-querystring",
+        "version": "v1.1.0",
+        "hash": null
+      },
+      {
+        "path": "github.com/google/uuid",
+        "version": "v1.6.0",
+        "hash": null
+      },
+      {
+        "path": "github.com/hashicorp/hcl",
+        "version": "v1.0.0",
+        "hash": null
+      },
+      {
+        "path": "github.com/jinzhu/inflection",
+        "version": "v1.0.0",
+        "hash": null
+      },
+      {
+        "path": "github.com/jinzhu/now",
+        "version": "v1.1.5",
+        "hash": null
+      },
+      {
+        "path": "github.com/josharian/intern",
+        "version": "v1.0.0",
+        "hash": null
+      },
+      {
+        "path": "github.com/klauspost/compress",
+        "version": "v1.17.0",
+        "hash": null
+      },
+      {
+        "path": "github.com/leodido/go-urn",
+        "version": "v1.4.0",
+        "hash": null
+      },
+      {
+        "path": "github.com/magiconair/properties",
+        "version": "v1.8.7",
+        "hash": null
+      },
+      {
+        "path": "github.com/mailru/easyjson",
+        "version": "v0.7.7",
+        "hash": null
+      },
+      {
+        "path": "github.com/mattn/go-isatty",
+        "version": "v0.0.20",
+        "hash": null
+      },
+      {
+        "path": "github.com/mitchellh/mapstructure",
+        "version": "v1.5.0",
+        "hash": null
+      },
+      {
+        "path": "github.com/pelletier/go-toml/v2",
+        "version": "v2.2.2",
+        "hash": null
+      },
+      {
+        "path": "github.com/pierrec/lz4/v4",
+        "version": "v4.1.15",
+        "hash": null
+      },
+      {
+        "path": "github.com/pkg/errors",
+        "version": "v0.9.1",
+        "hash": null
+      },
+      {
+        "path": "github.com/prometheus/client_golang",
+        "version": "v1.18.0",
+        "hash": null
+      },
+      {
+        "path": "github.com/prometheus/client_model",
+        "version": "v0.5.0",
+        "hash": null
+      },
+      {
+        "path": "github.com/prometheus/common",
+        "version": "v0.46.0",
+        "hash": null
+      },
+      {
+        "path": "github.com/prometheus/procfs",
+        "version": "v0.12.0",
+        "hash": null
+      },
+      {
+        "path": "github.com/rs/cors",
+        "version": "v1.8.0",
+        "hash": null
+      },
+      {
+        "path": "github.com/sagikazarmark/slog-shim",
+        "version": "v0.1.0",
+        "hash": null
+      },
+      {
+        "path": "github.com/segmentio/kafka-go",
+        "version": "v0.4.47",
+        "hash": null
+      },
+      {
+        "path": "github.com/shiena/ansicolor",
+        "version": "v0.0.0-20230509054315-a9deabde6e02",
+        "hash": null
+      },
+      {
+        "path": "github.com/shopspring/decimal",
+        "version": "v1.2.0",
+        "hash": null
+      },
+      {
+        "path": "github.com/sirupsen/logrus",
+        "version": "v1.9.3",
+        "hash": null
+      },
+      {
+        "path": "github.com/spf13/afero",
+        "version": "v1.11.0",
+        "hash": null
+      },
+      {
+        "path": "github.com/spf13/cast",
+        "version": "v1.6.0",
+        "hash": null
+      },
+      {
+        "path": "github.com/spf13/pflag",
+        "version": "v1.0.5",
+        "hash": null
+      },
+      {
+        "path": "github.com/spf13/viper",
+        "version": "v1.18.2",
+        "hash": null
+      },
+      {
+        "path": "github.com/subosito/gotenv",
+        "version": "v1.6.0",
+        "hash": null
+      },
+      {
+        "path": "github.com/swaggo/files/v2",
+        "version": "v2.0.0",
+        "hash": null
+      },
+      {
+        "path": "github.com/swaggo/http-swagger/v2",
+        "version": "v2.0.2",
+        "hash": null
+      },
+      {
+        "path": "github.com/swaggo/swag",
+        "version": "v1.16.3",
+        "hash": null
+      },
+      {
+        "path": "github.com/ugorji/go/codec",
+        "version": "v1.2.12",
+        "hash": null
+      },
+      {
+        "path": "go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin",
+        "version": "v0.29.0",
+        "hash": null
+      },
+      {
+        "path": "go.opentelemetry.io/otel",
+        "version": "v1.11.2",
+        "hash": null
+      },
+      {
+        "path": "go.opentelemetry.io/otel/exporters/jaeger",
+        "version": "v1.5.0",
+        "hash": null
+      },
+      {
+        "path": "go.opentelemetry.io/otel/exporters/stdout/stdouttrace",
+        "version": "v1.11.2",
+        "hash": null
+      },
+      {
+        "path": "go.opentelemetry.io/otel/sdk",
+        "version": "v1.11.2",
+        "hash": null
+      },
+      {
+        "path": "go.opentelemetry.io/otel/trace",
+        "version": "v1.11.2",
+        "hash": null
+      },
+      {
+        "path": "go.uber.org/atomic",
+        "version": "v1.11.0",
+        "hash": null
+      },
+      {
+        "path": "go.uber.org/automaxprocs",
+        "version": "v1.5.3",
+        "hash": null
+      },
+      {
+        "path": "go.uber.org/multierr",
+        "version": "v1.11.0",
+        "hash": null
+      },
+      {
+        "path": "go.uber.org/zap",
+        "version": "v1.24.0",
+        "hash": null
+      },
+      {
+        "path": "golang.org/x/crypto",
+        "version": "v0.26.0",
+        "hash": null
+      },
+      {
+        "path": "golang.org/x/net",
+        "version": "v0.28.0",
+        "hash": null
+      },
+      {
+        "path": "golang.org/x/sys",
+        "version": "v0.23.0",
+        "hash": null
+      },
+      {
+        "path": "golang.org/x/text",
+        "version": "v0.17.0",
+        "hash": null
+      },
+      {
+        "path": "golang.org/x/tools",
+        "version": "v0.24.0",
+        "hash": null
+      },
+      {
+        "path": "google.golang.org/grpc",
+        "version": "v1.65.0",
+        "hash": null
+      },
+      {
+        "path": "google.golang.org/protobuf",
+        "version": "v1.34.2",
+        "hash": null
+      },
+      {
+        "path": "gopkg.in/cenkalti/backoff.v1",
+        "version": "v1.1.0",
+        "hash": null
+      },
+      {
+        "path": "gopkg.in/ini.v1",
+        "version": "v1.67.0",
+        "hash": null
+      },
+      {
+        "path": "gopkg.in/natefinch/lumberjack.v2",
+        "version": "v2.0.0",
+        "hash": null
+      },
+      {
+        "path": "gopkg.in/yaml.v3",
+        "version": "v3.0.1",
+        "hash": null
+      },
+      {
+        "path": "gorm.io/driver/mysql",
+        "version": "v1.1.3",
+        "hash": null
+      },
+      {
+        "path": "gorm.io/gorm",
+        "version": "v1.22.2",
+        "hash": null
+      },
+      {
+        "path": "v.src.corp.qihoo.net/soweb/go-lego",
+        "version": "v1.12.38",
+        "hash": null
+      }
+    ],
+    "build_settings": {
+      "-buildmode=exe": "",
+      "-compiler=gc": "",
+      "CGO_ENABLED=1": "",
+      "CGO_CFLAGS=": "",
+      "CGO_CPPFLAGS=": "",
+      "CGO_CXXFLAGS=": "",
+      "CGO_LDFLAGS=": "",
+      "GOARCH=amd64": "",
+      "GOOS=linux": "",
+      "GOAMD64=v1": ""
+    }
+  }
+}

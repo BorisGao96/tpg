@@ -17,7 +17,7 @@
 
 ## 当前状态
 
-P00 项目初始化已完成：original/app（42,229,345 bytes）已推送至私有仓库；本地 SHA256 为 774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd，本地 Git blob SHA 与 GitHub 远端 blob SHA 一致。tpg_common_service.json 已上传并在此前会话完成内容核对。P01 ELF/Go 元信息提取尚未开始。
+P01 ELF/Go 元信息提取已完成（S-20261125-003）：Go 工具链 go1.21.5（BuildInfo/DWARF/pclntab 三源一致）、主模块 `app (devel)`、82 个依赖、CGO_ENABLED=1、非 PIE（image base 0x400000）；pclntab 解析出 28,214 个函数并与 symtab 28,229 个 STT_FUNC 交叉一致；DWARF 546 个 Go CU 完整保留。产物见 `analysis/elf/`（入口：`p01_metadata_report.md`）。下一步 P02 全量函数索引。待确认：`tpg_common_service.json` 仓库副本哈希（939ab6eb.../47712B）与登记（e5c04ff8.../47713B）不一致，见 ISSUE-P01-001。
 
 ## 安全提醒
 

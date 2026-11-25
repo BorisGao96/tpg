@@ -1,0 +1,93 @@
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              EXEC (Executable file)
+  Machine:                           Advanced Micro Devices X86-64
+  Version:                           0x1
+  Entry point address:               0x4752e0
+  Start of program headers:          64 (bytes into file)
+  Start of section headers:          568 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           56 (bytes)
+  Number of program headers:         9
+  Size of section headers:           64 (bytes)
+  Number of section headers:         36
+  Section header string table index: 9
+
+Section Headers:
+  [Nr] Name              Type            Address          Off    Size   ES Flg Lk Inf Al
+  [ 0]                   NULL            0000000000000000 000000 000000 00      0   0  0
+  [ 1] .text             PROGBITS        0000000000401000 001000 aa95f1 00  AX  0   0 32
+  [ 2] .plt              PROGBITS        0000000000eaa600 aaa600 000280 10  AX  0   0 16
+  [ 3] .rodata           PROGBITS        0000000000eab000 aab000 ca5430 00   A  0   0 32
+  [ 4] .gnu.version_r    PROGBITS        0000000001b50430 1750430 000000 00   A  0   0  1
+  [ 5] .rela             RELA            0000000001b50430 1750430 000018 18   A 11   0  8
+  [ 6] .rela.plt         RELA            0000000001b50448 1750448 0003a8 18   A 11   2  8
+  [ 7] .gnu.version      PROGBITS        0000000001b50800 1750800 000058 00   A  0   0 32
+  [ 8] .hash             HASH            0000000001b50860 1750860 0000d4 04   A 11   0  8
+  [ 9] .shstrtab         STRTAB          0000000000000000 1750940 000173 00      0   0  1
+  [10] .dynstr           STRTAB          0000000001b50ac0 1750ac0 00022c 00   A  0   0  1
+  [11] .dynsym           DYNSYM          0000000001b50d00 1750d00 000420 18   A 10   1  8
+  [12] .typelink         PROGBITS        0000000001b51120 1751120 007bfc 00   A  0   0 32
+  [13] .itablink         PROGBITS        0000000001b58d20 1758d20 002cb0 00   A  0   0 32
+  [14] .gosymtab         PROGBITS        0000000001b5b9d0 175b9d0 000000 00   A  0   0  1
+  [15] .gopclntab        PROGBITS        0000000001b5b9e0 175b9e0 69ca88 00   A  0   0 32
+  [16] .go.buildinfo     PROGBITS        00000000021f9000 1df9000 000e70 00  WA  0   0 16
+  [17] .dynamic          DYNAMIC         00000000021f9e80 1df9e80 0000f0 10  WA 10   0  8
+  [18] .got.plt          PROGBITS        00000000021f9f80 1df9f80 000150 08  WA  0   0  8
+  [19] .got              PROGBITS        00000000021fa0d0 1dfa0d0 000008 08  WA  0   0  8
+  [20] .noptrdata        PROGBITS        00000000021fa0e0 1dfa0e0 047662 00  WA  0   0 32
+  [21] .data             PROGBITS        0000000002241760 1e41760 01ff90 00  WA  0   0 32
+  [22] .bss              NOBITS          0000000002261700 1e61700 0376b8 00  WA  0   0 32
+  [23] .noptrbss         NOBITS          0000000002298dc0 1e98dc0 013890 00  WA  0   0 32
+  [24] .tbss             NOBITS          0000000000000000 000000 000008 00 WAT  0   0  8
+  [25] .debug_abbrev     PROGBITS        0000000000000000 1e62000 000135 00   C  0   0  1
+  [26] .debug_line       PROGBITS        0000000000000000 1e62135 19a68e 00   C  0   0  1
+  [27] .debug_frame      PROGBITS        0000000000000000 1ffc7c3 061db6 00   C  0   0  1
+  [28] .debug_gdb_scripts PROGBITS        0000000000000000 205e579 00002a 00      0   0  1
+  [29] .debug_info       PROGBITS        0000000000000000 205e5a3 2ce29b 00   C  0   0  1
+  [30] .debug_loc        PROGBITS        0000000000000000 232c83e 2326c0 00   C  0   0  1
+  [31] .debug_ranges     PROGBITS        0000000000000000 255eefe 0947a3 00   C  0   0  1
+  [32] .interp           PROGBITS        0000000000400fe7 000fe7 000019 00   A  0   0  1
+  [33] .note.go.buildid  NOTE            0000000000400f80 000f80 000064 00   A  0   0  4
+  [34] .symtab           SYMTAB          0000000000000000 25f36a8 0c8028 18     35 584  8
+  [35] .strtab           STRTAB          0000000000000000 26bb6d0 18a791 00      0   0  1
+Key to Flags:
+  W (write), A (alloc), X (execute), M (merge), S (strings), I (info),
+  L (link order), O (extra OS processing required), G (group), T (TLS),
+  C (compressed), x (unknown), o (OS specific), E (exclude),
+  l (large), p (processor specific)
+
+Program Headers:
+  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align
+  PHDR           0x000040 0x0000000000400040 0x0000000000400040 0x0001f8 0x0001f8 R   0x1000
+  INTERP         0x000fe7 0x0000000000400fe7 0x0000000000400fe7 0x000019 0x000019 R   0x1
+      [Requesting program interpreter: /lib/ld-musl-x86_64.so.1]
+  NOTE           0x000f80 0x0000000000400f80 0x0000000000400f80 0x000064 0x000064 R   0x4
+  LOAD           0x000000 0x0000000000400000 0x0000000000400000 0xaaa880 0xaaa880 R E 0x1000
+  LOAD           0xaab000 0x0000000000eab000 0x0000000000eab000 0x134d468 0x134d468 R   0x1000
+  LOAD           0x1df9000 0x00000000021f9000 0x00000000021f9000 0x068700 0x0b3650 RW  0x1000
+  DYNAMIC        0x1df9e80 0x00000000021f9e80 0x00000000021f9e80 0x0000f0 0x0000f0 RW  0x8
+  TLS            0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000008 R   0x8
+  GNU_STACK      0x000000 0x0000000000000000 0x0000000000000000 0x000000 0x000000 RW  0x8
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .interp 
+   02     .note.go.buildid 
+   03     .text .plt .interp .note.go.buildid 
+   04     .rodata .gnu.version_r .rela .rela.plt .gnu.version .hash .dynstr .dynsym .typelink .itablink .gosymtab .gopclntab 
+   05     .go.buildinfo .dynamic .got.plt .got .noptrdata .data .bss .noptrbss 
+   06     .dynamic 
+   07     .tbss 
+   08     
+
+Displaying notes found in: .note.go.buildid
+  Owner                Data size 	Description
+  Go                   0x00000053	Unknown note type: (0x00000004)	   description data: 48 35 4d 65 71 45 65 79 47 53 58 33 37 4f 54 53 72 74 56 71 2f 49 6e 68 63 6f 6d 63 70 56 63 46 33 66 45 42 51 64 38 39 4d 2f 65 58 4b 33 4d 50 37 66 77 52 50 4b 65 74 4d 73 74 6c 56 74 2f 69 41 65 36 36 6a 30 68 55 32 4d 44 47 70 59 73 62 63 77 51 

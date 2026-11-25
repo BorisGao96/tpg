@@ -1,0 +1,49 @@
+{
+  "generated_at": "2026-11-25T08:15:55Z",
+  "dwarf_present": true,
+  "parse_status": "PARSED",
+  "cu_count": 546,
+  "producers": {
+    "Go cmd/compile go1.21.5; regabi": 546
+  },
+  "languages": {
+    "0x16": 546
+  },
+  "cu_name_samples": [
+    "github.com/go-redis/redis/v8/internal/pool",
+    "crypto/ecdsa",
+    "main",
+    "internal/abi",
+    "v.src.corp.qihoo.net/soweb/go-lego/pkg/shutdown",
+    "os/signal",
+    "internal/cpu",
+    "go.uber.org/automaxprocs",
+    "internal/cpu",
+    "runtime/internal/atomic",
+    "go.uber.org/automaxprocs/maxprocs",
+    "go.uber.org/automaxprocs/internal/runtime",
+    "go.uber.org/automaxprocs/internal/cgroups",
+    "app/internal/router",
+    "runtime/internal/sys",
+    "app/internal/web/controller/chat_handler",
+    "internal/bytealg",
+    "internal/bytealg",
+    "internal/bytealg",
+    "internal/bytealg",
+    "internal/bytealg",
+    "internal/bytealg",
+    "internal/godebugs",
+    "runtime/internal/syscall",
+    "runtime/internal/syscall"
+  ],
+  "cu_name_pattern_note": "Go toolchains emit one CU per package (path-like names); C-like names here would indicate cgo.",
+  "dwarf_sections_sizes": {
+    ".debug_abbrev": 309,
+    ".debug_line": 1681038,
+    ".debug_frame": 400822,
+    ".debug_gdb_scripts": 42,
+    ".debug_info": 2941595,
+    ".debug_loc": 2303680,
+    ".debug_ranges": 608163
+  }
+}

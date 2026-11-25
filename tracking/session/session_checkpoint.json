@@ -2,20 +2,23 @@
   "project_id": "TPG-RE",
   "schema_version": "1.0",
   "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
-  "current_phase": "P00",
+  "current_phase": "P01_COMPLETED_P02_READY",
   "current_module_id": null,
   "current_batch_id": null,
-  "last_session_id": "S-20261125-002",
-  "last_completed_task_id": "P00-003",
+  "last_session_id": "S-20261125-003",
+  "last_completed_task_id": "P01-006",
   "pending_task_ids": [],
   "blocked_task_ids": [],
+  "open_issue_ids": ["ISSUE-P01-001"],
   "next_session_plan": [
-    "开始 P01：提取并登记 ELF 头、架构、端序、入口点、程序头/节区、BuildInfo、Go 版本、Build ID、符号、PCLN 和 DWARF 可用性",
-    "生成原始元信息导出及可复核报告，所有输出登记 artifact_registry 并计算 SHA256",
-    "保持原始 original/app 只读；所有分析使用只读访问或校验副本",
-    "在 P01 证据建立后再生成全量函数索引，不提前猜测业务函数"
+    "P02 全量函数索引：把 analysis/elf/pclntab_functions_full.json.tmp_p01 的 28214 条函数提升为 function_master/function_progress 正式行",
+    "function_id 规则：binary_id + entry_address（entry VA，hex）；每行记录 entry_va/size_approx/name/源(section .gopclntab)",
+    "用 symtab 交叉核对：STT_FUNC 28229 vs pclntab 28214 的 15 个差值逐一定性（PLT/桩/非函数符号）",
+    "用 DWARF(.debug_info 546 CU) 建立包路径→函数映射，为 P03 初始分类(GO_RUNTIME/GO_STDLIB/THIRD_PARTY/PROJECT_BUSINESS)做准备",
+    "登记 P02 产物与证据；更新 function_progress 双轨状态为 F01_DISCOVERED",
+    "处理 ISSUE-P01-001 需用户确认：tpg_common_service.json 权威副本(仓库副本 939ab6eb.../47712B vs 登记 e5c04ff8.../47713B)"
   ],
-  "last_checkpoint_time": "2026-11-25T07:51:54Z",
-  "status": "P00_COMPLETED_P01_NOT_STARTED",
-  "notes": "P00 三项任务均完成。app 的本地 SHA256 与 manifest 一致；本地 git hash-object 与 GitHub 远端 original/app blob SHA 均为 00c27ccf242aaf62e64db2557073b4c9f422a459。上传提交：7102bc0a8e485bb0aa27cd1406f67f422a023347。环境记录仅代表本次临时分析容器。P01 尚未执行。"
+  "last_checkpoint_time": "2026-11-25T08:40:00Z",
+  "status": "P01_COMPLETED_P02_READY",
+  "notes": "P01 完成（S-20261125-003）：ELF 头/段/section（pyelftools+readelf 双工具一致）、BuildInfo（go1.21.5 三源一致：BuildInfo/DWARF producer/pclntab 魔数；模块 app(devel)、82 依赖、CGO_ENABLED=1、非 PIE base 0x400000）、pclntab nfunc=28214（textStart=0x401000 与 .text 一致、函数名解码自校验通过）、symtab 28229 STT_FUNC 交叉一致、DWARF 546 个 Go CU、strings 普查 68874 条。13 产物（ART-P01-001..013）、7 证据（EV-P01-001..007）已登记。会话 ID 说明：P00 收尾会话曾占用 S-20261125-002（仅见于其 checkpoint，未写 history 行），P01 会话改用 S-20261125-003 并为 P00 会话补记 history 行。"
 }
