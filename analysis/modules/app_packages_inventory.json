@@ -1,0 +1,267 @@
+{
+ "generated_at": "2026-11-25T09:47:20Z",
+ "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+ "main_module": "app",
+ "package_count": 40,
+ "function_count_total": 704,
+ "source_file_evidence": "DWARF decl files under /go/src/app (843 distinct files, see ART-P02-004)",
+ "packages": {
+  "app": {
+   "function_count": 5,
+   "source_files": [
+    "/go/src/app/main.go"
+   ]
+  },
+  "app/configs": {
+   "function_count": 4,
+   "source_files": [
+    "/go/src/app/configs/configs.go"
+   ]
+  },
+  "app/docs": {
+   "function_count": 1,
+   "source_files": [
+    "/go/src/app/docs/docs.go"
+   ]
+  },
+  "app/internal/pkg/cache": {
+   "function_count": 27,
+   "source_files": [
+    "/go/src/app/internal/pkg/cache/redis.go"
+   ]
+  },
+  "app/internal/pkg/config": {
+   "function_count": 1,
+   "source_files": [
+    "/go/src/app/internal/pkg/config/config.go"
+   ]
+  },
+  "app/internal/pkg/httplib_filter": {
+   "function_count": 2,
+   "source_files": [
+    "/go/src/app/internal/pkg/httplib_filter/prometheus.go"
+   ]
+  },
+  "app/internal/pkg/intid": {
+   "function_count": 88,
+   "source_files": [
+    "/go/src/app/internal/pkg/intid/intid.go"
+   ]
+  },
+  "app/internal/pkg/kafka_reporter": {
+   "function_count": 5,
+   "source_files": [
+    "/go/src/app/internal/pkg/kafka_reporter/reporter.go"
+   ]
+  },
+  "app/internal/pkg/log": {
+   "function_count": 5,
+   "source_files": [
+    "/go/src/app/internal/pkg/log/log.go"
+   ]
+  },
+  "app/internal/pkg/util": {
+   "function_count": 1,
+   "source_files": [
+    "/go/src/app/internal/pkg/util/common.go"
+   ]
+  },
+  "app/internal/router": {
+   "function_count": 4,
+   "source_files": [
+    "/go/src/app/internal/router/router.go",
+    "/go/src/app/internal/router/router_web.go"
+   ]
+  },
+  "app/internal/router/middleware": {
+   "function_count": 269,
+   "source_files": [
+    "/go/src/app/internal/router/middleware/app_info.go",
+    "/go/src/app/internal/router/middleware/middle_disablelog.go",
+    "/go/src/app/internal/router/middleware/middle_freq_limit.go",
+    "/go/src/app/internal/router/middleware/middle_freq_limit_v2.go",
+    "/go/src/app/internal/router/middleware/middle_init_param.go",
+    "/go/src/app/internal/router/middleware/middle_model_dispatch.go",
+    "/go/src/app/internal/router/middleware/middle_model_redirect.go",
+    "/go/src/app/internal/router/middleware/middle_param_validate.go",
+    "/go/src/app/internal/router/middleware/middle_process_browser.go",
+    "/go/src/app/internal/router/middleware/middle_process_prompt.go",
+    "/go/src/app/internal/router/middleware/middle_process_retrieval.go",
+    "/go/src/app/internal/router/middleware/middle_process_web_search.go",
+    "/go/src/app/internal/router/middleware/middle_process_web_search_and_retrieval.go",
+    "/go/src/app/internal/router/middleware/middle_update_log.go",
+    "/go/src/app/internal/router/middleware/middle_whitelist.go",
+    "/go/src/app/internal/router/middleware/middleware.go"
+   ]
+  },
+  "app/internal/web/code": {
+   "function_count": 2,
+   "source_files": [
+    "/go/src/app/internal/web/code/code.go"
+   ]
+  },
+  "app/internal/web/controller/chat_handler": {
+   "function_count": 6,
+   "source_files": [
+    "/go/src/app/internal/web/controller/chat_handler/func_completions.go"
+   ]
+  },
+  "app/internal/web/repository/api_repo/adm_manage_api_repo": {
+   "function_count": 13,
+   "source_files": [
+    "/go/src/app/internal/web/repository/api_repo/adm_manage_api_repo/repo_result.go"
+   ]
+  },
+  "app/internal/web/repository/api_repo/adm_manage_api_repo/adm_manage_api_entity": {
+   "function_count": 4,
+   "source_files": []
+  },
+  "app/internal/web/repository/api_repo/browser_result_repo": {
+   "function_count": 6,
+   "source_files": [
+    "/go/src/app/internal/web/repository/api_repo/browser_result_repo/repo_result.go"
+   ]
+  },
+  "app/internal/web/repository/api_repo/datasets_repo": {
+   "function_count": 5,
+   "source_files": [
+    "/go/src/app/internal/web/repository/api_repo/datasets_repo/repo_result.go"
+   ]
+  },
+  "app/internal/web/repository/api_repo/freq_limit_info_repo": {
+   "function_count": 4,
+   "source_files": [
+    "/go/src/app/internal/web/repository/api_repo/freq_limit_info_repo/repo_result.go"
+   ]
+  },
+  "app/internal/web/repository/api_repo/gpu_usage_api_repo": {
+   "function_count": 6,
+   "source_files": [
+    "/go/src/app/internal/web/repository/api_repo/gpu_usage_api_repo/repo_result.go"
+   ]
+  },
+  "app/internal/web/repository/api_repo/llm_model_repo": {
+   "function_count": 2,
+   "source_files": [
+    "/go/src/app/internal/web/repository/api_repo/llm_model_repo/repo_result.go"
+   ]
+  },
+  "app/internal/web/repository/api_repo/location_info_repo": {
+   "function_count": 3,
+   "source_files": [
+    "/go/src/app/internal/web/repository/api_repo/location_info_repo/repo_result.go"
+   ]
+  },
+  "app/internal/web/repository/api_repo/openai_model_repo": {
+   "function_count": 31,
+   "source_files": [
+    "/go/src/app/internal/web/repository/api_repo/openai_model_repo/repo_result.go"
+   ]
+  },
+  "app/internal/web/repository/api_repo/openai_tokenize_repo": {
+   "function_count": 3,
+   "source_files": [
+    "/go/src/app/internal/web/repository/api_repo/openai_tokenize_repo/repo_result.go"
+   ]
+  },
+  "app/internal/web/repository/api_repo/pot_api_repo": {
+   "function_count": 3,
+   "source_files": [
+    "/go/src/app/internal/web/repository/api_repo/pot_api_repo/repo_result.go"
+   ]
+  },
+  "app/internal/web/repository/api_repo/push_to_pingce_repo": {
+   "function_count": 3,
+   "source_files": [
+    "/go/src/app/internal/web/repository/api_repo/push_to_pingce_repo/repo_result.go"
+   ]
+  },
+  "app/internal/web/repository/api_repo/robot_repo": {
+   "function_count": 2,
+   "source_files": [
+    "/go/src/app/internal/web/repository/api_repo/robot_repo/repo_result.go"
+   ]
+  },
+  "app/internal/web/repository/api_repo/search_result_repo": {
+   "function_count": 5,
+   "source_files": [
+    "/go/src/app/internal/web/repository/api_repo/search_result_repo/repo_result.go"
+   ]
+  },
+  "app/internal/web/repository/api_repo/sensitive_word_repo": {
+   "function_count": 19,
+   "source_files": [
+    "/go/src/app/internal/web/repository/api_repo/sensitive_word_repo/repo_result.go"
+   ]
+  },
+  "app/internal/web/repository/api_repo/so_model_repo": {
+   "function_count": 9,
+   "source_files": [
+    "/go/src/app/internal/web/repository/api_repo/so_model_repo/repo_result.go"
+   ]
+  },
+  "app/internal/web/repository/api_repo/so_model_tokenize_repo": {
+   "function_count": 4,
+   "source_files": [
+    "/go/src/app/internal/web/repository/api_repo/so_model_tokenize_repo/repo_result.go"
+   ]
+  },
+  "app/internal/web/repository/api_repo/vector_model_repo": {
+   "function_count": 3,
+   "source_files": [
+    "/go/src/app/internal/web/repository/api_repo/vector_model_repo/repo_result.go"
+   ]
+  },
+  "app/internal/web/service/audio_service/entity": {
+   "function_count": 1,
+   "source_files": [
+    "/go/src/app/internal/web/service/audio_service/entity/param.go"
+   ]
+  },
+  "app/internal/web/service/chat_service": {
+   "function_count": 94,
+   "source_files": [
+    "/go/src/app/internal/web/service/chat_service/agent_tools_report.go",
+    "/go/src/app/internal/web/service/chat_service/service.go",
+    "/go/src/app/internal/web/service/chat_service/service_completions.go"
+   ]
+  },
+  "app/internal/web/service/chat_service/entity": {
+   "function_count": 3,
+   "source_files": [
+    "/go/src/app/internal/web/service/chat_service/entity/param.go"
+   ]
+  },
+  "app/internal/web/service/crontab_service": {
+   "function_count": 2,
+   "source_files": [
+    "/go/src/app/internal/web/service/crontab_service/service_sync_redis_freqlimit_info.go"
+   ]
+  },
+  "app/internal/web/service/images_service/entity": {
+   "function_count": 3,
+   "source_files": [
+    "/go/src/app/internal/web/service/images_service/entity/param.go"
+   ]
+  },
+  "app/internal/web/service/moderations_service": {
+   "function_count": 1,
+   "source_files": []
+  },
+  "app/pkg/r3labs/sse": {
+   "function_count": 50,
+   "source_files": [
+    "/go/src/app/pkg/r3labs/sse/client.go",
+    "/go/src/app/pkg/r3labs/sse/event.go",
+    "/go/src/app/pkg/r3labs/sse/event_log.go",
+    "/go/src/app/pkg/r3labs/sse/http.go",
+    "/go/src/app/pkg/r3labs/sse/server.go",
+    "/go/src/app/pkg/r3labs/sse/stream.go"
+   ]
+  },
+  "main": {
+   "function_count": 5,
+   "source_files": []
+  }
+ }
+}
