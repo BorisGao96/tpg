@@ -1,1 +1,2 @@
 issue_id,issue_type,title,description,related_function_ids,related_module_id,priority,severity,status,discovered_session_id,blocker,proposed_solution,resolution,artifact_ids,created_at,updated_at,closed_at
+ISSUE-P00-001,ASSET_INGESTION,app ELF 尚未上传到私有仓库,app 文件已在当前会话计算 SHA256 并登记；当前 GitHub 连接器只支持文本文件写入，无法直接传输 42 MB 二进制。, , ,P0_CRITICAL,MEDIUM,OPEN,S-20261125-001,true,在可访问 GitHub 的本地环境 clone 仓库并将原始 app 复制到 original/app 后 git add commit push；推送后核对 SHA256,,ASSET-APP-001,2026-11-25T07:40:00Z,2026-11-25T07:40:00Z,
