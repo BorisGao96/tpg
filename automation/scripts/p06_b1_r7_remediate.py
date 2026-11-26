@@ -14,8 +14,12 @@ ONE-SHOT: complete four-marker pre-flight before any write.
 Usage: p06_b1_r7_remediate.py <ANCHOR_ISO8601Z>
 """
 import csv, hashlib, json, os, subprocess, sys
+from pathlib import Path
 
-ROOT = "/home/bas/Projects/tpg"
+# v2 (audit R8-P1): repo root derived from this script's own path (was
+# hardcoded to one machine's directory — the same defect class fixed for the
+# validator in ISSUE-P06-009); --root overrides for out-of-tree use.
+ROOT = os.environ.get("TPG_ROOT") or str(Path(__file__).resolve().parents[2])
 SID = "S-20261126-012"
 TASK = "P06-B1-R7"
 
@@ -44,6 +48,9 @@ def full_issue(iid, itype, title, desc, pri, sev, sol, res, arts, t, sid):
 def main():
     args = sys.argv[1:]
     if "--self-test" in args:
+        # (v2, audit R8-P2): covers BOTH CSV shapes the production logic
+        # asserts (17-col issue rows AND 14-col session rows), negatives and
+        # positives, all through the production assert_cols.
         _bad9 = ["ISSUE-X", "T", "t", "d", "P1", "LOW", "s", "r", "a"]
         try:
             assert_cols([["h"] * 17, _bad9], 17, "selftest-negative-9col-issue")
@@ -51,13 +58,28 @@ def main():
         except SystemExit as e:
             if "col mismatch" not in str(e):
                 raise
+        _bad13 = ["S-X", "2026-01-01", "g", "P06", "b", "f", "w", "a", "0", "0", "i", "c", "n"]
+        try:
+            assert_cols([["h"] * 14, _bad13], 14, "selftest-negative-13col-session")
+            sys.exit("SELF-TEST FAIL: 13-column session row accepted")
+        except SystemExit as e:
+            if "col mismatch" not in str(e):
+                raise
         try:
             assert_cols([["h"] * 17, ["ok"] * 17], 17, "selftest-positive-17col")
+            assert_cols([["h"] * 14, ["ok"] * 14], 14, "selftest-positive-14col")
         except SystemExit as e:
             sys.exit(f"SELF-TEST FAIL: positive rows rejected: {e}")
-        print("SELF-TEST PASS: production assert_cols rejects 9-col rows, accepts well-formed rows")
+        print("SELF-TEST PASS: production assert_cols rejects 9-col issue and "
+              "13-col session rows, accepts well-formed rows")
         return
+    global ROOT
+    if "--root" in args:
+        ROOT = args[args.index("--root") + 1]
+        args = [a for i, a in enumerate(args)
+                if a != "--root" and (i == 0 or args[i - 1] != "--root")]
     T = args[0]
+    assert T.endswith("Z") and len(T) == 20, T
     assert T.endswith("Z") and len(T) == 20, T
 
     # ---- ONE-SHOT pre-flight: ALL FOUR classes, BEFORE any write ----
