@@ -52,9 +52,12 @@ func (m *middleware) checkApikeyLimitForEvaluate(c core.Context) (int, int, stri
         return 429, 1005, "api-key请求次数超出分钟限制"        // 0xe4856e-0xe4857f
     }
     now := 时间取整到分钟（unix [RSP+0x130]/绝对 [RSP+0xc0]）            // 0xe47d08-0xe47d93
-    parts := strings.Split(m.cache.Get(ep.Model+"_"+admQid+"_status"), "_")  // Get fun[6]@+0x48 0xe47de3；genSplit 0xe47e20
-    // len(parts) < 1/2/3 → runtime.panicIndex（0xe48685/0xe48675/0xe48668 防御）
-    rpm0, tpm0, ts0 := ParseInt(parts[0]), ParseInt(parts[1]), ParseInt(parts[2])   // 0xe47e52/0xe47e8c/0xe47ecc（base 10, bits 64）
+    sv := m.cache.Get(ep.Model+"_"+admQid+"_status")                  // Get fun[6]@+0x48 0xe47de3；err 返回未测（v2：门控见下）
+    var rpm0, tpm0, ts0 int                                            // 空串守卫：0xe47de6 `TEST RBX,RBX`（Get 返回串长度，非 err）+0xe47de9 `JNZ 0xe47e05`——非空才解析（v1 漏此守卫，P06-B5-R2 同类排查补正）
+    if len(sv) != 0 {                                                  // len==0（缓存 miss）落空 0xe47deb-0xe47e00（取预存配置槽 [RSP+0xc8]/[RSP+0xe8]，初值 120000/100 @0xe475fa-0xe475ff）`JMP 0xe47fa0` 跳过解析
+        parts := strings.Split(sv, "_")                               // 0xe47e20 genSplit（len≤1/2/3 → runtime.panicIndex 0xe48685/0xe48675/0xe48668 防御）
+        rpm0, tpm0, ts0 = ParseInt(parts[0]), ParseInt(parts[1]), ParseInt(parts[2])   // 0xe47e52/0xe47e8c/0xe47ecc（base 10, bits 64）
+    }
     elapsed := now - ts0                                      // 0xe47ed1-0xe47ee6
     adjRpm = min(rpm 配置, rpm0 + elapsed 折算); adjTpm = min(tpm 配置, tpm0 + elapsed 折算)   // ÷60e9 魔数除法 0xe47ee9-0xe47f9c + CMOVG
     logger.log(fmt.Sprintf("token use data %d,prompt_token:%d,max_token:%d,token_count:%d,req_count:%d", ...))  // 0xe480c8（74B@0x11360fb，5 参 convT64）
@@ -83,7 +86,7 @@ func (m *middleware) checkApikeyLimitForEvaluate(c core.Context) (int, int, stri
 | 角色映射表 | 0xe477ca mapassign（键 "USER" 4B@0x10ea54f → 值 "user" 4B@0x10ea553）；0xe47812（"BOT" 3B@0x10e994c → "system" 6B@0x10f2512） |
 | 消息循环 | 0xe47865-0xe47a45；duffcopy 0x70B（Message @0x1068120）；mapaccess1_faststr 0xe47960；growslice 0xe479cf；wbMove 0xe47a20 |
 | SetNX | 0xe47cba `MOV RDX,[RCX+0x8]`+0xe47cc2 `[RSI+0x80]`（fun[13]）；0xe47cc9 `LEA RDI,[0x1aedeb8]`（值 1B "\|"）+0xe47ce8 ESI=1；0xe47cd0 R8D=0x4c4b40(5000000)；0xe47cf0 TEST RBX（err）/0xe47d00 TEST AL（ok） |
-| status 键 | 0xe47db2 "_status" 7B@0x10f3cd5；0xe47de3 cache Get（fun[6]@+0x48） |
+| status 键 | 0xe47db2 "_status" 7B@0x10f3cd5；0xe47de3 cache Get（fun[6]@+0x48）；**空串守卫（v2 补）** 0xe47de6 `TEST RBX,RBX`（返回串长度，非 err）+0xe47de9 `JNZ 0xe47e05`（非空→genSplit）；len==0 落空 0xe47deb-0xe47e00→`JMP 0xe47fa0` 跳过解析（预存槽写入 0xe47649/0xe47651；P06-B5-R2 同类排查） |
 | 解析与折算 | 0xe47e20 genSplit(0x511740, sep "_"@0x1af0ef8)；0xe47e52/0xe47e8c/0xe47ecc ParseInt(0x488480, base 10 bits 64)；0xe47d2d 分钟取整（BT RAX,0x3f, 0xdd7b17f80）；0xe47ee9-0xe47f9c 魔数除法（÷60e9）+CMOVG 取 min |
 | token 超限 | 0xe48146 CMP；0xe48220 Sprintf 66B@0x113385d；0xe4827c 返回 (0x1ad,0x3ed,39B@0x111e218) |
 | 次数超限 | 0xe48130 JLE→0xe483fc；0xe48446 Sprintf 33B@0x11153fe；0xe484be 返回 (0x1ad,0x3ed,37B@0x111b260)；SetNX 拒绝路径 0xe484dd-0xe4857f（0xe4850d Sprintf 20B@0x11034e4，同返回） |
@@ -95,6 +98,7 @@ func (m *middleware) checkApikeyLimitForEvaluate(c core.Context) (int, int, stri
 2. 窗口折算的精确除法链（÷60e9 + CMOVG min）只记录形状，未命名源码表达式。
 3. status 值三段整数的语义命名（计数/计数/时间戳）由 parse/rewrite 对称性推断（置信 B）。
 4. `getPromptTokens`（FUNC-0xe64460）本批只记录调用契约（另见 checkApikeyLimit/e592a0 引用）。
+5. status 缓存 miss（串空）路径的折算入参精确语义：rpm0/tpm0 位取预存配置槽 [RSP+0xc8]/[RSP+0xe8]（初值 120000/100，白名单扫描命中后为匹配项值），ts0 不经 parse——下游 ÷60e9 折算行为置信 B（v2 补守卫坐标后新识别，P06-B5-R2）。
 
 ## 证据分级
 E1 运行时类型（CompletionsEvalParam 5 字段、Message 0x70B、roleMap map[string]string @0xf8c260）；E2 asm 逐坐标（无伪代码，失败已登记）；E3 DB 调用边；E4/E5 以 asm+元数据两方一致为上限（伪代码缺失，见 metadata.decompile_status）。

@@ -23,9 +23,9 @@ func (m *middleware) checkApikeyLimitForImages(c core.Context, …) (int, int, s
     imgType := images_service.GetImageType(c)                        // 0xe49ef5（×3 处引用）
     now := time.Now()                                                 // 0xe49fd6
     statusKey := concatstring4(model?, "_", admQid, "_status")       // 0xe4a08b；"_status"7B@0x10f3cd5（0xe4a07e）
-    v, err2 := m.cache.Get(c, statusKey)                              // 0xe4a0ae `CALL R12`（fun[6] Get）
-    reqLeft, imgLeft := 10000, 10000                                  // 0xe4a0b6 R10D=0x2710/0xe4a0c6 ESI=0x2710（Get 成功→默认双 1 万）
-    if err2 != nil {
+    v, _ := m.cache.Get(c, statusKey)                                  // 0xe4a0ae `CALL R12`（fun[6] Get）；err 返回（RCX/RDI）全程未测——被忽略（v2 修正：门控非 err，见下行）
+    reqLeft, imgLeft := 10000, 10000                                  // 0xe4a0b6 R10D=0x2710/0xe4a0c6 ESI=0x2710——len==0（缓存 miss/空串）落空块置双默认+EAX/R8/ECX/R9 清零→JMP 0xe4a23b 回主路径
+    if len(v) != 0 {                                                   // 0xe4a0b1 TEST RBX,RBX（RBX=Get 返回串长度，非 err）+ 0xe4a0b4 JNZ 0xe4a0d0——非空才解析（v1 误作 err2!=nil 分支，语义反转，复审 P06-B5+R1 指正）
         parts := strings.Split(v, "_")                                // 0xe4a0e6 genSplit（len≤1/2 → panicIndex 0xe4aa9e/0xe4aa91）
         reqLeft = ParseInt(parts[0]); imgLeft = ParseInt(parts[1])    // 0xe4a118/0xe4a151（base 10 bits 64）
         // 第三段时间戳 → 分钟窗折算（与 B3 ForEvaluate 同形：0xe4a03a R12 常量 -0x5e4dfc14c2e60000）
@@ -44,7 +44,8 @@ func (m *middleware) checkApikeyLimitForImages(c core.Context, …) (int, int, s
 | 事实 | 坐标 |
 |---|---|
 | GetKeyInfo | 0xe49b13/0xe49b52/0xe49bae；0xe49b88 `CALL R9`（fun[0]） |
-| 双阈值默认 | 0xe4a0b6 R10D=0x2710(10000)/0xe4a0c6 ESI=0x2710(10000) |
+| **缓存分支门控（v2 修正）** | 0xe4a0b1 `TEST RBX,RBX`（Get 返回串 len，非 err）+0xe4a0b4 `JNZ 0xe4a0d0`（len>0→Split/ParseInt）；len==0 落空 0xe4a0b6-0xe4a0cb（双 0x2710+寄存器清零+`JMP 0xe4a23b`）；Get 的 err 返回未测——v1 误作 err2!=nil 分支（语义反转），复审 P06-B5+R1 指正 |
+| 双阈值默认 | 0xe4a0b6 R10D=0x2710(10000)/0xe4a0c6 ESI=0x2710 |
 | status 解析 | 0xe4a0e6 genSplit；0xe4a118/0xe4a151 ParseInt；panicIndex 0xe4aa9e/0xe4aa91/0xe4aa8c |
 | Sets | 0xe4a313 "ImgLimit"；0xe4a2eb "checkApikeyLimitForImages"；0xe4a7c2 "ReqLimit"；0xe4a726 Set 调用 |
 | 文案 | 0xe4a4f1 Sprintf 57B@0x113a3bb；返回 0xe4a5be-0xe4a5dc 与 0xe4aa65-0xe4aa83（(0x1ad,0x3ed,40B@0x111f74f)） |
