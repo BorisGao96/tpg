@@ -15,6 +15,16 @@ Discipline (post-R16 standards):
   snapshot gate + final gate; BaseException rollback restores all pre-run
   files byte-identically AND removes files newly created by this run;
 - all record timestamps == the pinned commit anchor (argv[1]).
+
+v2 per audit P06-B2-R1 (ISSUE-P06-034/035):
+- refuses to run when any generated report file already exists — byte-level
+  rollback cannot restore files that are not pre-run state (P2-3);
+- drops the module_master.csv rewrite and the ART-P05-012 re-registration:
+  module_master.csv has NO analyzed_function_count column (the v1 run only
+  normalized line terminators CRLF->LF with no semantic change; the 8/269
+  analyzed count lives in module_tasks.csv) (P2-2).
+The v1 production run already executed (S-20261126-022) and is refused by
+the one-shot guard; v2 is the corrected form of record.
 """
 import csv, hashlib, json, os, subprocess, sys
 
@@ -32,7 +42,6 @@ TOUCHED = [REG, SNAP,
            "tracking/csv/evidence_registry.csv",
            "tracking/csv/function_progress.csv",
            "tracking/csv/module_tasks.csv",
-           "tracking/csv/module_master.csv",
            "tracking/csv/batch_tasks.csv",
            "tracking/csv/project_tasks.csv",
            "tracking/csv/session_history.csv",
@@ -335,6 +344,15 @@ def main():
         sys.exit("ONE-SHOT GUARD: records already present (fully or partially executed) -> "
                  + "; ".join(_hits) + "; refusing to re-run")
 
+    # v2 (audit P06-B2-R1/P2-3): refuse to overwrite pre-existing generated
+    # report files — rollback cannot restore files absent from the pre-run state
+    for fid, *_ in FUNCS:
+        for fn in ("analysis.md", "metadata.json", "evidence.json"):
+            if os.path.exists(f"{ROOT}/analysis/function_reports/{fid}/{fn}"):
+                sys.exit(f"ONE-SHOT GUARD: generated report file already exists: {fid}/{fn} "
+                         "(v2 refuses to overwrite files outside the byte-level rollback "
+                         "surface); remove it or use the remediation script")
+
     # exported inputs must exist (asm/pseudo written by the Ghidra exporter)
     for fid, *_ in FUNCS:
         for fn in ("disassembly.asm", "pseudocode_ghidra.c"):
@@ -349,8 +367,7 @@ def main():
 
     # registered tracking CSVs touched by this batch (re-registered in Phase 3)
     rP02 = [r for r in ar0[1:] if r[0] == "ART-P02-002"]
-    rP05 = [r for r in ar0[1:] if r[0] == "ART-P05-012"]
-    assert len(rP02) == 1 and len(rP05) == 1, "P02-002/P05-012 rows must exist exactly once"
+    assert len(rP02) == 1, "ART-P02-002 row must exist exactly once"
 
     # ---- artifact id assignment ----
     FUNC_ART = {}
@@ -469,12 +486,8 @@ def main():
                               "+代表变体；function_master 前缀计数 FreqLimit*={nf}/ParamValidate*={np}）；"
                               "五复杂核心依赖留 B3；P07 重建未开始故 IN_PROGRESS").format(nf=n_freq, np=n_param)
 
-    mm = read_csv(f"{ROOT}/tracking/csv/module_master.csv")
-    new_mm = [row[:] for row in mm]
-    mmi = {n: i for i, n in enumerate(new_mm[0])}
-    for r in new_mm[1:]:
-        if r[0] == MODULE and "analyzed_function_count" in mmi:
-            r[mmi["analyzed_function_count"]] = "8"
+    # (v2: module_master.csv is NOT touched — it has no analyzed_function_count
+    # column; the analyzed count is maintained in module_tasks.csv only)
 
     fids = ";".join(f[0] for f in FUNCS)
     bt = read_csv(f"{ROOT}/tracking/csv/batch_tasks.csv")
@@ -654,8 +667,6 @@ def main():
         assert_cols(read_csv(f"{ROOT}/tracking/csv/function_progress.csv"), 15, "function_progress(final)")
         p06_txn.atomic_write(f"{ROOT}/tracking/csv/module_tasks.csv", p06_txn.rows_to_bytes(new_mt))
         assert_cols(read_csv(f"{ROOT}/tracking/csv/module_tasks.csv"), 14, "module_tasks(final)")
-        p06_txn.atomic_write(f"{ROOT}/tracking/csv/module_master.csv", p06_txn.rows_to_bytes(new_mm))
-        assert_cols(read_csv(f"{ROOT}/tracking/csv/module_master.csv"), len(new_mm[0]), "module_master(final)")
         p06_txn.atomic_write(f"{ROOT}/tracking/csv/batch_tasks.csv", p06_txn.rows_to_bytes(bt))
         assert_cols(read_csv(f"{ROOT}/tracking/csv/batch_tasks.csv"), 16, "batch_tasks(final)")
         p06_txn.atomic_write(f"{ROOT}/tracking/csv/project_tasks.csv", p06_txn.rows_to_bytes(pt))
@@ -687,9 +698,6 @@ def main():
             ("ART-P02-002", "tracking/csv/function_progress.csv", int(rP02[0][10]),
              f"；v{int(rP02[0][10]) + 1}（P06-B2/{SESSION}）：8 行 MOD-011 前缀族函数升至 "
              f"F06_SEMANTIC_ANALYZED/R01_SOURCE_IDENTIFIED，sha/size 随写入重算"),
-            ("ART-P05-012", "tracking/csv/module_master.csv", int(rP05[0][10]),
-             f"；v{int(rP05[0][10]) + 1}（P06-B2/{SESSION}）：MOD-011 analyzed_function_count 0→8，"
-             f"sha/size 随写入重算"),
         ):
             rr = [r for r in new_ar2[1:] if r[0] == aid_][0]
             i2 = new_ar2.index(rr)

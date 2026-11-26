@@ -1,0 +1,470 @@
+{
+ "artifact_id": "ART-P06-094",
+ "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+ "generated_by": "P06-B2-R1 (S-20261126-023)",
+ "purpose": "full persisted method tables for the two gin-core interfaces used by the P06-B2 middleware closures (audit P06-B2-R1 P2-1: EV-P06-009 claimed a full-table decode; this file IS that decode)",
+ "decode_basis": {
+  "elf": "original/app",
+  "rodata_va": "0xeab000",
+  "typelink_va": "0x1b51120",
+  "typelink_offset_base": "0xeab000 (moduledata.types; distinct from the name base)",
+  "name_offset_base": "0xeab001 (B1 calibration, re-verified on *middleware.middleware)",
+  "name_encoding": "plain varint length prefix, then raw bytes (no separate flags byte)",
+  "interfacetype_layout": "rtype(0x30) + pkgPath + methods slice {ptr,len,cap} @0x38 (Go 1.2x)",
+  "itab_slot_formula": "fun[N] @ itab+0x18+8N (0x18 = inter+_type+hash+pad header)",
+  "cross_check": "B1-decoded slots reproduced before write: Context fun[2]=AbortWithStatusJSON / fun[23]=JSON / fun[27]=Mid / fun[50]=ShouldBindJSON (EV-P06-002); batch slots fun[42]=ResponseWriter, fun[43]=Set; ResponseWriter fun[2]=Header"
+ },
+ "interfaces": {
+  "core.Context": {
+   "ptr_type_va": "0xf0ef20",
+   "ptr_kind": 54,
+   "elem_va": "0x10bd740",
+   "interface_type_va": "0x10bd740",
+   "methods_slice_va": "0x10bd7a0",
+   "mcount": 73,
+   "methods": [
+    {
+     "slot": 0,
+     "name": "AbortWithError",
+     "itab_offset": "0x18"
+    },
+    {
+     "slot": 1,
+     "name": "AbortWithStatus",
+     "itab_offset": "0x20"
+    },
+    {
+     "slot": 2,
+     "name": "AbortWithStatusJSON",
+     "itab_offset": "0x28"
+    },
+    {
+     "slot": 3,
+     "name": "Alias",
+     "itab_offset": "0x30"
+    },
+    {
+     "slot": 4,
+     "name": "AsciiJSON",
+     "itab_offset": "0x38"
+    },
+    {
+     "slot": 5,
+     "name": "ClientIP",
+     "itab_offset": "0x40"
+    },
+    {
+     "slot": 6,
+     "name": "Cookie",
+     "itab_offset": "0x48"
+    },
+    {
+     "slot": 7,
+     "name": "Copy",
+     "itab_offset": "0x50"
+    },
+    {
+     "slot": 8,
+     "name": "Data",
+     "itab_offset": "0x58"
+    },
+    {
+     "slot": 9,
+     "name": "DebugOutput",
+     "itab_offset": "0x60"
+    },
+    {
+     "slot": 10,
+     "name": "DebugVal",
+     "itab_offset": "0x68"
+    },
+    {
+     "slot": 11,
+     "name": "FormFile",
+     "itab_offset": "0x70"
+    },
+    {
+     "slot": 12,
+     "name": "Get",
+     "itab_offset": "0x78"
+    },
+    {
+     "slot": 13,
+     "name": "GetDebugOutput",
+     "itab_offset": "0x80"
+    },
+    {
+     "slot": 14,
+     "name": "GetHeader",
+     "itab_offset": "0x88"
+    },
+    {
+     "slot": 15,
+     "name": "GetQihooQid",
+     "itab_offset": "0x90"
+    },
+    {
+     "slot": 16,
+     "name": "GetQihooUser",
+     "itab_offset": "0x98"
+    },
+    {
+     "slot": 17,
+     "name": "Guid",
+     "itab_offset": "0xa0"
+    },
+    {
+     "slot": 18,
+     "name": "HTML",
+     "itab_offset": "0xa8"
+    },
+    {
+     "slot": 19,
+     "name": "Header",
+     "itab_offset": "0xb0"
+    },
+    {
+     "slot": 20,
+     "name": "Host",
+     "itab_offset": "0xb8"
+    },
+    {
+     "slot": 21,
+     "name": "IsDebug",
+     "itab_offset": "0xc0"
+    },
+    {
+     "slot": 22,
+     "name": "IsInner",
+     "itab_offset": "0xc8"
+    },
+    {
+     "slot": 23,
+     "name": "JSON",
+     "itab_offset": "0xd0"
+    },
+    {
+     "slot": 24,
+     "name": "JSONP",
+     "itab_offset": "0xd8"
+    },
+    {
+     "slot": 25,
+     "name": "Logger",
+     "itab_offset": "0xe0"
+    },
+    {
+     "slot": 26,
+     "name": "Method",
+     "itab_offset": "0xe8"
+    },
+    {
+     "slot": 27,
+     "name": "Mid",
+     "itab_offset": "0xf0"
+    },
+    {
+     "slot": 28,
+     "name": "Next",
+     "itab_offset": "0xf8"
+    },
+    {
+     "slot": 29,
+     "name": "Param",
+     "itab_offset": "0x100"
+    },
+    {
+     "slot": 30,
+     "name": "Path",
+     "itab_offset": "0x108"
+    },
+    {
+     "slot": 31,
+     "name": "Payload",
+     "itab_offset": "0x110"
+    },
+    {
+     "slot": 32,
+     "name": "PostForm",
+     "itab_offset": "0x118"
+    },
+    {
+     "slot": 33,
+     "name": "PureJSON",
+     "itab_offset": "0x120"
+    },
+    {
+     "slot": 34,
+     "name": "QiHooGUID",
+     "itab_offset": "0x128"
+    },
+    {
+     "slot": 35,
+     "name": "RawData",
+     "itab_offset": "0x130"
+    },
+    {
+     "slot": 36,
+     "name": "Redirect",
+     "itab_offset": "0x138"
+    },
+    {
+     "slot": 37,
+     "name": "Request",
+     "itab_offset": "0x140"
+    },
+    {
+     "slot": 38,
+     "name": "RequestContext",
+     "itab_offset": "0x148"
+    },
+    {
+     "slot": 39,
+     "name": "RequestID",
+     "itab_offset": "0x150"
+    },
+    {
+     "slot": 40,
+     "name": "RequestInputParams",
+     "itab_offset": "0x158"
+    },
+    {
+     "slot": 41,
+     "name": "RequestPostFormParams",
+     "itab_offset": "0x160"
+    },
+    {
+     "slot": 42,
+     "name": "ResponseWriter",
+     "itab_offset": "0x168"
+    },
+    {
+     "slot": 43,
+     "name": "Set",
+     "itab_offset": "0x170"
+    },
+    {
+     "slot": 44,
+     "name": "SetCookie",
+     "itab_offset": "0x178"
+    },
+    {
+     "slot": 45,
+     "name": "SetHeader",
+     "itab_offset": "0x180"
+    },
+    {
+     "slot": 46,
+     "name": "SetLoggerRequestID",
+     "itab_offset": "0x188"
+    },
+    {
+     "slot": 47,
+     "name": "SetLoggerTraceID",
+     "itab_offset": "0x190"
+    },
+    {
+     "slot": 48,
+     "name": "SetRequestID",
+     "itab_offset": "0x198"
+    },
+    {
+     "slot": 49,
+     "name": "ShouldBindForm",
+     "itab_offset": "0x1a0"
+    },
+    {
+     "slot": 50,
+     "name": "ShouldBindJSON",
+     "itab_offset": "0x1a8"
+    },
+    {
+     "slot": 51,
+     "name": "ShouldBindPostForm",
+     "itab_offset": "0x1b0"
+    },
+    {
+     "slot": 52,
+     "name": "ShouldBindQuery",
+     "itab_offset": "0x1b8"
+    },
+    {
+     "slot": 53,
+     "name": "ShouldBindURI",
+     "itab_offset": "0x1c0"
+    },
+    {
+     "slot": 54,
+     "name": "Status",
+     "itab_offset": "0x1c8"
+    },
+    {
+     "slot": 55,
+     "name": "String",
+     "itab_offset": "0x1d0"
+    },
+    {
+     "slot": 56,
+     "name": "Trace",
+     "itab_offset": "0x1d8"
+    },
+    {
+     "slot": 57,
+     "name": "URI",
+     "itab_offset": "0x1e0"
+    },
+    {
+     "slot": 58,
+     "name": "UserID",
+     "itab_offset": "0x1e8"
+    },
+    {
+     "slot": 59,
+     "name": "UserName",
+     "itab_offset": "0x1f0"
+    },
+    {
+     "slot": 60,
+     "name": "abortError",
+     "itab_offset": "0x1f8"
+    },
+    {
+     "slot": 61,
+     "name": "disableTrace",
+     "itab_offset": "0x200"
+    },
+    {
+     "slot": 62,
+     "name": "getPayload",
+     "itab_offset": "0x208"
+    },
+    {
+     "slot": 63,
+     "name": "init",
+     "itab_offset": "0x210"
+    },
+    {
+     "slot": 64,
+     "name": "setAlias",
+     "itab_offset": "0x218"
+    },
+    {
+     "slot": 65,
+     "name": "setClientIP",
+     "itab_offset": "0x220"
+    },
+    {
+     "slot": 66,
+     "name": "setDebugVal",
+     "itab_offset": "0x228"
+    },
+    {
+     "slot": 67,
+     "name": "setIsInner",
+     "itab_offset": "0x230"
+    },
+    {
+     "slot": 68,
+     "name": "setLogger",
+     "itab_offset": "0x238"
+    },
+    {
+     "slot": 69,
+     "name": "setQihooUser",
+     "itab_offset": "0x240"
+    },
+    {
+     "slot": 70,
+     "name": "setTrace",
+     "itab_offset": "0x248"
+    },
+    {
+     "slot": 71,
+     "name": "setUserID",
+     "itab_offset": "0x250"
+    },
+    {
+     "slot": 72,
+     "name": "setUserName",
+     "itab_offset": "0x258"
+    }
+   ]
+  },
+  "gin.ResponseWriter": {
+   "ptr_type_va": "0xf178e0",
+   "ptr_kind": 54,
+   "elem_va": "0x1042f20",
+   "interface_type_va": "0x1042f20",
+   "methods_slice_va": "0x1042f80",
+   "mcount": 12,
+   "methods": [
+    {
+     "slot": 0,
+     "name": "CloseNotify",
+     "itab_offset": "0x18"
+    },
+    {
+     "slot": 1,
+     "name": "Flush",
+     "itab_offset": "0x20"
+    },
+    {
+     "slot": 2,
+     "name": "Header",
+     "itab_offset": "0x28"
+    },
+    {
+     "slot": 3,
+     "name": "Hijack",
+     "itab_offset": "0x30"
+    },
+    {
+     "slot": 4,
+     "name": "Pusher",
+     "itab_offset": "0x38"
+    },
+    {
+     "slot": 5,
+     "name": "Size",
+     "itab_offset": "0x40"
+    },
+    {
+     "slot": 6,
+     "name": "Status",
+     "itab_offset": "0x48"
+    },
+    {
+     "slot": 7,
+     "name": "Write",
+     "itab_offset": "0x50"
+    },
+    {
+     "slot": 8,
+     "name": "WriteHeader",
+     "itab_offset": "0x58"
+    },
+    {
+     "slot": 9,
+     "name": "WriteHeaderNow",
+     "itab_offset": "0x60"
+    },
+    {
+     "slot": 10,
+     "name": "WriteString",
+     "itab_offset": "0x68"
+    },
+    {
+     "slot": 11,
+     "name": "Written",
+     "itab_offset": "0x70"
+    }
+   ]
+  },
+  "core.HandlerFunc": {
+   "ptr_type_va": "0xf0ef60",
+   "ptr_kind": 54,
+   "elem_va": "0xf6f020",
+   "note": "pointee is a named func type (kind Func|kindDirectInterface), not an interfacetype; no method table (its funcval/metadata carry the signature, see the wrapper reports)"
+  }
+ }
+}
