@@ -1,0 +1,44 @@
+{
+  "function_id": "FUNC-0xe46ea0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/router/middleware.(*middleware).checkApikeyLimitForEvaluate",
+  "entry_va": "0xe46ea0",
+  "end_va_exclusive": "0xe486c0",
+  "instruction_count": 1117,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "middle_freq_limit.go:283",
+  "module_id": "MOD-011",
+  "batch_id": "P06-B3",
+  "session_id": "S-20261126-026",
+  "role": "评估路径频次限制核心（CompletionsEvalParam 绑定+360gpt-pro 强制+角色映射+cache SetNX/TTL 分钟窗限流）",
+  "decompile_status": "FAILED: Low-level Error: Joined varnode does not match size of record (Ghidra 12.2; exporter marker file registered as the pseudocode artifact; analysis is asm-first E1/E2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-103",
+    "pseudocode_ghidra.c": "ART-P06-104",
+    "analysis.md": "ART-P06-105",
+    "metadata.json": "ART-P06-106",
+    "evidence.json": "ART-P06-107"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b3.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 62820,
+      "sha256": "ffc0425a7647d6101fad1859e969dc0513eae92126942165beda8130b03d5874"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 438,
+      "sha256": "b23516d6d2af4c5f71bc4ab08000c866b229dbe4a0c8e6c30acd75cde6790c3d"
+    },
+    "analysis.md": {
+      "size": 8953,
+      "sha256": "34d0df70d844ab20cf51a9d9d81e29d6d0f0a228560af562501c04f380a4b64e"
+    }
+  },
+  "created_at": "2026-11-26T07:57:00Z"
+}

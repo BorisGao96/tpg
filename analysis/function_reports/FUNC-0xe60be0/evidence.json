@@ -1,0 +1,34 @@
+{
+  "function_id": "FUNC-0xe60be0",
+  "session_id": "S-20261126-026",
+  "batch_id": "P06-B3",
+  "registered_evidence_ids": [
+    "EV-P06-21",
+    "EV-P06-016",
+    "EV-P06-009"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-118",
+    "pseudocode_ghidra.c": "ART-P06-119",
+    "analysis.md": "ART-P06-120",
+    "metadata.json": "ART-P06-121",
+    "evidence.json": "ART-P06-122"
+  },
+  "entries": [
+    {
+      "claim": "asm 导出与 DB v1.2 边界一致（entry/end/instruction_count）；e46ea0 反编译失败如实登记（导出器标记文件）",
+      "level": "E2",
+      "source": "analysis/disassembly/db + Ghidra 12.2 read-only export",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义结论见 analysis.md（证据坐标逐条给出）；接口/结构体/常量由 ELF 运行时元数据解码互证（Context 槽位表 ART-P06-094 沿革）；跨批依赖与未决问题显式记录",
+      "level": "E5",
+      "source": "asm + decompiler(4/5) + runtime type/interface metadata + DB call_edges + gopclntab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-26T07:57:00Z"
+}
