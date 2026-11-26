@@ -1,0 +1,33 @@
+// disassembly.asm — Ghidra 12.2 listing export (headless, read-only)
+// function: app/internal/router/middleware::FreqLimitForImagesInPaint
+// function_id: FUNC-0xe50260
+# FUNC-0xe50260 — `middleware.(*middleware).FreqLimitForImagesInPaint`（图像修补限流闭包工厂）
+
+## 身份
+| 项 | 值 |
+|---|---|
+| 签名 | `func (m *middleware) FreqLimitForImagesInPaint() core.HandlerFunc` |
+| 源位 | middle_freq_limit.go:946（DWARF） |
+| 指令数 | 26（entry 0xe50260，body_end(excl) 0xe502c1，97B） |
+| 调用方 | 同 B6 wrapper（0 直接边，间接装配） |
+
+## 语义（伪源码重建；反编译可用，三方一致 E5）
+```go
+func (m *middleware) FreqLimitForImagesInPaint() core.HandlerFunc {
+    return func(c core.Context) { … }     // func1 = FUNC-0xe502e0
+}
+```
+- 0xe50273 `LEA RAX,[0xfd86e0]`+newobject；0xe5027f `LEA RCX,[0xe502e0]` 写 [RAX]；m 捕获。
+  与 B6 四 wrapper 逐字节同构（仅 func1 地址不同）。
+
+## 关键证据坐标
+| 事实 | 坐标 |
+|---|---|
+| func1 装配 | 0xe5027f `LEA RCX,[0xe502e0]`→`MOV [RAX],RCX` |
+| 闭包类型 | 0xe50273 `LEA RAX,[0xfd86e0]` |
+
+## 未决问题（置信声明）
+1. 同 B6 wrapper 未决 1。
+
+## 证据分级
+E1 闭包型；E2 asm/伪代码逐坐标；E3 DB 调用边（0 条=实证）；E5 三方一致。

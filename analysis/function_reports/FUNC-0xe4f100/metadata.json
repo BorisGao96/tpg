@@ -1,0 +1,44 @@
+{
+  "function_id": "FUNC-0xe4f100",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/router/middleware.(*middleware).FreqLimitForImagesAdsPicture.func1",
+  "entry_va": "0xe4f100",
+  "end_va_exclusive": "0xe4f964",
+  "instruction_count": 389,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "middle_freq_limit.go:870",
+  "module_id": "MOD-011",
+  "batch_id": "P06-B8",
+  "session_id": "S-20261126-038",
+  "role": "广告图生成限流闭包（B6 StyleTransfer 骨架；ImagesAdsPictureParam 7 字段；核心调用 (Model,&栈局部1)——限流计数与业务 Samples 字段分离）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-324",
+    "pseudocode_ghidra.c": "ART-P06-325",
+    "analysis.md": "ART-P06-326",
+    "metadata.json": "ART-P06-327",
+    "evidence.json": "ART-P06-328"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b8.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 22516,
+      "sha256": "188dd1a702505f465245ebba33f4493f379487de11ed157a7a2fc7328a915b50"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 12955,
+      "sha256": "f77cf28dd9f75c7a8929355ce426c31ad154890bb148cf222ecdd9a92bda2b12"
+    },
+    "analysis.md": {
+      "size": 3853,
+      "sha256": "4fd48dc30c8b2f5c5e215bd55d4af78fa2e5eec9b8045323ac808d9e38ab9db2"
+    }
+  },
+  "created_at": "2026-11-26T13:58:00Z"
+}
