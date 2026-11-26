@@ -10,7 +10,7 @@
   "module_id": "MOD-011",
   "batch_id": "P06-B8",
   "session_id": "S-20261126-038",
-  "role": "通用推理限流闭包（B6 StyleTransfer 骨架；ImagesInferParam 13 字段；核心调用 (Model,&栈局部1)——限流计数与业务 Samples 字段分离）",
+  "role": "通用推理限流闭包（B6 StyleTransfer 骨架；ImagesInferParam 13 字段；核心调用 (Model,&samples)——samples 恒 &1（类型无 Samples 字段，逐指令核实））",
   "decompile_status": "OK (Ghidra 12.2)",
   "analysis_status": "F06_SEMANTIC_ANALYZED",
   "reconstruction_status": "R01_SOURCE_IDENTIFIED",
@@ -36,9 +36,9 @@
       "sha256": "826f6f6d7a215120a92e39b3f6ed7c952ddc0a757d03f09cbf415a460482b345"
     },
     "analysis.md": {
-      "size": 3787,
-      "sha256": "d8e89e559da8aa12cf9ddf8af82f9e985830522090c85a11faaa8223d0020347"
+      "size": 4135,
+      "sha256": "dd90e981560561dcea69f2848b9337c7792448bc96ac079373e96fe31a53d8c2"
     }
   },
-  "created_at": "2026-11-26T13:58:00Z"
+  "created_at": "2026-11-26T14:46:00Z"
 }

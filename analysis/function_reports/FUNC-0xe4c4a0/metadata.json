@@ -10,7 +10,7 @@
   "module_id": "MOD-011",
   "batch_id": "P06-B8",
   "session_id": "S-20261126-038",
-  "role": "图片涂鸦限流闭包（B6 StyleTransfer 骨架；ImagesDoodleParam 8 字段；核心调用 (Model,&栈局部1)——限流计数与业务 Samples 字段分离）",
+  "role": "图片涂鸦限流闭包（B6 StyleTransfer 骨架；ImagesDoodleParam 8 字段；核心调用 (Model,&samples)——samples 恒 &1（类型无 Samples 字段，逐指令核实））",
   "decompile_status": "OK (Ghidra 12.2)",
   "analysis_status": "F06_SEMANTIC_ANALYZED",
   "reconstruction_status": "R01_SOURCE_IDENTIFIED",
@@ -36,9 +36,9 @@
       "sha256": "65d01a0b80b04250b6aacac99f0a1dd5ae21118aabca2a5161fd9fd9a23077d9"
     },
     "analysis.md": {
-      "size": 3669,
-      "sha256": "7731937e9758fac62e1537d5420cefb9683d847fafc714cc1fa3a4ca2a6179d0"
+      "size": 4017,
+      "sha256": "f6f616456909606361f43c13f28a92ac7f49f4ca0986223b5014fef04e693e22"
     }
   },
-  "created_at": "2026-11-26T13:58:00Z"
+  "created_at": "2026-11-26T14:46:00Z"
 }

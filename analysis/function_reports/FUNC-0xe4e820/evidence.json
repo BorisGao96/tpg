@@ -23,12 +23,12 @@
       "verification_status": "VERIFIED"
     },
     {
-      "claim": "语义结论见 analysis.md（证据坐标逐条给出）；接口/结构体/常量由 ELF 运行时元数据解码互证（Context 槽位表 ART-P06-094 沿革）；与 B5 已记录调用契约（checkApikeyLimitForImages (m,c,Model,&samples)）逐寄存器复核一致——本批 9 func1 全部传栈局部 &1",
+      "claim": "语义结论见 analysis.md（证据坐标逐条给出）；接口/结构体/常量由 ELF 运行时元数据解码互证（Context 槽位表 ART-P06-094 沿革）；与 B5 已记录调用契约（checkApikeyLimitForImages (m,c,Model,&samples)）逐寄存器复核一致——samples 计额分层（v2 修正）：仅 FUNC-0xe4f100 存在条件覆盖（默认 1、reply.Samples 非空取 *reply.Samples），其余 8 函数恒 &1（其中三个函数型有 Samples 字段但 asm 零解引用）",
       "level": "E5",
       "source": "asm + decompiler + runtime type/interface metadata + DB call_edges + gopclntab",
       "confidence": "A",
       "verification_status": "VERIFIED"
     }
   ],
-  "created_at": "2026-11-26T13:58:00Z"
+  "created_at": "2026-11-26T14:46:00Z"
 }

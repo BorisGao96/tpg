@@ -10,7 +10,7 @@
   "module_id": "MOD-011",
   "batch_id": "P06-B8",
   "session_id": "S-20261126-038",
-  "role": "超分辨率限流闭包（B6 StyleTransfer 骨架；ImagesSRParam 11 字段；核心调用 (Model,&栈局部1)——限流计数与业务 Samples 字段分离）",
+  "role": "超分辨率限流闭包（B6 StyleTransfer 骨架；ImagesSRParam 11 字段；核心调用 (Model,&samples)——samples 恒 &1（类型无 Samples 字段，逐指令核实））",
   "decompile_status": "OK (Ghidra 12.2)",
   "analysis_status": "F06_SEMANTIC_ANALYZED",
   "reconstruction_status": "R01_SOURCE_IDENTIFIED",
@@ -36,9 +36,9 @@
       "sha256": "21cbdfc3a38141271976bddb059b388ffe8f6ef7fa477a3e41d9ccd670059d94"
     },
     "analysis.md": {
-      "size": 3728,
-      "sha256": "1e3ca29f5a785191131aa0168e3af5195f4705096c3d6753b6cf19c67ffe72f0"
+      "size": 4076,
+      "sha256": "6d3a40d3510811163410623395c9793ccc3c1e30aee5e9d915063c71248a8c0f"
     }
   },
-  "created_at": "2026-11-26T13:58:00Z"
+  "created_at": "2026-11-26T14:46:00Z"
 }

@@ -10,7 +10,7 @@
   "module_id": "MOD-011",
   "batch_id": "P06-B8",
   "session_id": "S-20261126-038",
-  "role": "全景图生成限流闭包（B6 StyleTransfer 骨架；ImagesPanoramaGenParam 5 字段；核心调用 (Model,&栈局部1)——限流计数与业务 Samples 字段分离）",
+  "role": "全景图生成限流闭包（B6 StyleTransfer 骨架；ImagesPanoramaGenParam 5 字段；核心调用 (Model,&samples)——samples 恒 &1（类型无 Samples 字段，逐指令核实））",
   "decompile_status": "OK (Ghidra 12.2)",
   "analysis_status": "F06_SEMANTIC_ANALYZED",
   "reconstruction_status": "R01_SOURCE_IDENTIFIED",
@@ -36,9 +36,9 @@
       "sha256": "72b1c58c3e02d05ea85be7087e376224b3710cc9f257cb8024cb2b690ae9b547"
     },
     "analysis.md": {
-      "size": 3635,
-      "sha256": "e35c5dabf0116732e5d30d5bca0441fe8fde3c9e25e3ba7e64f5bd497e9aa517"
+      "size": 3983,
+      "sha256": "ab115ac260d905008e7ca37a5d87fc8f31a9a523f040940f9853d3ac26e165b3"
     }
   },
-  "created_at": "2026-11-26T13:58:00Z"
+  "created_at": "2026-11-26T14:46:00Z"
 }

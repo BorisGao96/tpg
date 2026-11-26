@@ -10,7 +10,7 @@
   "module_id": "MOD-011",
   "batch_id": "P06-B8",
   "session_id": "S-20261126-038",
-  "role": "广告图生成限流闭包（B6 StyleTransfer 骨架；ImagesAdsPictureParam 7 字段；核心调用 (Model,&栈局部1)——限流计数与业务 Samples 字段分离）",
+  "role": "广告图生成限流闭包（B6 StyleTransfer 骨架；ImagesAdsPictureParam 7 字段；核心调用 (Model,&samples)——samples 默认 1、reply.Samples(@0x28) 非空时取请求值（0xe4f714-0xe4f728 条件覆盖块；v2 补录））",
   "decompile_status": "OK (Ghidra 12.2)",
   "analysis_status": "F06_SEMANTIC_ANALYZED",
   "reconstruction_status": "R01_SOURCE_IDENTIFIED",
@@ -36,9 +36,9 @@
       "sha256": "f77cf28dd9f75c7a8929355ce426c31ad154890bb148cf222ecdd9a92bda2b12"
     },
     "analysis.md": {
-      "size": 3853,
-      "sha256": "4fd48dc30c8b2f5c5e215bd55d4af78fa2e5eec9b8045323ac808d9e38ab9db2"
+      "size": 4724,
+      "sha256": "adf72dc52364211cdcfa363c525b7a3143b975bd268c9763fbf59e7bc0a6eca2"
     }
   },
-  "created_at": "2026-11-26T13:58:00Z"
+  "created_at": "2026-11-26T14:46:00Z"
 }
