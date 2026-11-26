@@ -14,6 +14,7 @@ secrets/
 *.db
 *.sqlite
 *.log
+!analysis/disassembly/smoke/ghidra_headless_smoke.log
 __pycache__/
 .venv/
 venv/
