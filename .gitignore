@@ -27,3 +27,4 @@ ghidra_proj/**
 !ghidra_proj/export_p06_b4.log
 !ghidra_proj/export_p06_b5.log
 analysis/disassembly/goresym_app_full.json
+!ghidra_proj/export_p06_b6.log

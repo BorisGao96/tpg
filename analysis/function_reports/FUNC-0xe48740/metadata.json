@@ -1,0 +1,44 @@
+{
+  "function_id": "FUNC-0xe48740",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/router/middleware.(*middleware).FreqLimitForOpenaiImagesGenerations.func1",
+  "entry_va": "0xe48740",
+  "end_va_exclusive": "0xe491e5",
+  "instruction_count": 511,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "middle_freq_limit.go:380",
+  "module_id": "MOD-011",
+  "batch_id": "P06-B6",
+  "session_id": "S-20261126-035",
+  "role": "OpenAI 图片生成限流闭包（骨架同 Images+参数默认值块 dall-e-3/N=1/standard/1024x1024/url/vivid/空 User+默认后 json.Marshal 回填 body+checkApikeyLimitForImages(Model,N)）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-196",
+    "pseudocode_ghidra.c": "ART-P06-197",
+    "analysis.md": "ART-P06-198",
+    "metadata.json": "ART-P06-199",
+    "evidence.json": "ART-P06-200"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b6.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 29567,
+      "sha256": "851ea4e921a9c24b7e57a5de5ee50230c1626093176981db607f539a6264dace"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 16838,
+      "sha256": "09115d49add997f199217e2ac07d2d0e3704948ef831d58417f53c5b7de7f7d8"
+    },
+    "analysis.md": {
+      "size": 4971,
+      "sha256": "883f1b57124a43012c8f21c61ed855b6cf69143e205498710bcd629de9214537"
+    }
+  },
+  "created_at": "2026-11-26T13:18:00Z"
+}

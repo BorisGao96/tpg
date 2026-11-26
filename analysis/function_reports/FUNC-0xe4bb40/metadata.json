@@ -1,0 +1,44 @@
+{
+  "function_id": "FUNC-0xe4bb40",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/router/middleware.(*middleware).FreqLimitForImagesStyleTransfer",
+  "entry_va": "0xe4bb40",
+  "end_va_exclusive": "0xe4bba1",
+  "instruction_count": 26,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "middle_freq_limit.go:647",
+  "module_id": "MOD-011",
+  "batch_id": "P06-B6",
+  "session_id": "S-20261126-035",
+  "role": "图生图风格迁移限流闭包工厂（同 0xfd86e0 形态，func1=0xe4bbc0）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-201",
+    "pseudocode_ghidra.c": "ART-P06-202",
+    "analysis.md": "ART-P06-203",
+    "metadata.json": "ART-P06-204",
+    "evidence.json": "ART-P06-205"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b6.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 1676,
+      "sha256": "c0909259357b232791037bcf3eb9f9edf7f0f3cd9b5b6d16c14189728d35c653"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 1878,
+      "sha256": "462a363b2ccea7ee54ba1084f8253c5b9fc1f6c559c1481026bebfececf232fe"
+    },
+    "analysis.md": {
+      "size": 1350,
+      "sha256": "8c7ab7cdbeb2ec8814528339a90d8766d455a3851b1a089166143e02f6c6a5cd"
+    }
+  },
+  "created_at": "2026-11-26T13:18:00Z"
+}
