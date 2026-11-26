@@ -45,8 +45,17 @@ byte-identical to its pre-run state, the generated table removed, row counts
 unchanged. The v1 production run already executed (S-20261126-023) and is
 refused by the one-shot guard.
 
+v3 per audit P06-B2-R3 (ISSUE-P06-037): the rollback rehearsal verified the
+new-file deletion and the retry, but not the CORE protective condition of the
+v2 fix — a PRE-EXISTING interface table must cause a refusal that leaves the
+original file untouched. --test-refusal provides exactly that negative:
+isolated tree, sentinel table planted, run against it, assert non-zero exit,
+the refusal message, the sentinel bytes unchanged, and zero side effects on
+every TOUCHED file.
+
 Usage: p06_b2_r1_remediate.py <ANCHOR_ISO8601Z> [--root DIR]
        p06_b2_r1_remediate.py --test-rollback
+       p06_b2_r1_remediate.py --test-refusal
        p06_b2_r1_remediate.py --inject-final-gate --root DIR <ANCHOR_ISO8601Z>
 """
 import csv, hashlib, json, os, struct, subprocess, sys
@@ -302,6 +311,55 @@ def main():
               " pre-run state; the generated interface table (new file) removed; row counts"
               " unchanged; the pre-write refusal guarantees the unlink can only ever remove a"
               " file this run created (ISSUE-P06-036)")
+        return
+    if "--test-refusal" in args:
+        import io, tarfile, tempfile
+        r1 = os.path.join(ROOT, "automation", "scripts", "p06_b2_r1_remediate.py")
+        blob = open(r1, "rb").read()
+        if "generated interface table already exists" not in blob.decode("utf-8"):
+            sys.exit("REFUSAL-TEST FAIL: the R1 script on disk lacks the v2 refusal guard")
+        with tempfile.TemporaryDirectory(prefix="p06-b2r3-refusal-") as td:
+            arch = subprocess.run(["git", "-C", ROOT, "archive", BASE_COMMIT],
+                                  capture_output=True, check=False)
+            if arch.returncode != 0:
+                sys.exit(f"REFUSAL-TEST FAIL: git archive rc={arch.returncode}: "
+                         + arch.stderr.decode(errors="replace")[:200])
+            try:
+                tf = tarfile.open(fileobj=io.BytesIO(arch.stdout))
+                tf.extractall(td, filter="data")
+                tf.close()
+            except TypeError:
+                tf = tarfile.open(fileobj=io.BytesIO(arch.stdout))
+                tf.extractall(td)
+                tf.close()
+            with open(os.path.join(td, "automation/scripts/p06_b2_r1_remediate.py"), "wb") as f:
+                f.write(blob)
+            # plant a PRE-EXISTING interface table the run must NOT touch
+            os.makedirs(os.path.dirname(os.path.join(td, IFACE_JSON)), exist_ok=True)
+            sentinel = b'{"PRE-EXISTING-SENTINEL": true}\n'
+            with open(os.path.join(td, IFACE_JSON), "wb") as f:
+                f.write(sentinel)
+            proc = subprocess.run([sys.executable, "-I", r1, "--root", td, PROD_ANCHOR],
+                                  capture_output=True, text=True)
+            if proc.returncode == 0:
+                sys.exit("REFUSAL-TEST FAIL: the run was accepted despite a pre-existing table")
+            if "generated interface table already exists" not in (proc.stdout + proc.stderr):
+                sys.exit(f"REFUSAL-TEST FAIL: refusal message missing\n"
+                         f"stdout: {proc.stdout[-300:]}\nstderr: {proc.stderr[-300:]}")
+            if open(os.path.join(td, IFACE_JSON), "rb").read() != sentinel:
+                sys.exit("REFUSAL-TEST FAIL: the pre-existing table was modified or deleted")
+            # zero side effects: every TOUCHED file must equal the base tree
+            for rel in TOUCHED:
+                gp = subprocess.run(["git", "-C", ROOT, "show", f"{BASE_COMMIT}:{rel}"],
+                                    capture_output=True, check=False)
+                if gp.returncode != 0:
+                    sys.exit(f"REFUSAL-TEST FAIL: git show {rel} rc={gp.returncode}")
+                if open(os.path.join(td, rel), "rb").read() != gp.stdout:
+                    sys.exit(f"REFUSAL-TEST FAIL: {rel} changed despite the refusal")
+        print("REFUSAL-TEST PASS: with a PRE-EXISTING interface table in the isolated tree, "
+              "the run refused (non-zero exit, refusal message), the sentinel table bytes are "
+              "unchanged, and every TOUCHED file equals its pre-run state — the core "
+              "protective condition of the v2 fix (ISSUE-P06-037)")
         return
 
     inject_fg = "--inject-final-gate" in args
