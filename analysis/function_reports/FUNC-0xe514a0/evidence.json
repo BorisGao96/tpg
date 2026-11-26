@@ -1,0 +1,34 @@
+{
+  "function_id": "FUNC-0xe514a0",
+  "session_id": "S-20261126-041",
+  "batch_id": "P06-B9",
+  "registered_evidence_ids": [
+    "EV-P06-068",
+    "EV-P06-016",
+    "EV-P06-009"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-367",
+    "pseudocode_ghidra.c": "ART-P06-368",
+    "analysis.md": "ART-P06-369",
+    "metadata.json": "ART-P06-370",
+    "evidence.json": "ART-P06-371"
+  },
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xe514a0/end 0xe51cea/384 指令；Ghidra 12.2 read-only 导出日志 export_p06_b9.log decompile=OK）",
+      "level": "E2",
+      "source": "analysis/disassembly/db + Ghidra 12.2 read-only export",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义：绑定 ImagesExtractImageFeatureParam（7 字段运行时解码，无 Samples 字段）→ ShouldBindJSON（fun[50] @0xe516a3，型 0xf15c60）失败走 400/1001 信封（坐标见 analysis.md）；成功路径限流计数恒栈局部 &1（@0xe51aab `MOV [RSP+0x60],0x1`→@0xe51adb LEA R8——无条件覆盖块，逐指令核实）；核心 CALL 0xe49ac0 @0xe51ae0 rel32 自证 -0x8025 (bytes e8 db7fffff) 通过且与 DB CALL_DIRECT 边一致；200 放行 @0xe51ae5/@0xe51aeb；骨架与 B8 384 指令型 func1 归一化逐指令零差异",
+      "level": "E5",
+      "source": "asm + decompiler + runtime type/interface metadata (ART-P06-094 槽位表沿革) + DB call_edges + B5 已落档核心报告",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-26T16:14:03Z"
+}

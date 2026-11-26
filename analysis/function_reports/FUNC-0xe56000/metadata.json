@@ -1,0 +1,44 @@
+{
+  "function_id": "FUNC-0xe56000",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/router/middleware.(*middleware).FreqLimitForImagesAutoRmWatermark.func1",
+  "entry_va": "0xe56000",
+  "end_va_exclusive": "0xe5684a",
+  "instruction_count": 384,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "middle_freq_limit.go:1375",
+  "module_id": "MOD-011",
+  "batch_id": "P06-B9",
+  "session_id": "S-20261126-041",
+  "role": "图片限流闭包（B6 StyleTransfer 骨架 384 指令型；ImagesAutoRmWatermarkParam 8 字段；核心调用 checkApikeyLimitForImages(m,c,Model,&samples)——samples 恒栈局部 1（类型无 Samples 字段，无条件覆盖块））",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-427",
+    "pseudocode_ghidra.c": "ART-P06-428",
+    "analysis.md": "ART-P06-429",
+    "metadata.json": "ART-P06-430",
+    "evidence.json": "ART-P06-431"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b9.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 22235,
+      "sha256": "2340279e8af17800988f269ecbc6fa8f00062b28371c93ff5f2786ad3effc160"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 12996,
+      "sha256": "4584860ab535e2966b79674768bd2fcd170fe8cc86955c1298822e2f601d431e"
+    },
+    "analysis.md": {
+      "size": 5755,
+      "sha256": "70f34a4b7e4dc5bc2bf07f0afc1dfe3827ae6f9c5947ac85f653d9ef18711f58"
+    }
+  },
+  "created_at": "2026-11-26T16:14:03Z"
+}
