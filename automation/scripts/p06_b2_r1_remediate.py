@@ -31,7 +31,23 @@ Closes ISSUE-P06-033/034/035.
 
 ONE-SHOT: four-marker pre-flight before any write; final gate inside the
 BaseException envelope (no validator after # POST-ENVELOPE).
+
+v2 per audit P06-B2-R2 (ISSUE-P06-036): IFACE_JSON was outside the byte-level
+backup surface and had no pre-write overwrite check — the exception handler
+unconditionally unlinked it, so a PRE-EXISTING file would have been deleted
+instead of restored (same defect class R1-P2-3 fixed). v2 adds the pre-write
+refusal (if the table already exists, run nothing — the unlink then can only
+ever remove a file this run created) and a --test-rollback mode that
+end-to-end VERIFIES the exception rollback: isolated tree from
+git archive of the B2 commit 5389d3c… + this script overlaid, final-gate
+failure injected, run TWICE (retry proof); asserts every TOUCHED file
+byte-identical to its pre-run state, the generated table removed, row counts
+unchanged. The v1 production run already executed (S-20261126-023) and is
+refused by the one-shot guard.
+
 Usage: p06_b2_r1_remediate.py <ANCHOR_ISO8601Z> [--root DIR]
+       p06_b2_r1_remediate.py --test-rollback
+       p06_b2_r1_remediate.py --inject-final-gate --root DIR <ANCHOR_ISO8601Z>
 """
 import csv, hashlib, json, os, struct, subprocess, sys
 from pathlib import Path
@@ -47,6 +63,8 @@ MODULE = "MOD-011"
 REG = "tracking/csv/artifact_registry.csv"
 SNAP = "automation/validators/p06_registry_validation.json"
 IFACE_JSON = "analysis/metadata/gin_core_interface_methods.json"
+BASE_COMMIT = "5389d3c62c299994f7d744fcc5a2774d2108147e"   # B2 commit (pre-R1 state)
+PROD_ANCHOR = "2026-11-26T06:34:54Z"                        # R1 production anchor
 TOUCHED = [REG, SNAP,
            "tracking/csv/evidence_registry.csv",
            "tracking/csv/issue_tracker.csv",
@@ -230,12 +248,71 @@ def main():
             sys.exit("NO-POST-ENVELOPE-EXIT FAIL: a validator invocation exists after the transaction envelope")
         print("NO-POST-ENVELOPE-EXIT PASS: no validator invocation exists after the transaction envelope")
         return
+    if "--test-rollback" in args:
+        import io, tarfile, tempfile
+        r1 = os.path.join(ROOT, "automation", "scripts", "p06_b2_r1_remediate.py")
+        blob = open(r1, "rb").read()
+        if "rollback cannot restore files outside the byte-level" not in blob.decode("utf-8"):
+            sys.exit("ROLLBACK-TEST FAIL: the R1 script on disk is not v2 (no pre-write "
+                     "overwrite refusal); refusing to rehearse")
+        with tempfile.TemporaryDirectory(prefix="p06-b2r2-rollback-") as td:
+            arch = subprocess.run(["git", "-C", ROOT, "archive", BASE_COMMIT],
+                                  capture_output=True, check=False)
+            if arch.returncode != 0:
+                sys.exit(f"ROLLBACK-TEST FAIL: git archive rc={arch.returncode}: "
+                         + arch.stderr.decode(errors="replace")[:200])
+            try:
+                tf = tarfile.open(fileobj=io.BytesIO(arch.stdout))
+                tf.extractall(td, filter="data")
+                tf.close()
+            except TypeError:
+                tf = tarfile.open(fileobj=io.BytesIO(arch.stdout))
+                tf.extractall(td)
+                tf.close()
+            # overlay THIS script: the registered ART-P06-095 row hashes exactly
+            # the file under test (running file == overlay, self-consistent)
+            with open(os.path.join(td, "automation/scripts/p06_b2_r1_remediate.py"), "wb") as f:
+                f.write(blob)
+            pre = read_csv(os.path.join(td, REG))
+            if any(r and r[0] == "ART-P06-095" for r in pre[1:]):
+                sys.exit("ROLLBACK-TEST FAIL: base tree already contains ART-P06-095")
+            if os.path.exists(os.path.join(td, IFACE_JSON)):
+                sys.exit("ROLLBACK-TEST FAIL: base tree already contains the interface table")
+            # run the injected transaction TWICE; run 2 = retry after rollback
+            for run_no in (1, 2):
+                proc = subprocess.run([sys.executable, "-I", r1, "--inject-final-gate",
+                                       "--root", td, PROD_ANCHOR],
+                                      capture_output=True, text=True)
+                if proc.returncode != 0 or "ROLLBACK-TEST PASS" not in proc.stdout:
+                    sys.exit(f"ROLLBACK-TEST FAIL: injected run {run_no}/2 rc={proc.returncode}\n"
+                             f"stdout: {proc.stdout[-500:]}\nstderr: {proc.stderr[-500:]}")
+            # independent post-check: every TOUCHED file byte-identical to the base
+            for rel in TOUCHED:
+                gp = subprocess.run(["git", "-C", ROOT, "show", f"{BASE_COMMIT}:{rel}"],
+                                    capture_output=True, check=False)
+                if gp.returncode != 0:
+                    sys.exit(f"ROLLBACK-TEST FAIL: git show {rel} rc={gp.returncode}")
+                if open(os.path.join(td, rel), "rb").read() != gp.stdout:
+                    sys.exit(f"ROLLBACK-TEST FAIL: {rel} differs from its pre-run state after rollback")
+            if os.path.exists(os.path.join(td, IFACE_JSON)):
+                sys.exit("ROLLBACK-TEST FAIL: the generated interface table survived rollback")
+        print("ROLLBACK-TEST PASS: base tree = git archive " + BASE_COMMIT[:8]
+              + " + this script overlaid; injected final-gate failure runs 1/2 and 2/2 both"
+              " PASS (run 2 = retry after rollback); all TOUCHED files byte-identical to the"
+              " pre-run state; the generated interface table (new file) removed; row counts"
+              " unchanged; the pre-write refusal guarantees the unlink can only ever remove a"
+              " file this run created (ISSUE-P06-036)")
+        return
 
+    inject_fg = "--inject-final-gate" in args
     if "--root" in args:
         ROOT = args[args.index("--root") + 1]
         args = [a for i, a in enumerate(args)
                 if a != "--root" and (i == 0 or args[i - 1] != "--root")]
-    T = args[0]
+    positional = [a for a in args if not a.startswith("--")]
+    if not positional:
+        sys.exit("missing ANCHOR_ISO8601Z positional argument")
+    T = positional[0]
     assert T.endswith("Z") and len(T) == 20, T
 
     # ---- ONE-SHOT pre-flight: FOUR record classes, BEFORE any write ----
@@ -255,6 +332,11 @@ def main():
     if _hits:
         sys.exit("ONE-SHOT GUARD: records already present (fully or partially executed) -> "
                  + "; ".join(_hits) + "; refusing to re-run")
+    if os.path.exists(f"{ROOT}/{IFACE_JSON}"):
+        sys.exit("ONE-SHOT GUARD: generated interface table already exists: " + IFACE_JSON
+                 + " (v2, audit P06-B2-R2: rollback cannot restore files outside the byte-level"
+                 " backup surface; refusing so the new-file cleanup can only remove a file this"
+                 " run created)")
 
     # ================= Phase 1: read-only build =================
     ar = read_csv(f"{ROOT}/{REG}")
@@ -490,8 +572,11 @@ def main():
         assert_cols(read_csv(reg_path), 16, "artifact_registry(final)")
 
         # ---- Final gate: INSIDE the envelope; sole success confirmation ----
-        gate = subprocess.run([sys.executable, "-I", f"{ROOT}/automation/validators/p06_validate_registry.py"],
-                              capture_output=True, text=True)
+        gcmd = [sys.executable, "-I", f"{ROOT}/automation/validators/p06_validate_registry.py"]
+        if inject_fg:
+            gcmd = [sys.executable, "-I", f"{ROOT}/automation/validators/p06_validate_registry.py",
+                    "--root", f"{ROOT}/nonexistent-final-gate-injection"]
+        gate = subprocess.run(gcmd, capture_output=True, text=True)
         if gate.returncode != 0:
             import tempfile
             _dbg = os.path.join(tempfile.mkdtemp(prefix="b2r1gate-"), "gate.json")
@@ -507,8 +592,35 @@ def main():
                      f"gate stdout: {gate.stdout[-400:]}{_det}\ngate stderr: {gate.stderr[-400:]}")
     except BaseException:
         p06_txn.rollback(states)
+        # the new-file cleanup runs in BOTH modes — it is exactly the code path
+        # under test; the v2 pre-write refusal guarantees IFACE_JSON can only be
+        # a file this run created, so the unlink can never destroy a pre-existing
+        # table (that case refuses before the envelope)
         if os.path.exists(f"{ROOT}/{IFACE_JSON}"):
             os.unlink(f"{ROOT}/{IFACE_JSON}")
+        d = os.path.dirname(f"{ROOT}/{IFACE_JSON}")
+        if os.path.isdir(d) and not os.listdir(d):
+            os.rmdir(d)
+        if inject_fg:
+            if os.path.exists(f"{ROOT}/{IFACE_JSON}"):
+                sys.exit("ROLLBACK-TEST FAIL: the generated interface table still present after rollback")
+            for rel, before in states.items():
+                if open(rel, "rb").read() != before:
+                    sys.exit(f"ROLLBACK-TEST FAIL: {rel} not byte-identical after rollback")
+            _ar_now = read_csv(f"{ROOT}/{REG}")
+            _it_now = read_csv(f"{ROOT}/tracking/csv/issue_tracker.csv")
+            _pt_now = read_csv(f"{ROOT}/tracking/csv/project_tasks.csv")
+            _sh_now = read_csv(f"{ROOT}/tracking/csv/session_history.csv")
+            if (len(_ar_now) != len(ar) or len(_it_now) != len(it) or len(_pt_now) != len(pt)
+                    or len(_sh_now) != len(sh)):
+                sys.exit("ROLLBACK-TEST FAIL: tracking row residue after rollback")
+            print("ROLLBACK-TEST PASS: the full R1 changeset (ART-P06-093 v2 row + 094/095 "
+                  "appends + ISSUE-033/034/035 + task/session appends + VAL update + "
+                  "checkpoint + manifest + ART-P05-012 v3 erratum) was written for real, then "
+                  "the injected final-gate failure restored all TOUCHED files byte-identically "
+                  "and removed the generated interface table; row counts match the pre-run "
+                  "state; retry allowed")
+            return
         raise
 
     # POST-ENVELOPE: SUCCESS REPORTING ONLY (no validator invocation allowed
