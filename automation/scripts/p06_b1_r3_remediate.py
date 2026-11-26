@@ -39,28 +39,42 @@ def assert_cols(rows, n, name):
     if bad:
         sys.exit(f"FATAL: {name} col mismatch: {bad[:5]}")
 
-# --self-test (v3, audit R5-P1): the v2 docstring promised negative tests that
-# lived only in the R4 script; they are implemented here since R5.
+# --self-test (v4, audit R6-P1): calls the PRODUCTION assert_cols (single
+# definition since v4 — a duplicate shadowing def was removed), catching the
+# SystemExit it raises on violation; includes positive cases that must pass.
 if "--self-test" in sys.argv:
-    def _cols_bad(rows, n):
-        return [i for i, r in enumerate(rows) if len(r) != n]
     _bad9 = ["ISSUE-X", "T", "t", "d", "P1", "LOW", "s", "r", "a"]
     assert len(_bad9) == 9
-    if not _cols_bad([["h"] * 17, _bad9], 17):
+    try:
+        assert_cols([["h"] * 17, _bad9], 17, "selftest-negative-9col-issue")
         sys.exit("SELF-TEST FAIL: 9-column issue row accepted")
+    except SystemExit as e:
+        if "col mismatch" not in str(e):
+            raise
     _bad13 = ["S-X", "2026-01-01", "g", "P06", "b", "f", "w", "a", "0", "0", "i", "c", "n"]
     assert len(_bad13) == 13
-    if not _cols_bad([["h"] * 14, _bad13], 14):
+    try:
+        assert_cols([["h"] * 14, _bad13], 14, "selftest-negative-13col-session")
         sys.exit("SELF-TEST FAIL: 13-column session row accepted")
-    print("SELF-TEST PASS: 9-column issue row and 13-column session row both rejected")
+    except SystemExit as e:
+        if "col mismatch" not in str(e):
+            raise
+    try:
+        assert_cols([["h"] * 17, ["ok"] * 17], 17, "selftest-positive-17col")
+        assert_cols([["h"] * 14, ["ok"] * 14], 14, "selftest-positive-14col")
+    except SystemExit as e:
+        sys.exit(f"SELF-TEST FAIL: positive rows rejected: {e}")
+    print("SELF-TEST PASS: production assert_cols rejects 9-col issue and "
+          "13-col session rows, accepts well-formed rows")
     sys.exit(0)
 
-# ONE-SHOT GUARD (v3, audit R5-P3): complete pre-flight BEFORE any writes —
-# checks every record this script would create, so neither full re-runs nor
-# partial-interrupt retries can double-append.
+# ONE-SHOT GUARD (v4, audit R6-P2): complete pre-flight BEFORE any writes —
+# checks ALL FOUR record classes this script would create, so neither full
+# re-runs nor partial-interrupt retries can double-append.
 _gh = read_csv(f"{ROOT}/tracking/csv/issue_tracker.csv")
 _rg = read_csv(f"{ROOT}/tracking/csv/artifact_registry.csv")
 _pt = read_csv(f"{ROOT}/tracking/csv/project_tasks.csv")
+_sh = read_csv(f"{ROOT}/tracking/csv/session_history.csv")
 _hit = []
 if any(r and r[0] in ("ISSUE-P06-009", "ISSUE-P06-010") for r in _gh[1:]):
     _hit.append("issue_tracker: ISSUE-P06-009/010")
@@ -68,6 +82,8 @@ if any(r and r[0] == "ART-P06-038" for r in _rg[1:]):
     _hit.append("artifact_registry: ART-P06-038")
 if any(r and r[0] == "P06-B1-R3" for r in _pt[1:]):
     _hit.append("project_tasks: P06-B1-R3")
+if any(r and r[0] == "S-20261126-008" for r in _sh[1:]):
+    _hit.append("session_history: S-20261126-008")
 if _hit:
     sys.exit("ONE-SHOT GUARD: records already present (fully or partially executed) -> "
              + "; ".join(_hit) + "; refusing to re-run")
@@ -106,11 +122,6 @@ write_csv(f"{ROOT}/tracking/csv/artifact_registry.csv", reg_rows)
 def full_issue(iid, itype, title, desc, pri, sev, sol, res, arts, t, sid):
     return [iid, itype, title, desc, "", "MOD-013", pri, sev, "CLOSED", sid, "",
             sol, res, arts, t, t, t]
-
-def assert_cols(rows, n, name):
-    bad = [i for i, r in enumerate(rows) if len(r) != n]
-    if bad:
-        raise AssertionError(f"{name}: rows {bad[:5]} have {n}-column violations")
 
 it = read_csv(f"{ROOT}/tracking/csv/issue_tracker.csv")
 assert_cols(it, 17, "issue_tracker")
