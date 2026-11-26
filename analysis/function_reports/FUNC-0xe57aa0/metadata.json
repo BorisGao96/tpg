@@ -1,0 +1,44 @@
+{
+  "function_id": "FUNC-0xe57aa0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/router/middleware.(*middleware).FreqLimitForAudioSpeech.func1",
+  "entry_va": "0xe57aa0",
+  "end_va_exclusive": "0xe582e0",
+  "instruction_count": 381,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "middle_freq_limit.go:1486",
+  "module_id": "MOD-011",
+  "batch_id": "P06-B7",
+  "session_id": "S-20261126-037",
+  "role": "语音合成限流闭包（B6 图片骨架+AudioSpeechParam 绑定+checkApikeyLimitForAudioSpeech(Model,Input) 双串调用）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-238",
+    "pseudocode_ghidra.c": "ART-P06-239",
+    "analysis.md": "ART-P06-240",
+    "metadata.json": "ART-P06-241",
+    "evidence.json": "ART-P06-242"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b7.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 22098,
+      "sha256": "20b5062ec56054b3e3181fa95a8dd2e16ab9740c76de32e4d081c97b0e130442"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 12731,
+      "sha256": "cf230bf73f77495490778d200033db5fca6045b089801e2b15fb1dae13964847"
+    },
+    "analysis.md": {
+      "size": 3329,
+      "sha256": "21f9323897ba6f72d09d9672dc4b0f5e7d0c069d2c370eed9326d9c4f525f1ee"
+    }
+  },
+  "created_at": "2026-11-26T13:44:00Z"
+}

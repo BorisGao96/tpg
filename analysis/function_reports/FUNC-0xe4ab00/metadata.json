@@ -1,0 +1,44 @@
+{
+  "function_id": "FUNC-0xe4ab00",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/router/middleware.(*middleware).checkApikeyLimitForAudioSpeech",
+  "entry_va": "0xe4ab00",
+  "end_va_exclusive": "0xe4bb3a",
+  "instruction_count": 692,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "middle_freq_limit.go:562",
+  "module_id": "MOD-011",
+  "batch_id": "P06-B7",
+  "session_id": "S-20261126-037",
+  "role": "语音合成限流核心（countrunes(input)→prompt_tokens；GetKeyInfo 错误不中止携默认 1000/12000000；白名单步长 0x20；status 空串守卫 miss 跳过解析折算；TokenLimit/ReqLimit 前缀打点+GetImageType 复用痕迹）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-243",
+    "pseudocode_ghidra.c": "ART-P06-244",
+    "analysis.md": "ART-P06-245",
+    "metadata.json": "ART-P06-246",
+    "evidence.json": "ART-P06-247"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b7.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 39796,
+      "sha256": "6f3af3d11bd881b450934645fa8e3c80c986745cf2f8d93c9b3109a2cf837c7c"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 24660,
+      "sha256": "b56a7085dabfca61fa8b157e68dbacd0cbf858cfa766cc71c67539b4e7cd5e4d"
+    },
+    "analysis.md": {
+      "size": 6908,
+      "sha256": "fb3819e06e7c6a31f565530d3bd31f74ccaf12e1163bf7ee27b0338a3c7a4510"
+    }
+  },
+  "created_at": "2026-11-26T13:44:00Z"
+}
