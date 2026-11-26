@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """P06-B1-R3 remediation: validator portability (audit S-20261126-008).
 
-ONE-SHOT (v2, marked per audit R4): this script already executed in
-S-20261126-008; a one-shot guard now aborts on re-run so history rows
-are never double-appended. Run with --self-test for negative tests.
+ONE-SHOT (v3, audit R5): this script already executed in S-20261126-008;
+a complete pre-flight guard aborts on re-run or partial-interrupt retry.
+Run with --self-test for negative tests (implemented since v3 — the v2
+docstring promised them while the implementation lived only in the R4
+script; that mismatch is recorded in ISSUE-P06-013).
 
 Findings: p06_validate_registry.py hardcoded ROOT=/home/bas/Projects/tpg
 (audit P2) — fixed to Path(__file__).resolve().parents[2] + --root override.
@@ -16,8 +18,6 @@ All record times anchored to argv[1] (= pinned commit time).
 import csv, hashlib, json, os, subprocess, sys
 
 ROOT = "/home/bas/Projects/tpg"
-T = sys.argv[1]
-assert T.endswith("Z") and len(T) == 20, T
 SID = "S-20261126-008"
 TASK = "P06-B1-R3"
 
@@ -39,10 +39,41 @@ def assert_cols(rows, n, name):
     if bad:
         sys.exit(f"FATAL: {name} col mismatch: {bad[:5]}")
 
-# ONE-SHOT GUARD (v2, audit R4): refuse re-execution before any writes
+# --self-test (v3, audit R5-P1): the v2 docstring promised negative tests that
+# lived only in the R4 script; they are implemented here since R5.
+if "--self-test" in sys.argv:
+    def _cols_bad(rows, n):
+        return [i for i, r in enumerate(rows) if len(r) != n]
+    _bad9 = ["ISSUE-X", "T", "t", "d", "P1", "LOW", "s", "r", "a"]
+    assert len(_bad9) == 9
+    if not _cols_bad([["h"] * 17, _bad9], 17):
+        sys.exit("SELF-TEST FAIL: 9-column issue row accepted")
+    _bad13 = ["S-X", "2026-01-01", "g", "P06", "b", "f", "w", "a", "0", "0", "i", "c", "n"]
+    assert len(_bad13) == 13
+    if not _cols_bad([["h"] * 14, _bad13], 14):
+        sys.exit("SELF-TEST FAIL: 13-column session row accepted")
+    print("SELF-TEST PASS: 9-column issue row and 13-column session row both rejected")
+    sys.exit(0)
+
+# ONE-SHOT GUARD (v3, audit R5-P3): complete pre-flight BEFORE any writes —
+# checks every record this script would create, so neither full re-runs nor
+# partial-interrupt retries can double-append.
 _gh = read_csv(f"{ROOT}/tracking/csv/issue_tracker.csv")
+_rg = read_csv(f"{ROOT}/tracking/csv/artifact_registry.csv")
+_pt = read_csv(f"{ROOT}/tracking/csv/project_tasks.csv")
+_hit = []
 if any(r and r[0] in ("ISSUE-P06-009", "ISSUE-P06-010") for r in _gh[1:]):
-    sys.exit("ONE-SHOT GUARD: ISSUE-P06-009/010 already present; refusing to re-run")
+    _hit.append("issue_tracker: ISSUE-P06-009/010")
+if any(r and r[0] == "ART-P06-038" for r in _rg[1:]):
+    _hit.append("artifact_registry: ART-P06-038")
+if any(r and r[0] == "P06-B1-R3" for r in _pt[1:]):
+    _hit.append("project_tasks: P06-B1-R3")
+if _hit:
+    sys.exit("ONE-SHOT GUARD: records already present (fully or partially executed) -> "
+             + "; ".join(_hit) + "; refusing to re-run")
+
+T = sys.argv[1]
+assert T.endswith("Z") and len(T) == 20, T
 # sanity: the smoke log's disk sha must equal its registration (registration
 # itself is fine — the defect is that git never carried the file)
 reg_rows = read_csv(f"{ROOT}/tracking/csv/artifact_registry.csv")

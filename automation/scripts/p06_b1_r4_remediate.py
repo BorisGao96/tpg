@@ -75,10 +75,26 @@ def main():
     T = args[0]
     assert T.endswith("Z") and len(T) == 20, T
 
-    # one-shot guard: abort if this round's records already exist
-    it = read_csv(f"{ROOT}/tracking/csv/issue_tracker.csv")
-    if any(r and r[0] in ("ISSUE-P06-011", "ISSUE-P06-012") for r in it[1:]):
-        sys.exit("ONE-SHOT GUARD: ISSUE-P06-011/012 already present; refusing to re-run")
+    # one-shot guard (v2, audit R5-P3): COMPLETE pre-flight before ANY write.
+    # Checks every record this script creates, so neither full re-runs nor
+    # retries after a partial interrupt (e.g. registry written, issues not)
+    # can double-append; the message names the exact markers found.
+    _hits = []
+    _it0 = read_csv(f"{ROOT}/tracking/csv/issue_tracker.csv")
+    if any(r and r[0] in ("ISSUE-P06-011", "ISSUE-P06-012") for r in _it0[1:]):
+        _hits.append("issue_tracker: ISSUE-P06-011/012")
+    _ar0 = read_csv(f"{ROOT}/tracking/csv/artifact_registry.csv")
+    if any(r and r[0] == "ART-P06-039" for r in _ar0[1:]):
+        _hits.append("artifact_registry: ART-P06-039")
+    _pt0 = read_csv(f"{ROOT}/tracking/csv/project_tasks.csv")
+    if any(r and r[0] == "P06-B1-R4" for r in _pt0[1:]):
+        _hits.append("project_tasks: P06-B1-R4")
+    _sh0 = read_csv(f"{ROOT}/tracking/csv/session_history.csv")
+    if any(r and r[0] == "S-20261126-009" for r in _sh0[1:]):
+        _hits.append("session_history: S-20261126-009")
+    if _hits:
+        sys.exit("ONE-SHOT GUARD: records already present (fully or partially executed) -> "
+                 + "; ".join(_hits) + "; refusing to re-run")
 
     # ---------- P1: sync ART-P06-035/036 registry metadata to version origin ----------
     p = f"{ROOT}/tracking/csv/artifact_registry.csv"
