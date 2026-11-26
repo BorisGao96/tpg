@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """P06-B1-R3 remediation: validator portability (audit S-20261126-008).
 
+ONE-SHOT (v2, marked per audit R4): this script already executed in
+S-20261126-008; a one-shot guard now aborts on re-run so history rows
+are never double-appended. Run with --self-test for negative tests.
+
 Findings: p06_validate_registry.py hardcoded ROOT=/home/bas/Projects/tpg
 (audit P2) — fixed to Path(__file__).resolve().parents[2] + --root override.
 The clean-checkout portability test additionally exposed ART-P04-001
@@ -35,6 +39,10 @@ def assert_cols(rows, n, name):
     if bad:
         sys.exit(f"FATAL: {name} col mismatch: {bad[:5]}")
 
+# ONE-SHOT GUARD (v2, audit R4): refuse re-execution before any writes
+_gh = read_csv(f"{ROOT}/tracking/csv/issue_tracker.csv")
+if any(r and r[0] in ("ISSUE-P06-009", "ISSUE-P06-010") for r in _gh[1:]):
+    sys.exit("ONE-SHOT GUARD: ISSUE-P06-009/010 already present; refusing to re-run")
 # sanity: the smoke log's disk sha must equal its registration (registration
 # itself is fine — the defect is that git never carried the file)
 reg_rows = read_csv(f"{ROOT}/tracking/csv/artifact_registry.csv")
@@ -63,22 +71,21 @@ reg_rows.append(new)
 write_csv(f"{ROOT}/tracking/csv/artifact_registry.csv", reg_rows)
 
 # ---------- 2. issues ----------
+
+def full_issue(iid, itype, title, desc, pri, sev, sol, res, arts, t, sid):
+    return [iid, itype, title, desc, "", "MOD-013", pri, sev, "CLOSED", sid, "",
+            sol, res, arts, t, t, t]
+
+def assert_cols(rows, n, name):
+    bad = [i for i, r in enumerate(rows) if len(r) != n]
+    if bad:
+        raise AssertionError(f"{name}: rows {bad[:5]} have {n}-column violations")
+
 it = read_csv(f"{ROOT}/tracking/csv/issue_tracker.csv")
 assert_cols(it, 17, "issue_tracker")
-it.append(["ISSUE-P06-009", "VALIDATOR_DEFECT",
- "p06_validate_registry.py 仓库根目录写死（可移植性缺陷）",
- "VAL-P06-001 验证器 ROOT='/home/bas/Projects/tpg' 硬编码：克隆到其他路径即无法运行，登记的独立验证器不构成可在任意检出位置复现的工具（外部复审 R3 发现）",
- "P2_MEDIUM", "MEDIUM",
- "根目录改为脚本自身路径推导（Path(__file__).resolve().parents[2]）并提供 --root 覆盖；在异目录临时检出副本中实际运行验证；更新验证记录与产物登记",
- "已整改：v2 修复落地；(1) 异 CWD --root 指向工作区实跑 PASS；(2) git archive 干净检出副本实跑——首跑抓出 ART-P04-001 未入库（ISSUE-P06-010），修复后干净副本复跑 PASS（结果与本提交同树，命令：git archive HEAD | tar -x -C <dir> 后于 <dir>/automation/validators/ 运行本验证器）；ART-P06-035 升 v2、ART-P06-036 升 v2（验证 JSON 以 v2 脚本重生成）；p05_validate_call_graph.py 复核确认本就采用 __file__ 推导（可移植），未改动",
- "ART-P06-035;ART-P06-036"])
-it.append(["ISSUE-P06-010", "ARTIFACT_REGISTRY_DRIFT",
- "ART-P04-001（ghidra_headless_smoke.log）自 P04 起登记但从未入库（仅存在于本地工作区）",
- "R3 的干净检出副本可移植性首跑抓出：该文件被全局 *.log gitignore 规则拦截，自 S-20261125-003 登记以来从未提交，任何克隆检出都无法复现该登记产物（R1 ISSUE-P06-001 同类缺陷的历史遗留，彼时仅修复了 ghidra_proj 一处）",
- "P1_HIGH", "MEDIUM",
- "gitignore 增加内容级例外并入库该日志；磁盘实算与登记比对（预期一致，无需重登记）；今后全表验证器在干净检出环境下运行即成为此类缺陷的机器门禁",
- "已整改：.gitignore 增加 !analysis/disassembly/smoke/ghidra_headless_smoke.log 并入库（磁盘 sha256==登记 b04054ed… 逐字节一致，登记无需变更）；干净检出副本复跑 missing=0",
- "ART-P04-001"])
+it.append(full_issue("ISSUE-P06-009", "VALIDATOR_DEFECT", "p06_validate_registry.py 仓库根目录写死（可移植性缺陷）", "VAL-P06-001 验证器 ROOT='/home/bas/Projects/tpg' 硬编码：克隆到其他路径即无法运行，登记的独立验证器不构成可在任意检出位置复现的工具（外部复审 R3 发现）", "P2_MEDIUM", "MEDIUM", "根目录改为脚本自身路径推导（Path(__file__).resolve().parents[2]）并提供 --root 覆盖；在异目录临时检出副本中实际运行验证；更新验证记录与产物登记", "已整改：v2 修复落地；(1) 异 CWD --root 指向工作区实跑 PASS；(2) git archive 干净检出副本实跑——首跑抓出 ART-P04-001 未入库（ISSUE-P06-010），修复后干净副本复跑 PASS（结果与本提交同树，命令：git archive HEAD | tar -x -C <dir> 后于 <dir>/automation/validators/ 运行本验证器）；ART-P06-035 升 v2、ART-P06-036 升 v2（验证 JSON 以 v2 脚本重生成）；p05_validate_call_graph.py 复核确认本就采用 __file__ 推导（可移植），未改动", "ART-P06-035;ART-P06-036", T, SID))
+it.append(full_issue("ISSUE-P06-010", "ARTIFACT_REGISTRY_DRIFT", "ART-P04-001（ghidra_headless_smoke.log）自 P04 起登记但从未入库（仅存在于本地工作区）", "R3 的干净检出副本可移植性首跑抓出：该文件被全局 *.log gitignore 规则拦截，自 S-20261125-003 登记以来从未提交，任何克隆检出都无法复现该登记产物（R1 ISSUE-P06-001 同类缺陷的历史遗留，彼时仅修复了 ghidra_proj 一处）", "P1_HIGH", "MEDIUM", "gitignore 增加内容级例外并入库该日志；磁盘实算与登记比对（预期一致，无需重登记）；今后全表验证器在干净检出环境下运行即成为此类缺陷的机器门禁", "已整改：.gitignore 增加 !analysis/disassembly/smoke/ghidra_headless_smoke.log 并入库（磁盘 sha256==登记 b04054ed… 逐字节一致，登记无需变更）；干净检出副本复跑 missing=0", "ART-P04-001", T, SID))
+assert_cols(it, 17, "issue_tracker(post-append)")
 write_csv(f"{ROOT}/tracking/csv/issue_tracker.csv", it)
 
 # ---------- 3. project_tasks ----------
