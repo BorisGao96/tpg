@@ -20,15 +20,15 @@ func (m *middleware) FreqLimitForImages() core.HandlerFunc {
 }
 ```
 - 0xe49213 `LEA RAX,[0xfd86e0]`（闭包类型 `*struct {F uintptr; X0 *middleware.middleware}`，kind Ptr，"
-  已解码）+0xe491a newobject（0x412380）；0xe491f `LEA RCX,[0xe49280]` 写 [RAX]（fun 槽）；"
+  已解码）+0xe4921a newobject（0x412380）；0xe4921f `LEA RCX,[0xe49280]` 写 [RAX]（fun 槽）；"
   0xe49246 `MOV [RAX+0x8],RCX`（m 捕获，经 0x22995e0 写屏障旗标→0x473ca0 gcWriteBarrier2）；RET。
 - 0xe49250-0xe49260：栈检查失败路径 morestack（0x471de0）后跳回入口（标准 Go 序言）。
 
-## 关键证据坐标
+## 关键证据坐标（v2 修正：0xe491a→0xe4921a/0xe491f→0xe4921f，复审 P06-B6 指正；兄弟 wrapper e486c0/e4bb40/e52ec0 同类位坐标已逐一对照 asm 核对无误）
 | 事实 | 坐标 |
 |---|---|
 | 闭包类型 | 0xe49213 `LEA RAX,[0xfd86e0]`——运行时解码 name=`*struct { F uintptr; X0 *middleware.middleware }` |
-| func1 装配 | 0xe491f `LEA RCX,[0xe49280]`→`MOV [RAX],RCX`；m 捕获 0xe49246 `[RAX+0x8]` |
+| func1 装配 | 0xe4921f `LEA RCX,[0xe49280]`→`MOV [RAX],RCX`；m 捕获 0xe49246 `[RAX+0x8]` |
 | 写屏障 | 0xe49229 `CMP [0x22995e0],0`/JNZ→0xe49239 `CALL 0x473ca0`（gcWriteBarrier2）+`MOV [R11],RCX` |
 
 ## 未决问题（置信声明）
