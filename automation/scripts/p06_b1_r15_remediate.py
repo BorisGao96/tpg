@@ -1,36 +1,45 @@
 #!/usr/bin/env python3
 """P06-B1-R15 remediation: the R14 injection test made FULL-FIDELITY
 (audit S-20261126-020, single P1 — the saved lesson: a test's declared
-coverage must equal its actual executed coverage).
+coverage must equal its actual executed coverage). v2 per audit R16-P1.
 
-Finding: p06_b1_r14_remediate.py v1's --test-final-gate-failure updated only
-the ART-P06-049 row; `if not test_mode` excluded the ART-P06-050 append, the
-ISSUE-P06-030/P06-B1-R14/S-20261126-019 appends and the
+R15 finding: p06_b1_r14_remediate.py v1's --test-final-gate-failure updated
+only the ART-P06-049 row; `if not test_mode` excluded the ART-P06-050
+append, the ISSUE-P06-030/P06-B1-R14/S-20261126-019 appends and the
 checkpoint/manifest/validation updates from test mode, so Phase 3 wrote
-un-appended copies — the rollback of real appended rows was never exercised,
-while the R14 commit message claimed 真实形提交/追加行删除/全部追踪文件回滚.
+un-appended copies — the rollback of real appended rows was never
+exercised. Fixed: R14 script v2 makes its injection mode FULL-FIDELITY via
+the identical production code path (requires --root pointing at an isolated
+pre-R14 checkout because the production one-shot already ran).
 
-Fixed: R14 script v2 makes its injection mode FULL-FIDELITY via the
-identical production code path (appends included; requires --root pointing
-at an isolated pre-R14 checkout because the production one-shot already ran
-on the primary tree). The --test-r14-replay mode below is the orchestrator:
-it builds that isolated tree (git archive of the R13 commit b3d2386… plus
-the two remediation scripts at their production state from e5f0532…), runs
-the R14 v2 injection twice with the production anchor 2026-11-26T04:11:24Z
-(the second run proves retry after rollback), then asserts: all 8 TOUCHED
-files byte-identical to their pre-run state after rollback; the changeset —
-after normalizing the temp root path — equal to the committed production
-tree (six tracking/config files byte-identical; snapshot byte-identical
-after root_used normalization; registry identical row-for-row except the
-036 snapshot row's size/sha, which hash the temp snapshot by construction
-and are verified against the actual temp snapshot bytes plus a cross-check
-that sha256(normalized snapshot) equals the production 036 row sha).
-Claims corrected: ART-P06-050 v2 description, ISSUE-P06-030 resolution
-erratum, S-20261126-019 notes/repro errata. ISSUE-P06-031 records the
-finding.
+R16 finding (v2): this script's --test-r14-replay overlaid the isolated
+tree with the R14 script bytes from e5f0532 — i.e. the defective R14 v1.
+(The overlay was registered by hash only and never executed — the EXECUTED
+injection code was the working-tree v2 file — but neither the code nor the
+records drew that distinction, so the replay's version basis was invalid.)
+v2 overlays the CURRENT R13/R14 script files instead and adds VERSION
+PINNING: each overlay's sha256 and size must equal the live ART-P06-049 v2
+/ ART-P06-050 v2 registrations, or the replay refuses to run.
 
-Registers: ART-P06-050 v2, ART-P06-051 (this script), ART-P06-036 v13.
-Closes ISSUE-P06-031.
+--test-r14-replay (v2) builds the isolated tree (git archive of the R13
+commit b3d2386… + the two pinned current script files), runs the R14 v2
+injection twice with the production anchor 2026-11-26T04:11:24Z (the second
+run proves retry after rollback), then asserts: all 8 TOUCHED files
+byte-identical to their pre-run state after rollback; the changeset —
+captured inside the envelope before the injected failure — after
+normalizing the temp root path: the six tracking/config files byte-equal to
+the committed R14 production tree (e5f0532…, the fidelity target); the
+snapshot byte-equal after root_used normalization with sha256 equal to the
+production 036 row sha; the registry row-for-row equal to the production
+tree except the 036 row's size/sha (hash the temp snapshot by construction)
+and the 050 row's size/sha (the replay registers the CURRENT v2 content —
+pinned to the live registration instead), both re-verified by explicit sha
+assertions.
+
+v1 production run: registered ART-P06-050 v2, ART-P06-051 (this file, now
+v2 via the R16 round), ART-P06-036 v13; closed ISSUE-P06-031 (erratum added
+by the R16 round). The production path (no test flags) is unchanged and
+refused by the one-shot guard on the primary checkout.
 
 ONE-SHOT: complete four-marker pre-flight before any write; the final gate
 runs INSIDE the BaseException envelope (no validator after # POST-ENVELOPE).
@@ -84,11 +93,25 @@ def git_show(commit, rel):
 def test_r14_replay():
     import tempfile
     r14 = os.path.join(ROOT, "automation", "scripts", "p06_b1_r14_remediate.py")
+    r13 = os.path.join(ROOT, "automation", "scripts", "p06_b1_r13_remediate.py")
     if "FINAL-GATE-FAILURE-TEST requires --root" not in open(r14, encoding="utf-8").read():
         sys.exit("REPLAY FAIL: the R14 script on disk is not v2 (no --root-isolated "
                  "full-fidelity injection mode); refusing to replay")
-    r13_prod = git_show(PROD_COMMIT, "automation/scripts/p06_b1_r13_remediate.py")
-    r14_prod = git_show(PROD_COMMIT, "automation/scripts/p06_b1_r14_remediate.py")
+    # v2, audit R16-P1: overlay the CURRENT script files (the R14 v2
+    # full-fidelity executor is exactly what must be validated), VERSION-PINNED
+    # to their live registrations — sha256+size must equal the ART-P06-049 v2 /
+    # ART-P06-050 v2 registry rows or the replay refuses to run
+    live = {r[0]: r for r in read_csv(os.path.join(ROOT, REG))[1:]}
+    overlays = []
+    for aid, path in (("ART-P06-049", r13), ("ART-P06-050", r14)):
+        reg = live.get(aid)
+        if reg is None:
+            sys.exit(f"REPLAY FAIL: {aid} not present in the live registry")
+        blob = open(path, "rb").read()
+        if hashlib.sha256(blob).hexdigest() != reg[9] or str(len(blob)) != reg[8]:
+            sys.exit(f"REPLAY FAIL: version pinning (audit R16-P1): {path} sha256/size "
+                     f"do not match the live {aid} registration (v{reg[10]})")
+        overlays.append((os.path.relpath(path, ROOT), blob))
     with tempfile.TemporaryDirectory(prefix="p06-r15-replay-") as td:
         arch = subprocess.run(["git", "-C", ROOT, "archive", BASE_COMMIT],
                               capture_output=True, check=False)
@@ -103,10 +126,9 @@ def test_r14_replay():
             tf = tarfile.open(fileobj=io.BytesIO(arch.stdout))
             tf.extractall(td)
             tf.close()
-        # overlay the two remediation scripts at their PRODUCTION state: the
-        # replayed 049 v2 / 050 v1 rows must hash exactly what production hashed
-        for rel, blob in (("automation/scripts/p06_b1_r13_remediate.py", r13_prod),
-                          ("automation/scripts/p06_b1_r14_remediate.py", r14_prod)):
+        # overlay the two remediation scripts at their CURRENT pinned state:
+        # the replayed 049 v2 / 050 v2 rows hash exactly the live registrations
+        for rel, blob in overlays:
             with open(os.path.join(td, rel), "wb") as f:
                 f.write(blob)
         base_reg = read_csv(os.path.join(td, REG))
@@ -155,9 +177,11 @@ def test_r14_replay():
                          f"captured={len(cap_rows)} (expected 124 incl. header)")
             diff = []
             for rp, rt in zip(prod_rows, cap_rows):
-                if rp[0] == "ART-P06-036":
-                    # size/sha hash the captured snapshot (root_used differs by
-                    # construction); every other column must match production
+                if rp[0] in ("ART-P06-036", "ART-P06-050"):
+                    # size/sha exempt: 036 hashes the captured snapshot (root_used
+                    # differs by construction); 050 registers the CURRENT v2
+                    # content (audit R16-P1) — pinned to the live registration
+                    # below. Every other column must match production.
                     if rp[:8] + rp[10:] != rt[:8] + rt[10:]:
                         diff.append(rp[0])
                 elif rp != rt:
@@ -166,21 +190,28 @@ def test_r14_replay():
                 sys.exit(f"REPLAY FAIL: registry rows differ from production: {diff[:5]}")
             r36t = next(r for r in cap_rows if r[0] == "ART-P06-036")
             r36p = next(r for r in prod_rows if r[0] == "ART-P06-036")
+            r50t = next(r for r in cap_rows if r[0] == "ART-P06-050")
+            live50 = live["ART-P06-050"]
+            if r50t[8] != live50[8] or r50t[9] != live50[9]:
+                sys.exit("REPLAY FAIL: captured 050 row size/sha != the live ART-P06-050 v2 registration")
+            if r50t[9] != hashlib.sha256(open(r14, "rb").read()).hexdigest():
+                sys.exit("REPLAY FAIL: captured 050 sha != sha256(current R14 v2 file)")
             if r36t[9] != hashlib.sha256(snap_t).hexdigest() or r36t[8] != str(len(snap_t)):
                 sys.exit("REPLAY FAIL: captured 036 row size/sha do not match the actual captured snapshot bytes")
             if hashlib.sha256(norm(snap_t)).hexdigest() != r36p[9]:
                 sys.exit("REPLAY FAIL: sha256(root-normalized captured snapshot) != production 036 row sha")
         print("R14-REPLAY PASS: base tree = git archive " + BASE_COMMIT[:8]
-              + " + script overlay from " + PROD_COMMIT[:8] + " (R13 script v2 + R14 script"
-              " v1 at production state); injection runs 1/2 and 2/2 both"
-              " FINAL-GATE-FAILURE-TEST PASS (run 2 = retry after rollback); all 8 TOUCHED"
-              " files byte-identical to the pre-run state after rollback; the changeset"
-              " captured inside the envelope (after all real-shaped writes, before the"
-              " injected failure) equals the committed production tree after root"
-              " normalization: 6 tracking/config files byte-identical, snapshot"
-              " root_used-normalized byte-identical with"
-              " sha256 == the production 036 row sha, registry identical row-for-row"
-              " (123 rows) except the 036 size/sha, which match the captured snapshot bytes")
+              + " + script overlay = the CURRENT files, version-pinned to the live"
+              " ART-P06-049 v2 / ART-P06-050 v2 registrations (audit R16-P1); injection"
+              " runs 1/2 and 2/2 both FINAL-GATE-FAILURE-TEST PASS (run 2 = retry after"
+              " rollback); all 8 TOUCHED files byte-identical to the pre-run state after"
+              " rollback; the changeset captured inside the envelope (after all"
+              " real-shaped writes, before the injected failure) equals the committed R14"
+              " production tree " + PROD_COMMIT[:8] + " after root normalization: 6"
+              " tracking/config files byte-identical, snapshot root_used-normalized"
+              " byte-identical with sha256 == the production 036 row sha, registry"
+              " row-for-row identical except the 036/050 size/sha, which match the"
+              " captured snapshot bytes and the pinned live 050 v2 registration")
 
 def main():
     global ROOT
