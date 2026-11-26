@@ -48,7 +48,8 @@ def full_issue(iid, itype, title, desc, pri, sev, sol, res, arts, t, sid):
             sol, res, arts, t, t, t]
 
 def self_test():
-    """Two negative tests: short rows must be rejected by assert_cols."""
+    """Negative tests: short rows must be rejected by assert_cols.
+    Positive tests (added per audit R7): well-formed rows must pass."""
     # negative 1: a 9-column issue row (the R3 defect shape)
     bad_issue = full_issue("X", "T", "t", "d", "P1", "LOW", "s", "r", "a", "T", "S")[:9]
     assert len(bad_issue) == 9
@@ -64,7 +65,22 @@ def self_test():
         raise SystemExit("SELF-TEST FAIL: 13-column row was accepted")
     except AssertionError:
         pass
-    print("SELF-TEST PASS: 9-column issue row and 13-column session row both rejected")
+    # positive 1: a well-formed 17-column issue row must pass
+    ok_issue = full_issue("ISSUE-X", "T", "t", "d", "P1", "LOW", "s", "r", "a", "T", "S")
+    assert len(ok_issue) == 17
+    try:
+        assert_cols([["h"] * 17, ok_issue], 17, "positive-issue")
+    except AssertionError as e:
+        raise SystemExit(f"SELF-TEST FAIL: positive issue row rejected: {e}")
+    # positive 2: a well-formed 14-column session row must pass
+    ok_session = ["S-X", "2026-01-01", "g", "P06", "b", "f", "w", "a", "0", "0", "i", "c", "p", "n"]
+    assert len(ok_session) == 14
+    try:
+        assert_cols([["h"] * 14, ok_session], 14, "positive-session")
+    except AssertionError as e:
+        raise SystemExit(f"SELF-TEST FAIL: positive session row rejected: {e}")
+    print("SELF-TEST PASS: production assert_cols rejects 9-col issue and "
+          "13-col session rows, accepts well-formed rows")
 
 def main():
     global T
