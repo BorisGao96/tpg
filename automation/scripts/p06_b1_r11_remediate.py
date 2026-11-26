@@ -322,6 +322,10 @@ def main():
             _pt_now = read_csv(f"{ROOT}/tracking/csv/project_tasks.csv")
             if len(_it_now) != len(it) or len(_pt_now) != len(new_pt):
                 sys.exit("FINAL-GATE-FAILURE-TEST FAIL: tracking rows residue after rollback")
+            src = open(os.path.abspath(__file__), encoding="utf-8").read()
+            tail = src.rsplit("# POST-ENVELOPE", 1)[1]
+            if "subprocess.run" in tail:
+                sys.exit("FINAL-GATE-FAILURE-TEST FAIL: a validator invocation exists after the transaction envelope")
             print("FINAL-GATE-FAILURE-TEST PASS: all Phase-3 committed writes "
                   "(036 row update + every tracking file write) restored "
                   "byte-identically; test mode carries no-op content so row "
@@ -331,11 +335,10 @@ def main():
 
     if test_mode:
         sys.exit("FINAL-GATE-FAILURE-TEST FAIL: injected failure did not fire")
-    gate_out = subprocess.run([sys.executable, "-I", f"{ROOT}/automation/validators/p06_validate_registry.py"],
-                              capture_output=True, text=True)
-    print("gate:", gate_out.stdout.strip())
-    if gate_out.returncode != 0:
-        sys.exit("FATAL: final gate run FAILED")
+    # POST-ENVELOPE: SUCCESS REPORTING ONLY (no validator invocation allowed
+    # here — audit R13-P1: the in-envelope final gate is the sole success
+    # confirmation; a duplicate gate here was an out-of-transaction failure
+    # exit that could strand committed state)
     print("OK R11 records written with anchor", T)
 
 if __name__ == "__main__":
