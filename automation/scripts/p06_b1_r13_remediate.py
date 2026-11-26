@@ -10,7 +10,8 @@ Fixed: R11 script v3 and R12 script v2 delete the duplicate gate entirely —
 the in-envelope final gate is the SOLE success confirmation; after it
 passes, the post-envelope region contains success reporting only
 (structurally asserted: no subprocess.run after the # POST-ENVELOPE marker,
-checked by --test-final-gate-failure in all three scripts). The R13 script
+checked in R11 v3/R12 v2 via --test-final-gate-failure and in this script
+via --test-no-post-envelope-exit). The R13 script
 (this file, ART-P06-049) is the live production carrier with the same shape.
 
 Registers: ART-P06-047 v3, ART-P06-048 v2, ART-P06-049, ART-P06-036 v11.
@@ -167,7 +168,8 @@ def main():
         "删除事务外重复的 gate_out 验证；确保最终成功状态只由事务保护范围内的门禁确认；"
         "增加结构性证明：包络后区域不存在任何验证器调用（作为 --test-final-gate-failure 的组成部分实跑）",
         "已整改：R12 脚本 v2 与 R11 脚本 v3 删除包络外 gate_out——包络内最终门禁为唯一成功确认，包络后仅成功报告；"
-        "三脚本（R11 v3/R12 v2/R13）--test-final-gate-failure / --test-no-post-envelope-exit 实跑："
+        "--test-final-gate-failure 实跑者=R11 v3/R12 v2（端到端最终门禁注入）；"
+        "--test-no-post-envelope-exit 实跑者=R13（包络外零验证器结构检查）："
         "结构自检证明 # POST-ENVELOPE 标记后无 subprocess.run；R13 脚本为生产载体（包络外零验证器）",
         "ART-P06-047;ART-P06-048;ART-P06-049", T, SID),
     ]
@@ -193,13 +195,13 @@ def main():
          "P06", "P06-B1", "FUNC-0xea3880;FUNC-0xea3900;FUNC-0xea4180;FUNC-0xea4200;FUNC-0xea4780;FUNC-0xea4800",
          "复审确认 R12 P1 修复后提出单项 P1 并闭环：R12 脚本事务结束后仍运行第二次 gate_out 验证器（事务外失败出口，同类问题换位复发）——"
          "R12 脚本 v2 与 R11 脚本 v3 删除包络外重复门禁：包络内最终门禁为唯一成功确认，包络后仅成功报告；"
-         "--test-final-gate-failure 内置 no-post-envelope-exit 结构自检（# POST-ENVELOPE 标记后无 subprocess.run）实跑 PASS；"
+         "--test-no-post-envelope-exit 内置 no-post-envelope-exit 结构自检（# POST-ENVELOPE 标记后无 subprocess.run）实跑 PASS；"
          "R13 脚本为生产载体（包络外零验证器）。036 v11 快照在 R13 最终文件集重生成（122 行=提交树登记行数），干净检出复核 PASS。技术分析零返工",
          "automation/scripts/p06_b1_r11_remediate.py;automation/scripts/p06_b1_r12_remediate.py;automation/scripts/p06_b1_r13_remediate.py;automation/validators/p06_registry_validation.json;tracking/csv/*.csv;tracking/session/session_checkpoint.json;config/project_manifest.json",
          0, 0, "ISSUE-P02-001(OPEN);ISSUE-P06-001..029(CLOSED)",
          f"{ROOT}/tracking/session/session_checkpoint.json",
          "待复审确认 R13 后正式结束 P06-B1，启动 P06-B2：MOD-011 middleware 按 FreqLimit/ParamValidate 前缀优先分子批；P05-005 行表回填并行",
-         "复现命令：python3 automation/scripts/p06_b1_r13_remediate.py --test-no-post-envelope-exit（结构自检应 PASS）；三脚本 --test-final-gate-failure（应 PASS 且文件字节不变）；git archive HEAD 干净副本运行验证器应 PASS；本提交以 GIT_*_DATE 定点使记录时间==提交时间；SHA 见 git log"],
+         "复现命令：python3 automation/scripts/p06_b1_r13_remediate.py --test-no-post-envelope-exit（结构自检应 PASS）；R11/R12 脚本 --test-final-gate-failure（应 PASS 且文件字节不变）；git archive HEAD 干净副本运行验证器应 PASS；本提交以 GIT_*_DATE 定点使记录时间==提交时间；SHA 见 git log"],
     ]
     assert_cols(new_sh, 14, "session_history(new)")
     vr = read_csv(f"{ROOT}/tracking/csv/validation_results.csv")
