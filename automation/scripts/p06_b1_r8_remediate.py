@@ -14,6 +14,10 @@ keep their hardcoded roots (executed, guard-refused on re-run);
 R4/R7/R8 are portable (per-script status in ISSUE-P06-020).
 
 ONE-SHOT: complete four-marker pre-flight before any write.
+v2 (audit R9-P1): snapshot generation return code is checked and the
+snapshot content (result/executed_at/rows_total/drift/missing) is verified
+via _snapshot_gate BEFORE ART-P06-036 is updated; --test-snapshot-failure
+exercises the failure abort path (no writes on failure).
 Usage: p06_b1_r8_remediate.py <ANCHOR_ISO8601Z> [--root DIR]
 """
 import csv, hashlib, json, os, subprocess, sys
@@ -70,11 +74,40 @@ def self_test():
     print("SELF-TEST PASS: production assert_cols rejects 9-col issue and "
           "13-col session rows, accepts well-formed rows")
 
+def _snapshot_gate(rc, snap_path, rows_total, T):
+    """v2 (audit R9-P1): abort unless the freshly generated snapshot is a
+    PASS record of THIS run matching the current registry size. Runs BEFORE
+    any ART-P06-036 update, so a failed generation (rc != 0) or a stale or
+    failed snapshot can never be re-registered as the new version."""
+    if rc != 0:
+        sys.exit(f"FATAL: snapshot generation failed (rc={rc}); ART-P06-036 NOT updated")
+    snap = json.load(open(snap_path, encoding="utf-8"))
+    if snap.get("result") != "PASS":
+        sys.exit("FATAL: snapshot result is not PASS; ART-P06-036 NOT updated")
+    if snap.get("executed_at") != T:
+        sys.exit(f"FATAL: snapshot executed_at {snap.get('executed_at')} != anchor {T}; ART-P06-036 NOT updated")
+    if snap.get("rows_total") != rows_total:
+        sys.exit(f"FATAL: snapshot rows_total {snap.get('rows_total')} != registry rows {rows_total}; ART-P06-036 NOT updated")
+    if snap.get("drift") or snap.get("missing"):
+        sys.exit("FATAL: snapshot reports drift/missing; ART-P06-036 NOT updated")
+
 def main():
     global ROOT
     args = sys.argv[1:]
     if "--self-test" in args:
         self_test()
+        return
+    if "--test-snapshot-failure" in args:
+        # v2 (audit R9-P1) negative test: a failed generation must abort via
+        # _snapshot_gate BEFORE any ART-P06-036 update. snap_path is never
+        # read on the rc!=0 path.
+        try:
+            _snapshot_gate(1, os.devnull, 0, "2000-01-01T00:00:00Z")
+            sys.exit("SNAPSHOT-FAILURE-TEST FAIL: failed generation was not caught")
+        except SystemExit as e:
+            if "snapshot generation failed" not in str(e):
+                raise
+        print("SNAPSHOT-FAILURE-TEST PASS: failed generation aborts before any ART-P06-036 update")
         return
     if "--root" in args:
         ROOT = args[args.index("--root") + 1]
@@ -226,21 +259,25 @@ def main():
     json.dump(m, open(mf, "w"), ensure_ascii=False, indent=2)
 
     # ---------- 6. regenerate validation snapshot on the FINAL file set ----------
-    subprocess.run([sys.executable, "-I", f"{ROOT}/automation/validators/p06_validate_registry.py",
+    # (v2, audit R9-P1): return code checked and snapshot content verified via
+    # _snapshot_gate BEFORE ART-P06-036 is updated.
+    proc = subprocess.run([sys.executable, "-I", f"{ROOT}/automation/validators/p06_validate_registry.py",
                     "--json-out", f"{ROOT}/automation/validators/p06_registry_validation.json",
-                    "--executed-at", T], check=False, capture_output=True)
+                    "--executed-at", T], check=False, capture_output=True, text=True)
+    jp = f"{ROOT}/automation/validators/p06_registry_validation.json"
     ar = read_csv(p)
     assert_cols(ar, 16, "artifact_registry(pre-036)")
+    _snapshot_gate(proc.returncode, jp, len(ar) - 1, T)
     byid = {r[0]: i for i, r in enumerate(ar)}
     r = ar[byid["ART-P06-036"]]
     assert r[10] == "5", r[10]
-    jp = f"{ROOT}/automation/validators/p06_registry_validation.json"
     r[8] = str(os.path.getsize(jp))
     r[9] = sha256(jp)
     r[10] = "6"
     r[11] = T
     r[12] = SID
     r[13] = ("VAL-P06-002 验证记录（v6：R8 最终文件集重生成，行数=提交树登记行数，与 036 登记严格同步；"
+             "生成经 _snapshot_gate 校验（rc/result/executed_at/rows_total/drift/missing）；"
              "语义沿革见 035 v3 描述与 ISSUE-P06-014）")
     r[14] = "VERIFIED"
     write_csv(p, ar)
