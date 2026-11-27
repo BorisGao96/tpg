@@ -1,0 +1,33 @@
+{
+  "function_id": "FUNC-0xe673a0",
+  "session_id": "S-20261127-004",
+  "batch_id": "P06-B10",
+  "registered_evidence_ids": [
+    "EV-P06-013",
+    "EV-P06-094"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-500",
+    "pseudocode_ghidra.c": "ART-P06-501",
+    "analysis.md": "ART-P06-502",
+    "metadata.json": "ART-P06-503",
+    "evidence.json": "ART-P06-504"
+  },
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xe673a0/排他端 0xe675c5，body 549B/109 指令；decompile=OK (Ghidra 12.2)）",
+      "level": "E2",
+      "source": "analysis/disassembly/db + Ghidra 12.2 read-only export",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "校验门语义：checkParamForImagesStyleTransfer(m,c) CALL @0xe673d7（rel32 0x204 自证=0xe675e0）；放行 CMP RAX,0xc8 @+0x40；中止=Content-Type 头+AbortWithStatusJSON(httpCode, OpenaiNotStreamErrorResponse{Code:FormatInt(errCode), Message:code.codeText[errCode]+\":\"+reason}) @+0x1ef；归一化骨架与同批 10 func1/B2 基线逐指令一致，差异恰 1 处=核心 CALL VA；核心 F01 留后续批次",
+      "level": "E5",
+      "source": "asm + decompiler + runtime type metadata + DB call_edges + gopclntab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-27T08:12:19Z"
+}

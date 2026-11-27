@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xe7c4a0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/router/middleware.(*middleware).ParamValidateForModerations.func1.1",
+  "entry_va": "0xe7c4a0",
+  "end_va_exclusive": "0xe7c585",
+  "body_size_bytes": 229,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size=256 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
+  "instruction_count": 43,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "middle_param_validate.go:3207",
+  "module_id": "MOD-011",
+  "batch_id": "P06-B10",
+  "session_id": "S-20261127-004",
+  "role": "open-coded defer 延时打点闭包（43 指令；捕获 start time.Time 3 词→Now→Sub→prometheus.Wrapper.LatencyLog{elapsed,\"ParamValidate\",\"moderations_api\",\"\"}；与 B7 FUNC-0xe53760 同构差异仅 Api 标签）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-645",
+    "pseudocode_ghidra.c": "ART-P06-646",
+    "analysis.md": "ART-P06-647",
+    "metadata.json": "ART-P06-648",
+    "evidence.json": "ART-P06-649"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b10_b.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 2801,
+      "sha256": "5a54a81627228d70f9744e493c3577f3f71cf5c8f0f849b65dabb364ab3acc6d"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 1864,
+      "sha256": "269f88255b573f9dfafcd93284e668174f2153a4a1a5177707257c1624b937a4"
+    },
+    "analysis.md": {
+      "size": 4508,
+      "sha256": "47a5253c3532178b3aa186095f8459e71c973729e73a7e0a0f54bf4317f1014c"
+    }
+  },
+  "created_at": "2026-11-27T08:12:19Z"
+}

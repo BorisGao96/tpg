@@ -1,0 +1,39 @@
+{
+  "function_id": "FUNC-0xe6a200",
+  "session_id": "S-20261127-004",
+  "batch_id": "P06-B10",
+  "registered_evidence_ids": [
+    "EV-P06-115"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-605",
+    "pseudocode_ghidra.c": "ART-P06-606",
+    "analysis.md": "ART-P06-607",
+    "metadata.json": "ART-P06-608",
+    "evidence.json": "ART-P06-609"
+  },
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xe6a200/排他端 0xe6a262=末条指令 0xe6a260+2B/26 指令/body 98B；槽位 128B 口径并存已声明；Ghidra 12.2 read-only 导出日志 export_p06_b10_b.log decompile=OK）",
+      "level": "E2",
+      "source": "analysis/disassembly/db + Ghidra 12.2 read-only export",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "DB 调用边核对：出边 3 条全直呼（newobject@+0x1a/gcWriteBarrier1@+0x39/morestack_noctxt@+0x55，DETERMINED 与 asm CALL 一致）；入边 0——经 itab/funcval 间接调用",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz (frozen)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义：闭包工厂构造 0xfd86e0 funcval（F=0xe6a280，X0=m）；与 B9 范本 FUNC-0xe51420 及本批 12 工厂逐指令同构（身份操作数仅 func1 LEA）；26 指令逐条读无额外逻辑",
+      "level": "E5",
+      "source": "asm + decompiler + B9 FUNC-0xe51420 同构对照 + DB",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-27T08:12:19Z"
+}

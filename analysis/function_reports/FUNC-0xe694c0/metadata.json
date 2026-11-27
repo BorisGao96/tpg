@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xe694c0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/router/middleware.(*middleware).ParamValidateForImagesAdsPicture.func1",
+  "entry_va": "0xe694c0",
+  "end_va_exclusive": "0xe696e5",
+  "body_size_bytes": 549,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size=576 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
+  "instruction_count": 109,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "middle_param_validate.go:1253",
+  "module_id": "MOD-011",
+  "batch_id": "P06-B10",
+  "session_id": "S-20261127-004",
+  "role": "请求期参数校验闭包（轻量中止骨架 109 指令；核心 checkParamForImagesAdsPicture=FUNC-0xe6f240 @+0x37 rel32 自证；放行=httpCode==200，中止=OpenaiNotStreamErrorResponse 信封 httpCode+codeText[errCode]）；骨架与同批 10 func1 及 B2 基线逐指令一致、差异恰 1 处身份操作数",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-560",
+    "pseudocode_ghidra.c": "ART-P06-561",
+    "analysis.md": "ART-P06-562",
+    "metadata.json": "ART-P06-563",
+    "evidence.json": "ART-P06-564"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b10_a.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 6422,
+      "sha256": "cab3f0122c2612e89a4c35b98729840b93004fa5391ca2de9a86626d350834a2"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 4316,
+      "sha256": "3ca29c3566fd6810b1552286f11119f1ce4f7be56110107784c002203763ca6b"
+    },
+    "analysis.md": {
+      "size": 4356,
+      "sha256": "5ff3ebbf666a5fd5112e086f2ae497aface1af598264311fbc098a30abd32735"
+    }
+  },
+  "created_at": "2026-11-27T08:12:19Z"
+}

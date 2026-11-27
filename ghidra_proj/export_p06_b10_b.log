@@ -1,0 +1,74 @@
+openjdk version "25.0.5.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode)
+INFO  Using log config file: jar:file:/home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: /home/bas/.config/ghidra/ghidra_12.2_PUBLIC/application.log (LoggingInitialization)  
+INFO  Loading user preferences: /home/bas/.config/ghidra/ghidra_12.2_PUBLIC/preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (828 ms) (ClassSearcher)  
+INFO  Initializing SSL Context (DefaultSSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: NativePRNGNonBlocking (SecureRandomFactory)  
+INFO  Loaded 146 trusted CA certificate(s) from /etc/ssl/certs/ca-certificates.crt (UnixSystemTrustKeyStoreUtil)  
+INFO  Loaded 146 trusted CA certificates from the OS trust store. (DefaultTrustManagerFactory)  
+INFO  Loaded 117 trusted CA certificates from the Java default trust store. (DefaultTrustManagerFactory)  
+INFO  Headless startup complete (2079 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 60 extension points (19 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/Decompiler/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/VersionTracking/ghidra_scripts
+    /home/bas/Projects/tpg/automation/exporters/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Processors/8051/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/GnuDemangler/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/FileFormats/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/FunctionID/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/WildcardAssembler/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Processors/PIC/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Debug/Debugger/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/PyGhidra/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Processors/DATA/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/DecompilerDependent/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/BSim/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Debug/Debugger-rmi-trace/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/MicrosoftCodeAnalyzer/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Processors/Atmel/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/Base/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/BytePatterns/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Processors/JVM/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/PDB/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/SystemEmulation/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/Swift/ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Opening existing project: /home/bas/Projects/tpg/ghidra_proj/tpg_app (HeadlessAnalyzer)  
+INFO  Opening project: /home/bas/Projects/tpg/ghidra_proj/tpg_app (HeadlessProject)  
+INFO  REPORT: Processing read-only project file: /app (HeadlessAnalyzer)  
+INFO  REPORT: Execute script: P06FunctionExport.java 'analysis/function_reports' '0xe699c0' '0xe69a40' '0xe69c80' '0xe69d00' '0xe69f40' '0xe69fc0' '0xe6a200' '0xe6a280' '0xe6a4c0' '0xe6a540' '0xe7a500' '0xe7a580' '0xe7c140' '0xe7c1c0' '0xe7c4a0' '0xe7d1a0' '0xe7d220' '0xe7d460' '0xe7d4e0' '0xe7d720' '0xe7d7a0' '0xe7d9e0' '0xe7da60' '0xe7dca0' '0xe7dd20' '0xe7df60' '0xe7dfe0'  (HeadlessAnalyzer)  
+INFO  SCRIPT: /home/bas/Projects/tpg/automation/exporters/ghidra_scripts/P06FunctionExport.java (HeadlessAnalyzer)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe699c0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ParamValidateForImagesInPaint instrs=26 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe69a40 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ParamValidateForImagesInPaint.func1 instrs=109 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe69c80 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ParamValidateForImagesInfer instrs=26 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe69d00 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ParamValidateForImagesInfer.func1 instrs=109 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe69f40 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ParamValidateForImagesExtractImageFeature instrs=26 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe69fc0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ParamValidateForImagesExtractImageFeature.func1 instrs=109 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe6a200 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ParamValidateForImagesSamClickMatting instrs=26 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe6a280 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ParamValidateForImagesSamClickMatting.func1 instrs=109 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe6a4c0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ParamValidateForImagesSamAutoMask instrs=26 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe6a540 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ParamValidateForImagesSamAutoMask.func1 instrs=109 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe7a500 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ParamValidateForAudioSpeech instrs=26 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe7a580 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ParamValidateForAudioSpeech.func1 instrs=109 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe7c140 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ParamValidateForModerations instrs=26 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe7c1c0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ParamValidateForModerations.func1 instrs=129 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe7c4a0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ParamValidateForModerations.func1.1 instrs=43 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe7d1a0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ParamValidateForImagesChangeBg instrs=26 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe7d220 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ParamValidateForImagesChangeBg.func1 instrs=109 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe7d460 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ParamValidateForImagesColor instrs=26 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe7d4e0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ParamValidateForImagesColor.func1 instrs=109 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe7d720 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ParamValidateForImagesOcr instrs=26 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe7d7a0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ParamValidateForImagesOcr.func1 instrs=109 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe7d9e0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ParamValidateForImagesAutoRmWatermark instrs=26 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe7da60 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ParamValidateForImagesAutoRmWatermark.func1 instrs=109 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe7dca0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ParamValidateForImagesOcrTable instrs=26 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe7dd20 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ParamValidateForImagesOcrTable.func1 instrs=109 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe7df60 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ParamValidateForImagesSimpleDraw instrs=26 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe7dfe0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ParamValidateForImagesSimpleDraw.func1 instrs=109 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-SUMMARY ok=27 fail=0 (GhidraScript)  

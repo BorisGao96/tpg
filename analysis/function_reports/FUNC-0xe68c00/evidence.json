@@ -1,0 +1,32 @@
+{
+  "function_id": "FUNC-0xe68c00",
+  "session_id": "S-20261127-004",
+  "batch_id": "P06-B10",
+  "registered_evidence_ids": [
+    "EV-P06-099"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-525",
+    "pseudocode_ghidra.c": "ART-P06-526",
+    "analysis.md": "ART-P06-527",
+    "metadata.json": "ART-P06-528",
+    "evidence.json": "ART-P06-529"
+  },
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xe68c00/排他端 0xe68c62，body 98B/26 指令；decompile=OK (Ghidra 12.2)）",
+      "level": "E2",
+      "source": "analysis/disassembly/db + Ghidra 12.2 read-only export",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "闭包工厂语义：newobject 闭包型 0xfd86e0 @0xe68c13，func1=FUNC-0xe68c80 @0xe68c1f rel32 0x5a 自证=0xe68c80，m 捕获 [RAX+0x8]；DB 0 直接边入本函数（注册期方法值装配，route_registration_evidence.json slot 44）；12 wrapper 骨架逐指令一致（26 指令），差异恰 1 处身份操作数=func1 VA",
+      "level": "E5",
+      "source": "asm + decompiler + runtime type metadata + DB call_edges + route_registration_evidence",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-27T08:12:19Z"
+}

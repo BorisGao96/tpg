@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xe7d4e0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/router/middleware.(*middleware).ParamValidateForImagesColor.func1",
+  "entry_va": "0xe7d4e0",
+  "end_va_exclusive": "0xe7d705",
+  "body_size_bytes": 549,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size=576 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
+  "instruction_count": 109,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "middle_param_validate.go:3329",
+  "module_id": "MOD-011",
+  "batch_id": "P06-B10",
+  "session_id": "S-20261127-004",
+  "role": "请求期参数校验闭包（109 指令 B2 轻量骨架同构；核心 checkParamForImagesColor @+0x37 CALL rel32 -0x779c (bytes e8 6488ffff)→0x00e75d80 自证通过；(httpCode,errCode,reason)→200 放行/OpenaiNotStreamErrorResponse 信封中止）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-665",
+    "pseudocode_ghidra.c": "ART-P06-666",
+    "analysis.md": "ART-P06-667",
+    "metadata.json": "ART-P06-668",
+    "evidence.json": "ART-P06-669"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b10_b.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 6417,
+      "sha256": "62eec1faedf9f2dd20b70d56446255ab33ada2453c2a74600b444bda9843fe50"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 4291,
+      "sha256": "bc2802e5e77cdbb623002dea4218e4e3d08d07a61d178f95faa013935504baff"
+    },
+    "analysis.md": {
+      "size": 6096,
+      "sha256": "2c9f97104cadaa3a7a7dfac5bc89f01ec32d99705ab64666e2a430d71a79a21f"
+    }
+  },
+  "created_at": "2026-11-27T08:12:19Z"
+}

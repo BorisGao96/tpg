@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xe7c4a0",
+  "session_id": "S-20261127-004",
+  "batch_id": "P06-B10",
+  "registered_evidence_ids": [
+    "EV-P06-047",
+    "EV-P06-123"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-645",
+    "pseudocode_ghidra.c": "ART-P06-646",
+    "analysis.md": "ART-P06-647",
+    "metadata.json": "ART-P06-648",
+    "evidence.json": "ART-P06-649"
+  },
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xe7c4a0/排他端 0xe7c585=末条指令 0xe7c580+5B/43 指令/body 229B；槽位 256B 并存声明；export_p06_b10_b.log decompile=OK）",
+      "level": "E2",
+      "source": "analysis/disassembly/db + Ghidra 12.2 read-only export",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "DB 边核对：DETERMINED 出边 4 条（time.Now@+0x41/time.Time.Sub@+0x55/LatencyLog@+0xcc/morestack@+0xda）；调用方=FUNC-0xe7c1c0 双出口 CANDIDATE 边（CS-0xe7c442/CS-0xe7c45d，COMPUTED_CANDIDATE）——调用关系经 func1 funcval 栈上构造实证（E5）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + call_graph_candidate.jsonl.gz (frozen)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "E1 元数据：LatencyLog DWARF 签名 (p *prom, r prometheus.LatencyRecord) (ret bool, err error)；LatencyRecord{Time,Api,Module,Method} 字段序；0x22623b0=symtab prometheus.Wrapper；标签字面量二进制实读 b'ParamValidate'/b'moderations_api'",
+      "level": "E1",
+      "source": "original/app DWARF (.debug_info DIE 0x7fbef1/0x167b32) + symtab (readelf -s) + rodata 实读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义：defer 延时打点闭包（start 捕获 3 词→Now→Sub→LatencyLog）；非 goroutine（同步调用）；与 B7 FUNC-0xe53760 逐字节同构、差异仅 Api 标签（\"ParamValidate\" vs \"FreqLimit\"）",
+      "level": "E5",
+      "source": "asm + decompiler + DWARF + symtab + DB + B7 对照",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-27T08:12:19Z"
+}

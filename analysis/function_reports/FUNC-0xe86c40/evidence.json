@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xe86c40",
+  "session_id": "S-20261127-004",
+  "batch_id": "P06-B10",
+  "registered_evidence_ids": [
+    "EV-P06-155"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-805",
+    "pseudocode_ghidra.c": "ART-P06-806",
+    "analysis.md": "ART-P06-807",
+    "metadata.json": "ART-P06-808",
+    "evidence.json": "ART-P06-809"
+  },
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xe86c40/排他端 0xe86e65，body 549B/109 指令；decompile=OK）",
+      "level": "E2",
+      "source": "analysis/disassembly/db + Ghidra 12.2 read-only export",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "轻量变体骨架：checker 0xe86e80 @+0x37 rel32(0x204) 自证；CMP RAX,0xc8 放行；Content-Type/信封/中止链常量逐坐标钉扎（0x10f9b9d/0x111230e/0x1aedc30/0x2262398/0xfc75a0）；109 指令流与组内 9 对及 B2 参照 FUNC-0xe5f120 逐指令同构（差异=身份操作数+checker 目标）",
+      "level": "E5",
+      "source": "asm + decompiler + runtime type metadata + DB call_edges + 组内归一化对比",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "核心 0xe86e80 无请求体绑定（仅 [1]string/[2]interface{} 分配）；ref_prom→Ref-Prom 头注入+apikey 权限门（\"请求模型未授权\" 21B@0x1104a95 等常量 asm 钉扎）",
+      "level": "E1",
+      "source": "ELF runtime type metadata decode (original/app) + DB v1.2 instructions",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-27T08:12:19Z",
+  "note": "本批为分析产物，evidence/artifact 登记由 registrar 子批统一执行（任务边界：不改 tracking/）"
+}

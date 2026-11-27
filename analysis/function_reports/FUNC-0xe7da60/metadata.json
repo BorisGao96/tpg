@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xe7da60",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/router/middleware.(*middleware).ParamValidateForImagesAutoRmWatermark.func1",
+  "entry_va": "0xe7da60",
+  "end_va_exclusive": "0xe7dc85",
+  "body_size_bytes": 549,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size=576 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
+  "instruction_count": 109,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "middle_param_validate.go:3363",
+  "module_id": "MOD-011",
+  "batch_id": "P06-B10",
+  "session_id": "S-20261127-004",
+  "role": "请求期参数校验闭包（109 指令 B2 轻量骨架同构；核心 checkParamForImagesAutoRmWatermark @+0x37 CALL rel32 -0x5f9c (bytes e8 64a0ffff)→0x00e77b00 自证通过；(httpCode,errCode,reason)→200 放行/OpenaiNotStreamErrorResponse 信封中止）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-685",
+    "pseudocode_ghidra.c": "ART-P06-686",
+    "analysis.md": "ART-P06-687",
+    "metadata.json": "ART-P06-688",
+    "evidence.json": "ART-P06-689"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b10_b.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 6427,
+      "sha256": "2c45bddc5123e39b1f371d7dcbd2ece094bbba2d9802ce78b33a77a5ec7c0894"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 4362,
+      "sha256": "59b7cc375f275dc1393a2a1b5738edb45772f69134554fb7e72928cb2f181d5d"
+    },
+    "analysis.md": {
+      "size": 6126,
+      "sha256": "3fb3ccdf34259e3b6a1188872a394aecea4cc1f8b6b38edcff1f85e2dde6709e"
+    }
+  },
+  "created_at": "2026-11-27T08:12:19Z"
+}

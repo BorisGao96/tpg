@@ -1,0 +1,32 @@
+{
+  "function_id": "FUNC-0xe5f3e0",
+  "session_id": "S-20261127-004",
+  "batch_id": "P06-B10",
+  "registered_evidence_ids": [
+    "EV-P06-086"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-460",
+    "pseudocode_ghidra.c": "ART-P06-461",
+    "analysis.md": "ART-P06-462",
+    "metadata.json": "ART-P06-463",
+    "evidence.json": "ART-P06-464"
+  },
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xe5f3e0/排他端 0xe5f5e5，body 517B/104 指令；decompile=OK (Ghidra 12.2)）",
+      "level": "E2",
+      "source": "analysis/disassembly/db + Ghidra 12.2 read-only export",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "Evaluate 契约语义：checkParamForEvaluate CALL @0xe5f417（rel32 0x3fe4 自证=0xe63400）；放行 TEST RBX,RBX（errCode==0）@0xe5f420；中止=AbortWithStatusJSON(常量 200 @0xe5f598, OpenaiForEvaluateResponse{Status:\"failed\"(0x10f2500,6B), Reason:codeText[errCode]+\":\"+reason})；信封型 0x1056140(88B) 字段表运行时解码 5 字段；duffzero(0x474390)@0xe5f52a 零 80B+XMM15 16B=全零初始化；与标准骨架结构差异 7 块如实列出",
+      "level": "E5",
+      "source": "asm + decompiler + runtime type metadata + DB call_edges + gopclntab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-27T08:12:19Z"
+}

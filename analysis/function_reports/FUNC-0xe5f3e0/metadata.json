@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xe5f3e0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/router/middleware.(*middleware).ParamValidateForEvaluate.func1",
+  "entry_va": "0xe5f3e0",
+  "end_va_exclusive": "0xe5f5e5",
+  "body_size_bytes": 517,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size=544 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
+  "instruction_count": 104,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "middle_param_validate.go:76",
+  "module_id": "MOD-011",
+  "batch_id": "P06-B10",
+  "session_id": "S-20261127-004",
+  "role": "请求期参数校验闭包（Evaluate 变体 104 指令：errCode==0 门控；中止=HTTP 200 常量+OpenaiForEvaluateResponse{Status:\"failed\",Reason:codeText[errCode]+\":\"+reason}；duffzero 88B 零初始化；无 FormatInt）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-460",
+    "pseudocode_ghidra.c": "ART-P06-461",
+    "analysis.md": "ART-P06-462",
+    "metadata.json": "ART-P06-463",
+    "evidence.json": "ART-P06-464"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b10_a.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 6107,
+      "sha256": "67b8f34cd7e6c132746f7bf1949fd857bca52b6b56b41db7341d2a0f8fe36207"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 4349,
+      "sha256": "b30ff49ecef123c216c3f060400d3a1d8b4900f899acb6d0687464a84e8aca1d"
+    },
+    "analysis.md": {
+      "size": 4448,
+      "sha256": "6153b68e1494b4206728f166de36233ede089bc2b56104c4a27684b354ed5379"
+    }
+  },
+  "created_at": "2026-11-27T08:12:19Z"
+}

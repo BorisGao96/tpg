@@ -1,0 +1,32 @@
+{
+  "function_id": "FUNC-0xe661e0",
+  "session_id": "S-20261127-004",
+  "batch_id": "P06-B10",
+  "registered_evidence_ids": [
+    "EV-P06-092"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-490",
+    "pseudocode_ghidra.c": "ART-P06-491",
+    "analysis.md": "ART-P06-492",
+    "metadata.json": "ART-P06-493",
+    "evidence.json": "ART-P06-494"
+  },
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xe661e0/排他端 0xe661e1，body 1B/1 指令（单条 RET）；decompile=OK (Ghidra 12.2)）",
+      "level": "E2",
+      "source": "analysis/disassembly/db + Ghidra 12.2 read-only export",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "直通语义：函数体=单条 C3 RET @0xe661e0，DB 出边=0（determined/candidate 均无，asm 无任何 CALL/JMP）；请求期=立即返回→链条继续→Files 路径不做参数校验；wrapper 仍按 16B 闭包型 0xfd86e0 捕获 m（编译体死变量）；反编译输出 { return; } 三方一致",
+      "level": "E5",
+      "source": "asm + decompiler + DB call_edges",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-27T08:12:19Z"
+}

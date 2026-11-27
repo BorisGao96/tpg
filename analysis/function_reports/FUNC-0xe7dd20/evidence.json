@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xe7dd20",
+  "session_id": "S-20261127-004",
+  "batch_id": "P06-B10",
+  "registered_evidence_ids": [
+    "EV-P06-016",
+    "EV-P06-133"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-695",
+    "pseudocode_ghidra.c": "ART-P06-696",
+    "analysis.md": "ART-P06-697",
+    "metadata.json": "ART-P06-698",
+    "evidence.json": "ART-P06-699"
+  },
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xe7dd20/排他端 0xe7df45=末条指令 0xe7df40+5B/109 指令/body 549B；槽位 576B 口径并存已声明；export_p06_b10_b.log decompile=OK）",
+      "level": "E2",
+      "source": "analysis/disassembly/db + Ghidra 12.2 read-only export",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "DB 调用边核对：出边 10 条全直呼（核心 0xe78840@+0x37 + 信封组 9 条），与 asm E8 直呼全量 1:1；入边 0（funcval 间接调用）；itab fun[42]/fun[2] 调用=UNRESOLVED 符合接口分发口径",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + call_graph_candidate.jsonl.gz (frozen)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义：核心调用契约 (m,c)→(httpCode,errCode,reason)（寄存器溢出槽 [RSP+0x48]/[0x50]/[0x68]/[0x40] 逐一核对）；200 放行/@+0x1fa；信封 OpenaiNotStreamErrorResponse(0xfc75a0)+codeText+FormatInt+concatstring3 坐标齐全；109 指令骨架与本批其余 11 对+A 组 3 对（IDPicture/AdsPicture/SR）+B2 FUNC-0xe5f120 逐指令零差异，身份操作数仅核心 CALL 目标",
+      "level": "E5",
+      "source": "asm + decompiler + ART-P06-094 槽位表 + DB + B2/B8/B9 同族报告",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-27T08:12:19Z"
+}

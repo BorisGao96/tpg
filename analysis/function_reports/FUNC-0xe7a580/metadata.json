@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xe7a580",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/router/middleware.(*middleware).ParamValidateForAudioSpeech.func1",
+  "entry_va": "0xe7a580",
+  "end_va_exclusive": "0xe7a7a5",
+  "body_size_bytes": 549,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size=576 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
+  "instruction_count": 109,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "middle_param_validate.go:2820",
+  "module_id": "MOD-011",
+  "batch_id": "P06-B10",
+  "session_id": "S-20261127-004",
+  "role": "请求期参数校验闭包（109 指令 B2 轻量骨架同构；核心 checkParamForAudioSpeech @+0x37 CALL rel32 +0x204 (bytes e8 04020000)→0x00e7a7c0 自证通过；(httpCode,errCode,reason)→200 放行/OpenaiNotStreamErrorResponse 信封中止）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-630",
+    "pseudocode_ghidra.c": "ART-P06-631",
+    "analysis.md": "ART-P06-632",
+    "metadata.json": "ART-P06-633",
+    "evidence.json": "ART-P06-634"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b10_b.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 6417,
+      "sha256": "253cbe735b88a65b6c4eef6529da669112b7f718e4d48f6306843f6042faa21c"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 4291,
+      "sha256": "74601d94444b6735308fcb3e2760889a5d65320844e9ad3b7aa405accf64d672"
+    },
+    "analysis.md": {
+      "size": 6094,
+      "sha256": "52488e9b7902e5073c17fe030c192d5f124cc608f5d7c750410fbbca12500a5b"
+    }
+  },
+  "created_at": "2026-11-27T08:12:19Z"
+}
