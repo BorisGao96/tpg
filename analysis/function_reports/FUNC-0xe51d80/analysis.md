@@ -8,7 +8,7 @@
 |---|---|
 | 签名 | `func(c core.Context)`（闭包型 0xfd86e0 = `struct {F uintptr; X0 *middleware.middleware}`，同 B6/B8 族） |
 | 源位 | middle_freq_limit.go:1058（DWARF） |
-| 指令数 | 384（entry 0xe51d80，body_end(excl) 0xe525ca，2144B） |
+| 指令数 | 384（entry 0xe51d80，body_end(excl) 0xe525cb，body 2123B；master pclntab 槽位 2144B=entry..next entry 含对齐填充，两口径并存） |
 | 调用方 | wrapper FUNC-0xe51d00（DB 0 直接边入本函数——经 funcval 闭包调用，实证）；核心 checkApikeyLimitForImages（FUNC-0xe49ac0，middle_freq_limit.go） @0xe523c0 直呼 |
 
 ## 语义（伪源码重建；反编译可用，三方一致 E5；骨架与 B8 384 指令型 func1 归一化逐指令零差异、与 B8 AdsPicture(389) 差异恰为 samples 覆盖块 5 指令缺省——关键坐标逐函数钉扎如下）

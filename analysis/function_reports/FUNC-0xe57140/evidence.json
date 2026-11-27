@@ -16,7 +16,7 @@
   },
   "entries": [
     {
-      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xe57140/97B/26 指令；decompile=OK）",
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xe57140/排他端 0xe571a2，body 98B/26 指令；decompile=OK）",
       "level": "E2",
       "source": "analysis/disassembly/db + Ghidra 12.2 read-only export",
       "confidence": "A",

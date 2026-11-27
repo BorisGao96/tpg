@@ -3,7 +3,9 @@
   "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
   "function_name": "app/internal/router/middleware.(*middleware).FreqLimitForImagesOcrTable",
   "entry_va": "0xe56860",
-  "end_va_exclusive": "0xe568c1",
+  "end_va_exclusive": "0xe568c2",
+  "body_size_bytes": 98,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size=128 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
   "instruction_count": 26,
   "address_space": "VA, non-PIE imageBase 0x400000",
   "dwarf_source": "middle_freq_limit.go:1411",
@@ -36,8 +38,8 @@
       "sha256": "15236ea84ec96b9f67d39b37b10e3f86875ceb9299f1dce4e6aac1399f3d0931"
     },
     "analysis.md": {
-      "size": 1606,
-      "sha256": "6ffc0ffa7d4b85077b4af483d77cfeccb5352637b0b2fbf6b199aadb9c8132a9"
+      "size": 1692,
+      "sha256": "43249a138659acc2bc57e87c10327ce38cadb1f305d8aec6f89f851dc7b63d6b"
     }
   },
   "created_at": "2026-11-26T16:14:03Z"

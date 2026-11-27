@@ -3,7 +3,9 @@
   "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
   "function_name": "app/internal/router/middleware.(*middleware).FreqLimitForImagesAutoRmWatermark.func1",
   "entry_va": "0xe56000",
-  "end_va_exclusive": "0xe5684a",
+  "end_va_exclusive": "0xe5684b",
+  "body_size_bytes": 2123,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size=2144 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
   "instruction_count": 384,
   "address_space": "VA, non-PIE imageBase 0x400000",
   "dwarf_source": "middle_freq_limit.go:1375",
@@ -36,8 +38,8 @@
       "sha256": "4584860ab535e2966b79674768bd2fcd170fe8cc86955c1298822e2f601d431e"
     },
     "analysis.md": {
-      "size": 5755,
-      "sha256": "70f34a4b7e4dc5bc2bf07f0afc1dfe3827ae6f9c5947ac85f653d9ef18711f58"
+      "size": 5842,
+      "sha256": "4819a297ecf789f4f1bec4f93662faa262fe893456fbcbd590b54149bbb91e09"
     }
   },
   "created_at": "2026-11-26T16:14:03Z"

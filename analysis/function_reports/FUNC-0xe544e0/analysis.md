@@ -8,7 +8,7 @@
 |---|---|
 | 签名 | `func (m *middleware) FreqLimitForImagesChangeBg() core.HandlerFunc` |
 | 源位 | middle_freq_limit.go:1263（DWARF） |
-| 指令数 | 26（entry 0xe544e0，body_end(excl) 0xe54541，97B） |
+| 指令数 | 26（entry 0xe544e0，body_end(excl) 0xe54542，body 98B；master pclntab 槽位 128B=entry..next entry 含对齐填充，两口径并存） |
 | 调用方 | DB 0 直接边（同 B6/B8 wrapper——路由注册期方法值间接装配） |
 
 ## 语义（伪源码重建；反编译可用，三方一致 E5；与 B6/B8 wrapper 逐指令同构，仅 func1 地址不同）
