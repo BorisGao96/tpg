@@ -25,7 +25,11 @@ Checks:
                       slot methods against function_master, re-read the path
                       literals; assert the recorded effective_route
  C7 db file pins    : sha256 of each consumed DB file == its artifact_registry
-                      registration (ART-P04-007/008/009/010/016/017)
+                      registration (ART-P04-007/008/009/010/016/017);
+                      function_master == its ART-P02-001 registry row (sha256
+                      AND size; P05-005-R1 migration - the db_metadata
+                      build-time input pin is retained as provenance INFO,
+                      no longer an assertion)
 """
 import csv
 import gzip
@@ -476,14 +480,30 @@ def c6_route(ctx):
 
 @check("C7_db_file_pins")
 def c7_pins(ctx):
+    """R4 (2nd external audit): registered-artifact disk-hash pins.
+    P05-005-R1 (VAL-P05-009, user-decided post-freeze disposition): the
+    function_master comparison basis is the ART-P02-001 artifact_registry row
+    (sha256 AND file_size), replacing the db_metadata build-time input pin -
+    that pin is a P05 build-time snapshot which the sanctioned P05-005
+    backfill legitimately changed, so it is retained as build provenance,
+    reported as INFO, and no longer an assertion."""
     if sha256_file(BINARY) != EXPECTED_BIN_SHA256:
         raise SystemExit("FATAL: binary pin mismatch")
     manifest = json.loads(MANIFEST.read_text())
     assert manifest["binary_id"] == "sha256:" + EXPECTED_BIN_SHA256
     meta = json.loads((DB / "db_metadata.json").read_text())
     assert meta["db_version"] == "v1.2"
-    assert sha256_file(MASTER) == meta["input_pins"]["function_master_sha256"]
     reg = {r["artifact_id"]: r for r in csv.DictReader(open(REG, newline="", encoding="utf-8"))}
+    fm_entry = reg["ART-P02-001"]
+    assert fm_entry["file_path"] == str(MASTER.relative_to(ROOT)), "ART-P02-001 path drift"
+    fm_sha = sha256_file(MASTER)
+    assert fm_sha == fm_entry["sha256"], (
+        f"function_master on disk {fm_sha[:16]} != registered ART-P02-001 "
+        f"{fm_entry['sha256'][:16]} (registration drift)")
+    assert MASTER.stat().st_size == int(fm_entry["file_size"]), (
+        f"function_master size {MASTER.stat().st_size} != registered ART-P02-001 "
+        f"{fm_entry['file_size']}")
+    fm_meta_pin = meta["input_pins"]["function_master_sha256"]
     for fname, aid in DB_PINS.items():
         path = DB / fname
         entry = reg[aid]
@@ -497,18 +517,28 @@ def c7_pins(ctx):
         assert actual == entry["sha256"], (
             f"{rel} on disk {actual[:16]} != registered {aid} {entry['sha256'][:16]} "
             f"(registration drift)")
-    return {"pinned_db_files": len(DB_PINS) + 2, "pinned_registered_artifacts": len(ARTIFACT_PINS)}
+    return {"pinned_db_files": len(DB_PINS),
+            "binary_pin": True,
+            "function_master_pin": "ART-P02-001 registry row (sha256+file_size)",
+            "pinned_registered_artifacts": len(ARTIFACT_PINS),
+            "db_metadata_input_pin_info": {
+                "p05_build_time_function_master_sha256": fm_meta_pin,
+                "matches_current_master": fm_sha == fm_meta_pin,
+                "status": ("INFO provenance only (P05-005-R1): assertion moved "
+                           "to the ART-P02-001 registry row")}}
 
 
 def self_test():
     """R6-a/R7-a: prove the callsite set invariants actually bite.
     Positive control: unmodified copies pass C2. Negatives: duplicate one row
     and drop another (totals unchanged) in the unresolved set, then in the
-    determined set - C2 must reject both."""
+    determined set - C2 must reject both.
+    P05-005-R1: fourth negative - a mutated ART-P02-001 registry row (stale
+    function_master sha) must be rejected by C7."""
     import shutil
     import tempfile
-    global OUT
-    saved = OUT
+    global OUT, REG
+    saved = {k: globals()[k] for k in ("OUT", "REG")}
     results = {}
     ok = True
     with tempfile.TemporaryDirectory() as td:
@@ -547,7 +577,7 @@ def self_test():
             except AssertionError as e:
                 results["negative_unresolved_duplicate_plus_missing"] = f"PASS (rejected: {str(e)[:100]})"
             # restore, then negative 2: determined duplicate+missing
-            shutil.copy(saved / "call_graph_candidate.jsonl.gz",
+            shutil.copy(saved["OUT"] / "call_graph_candidate.jsonl.gz",
                         tmp / "call_graph_candidate.jsonl.gz")
             mutate("call_graph_determined.jsonl.gz", '"edge_class": "DETERMINED"')
             try:
@@ -556,9 +586,31 @@ def self_test():
                 ok = False
             except AssertionError as e:
                 results["negative_determined_duplicate_plus_missing"] = f"PASS (rejected: {str(e)[:100]})"
+            # restore, then negative 3 (P05-005-R1): a stale/mutated ART-P02-001
+            # registry row (function_master sha drifted) must be rejected by C7.
+            # The mutation is applied to a temp COPY of the registry - simulating
+            # exactly the registration-drift class this pin exists to catch.
+            reg_rows = list(csv.reader(open(saved["REG"], newline="", encoding="utf-8")))
+            hit = [i for i, r in enumerate(reg_rows) if r and r[0] == "ART-P02-001"]
+            assert len(hit) == 1, "self-test needs exactly one ART-P02-001 row"
+            reg_rows[hit[0]][9] = "0" * 64  # stale sha256 -> must mismatch disk
+            reg_mut = tmp / "artifact_registry_mutated.csv"
+            with open(reg_mut, "w", newline="", encoding="utf-8") as f:
+                csv.writer(f, lineterminator="\n").writerows(reg_rows)
+            REG = reg_mut
+            try:
+                c7_pins({})
+                results["negative_function_master_vs_art_p02_001_mismatch"] = \
+                    "FAIL (validator did NOT catch the mutation - BAD)"
+                ok = False
+            except AssertionError as e:
+                results["negative_function_master_vs_art_p02_001_mismatch"] = \
+                    f"PASS (rejected: {str(e)[:100]})"
         finally:
-            OUT = saved
-    out = {"self_test": "C2 callsite set invariants (unresolved + determined)",
+            OUT = saved["OUT"]
+            REG = saved["REG"]
+    out = {"self_test": ("C2 callsite set invariants (unresolved + determined) + "
+                         "C7 function_master registry pin (P05-005-R1)"),
            "binary_id": "sha256:" + EXPECTED_BIN_SHA256,
            "scenarios": results, "overall": "PASS" if ok else "FAIL"}
     (ROOT / "analysis/modules/p05_validator_selftest.json").write_text(
@@ -573,7 +625,7 @@ def main():
     for name, fn in CHECKS.items():
         results[name] = fn(results)
         print(f"{name}: PASS {json.dumps(results[name], ensure_ascii=False)[:160]}")
-    out = {"validation_id": "VAL-P05-008",
+    out = {"validation_id": "VAL-P05-009",
            "binary_id": "sha256:" + EXPECTED_BIN_SHA256,
            "input": "frozen DB v1.2 + P05 artifacts + tracking CSVs + pinned ELF (no build intermediates)",
            "history": ("VAL-P05-002 = first validator version (7 checks, weaker C2/C6); "
@@ -611,12 +663,32 @@ def main():
                        "to 13 with the addition of ART-P05-010 (the report "
                        "artifact whose R13-era drift had escaped every previous "
                        "gate), so the validation record version is bumped per "
-                       "audit rule"),
+                       "audit rule; "
+                       "VAL-P05-009 = P05-005-R1 (post-freeze disposition, "
+                       "user decision): the P05-005 backfill (a9f7f1b) "
+                       "legitimately changed function_master.csv (ART-P02-001 "
+                       "v4, 845424d1... -> bcd03261...), so C7's assertion "
+                       "against db_metadata's build-time "
+                       "input_pins.function_master_sha256 necessarily failed "
+                       "on every re-run (FAIL reproduced at a9f7f1b); C7's "
+                       "function_master comparison basis migrated to the "
+                       "ART-P02-001 artifact_registry row (sha256 AND "
+                       "file_size asserted); the db_metadata pin is retained "
+                       "as build provenance and reported as INFO inside C7's "
+                       "PASS details, no longer an assertion; all other C7 "
+                       "pins (6 DB files + 13 registered artifacts) and "
+                       "C1-C6 check semantics unchanged; self-test extended "
+                       "with a fourth negative case (function_master vs its "
+                       "ART-P02-001 registry-row mismatch rejected; the three "
+                       "existing cases retained); validation record bumped "
+                       "per the audit rule that check-semantics changes "
+                       "require a new record (VAL-P05-008 superseded, "
+                       "retained)"),
            "checks_total": len(CHECKS), "checks_passed": len(CHECKS),
            "result": "PASS", "checks": results}
     (OUT / "p05_call_graph_validation.json").write_text(
         json.dumps(out, ensure_ascii=False, indent=1))
-    print(f"VAL-P05-008: {len(CHECKS)}/{len(CHECKS)} PASS")
+    print(f"VAL-P05-009: {len(CHECKS)}/{len(CHECKS)} PASS")
 
 
 if __name__ == "__main__":
@@ -626,5 +698,5 @@ if __name__ == "__main__":
         try:
             main()
         except AssertionError as e:
-            print(f"VAL-P05-008: FAIL - {e}", file=sys.stderr)
+            print(f"VAL-P05-009: FAIL - {e}", file=sys.stderr)
             sys.exit(1)
