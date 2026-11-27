@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xe71e60",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/router/middleware.(*middleware).checkParamForImagesInfer",
+  "entry_va": "0xe71e60",
+  "end_va_exclusive": "0xe72c39",
+  "body_size_bytes": 3545,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size=3552 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
+  "instruction_count": 620,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "middle_param_validate.go:2045",
+  "module_id": "MOD-011",
+  "batch_id": "P06-B11",
+  "session_id": "S-20261127-006",
+  "role": "Infer 校验核心（620 指令；家族骨架 + SafetyChecker@+0x30 非空拒收 + 整参按值委托 checkParamRangeForImagesInfer[FUNC-0xe7b7e0 新发现核心]（duffcopy 0xa0@0xe7266e + CALL @0xe72677）：ApplyType∈{human,object}/ImageOutputFormat∈{matting_only}/SrcS3→'非法参数src_s3'/SelectOutput→'非法参数select_output' 均在该助手内）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-881",
+    "pseudocode_ghidra.c": "ART-P06-882",
+    "analysis.md": "ART-P06-883",
+    "metadata.json": "ART-P06-884",
+    "evidence.json": "ART-P06-885"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b11_a.log"
+  },
+  "caller_pinning": "B10 闭包 FUNC-0xe69d00 @0xe69d37 唯一直呼",
+  "files": {
+    "disassembly.asm": {
+      "size": 35709,
+      "sha256": "564f66c779dfb762199fb95e9159238b363a38d1df611fd9cdc65f1366f79e40"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 23641,
+      "sha256": "b051e533c2b6790f229899f08229d4a49c65a63209f963127ea9e72a04e926e3"
+    },
+    "analysis.md": {
+      "size": 2871,
+      "sha256": "4f22d021cd40f88da6584b7533e411d7e8f448f8c41a19a41fca47b085c780d8"
+    }
+  },
+  "created_at": "2026-11-27T11:23:34Z"
+}

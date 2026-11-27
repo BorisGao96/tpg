@@ -1,0 +1,32 @@
+{
+  "function_id": "FUNC-0xe628c0",
+  "session_id": "S-20261127-006",
+  "batch_id": "P06-B11",
+  "registered_evidence_ids": [
+    "EV-P06-156"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-811",
+    "pseudocode_ghidra.c": "ART-P06-812",
+    "analysis.md": "ART-P06-813",
+    "metadata.json": "ART-P06-814",
+    "evidence.json": "ART-P06-815"
+  },
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xe628c0/排他端 0xe633fe，body 2878B/536 指令；asm 头部 body_end 标签为含端误导值已弃采；decompile=OK (Ghidra 12.2)；本批全部 536 条 CALL rel32 自证通过）",
+      "level": "E2",
+      "source": "analysis/disassembly/db + Ghidra 12.2 read-only export + CALL rel32 逐条复算",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "OpenAI 图片 generations 校验核心（536 指令；无 SafetyChecker/枚举白名单层：ShouldBindJSON(Prompt required)→GetKeyInfo err→(500,errCode,codeText)→模型授权循环（元素 32B、型号串在 +0x10）→授权元素 +0x30 串 strings.Split(s,\"x\") 须 ≥2 段（0x488980=Atoi 于段上）→GetPreReportAction（30071→401/1006、30072→401/1004，否则 Set('adm_pre_report_use_pid')）→(200,0,\"\")）",
+      "level": "E5",
+      "source": "asm + decompiler + runtime type metadata (rtype/itab/structType 字段表解码) + DB call_edges + gopclntab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-27T11:23:34Z"
+}

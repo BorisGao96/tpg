@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xe628c0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/router/middleware.(*middleware).checkParamForOpenaiImagesGenerations",
+  "entry_va": "0xe628c0",
+  "end_va_exclusive": "0xe633fe",
+  "body_size_bytes": 2878,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size=2880 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
+  "instruction_count": 536,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "middle_param_validate.go:364",
+  "module_id": "MOD-011",
+  "batch_id": "P06-B11",
+  "session_id": "S-20261127-006",
+  "role": "OpenAI 图片 generations 校验核心（536 指令；无 SafetyChecker/枚举白名单层：ShouldBindJSON(Prompt required)→GetKeyInfo err→(500,errCode,codeText)→模型授权循环（元素 32B、型号串在 +0x10）→授权元素 +0x30 串 strings.Split(s,\"x\") 须 ≥2 段（0x488980=Atoi 于段上）→GetPreReportAction（30071→401/1006、30072→401/1004，否则 Set('adm_pre_report_use_pid')）→(200,0,\"\")）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-811",
+    "pseudocode_ghidra.c": "ART-P06-812",
+    "analysis.md": "ART-P06-813",
+    "metadata.json": "ART-P06-814",
+    "evidence.json": "ART-P06-815"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b11_a.log"
+  },
+  "caller_pinning": "B10 闭包 FUNC-0xe62680 @0xe626b7 唯一直呼",
+  "files": {
+    "disassembly.asm": {
+      "size": 30685,
+      "sha256": "83ea67cd49267d3e7bce1dc3c99e53b8a5e8c18759e518113c68a691f83aa6fb"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 17814,
+      "sha256": "9b7a1328be09156aa6c3a0d0f428e437db22d69a97113609e773390c69ddc75e"
+    },
+    "analysis.md": {
+      "size": 5768,
+      "sha256": "226ef49248d49d7f3391b6c8b0e274ac64462203b4d4efcf579e44810e770a47"
+    }
+  },
+  "created_at": "2026-11-27T11:23:34Z"
+}

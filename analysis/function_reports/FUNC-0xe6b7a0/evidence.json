@@ -1,0 +1,32 @@
+{
+  "function_id": "FUNC-0xe6b7a0",
+  "session_id": "S-20261127-006",
+  "batch_id": "P06-B11",
+  "registered_evidence_ids": [
+    "EV-P06-163"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-846",
+    "pseudocode_ghidra.c": "ART-P06-847",
+    "analysis.md": "ART-P06-848",
+    "metadata.json": "ART-P06-849",
+    "evidence.json": "ART-P06-850"
+  },
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xe6b7a0/排他端 0xe6c679，body 3801B/681 指令；asm 头部 body_end 标签为含端误导值已弃采；decompile=OK (Ghidra 12.2)；本批全部 681 条 CALL rel32 自证通过）",
+      "level": "E2",
+      "source": "analysis/disassembly/db + Ghidra 12.2 read-only export + CALL rel32 逐条复算",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "PanoramaGen 校验核心（681 指令；纯家族骨架：Body 读/重置 + ShouldBindJSON + SafetyChecker@+0x28 非空拒收 + GetKeyInfo 模型授权 + GetPreReportAction；无枚举/范围白名单——tag 的 prompt maxLength=500、Model enums=360CV_S0_V5 中仅 required 由 gin validator 层强制，本核心无 500 上限强检（置信 A，asm 全量扫无 countrunes/白名单））",
+      "level": "E5",
+      "source": "asm + decompiler + runtime type metadata (rtype/itab/structType 字段表解码) + DB call_edges + gopclntab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-27T11:23:34Z"
+}

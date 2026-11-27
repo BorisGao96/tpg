@@ -1,0 +1,62 @@
+openjdk version "25.0.5.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode)
+INFO  Using log config file: jar:file:/home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: /home/bas/.config/ghidra/ghidra_12.2_PUBLIC/application.log (LoggingInitialization)  
+INFO  Loading user preferences: /home/bas/.config/ghidra/ghidra_12.2_PUBLIC/preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (1063 ms) (ClassSearcher)  
+INFO  Initializing SSL Context (DefaultSSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: NativePRNGNonBlocking (SecureRandomFactory)  
+INFO  Loaded 146 trusted CA certificate(s) from /etc/ssl/certs/ca-certificates.crt (UnixSystemTrustKeyStoreUtil)  
+INFO  Loaded 146 trusted CA certificates from the OS trust store. (DefaultTrustManagerFactory)  
+INFO  Loaded 117 trusted CA certificates from the Java default trust store. (DefaultTrustManagerFactory)  
+INFO  Headless startup complete (3285 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 60 extension points (19 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/Decompiler/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/VersionTracking/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Processors/8051/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/GnuDemangler/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/FileFormats/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/FunctionID/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/WildcardAssembler/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Processors/PIC/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Debug/Debugger/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/PyGhidra/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Processors/DATA/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/DecompilerDependent/ghidra_scripts
+    /home/bas/Projects/tpg/automation/exporters/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/BSim/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Debug/Debugger-rmi-trace/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/MicrosoftCodeAnalyzer/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Processors/Atmel/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/Base/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/BytePatterns/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Processors/JVM/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/PDB/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/SystemEmulation/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/Swift/ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Opening existing project: /home/bas/Projects/tpg/ghidra_proj/tpg_app (HeadlessAnalyzer)  
+INFO  Opening project: /home/bas/Projects/tpg/ghidra_proj/tpg_app (HeadlessProject)  
+INFO  REPORT: Processing read-only project file: /app (HeadlessAnalyzer)  
+INFO  REPORT: Execute script: P06FunctionExport.java 'analysis/function_reports' '0xe628c0' '0xe63400' '0xe659e0' '0xe66200' '0xe67060' '0xe675e0' '0xe6a780' '0xe6b7a0' '0xe6c680' '0xe6d620' '0xe6e440' '0xe6f240' '0xe70180' '0xe70f60' '0xe71e60'  (HeadlessAnalyzer)  
+INFO  SCRIPT: /home/bas/Projects/tpg/automation/exporters/ghidra_scripts/P06FunctionExport.java (HeadlessAnalyzer)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe628c0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).checkParamForOpenaiImagesGenerations instrs=536 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe63400 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).checkParamForEvaluate instrs=794 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe659e0 name=app/internal/router/middleware::app/internal/router/middleware.checkParamRangeForEvaluate instrs=273 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe66200 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).checkParamForImages instrs=651 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe67060 name=app/internal/router/middleware::app/internal/router/middleware.checkParamRangeForImages instrs=177 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe675e0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).checkParamForImagesStyleTransfer instrs=752 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe6a780 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).checkParamForImagesDoodle instrs=737 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe6b7a0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).checkParamForImagesPanoramaGen instrs=681 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe6c680 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).checkParamForImagesBoxTextGen instrs=722 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe6d620 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).checkParamForImagesDocument instrs=639 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe6e440 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).checkParamForImagesIDPicture instrs=633 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe6f240 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).checkParamForImagesAdsPicture instrs=688 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe70180 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).checkParamForImagesSR instrs=620 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe70f60 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).checkParamForImagesInPaint instrs=673 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe71e60 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).checkParamForImagesInfer instrs=620 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-SUMMARY ok=15 fail=0 (GhidraScript)  

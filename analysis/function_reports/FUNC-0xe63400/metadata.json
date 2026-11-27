@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xe63400",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/router/middleware.(*middleware).checkParamForEvaluate",
+  "entry_va": "0xe63400",
+  "end_va_exclusive": "0xe6445d",
+  "body_size_bytes": 4189,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size=4192 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
+  "instruction_count": 794,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "middle_param_validate.go:438",
+  "module_id": "MOD-011",
+  "batch_id": "P06-B11",
+  "session_id": "S-20261127-006",
+  "role": "Evaluate 校验核心（794 指令；Body 读/重置→ShouldBindJSON(*CompletionsEvaluateParam 0xd0)→强制 Model=\"360GPT_S2_V9\"(12B@0x10f9d89)→GetKeyInfo err→(500,errCode,codeText)→ContentFilter/ContentFilterAzure 非空拒收→模型授权→checkParamRangeForEvaluate(整参按值)→PromptTokensInt→token 预算（360: 4096-prompt；gpt: map[model]-prompt；余: 4000；MaxTokens 覆盖；360 需 prompt≤1024 且 prompt+budget≤上限）→GetPreReportAction(fun[4] 间接；30071→401/1006、30072→401/1004、其余 Set(pid))→User 命中空 map[string]bool→Set('is_vip_qid')→(200,0,\"\")）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-816",
+    "pseudocode_ghidra.c": "ART-P06-817",
+    "analysis.md": "ART-P06-818",
+    "metadata.json": "ART-P06-819",
+    "evidence.json": "ART-P06-820"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b11_a.log"
+  },
+  "caller_pinning": "B10 闭包 FUNC-0xe5f3e0 @0xe5f417 唯一直呼",
+  "files": {
+    "disassembly.asm": {
+      "size": 44294,
+      "sha256": "432c51b48def6bc9bb8e58549d59341ec5720b95b7c0a275fcd13fa4dce7ef27"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 26042,
+      "sha256": "c88962fc669ee8a8af4a89c738e4e4d0b5f8b6a8086a14fcde7f8f1aa81a9eb9"
+    },
+    "analysis.md": {
+      "size": 10611,
+      "sha256": "ccb2277239aa2699fdd164a29eff5d8c6fdbe3c01a42f8ead621d08fa09539d6"
+    }
+  },
+  "created_at": "2026-11-27T11:23:34Z"
+}

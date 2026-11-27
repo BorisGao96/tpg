@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xe6c680",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/router/middleware.(*middleware).checkParamForImagesBoxTextGen",
+  "entry_va": "0xe6c680",
+  "end_va_exclusive": "0xe6d605",
+  "body_size_bytes": 3973,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size=4000 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
+  "instruction_count": 722,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "middle_param_validate.go:1543",
+  "module_id": "MOD-011",
+  "batch_id": "P06-B11",
+  "session_id": "S-20261127-006",
+  "role": "BoxTextGen 校验核心（722 指令；家族骨架 + SafetyChecker@+0x60 非空拒收 + boxes 逐元素内层 len==4 ('boxes参数应为4个坐标值' 30B@0x1110e39) + boxes/phrases 对应关系检 @0xe6d433-0xe6d448（'boxes的4个坐标值应与phrases参数一一对应' 52B@0x112b0ff；操作数身份置信 B）+ Samples∈[1,4]（DEC+CMP3，'samples参数应>=1，<=4' 25B@0x1109cac））",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-851",
+    "pseudocode_ghidra.c": "ART-P06-852",
+    "analysis.md": "ART-P06-853",
+    "metadata.json": "ART-P06-854",
+    "evidence.json": "ART-P06-855"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b11_a.log"
+  },
+  "caller_pinning": "B10 闭包 FUNC-0xe68c80 @0xe68cb7 唯一直呼",
+  "files": {
+    "disassembly.asm": {
+      "size": 41022,
+      "sha256": "807e84fd6c3023724774dd8fe12510c5056b69d0e2b6d02f648652f800b8574a"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 24265,
+      "sha256": "942ae72bb03cbfbe20be160ab55ff5d27d962b9db8bcbf749e0e0e9ec0c4d5f3"
+    },
+    "analysis.md": {
+      "size": 2749,
+      "sha256": "4da8a12adc19d43cbf6fad1b77d1cd178e115e6491fc930ca19dc9db75ab4cc2"
+    }
+  },
+  "created_at": "2026-11-27T11:23:34Z"
+}

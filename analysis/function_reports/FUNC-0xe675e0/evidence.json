@@ -1,0 +1,32 @@
+{
+  "function_id": "FUNC-0xe675e0",
+  "session_id": "S-20261127-006",
+  "batch_id": "P06-B11",
+  "registered_evidence_ids": [
+    "EV-P06-161"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-836",
+    "pseudocode_ghidra.c": "ART-P06-837",
+    "analysis.md": "ART-P06-838",
+    "metadata.json": "ART-P06-839",
+    "evidence.json": "ART-P06-840"
+  },
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xe675e0/排他端 0xe68679，body 4249B/752 指令；asm 头部 body_end 标签为含端误导值已弃采；decompile=OK (Ghidra 12.2)；本批全部 752 条 CALL rel32 自证通过）",
+      "level": "E2",
+      "source": "analysis/disassembly/db + Ghidra 12.2 read-only export + CALL rel32 逐条复算",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "StyleTransfer 校验核心（752 指令；家族骨架 + SafetyChecker@+0x38 非空拒收('非法参数safety_checker') + Style 8 枚举白名单 map[string]bool 字面量（=binding tag enums 全集互证）+ GetKeyInfo err 仅记 zap 日志并跳过 SafetyChecker/模型授权门控（err 均不阻断，差异点）+ PreReport 参数 Model==\"default\"→\"360CV_S0_V5\"(11B@0x10f8d16)/附串→\"AI_iti\"(6B@0x10f2524)、Model∈{360CV_S0_V5,360CV_C0_V5,360CV_W0_V5} 保留附串否则清零 + 固定 {1,512,512}）",
+      "level": "E5",
+      "source": "asm + decompiler + runtime type metadata (rtype/itab/structType 字段表解码) + DB call_edges + gopclntab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-27T11:23:34Z"
+}

@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xe67060",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/router/middleware.checkParamRangeForImages",
+  "entry_va": "0xe67060",
+  "end_va_exclusive": "0xe6730b",
+  "body_size_bytes": 683,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size=704 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
+  "instruction_count": 177,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "middle_param_validate.go:1005",
+  "module_id": "MOD-011",
+  "batch_id": "P06-B11",
+  "session_id": "S-20261127-006",
+  "role": "Text2Img 范围助手（177 指令；包级函数；形参=ImagesText2ImgParam 按值展开；返回 (越界 bool, reason string)：Style∈{papercut,realistic,cartoon,CG,realistic3}（立即数枚举比较）→prompt/negative_prompt 各 ≤1000 字符（runtime.countrunes 0x468f20，非字节数）→Width/Height∈[8,2048]→Samples∈[1,4]→NumInferenceSteps∈[20,50]→Seed>0→GuidanceScale∈[7.5,15.0]（常量 0x1af0f38/0x1af0f40）→Strength∈[0.0,1.0]（0x1af0e78）；全部通过→(false,\"\")）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-831",
+    "pseudocode_ghidra.c": "ART-P06-832",
+    "analysis.md": "ART-P06-833",
+    "metadata.json": "ART-P06-834",
+    "evidence.json": "ART-P06-835"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b11_a.log"
+  },
+  "caller_pinning": "唯一调用方 checkParamForImages @0xe66a33；范围常量与 entity.ImagesText2ImgParam json tag minimum/maximum 逐项互证一致",
+  "files": {
+    "disassembly.asm": {
+      "size": 9167,
+      "sha256": "e23eb75084b4fff6b28ddbc67496815a2c990ed0978ebe9ca185945c9ac06984"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 4201,
+      "sha256": "8930c2b359d2ce1fddc3afd1e921ceb461b8365744f1b44703e7c98ef42b6ba1"
+    },
+    "analysis.md": {
+      "size": 6314,
+      "sha256": "1f3dd842c39365fa90691316d3f4cc18d394c7b09ef5e8c297cda7827b52dee8"
+    }
+  },
+  "created_at": "2026-11-27T11:23:34Z"
+}

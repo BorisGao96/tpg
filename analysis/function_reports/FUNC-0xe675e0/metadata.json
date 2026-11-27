@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xe675e0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/router/middleware.(*middleware).checkParamForImagesStyleTransfer",
+  "entry_va": "0xe675e0",
+  "end_va_exclusive": "0xe68679",
+  "body_size_bytes": 4249,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size=4256 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
+  "instruction_count": 752,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "middle_param_validate.go:1060",
+  "module_id": "MOD-011",
+  "batch_id": "P06-B11",
+  "session_id": "S-20261127-006",
+  "role": "StyleTransfer 校验核心（752 指令；家族骨架 + SafetyChecker@+0x38 非空拒收('非法参数safety_checker') + Style 8 枚举白名单 map[string]bool 字面量（=binding tag enums 全集互证）+ GetKeyInfo err 仅记 zap 日志并跳过 SafetyChecker/模型授权门控（err 均不阻断，差异点）+ PreReport 参数 Model==\"default\"→\"360CV_S0_V5\"(11B@0x10f8d16)/附串→\"AI_iti\"(6B@0x10f2524)、Model∈{360CV_S0_V5,360CV_C0_V5,360CV_W0_V5} 保留附串否则清零 + 固定 {1,512,512}）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-836",
+    "pseudocode_ghidra.c": "ART-P06-837",
+    "analysis.md": "ART-P06-838",
+    "metadata.json": "ART-P06-839",
+    "evidence.json": "ART-P06-840"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b11_a.log"
+  },
+  "caller_pinning": "B10 闭包 FUNC-0xe673a0 @0xe673d7 唯一直呼",
+  "files": {
+    "disassembly.asm": {
+      "size": 42925,
+      "sha256": "96c13f3a723a7d0161c3abd2aa6c32fbf71a8f9c3e84eb15ba483868a1f0837b"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 26241,
+      "sha256": "6753f5c283aa58923f90fcfa0a52be6e70b2ddd4f00b86f3ba0eb3f947ea38fb"
+    },
+    "analysis.md": {
+      "size": 10675,
+      "sha256": "94c349e05400b439370517a270746aeaa598d3ab86dc1ed67cf334218efc13fb"
+    }
+  },
+  "created_at": "2026-11-27T11:23:34Z"
+}

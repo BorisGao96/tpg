@@ -1,0 +1,32 @@
+{
+  "function_id": "FUNC-0xe6e440",
+  "session_id": "S-20261127-006",
+  "batch_id": "P06-B11",
+  "registered_evidence_ids": [
+    "EV-P06-166"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-861",
+    "pseudocode_ghidra.c": "ART-P06-862",
+    "analysis.md": "ART-P06-863",
+    "metadata.json": "ART-P06-864",
+    "evidence.json": "ART-P06-865"
+  },
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xe6e440/排他端 0xe6f225，body 3557B/633 指令；asm 头部 body_end 标签为含端误导值已弃采；decompile=OK (Ghidra 12.2)；本批全部 633 条 CALL rel32 自证通过）",
+      "level": "E2",
+      "source": "analysis/disassembly/db + Ghidra 12.2 read-only export + CALL rel32 逐条复算",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "IDPicture 校验核心（633 指令；家族骨架 + SafetyChecker@+0x60 非空拒收 + BgColor[3]int 逐元素∈[0,255]（'bg_color参数每个元素值应>=0并且<=255' 46B@0x1126062）；size maximum:8000/samples minimum:maximum 仅 tag 声明，核心未检（asm 无 0x1f40 常量，置信 A））",
+      "level": "E5",
+      "source": "asm + decompiler + runtime type metadata (rtype/itab/structType 字段表解码) + DB call_edges + gopclntab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-27T11:23:34Z"
+}

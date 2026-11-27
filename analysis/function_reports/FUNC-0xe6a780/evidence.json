@@ -1,0 +1,32 @@
+{
+  "function_id": "FUNC-0xe6a780",
+  "session_id": "S-20261127-006",
+  "batch_id": "P06-B11",
+  "registered_evidence_ids": [
+    "EV-P06-162"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-841",
+    "pseudocode_ghidra.c": "ART-P06-842",
+    "analysis.md": "ART-P06-843",
+    "metadata.json": "ART-P06-844",
+    "evidence.json": "ART-P06-845"
+  },
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xe6a780/排他端 0xe6b799，body 4121B/737 指令；asm 头部 body_end 标签为含端误导值已弃采；decompile=OK (Ghidra 12.2)；本批全部 737 条 CALL rel32 自证通过）",
+      "level": "E2",
+      "source": "analysis/disassembly/db + Ghidra 12.2 read-only export + CALL rel32 逐条复算",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "Doodle 校验核心（737 指令；家族骨架 + SafetyChecker@+0x38 非空拒收 + Style 2 枚举白名单 {dopamine_tuya,fu}（=tag enums 互证）+ Style==\"fu\" 时 runtime.countrunes(prompt)>4 拒收('prompt参数最多4个字符' 28B@0x110e007)；其余未命中→'style参数指定的风格不支持' 35B@0x111819a）",
+      "level": "E5",
+      "source": "asm + decompiler + runtime type metadata (rtype/itab/structType 字段表解码) + DB call_edges + gopclntab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-27T11:23:34Z"
+}

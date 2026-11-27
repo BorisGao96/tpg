@@ -1,0 +1,32 @@
+{
+  "function_id": "FUNC-0xe71e60",
+  "session_id": "S-20261127-006",
+  "batch_id": "P06-B11",
+  "registered_evidence_ids": [
+    "EV-P06-170"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-881",
+    "pseudocode_ghidra.c": "ART-P06-882",
+    "analysis.md": "ART-P06-883",
+    "metadata.json": "ART-P06-884",
+    "evidence.json": "ART-P06-885"
+  },
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xe71e60/排他端 0xe72c39，body 3545B/620 指令；asm 头部 body_end 标签为含端误导值已弃采；decompile=OK (Ghidra 12.2)；本批全部 620 条 CALL rel32 自证通过）",
+      "level": "E2",
+      "source": "analysis/disassembly/db + Ghidra 12.2 read-only export + CALL rel32 逐条复算",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "Infer 校验核心（620 指令；家族骨架 + SafetyChecker@+0x30 非空拒收 + 整参按值委托 checkParamRangeForImagesInfer[FUNC-0xe7b7e0 新发现核心]（duffcopy 0xa0@0xe7266e + CALL @0xe72677）：ApplyType∈{human,object}/ImageOutputFormat∈{matting_only}/SrcS3→'非法参数src_s3'/SelectOutput→'非法参数select_output' 均在该助手内）",
+      "level": "E5",
+      "source": "asm + decompiler + runtime type metadata (rtype/itab/structType 字段表解码) + DB call_edges + gopclntab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-27T11:23:34Z"
+}

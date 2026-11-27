@@ -1,0 +1,32 @@
+{
+  "function_id": "FUNC-0xe6c680",
+  "session_id": "S-20261127-006",
+  "batch_id": "P06-B11",
+  "registered_evidence_ids": [
+    "EV-P06-164"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-851",
+    "pseudocode_ghidra.c": "ART-P06-852",
+    "analysis.md": "ART-P06-853",
+    "metadata.json": "ART-P06-854",
+    "evidence.json": "ART-P06-855"
+  },
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xe6c680/排他端 0xe6d605，body 3973B/722 指令；asm 头部 body_end 标签为含端误导值已弃采；decompile=OK (Ghidra 12.2)；本批全部 722 条 CALL rel32 自证通过）",
+      "level": "E2",
+      "source": "analysis/disassembly/db + Ghidra 12.2 read-only export + CALL rel32 逐条复算",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "BoxTextGen 校验核心（722 指令；家族骨架 + SafetyChecker@+0x60 非空拒收 + boxes 逐元素内层 len==4 ('boxes参数应为4个坐标值' 30B@0x1110e39) + boxes/phrases 对应关系检 @0xe6d433-0xe6d448（'boxes的4个坐标值应与phrases参数一一对应' 52B@0x112b0ff；操作数身份置信 B）+ Samples∈[1,4]（DEC+CMP3，'samples参数应>=1，<=4' 25B@0x1109cac））",
+      "level": "E5",
+      "source": "asm + decompiler + runtime type metadata (rtype/itab/structType 字段表解码) + DB call_edges + gopclntab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-27T11:23:34Z"
+}

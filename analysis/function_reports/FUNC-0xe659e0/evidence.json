@@ -1,0 +1,32 @@
+{
+  "function_id": "FUNC-0xe659e0",
+  "session_id": "S-20261127-006",
+  "batch_id": "P06-B11",
+  "registered_evidence_ids": [
+    "EV-P06-158"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-821",
+    "pseudocode_ghidra.c": "ART-P06-822",
+    "analysis.md": "ART-P06-823",
+    "metadata.json": "ART-P06-824",
+    "evidence.json": "ART-P06-825"
+  },
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xe659e0/排他端 0xe65e95，body 1205B/273 指令；asm 头部 body_end 标签为含端误导值已弃采；decompile=OK (Ghidra 12.2)；本批全部 273 条 CALL rel32 自证通过）",
+      "level": "E2",
+      "source": "analysis/disassembly/db + Ghidra 12.2 read-only export + CALL rel32 逐条复算",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "Evaluate 范围助手（273 指令；包级函数非 method；形参=CompletionsEvaluateParam 按值展开（槽位=字段偏移逐一对齐，6 项互证）；返回 (越界 bool, reason string)：model==\"gpt\"(3B)→动态 map{gpt-3.5-turbo-16k:16384,gpt-3.5-turbo:4096,gpt-4:8192,gpt-4-32k:32768} 查 max_tokens 上限并查 (0,limit]；model==\"360GPT\"(6B) 或 strings.Index(model,\"360gpt\")>=0→max_tokens[1,2048]/temp[0,1]/top_p[0,1]/top_k≤1024/rep_penalty[1,2]/beam[1,5]/num_beams[1,5]；其余模型→全部跳过直通（0,\"\")）",
+      "level": "E5",
+      "source": "asm + decompiler + runtime type metadata (rtype/itab/structType 字段表解码) + DB call_edges + gopclntab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-27T11:23:34Z"
+}

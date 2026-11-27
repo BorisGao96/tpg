@@ -1,0 +1,33 @@
+{
+  "function_id": "FUNC-0xe63400",
+  "session_id": "S-20261127-006",
+  "batch_id": "P06-B11",
+  "registered_evidence_ids": [
+    "EV-P06-013",
+    "EV-P06-157"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-816",
+    "pseudocode_ghidra.c": "ART-P06-817",
+    "analysis.md": "ART-P06-818",
+    "metadata.json": "ART-P06-819",
+    "evidence.json": "ART-P06-820"
+  },
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xe63400/排他端 0xe6445d，body 4189B/794 指令；asm 头部 body_end 标签为含端误导值已弃采；decompile=OK (Ghidra 12.2)；本批全部 794 条 CALL rel32 自证通过）",
+      "level": "E2",
+      "source": "analysis/disassembly/db + Ghidra 12.2 read-only export + CALL rel32 逐条复算",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "Evaluate 校验核心（794 指令；Body 读/重置→ShouldBindJSON(*CompletionsEvaluateParam 0xd0)→强制 Model=\"360GPT_S2_V9\"(12B@0x10f9d89)→GetKeyInfo err→(500,errCode,codeText)→ContentFilter/ContentFilterAzure 非空拒收→模型授权→checkParamRangeForEvaluate(整参按值)→PromptTokensInt→token 预算（360: 4096-prompt；gpt: map[model]-prompt；余: 4000；MaxTokens 覆盖；360 需 prompt≤1024 且 prompt+budget≤上限）→GetPreReportAction(fun[4] 间接；30071→401/1006、30072→401/1004、其余 Set(pid))→User 命中空 map[string]bool→Set('is_vip_qid')→(200,0,\"\")）",
+      "level": "E5",
+      "source": "asm + decompiler + runtime type metadata (rtype/itab/structType 字段表解码) + DB call_edges + gopclntab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-27T11:23:34Z"
+}

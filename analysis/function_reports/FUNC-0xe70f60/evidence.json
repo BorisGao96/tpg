@@ -1,0 +1,32 @@
+{
+  "function_id": "FUNC-0xe70f60",
+  "session_id": "S-20261127-006",
+  "batch_id": "P06-B11",
+  "registered_evidence_ids": [
+    "EV-P06-169"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-876",
+    "pseudocode_ghidra.c": "ART-P06-877",
+    "analysis.md": "ART-P06-878",
+    "metadata.json": "ART-P06-879",
+    "evidence.json": "ART-P06-880"
+  },
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xe70f60/排他端 0xe71e59，body 3833B/673 指令；asm 头部 body_end 标签为含端误导值已弃采；decompile=OK (Ghidra 12.2)；本批全部 673 条 CALL rel32 自证通过）",
+      "level": "E2",
+      "source": "analysis/disassembly/db + Ghidra 12.2 read-only export + CALL rel32 逐条复算",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "InPaint 校验核心（673 指令；家族骨架 + SafetyChecker@+0x38 非空拒收 + SrcS3 2 枚举白名单 {aimember,zhitu}（map[string]bool @0xe7182a-0xe71873；未命中 '非法参数src_s3' 18B@0x1100a59）；safety_check_scene enums 1,2,3 核心未强检——与 SR 委托形态不同（对照点））",
+      "level": "E5",
+      "source": "asm + decompiler + runtime type metadata (rtype/itab/structType 字段表解码) + DB call_edges + gopclntab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-27T11:23:34Z"
+}

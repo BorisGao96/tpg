@@ -1,0 +1,32 @@
+{
+  "function_id": "FUNC-0xe6f240",
+  "session_id": "S-20261127-006",
+  "batch_id": "P06-B11",
+  "registered_evidence_ids": [
+    "EV-P06-167"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-866",
+    "pseudocode_ghidra.c": "ART-P06-867",
+    "analysis.md": "ART-P06-868",
+    "metadata.json": "ART-P06-869",
+    "evidence.json": "ART-P06-870"
+  },
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xe6f240/排他端 0xe70179，body 3897B/688 指令；asm 头部 body_end 标签为含端误导值已弃采；decompile=OK (Ghidra 12.2)；本批全部 688 条 CALL rel32 自证通过）",
+      "level": "E2",
+      "source": "analysis/disassembly/db + Ghidra 12.2 read-only export + CALL rel32 逐条复算",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "AdsPicture 校验核心（688 指令；家族骨架 + SafetyChecker@+0x40 非空拒收 + Whratio∈map[int]bool{0,161,56,100,178,235}（mapassign 0x416880 型 0xf8e9c0，=tag enums 互证；未命中 'whratio参数值应为0,161,56,100,178,235中的一个' 54B@0x112c8da）；Kw 1..20/samples 1..30 仅 tag 声明）",
+      "level": "E5",
+      "source": "asm + decompiler + runtime type metadata (rtype/itab/structType 字段表解码) + DB call_edges + gopclntab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-27T11:23:34Z"
+}

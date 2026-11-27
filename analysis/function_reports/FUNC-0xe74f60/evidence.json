@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xe74f60",
+  "session_id": "S-20261127-006",
+  "batch_id": "P06-B11",
+  "registered_evidence_ids": [
+    "EV-P06-174"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-901",
+    "pseudocode_ghidra.c": "ART-P06-902",
+    "analysis.md": "ART-P06-903",
+    "metadata.json": "ART-P06-904",
+    "evidence.json": "ART-P06-905"
+  },
+  "entries": [
+    {
+      "claim": "asm/伪代码导出与 DB v1.2 边界一致（entry 0xe74f60/排他端==asm 末条指令地址+字节数/body 与槽位口径并存声明/export_p06_b11_b.log decompile=OK）；metadata.files 钉扎==磁盘（size+sha256 实算）",
+      "level": "E2",
+      "source": "analysis/disassembly/db + Ghidra 12.2 read-only export（ghidra_proj/export_p06_b11_b.log（15/15 EXPORT-OK，decompile 全 OK））",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "DB 调用边核对：出边 60 直呼全量与 asm E8 rel32 1:1 自证（逐条 next_ip+rel32==目标）；间接 10 条属 itab fun[37]/fun[39]/fun[50]/admManageApi fun[0]/fun[4] 接口分发口径（UNRESOLVED/CANDIDATE 符合 DB 分类）；唯一入边 FUNC-0xe7d220@0xe7d257（CALL_DIRECT/DIRECT）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + call_graph_candidate.jsonl.gz (frozen)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义：骨架+Size∈[0,10]（JBE 无符号单比较，v<0 拒——复审 P1 勘误）出界拒（400/1001/23B）+PreReportUse 同族契约（Images=1,ImgW=ImgH=512）；GetKeyInfo-err 落穿",
+      "level": "E5",
+      "source": "asm 逐指令 + Ghidra 伪代码 + DB 边 + E1 类型元数据 + B7/B9/B10 同族报告互证",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "E1：ImagesChangeBgParam 0x1097a20（152B/11 字段含 tag；BgKeyword 29 值枚举串）解码",
+      "level": "E1",
+      "source": "original/app 运行时类型元数据（typelink/rodata 基址 0xeab000 系沿用 B2-R1/B9/B10 已锚定解码口径）+ symtab/字面量实读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-27T11:23:34Z"
+}

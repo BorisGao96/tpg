@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xe7b7e0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/router/middleware.checkParamRangeForImagesInfer",
+  "entry_va": "0xe7b7e0",
+  "end_va_exclusive": "0xe7bad4",
+  "body_size_bytes": 756,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（asm 末条地址+字节数，非 asm 头部 body_end 标签）；function_master.function_size=768 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
+  "instruction_count": 141,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "middle_param_validate.go:3032",
+  "module_id": "MOD-011",
+  "batch_id": "P06-B11",
+  "session_id": "S-20261127-006",
+  "role": "Infer 字段范围校验助手（包级；apply_type {human,object}/select_output {matting_only}/src_s3 {aimember,zhitu}；返回 (bool,string)）；调用方 FUNC-0xe71e60@0xe72677（DB 唯一直接入边；出边 15 直呼+0 间接；入边全库唯一）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-941",
+    "pseudocode_ghidra.c": "ART-P06-942",
+    "analysis.md": "ART-P06-943",
+    "metadata.json": "ART-P06-944",
+    "evidence.json": "ART-P06-945"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b11_b.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 7988,
+      "sha256": "9dc94dd1914deea68f9d83f7aabc4908a4afb99b53500b0a7ee8d648e04bde82"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 5801,
+      "sha256": "74444c5b427ea332eaec68a6b15103e59164f9766a0b9402071a262228f3960c"
+    },
+    "analysis.md": {
+      "size": 4968,
+      "sha256": "25f70966b6e3512a40ffc951abecc55d49b534351d1665ce05878c65085376ea"
+    }
+  },
+  "created_at": "2026-11-27T11:23:34Z"
+}
