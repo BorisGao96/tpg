@@ -8,7 +8,7 @@
 |---|---|
 | 签名 | `func (m *middleware) checkApikeyLimitForEvaluate(c core.Context) (httpCode int, errCode int, reason string)` |
 | 源位 | middle_freq_limit.go:283（DWARF） |
-| 指令数 | 1117（entry 0xe46ea0，body_end(excl) 0xe486c0，6176B） |
+| 指令数 | 1117（entry 0xe46ea0，body_end(excl) 0xe486b9，body 6169B；master pclntab 槽位 6176B=entry..next entry 含对齐填充，两口径并存） |
 | 调用方 | FreqLimitForEvaluate.func1（FUNC-0xe447c0，B2；放行判定 errCode==0，响应信封 OpenaiForEvaluateResponse 88B） |
 | 反编译 | **FAILED**：`Low-level Error: Joined varnode does not match size of record`（Ghidra 12.2）；本报告以 asm 清单（E1/E2）+ 符号/类型解码为准，伪代码工件为导出器失败标记文件 |
 

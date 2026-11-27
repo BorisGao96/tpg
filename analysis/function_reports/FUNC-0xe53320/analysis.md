@@ -8,7 +8,7 @@
 |---|---|
 | 签名 | `func (m *middleware) checkApikeyLimitForProxies(c core.Context) (httpCode int, errCode int, reason string)`（B3/B5 契约同族返回；实测恒返 (200,0,"")） |
 | 源位 | middle_freq_limit.go:1156（DWARF） |
-| 指令数 | 51（entry 0xe53320，body_end(excl) 0xe533f8，216B） |
+| 指令数 | 51（entry 0xe53320，body_end(excl) 0xe533f9，body 217B；master pclntab 槽位 224B=entry..next entry 含对齐填充，两口径并存） |
 | 调用方 | FUNC-0xe52f40 @0xe52fea（DB 边 1 条） |
 
 ## 语义（伪源码重建；反编译可用，三方一致 E5）

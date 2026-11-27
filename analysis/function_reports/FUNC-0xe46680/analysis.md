@@ -8,7 +8,7 @@
 |---|---|
 | 签名 | `func (m *middleware) freqLimitFunc(c core.Context, key, model string, totalTokens int, rpm int, tpm int, reqMsg string, reqLimit int, tokMsg string, tokLimit int) (httpCode int, errCode int, reason string)` |
 | 源位 | middle_freq_limit.go:196（DWARF） |
-| 指令数 | 382（entry 0xe46680，body_end(excl) 0xe46ea0，2080B） |
+| 指令数 | 382（entry 0xe46680，body_end(excl) 0xe46e98，body 2072B；master pclntab 槽位 2080B=entry..next entry 含对齐填充，两口径并存） |
 | 调用方 | checkApikeyLimit（FUNC-0xe45320 @0xe46637 尾委托，P06-B3 已记录 11 参契约；本批逐寄存器复核一致） |
 
 ## 语义（伪源码重建；反编译可用，三方一致 E5）

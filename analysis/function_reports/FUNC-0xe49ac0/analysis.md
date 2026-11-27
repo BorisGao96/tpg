@@ -8,7 +8,7 @@
 |---|---|
 | 签名 | `func (m *middleware) checkApikeyLimitForImages(c core.Context, …) (httpCode int, errCode int, reason string)` |
 | 源位 | middle_freq_limit.go:481（DWARF） |
-| 指令数 | 689（entry 0xe49ac0，body_end(excl) 0xe4ab00，4160B） |
+| 指令数 | 689（entry 0xe49ac0，body_end(excl) 0xe4aaef，body 4143B；master pclntab 槽位 4160B=entry..next entry 含对齐填充，两口径并存） |
 | 调用方 | 图片闭包族（DB 调用边 19 条直呼本函数） |
 | 反编译 | **FAILED**：`Low-level Error: Joined varnode does not match size of record`（Ghidra 12.2，与 FUNC-0xe46ea0 同类）；asm-first，导出器标记文件登记 |
 

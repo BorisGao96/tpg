@@ -3,7 +3,9 @@
  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
  "function_name": "app/internal/router/middleware.(*middleware).FreqLimitForEvaluate",
  "entry_va": "0xe44740",
- "end_va_exclusive": "0xe447a1",
+ "end_va_exclusive": "0xe447a2",
+ "body_size_bytes": 98,
+ "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size=128 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
  "instruction_count": 26,
  "address_space": "VA, non-PIE imageBase 0x400000",
  "dwarf_source": "middle_freq_limit.go:48",
@@ -35,8 +37,8 @@
    "sha256": "86684e571ec810286077afbd798309c8eeea7f2eca5af111236cde7c412ad54b"
   },
   "analysis.md": {
-   "size": 1784,
-   "sha256": "7ed129442b8a32ed159426b91147602427f2e1803dddd0f5394971caaffa0a17"
+   "size": 1876,
+   "sha256": "18d7accfee99b7cfcf94b3248d0aef016615a07bcb1e1cdec83dc7e84da61d15"
   }
  },
  "created_at": "2026-11-26T06:20:37Z"

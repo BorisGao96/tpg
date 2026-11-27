@@ -8,7 +8,7 @@
 | 名称 | app/internal/web/controller/chat_handler.(*handler).Completions |
 | 模块 | MOD-013 (app/internal/web/controller/chat_handler), P0_CRITICAL |
 | 批次 | P06-B1, 会话 S-20261126-005 |
-| 入口/结束(VA) | 0xea3880 / 0xea38e1（26 条指令，128 字节） |
+| 入口/结束(VA) | 0xea3880 / 0xea38e2（\1 条指令，body 98B；master pclntab 槽位 128B=entry..next entry 含对齐填充，两口径并存） |
 | DWARF 源 | /go/src/app/internal/web/controller/chat_handler/func_completions.go:29 |
 | 签名(DWARF) | `func (h *handler) Completions() gin_core.HandlerFunc`（返回 go-lego gin-core HandlerFunc） |
 

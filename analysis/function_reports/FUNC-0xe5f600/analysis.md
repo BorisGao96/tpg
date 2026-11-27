@@ -8,7 +8,7 @@
 |---|---|
 | 签名 | `func (m *middleware) checkParam(c core.Context) (httpCode int, errCode int, reason string)` |
 | 源位 | middle_param_validate.go:90（DWARF） |
-| 指令数 | 1026（entry 0xe5f600，body_end(excl) 0xe60be0，5600B） |
+| 指令数 | 1026（entry 0xe5f600，body_end(excl) 0xe60bcc，body 5580B；master pclntab 槽位 5600B=entry..next entry 含对齐填充，两口径并存） |
 | 调用方 | ParamValidate.func1（FUNC-0xe5ed00，B2；放行判定 httpCode==200） |
 
 ## 语义（伪源码重建；反编译可用，三方一致 E5）

@@ -8,7 +8,7 @@
 |---|---|
 | 签名 | `func (m *middleware) FreqLimitForAudioSpeech() core.HandlerFunc` |
 | 源位 | middle_freq_limit.go:1485（DWARF） |
-| 指令数 | 26（entry 0xe57a20，body_end(excl) 0xe57a81，97B） |
+| 指令数 | 26（entry 0xe57a20，body_end(excl) 0xe57a82，body 98B；master pclntab 槽位 128B=entry..next entry 含对齐填充，两口径并存） |
 | 调用方 | DB 直接调用边 0 条——wrapper 以 HandlerFunc 接口值参与中间件装配（B6 同族实证形态） |
 
 ## 语义（伪源码重建；反编译可用，三方一致 E5）

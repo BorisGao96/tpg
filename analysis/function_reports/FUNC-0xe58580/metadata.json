@@ -3,7 +3,9 @@
   "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
   "function_name": "app/internal/router/middleware.(*middleware).checkApikeyLimitForImagesV2",
   "entry_va": "0xe58580",
-  "end_va_exclusive": "0xe59280",
+  "end_va_exclusive": "0xe59268",
+  "body_size_bytes": 3304,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size=3328 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明；v1 记录值为 pclntab 槽位端 0xe59280，本次统一为函数体排他端",
   "instruction_count": 524,
   "address_space": "VA, non-PIE imageBase 0x400000",
   "dwarf_source": "middle_freq_limit_v2.go:74",
@@ -36,8 +38,8 @@
       "sha256": "b09359b5cc9512972e03fe1c6f0f7bb295af781cb92841fe570ff7e1592c601d"
     },
     "analysis.md": {
-      "size": 5087,
-      "sha256": "f1684afbcef2cb27348b9343601b4a98782ca1d408490708a54ced2f7ad44d95"
+      "size": 5174,
+      "sha256": "2c3902e17cdceb0adf935cb0a8ded0a9d7a598c3609a02ea7cde5ba80bb14822"
     }
   },
   "created_at": "2026-11-26T09:04:00Z"

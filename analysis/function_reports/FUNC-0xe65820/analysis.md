@@ -8,7 +8,7 @@
 |---|---|
 | 签名 | `func checkFunctionParamExist(params chat_service.CompletionsParam) bool`（值传参——调用方 checkParamRange @0xe65733 传入） |
 | 源位 | middle_param_validate.go:801（DWARF） |
-| 指令数 | 98（entry 0xe65820，body_end(excl) 0xe659e0，448B） |
+| 指令数 | 98（entry 0xe65820，body_end(excl) 0xe659d0，body 432B；master pclntab 槽位 448B=entry..next entry 含对齐填充，两口径并存） |
 | 调用方 | checkParamRange（FUNC-0xe64ce0 @0xe65733；P06-B4/B4-R1 已记录调用契约与 JZ 方向——本批为该调用目标落地） |
 
 ## 语义（伪源码重建；反编译可用，三方一致 E5；与 B4-R1 修正方向严格一致）

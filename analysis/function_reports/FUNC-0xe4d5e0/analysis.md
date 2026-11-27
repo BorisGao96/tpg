@@ -8,7 +8,7 @@
 |---|---|
 | 签名 | `func (m *middleware) FreqLimitForImagesBoxTextGen() core.HandlerFunc` |
 | 源位 | middle_freq_limit.go:758（DWARF） |
-| 指令数 | 26（entry 0xe4d5e0，body_end(excl) 0xe4d641，97B） |
+| 指令数 | 26（entry 0xe4d5e0，body_end(excl) 0xe4d642，body 98B；master pclntab 槽位 128B=entry..next entry 含对齐填充，两口径并存） |
 | 调用方 | 同 B6 wrapper（0 直接边，间接装配） |
 
 ## 语义（伪源码重建；反编译可用，三方一致 E5）

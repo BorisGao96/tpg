@@ -8,7 +8,7 @@
 |---|---|
 | 签名 | `func(c core.Context)`（闭包布局同 e49280） |
 | 源位 | middle_freq_limit.go:380（DWARF） |
-| 指令数 | 511（entry 0xe48740，body_end(excl) 0xe491e5，2752B） |
+| 指令数 | 511（entry 0xe48740，body_end(excl) 0xe491e6，body 2726B；master pclntab 槽位 2752B=entry..next entry 含对齐填充，两口径并存） |
 | 调用方 | wrapper FUNC-0xe486c0；调用目标 checkApikeyLimitForImages（FUNC-0xe49ac0 @0xe48d38 直呼） |
 
 ## 语义（伪源码重建；反编译可用，三方一致 E5；骨架=FUNC-0xe49280，差异为①参数型与默认值块②默认后 Marshal 回填）

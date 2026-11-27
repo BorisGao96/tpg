@@ -5,7 +5,7 @@
 |---|---|
 | 签名(DWARF) | `func1(gin-core.Context c)`；捕获 `m *middleware`；ABI 同 FreqLimit.func1 |
 | 源位 | middle_freq_limit.go:49 |
-| 指令数 | 104（entry 0xe447c0，body_end(excl) 0xe449c4） |
+| 指令数 | 104（entry 0xe447c0，body_end(excl) 0xe449c5，body 517B；master pclntab 槽位 544B=entry..next entry 含对齐填充，两口径并存） |
 
 ## 源码级语义重建
 ```go

@@ -5,7 +5,7 @@
 |---|---|
 | 签名(DWARF/RTTI) | `func (m *middleware) ParamValidate() v.src.corp.qihoo.net/soweb/go-lego/gin-core.HandlerFunc` |
 | 源位 | middle_param_validate.go:38 |
-| 指令数 | 26（entry 0xe5ec80，body_end(excl) 0xe5ece1） |
+| 指令数 | 26（entry 0xe5ec80，body_end(excl) 0xe5ece2，body 98B；master pclntab 槽位 128B=entry..next entry 含对齐填充，两口径并存） |
 | 调用方 | MOD-010 路由注册函数（注册期方法值调用；P05 路由证据锚定 FreqLimit/ParamValidate 位于 chat 链 InitParam→Whitelist→FreqLimit→ModelRedirect→ParamValidate，`analysis/modules/route_registration_evidence.json`） |
 
 ## 语义（源码形态 `func (m *middleware) ParamValidate() core.HandlerFunc { return func(c core.Context) { ... } }` 的外层方法值包装器）

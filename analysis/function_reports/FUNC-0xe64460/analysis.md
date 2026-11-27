@@ -8,7 +8,7 @@
 |---|---|
 | 签名 | `func (m *middleware) getPromptTokens(c core.Context, model string, messages []Message, functions []FunctionStruct) int` |
 | 源位 | middle_param_validate.go:554（DWARF） |
-| 指令数 | 114（entry 0xe64460，body_end(excl) 0xe646c0，608B） |
+| 指令数 | 114（entry 0xe64460，body_end(excl) 0xe646b7，body 599B；master pclntab 槽位 608B=entry..next entry 含对齐填充，两口径并存） |
 | 调用方 | checkApikeyLimit @0xe46361、checkApikeyLimitForEvaluate @0xe47a87（P06-B3）；第三处调用点见 DB 调用边 |
 
 ## 语义（伪源码重建；反编译可用，三方一致 E5）

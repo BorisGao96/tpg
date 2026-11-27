@@ -8,7 +8,7 @@
 |---|---|
 | 签名 | `func getCompletionTraceLogData(c core.Context, httpCode int, errCode int, errRes any) string` |
 | 源位 | middle_init_param.go:87（DWARF） |
-| 指令数 | 1446（entry 0xe592a0，body_end(excl) 0xe5b6a0，9216B） |
+| 指令数 | 1446（entry 0xe592a0，body_end(excl) 0xe5b688，body 9192B；master pclntab 槽位 9216B=entry..next entry 含对齐填充，两口径并存） |
 | 调用方 | FreqLimit.func1 @0xe44676、ParamValidate.func1（B2 家族表——两闭包中止前组装 trace 供 zap 记录）；返回值经 convTstring 装箱（B2 已证） |
 
 ## 语义（伪源码重建；反编译可用，三方一致 E5）

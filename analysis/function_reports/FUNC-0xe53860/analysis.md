@@ -8,7 +8,7 @@
 |---|---|
 | 签名 | `func (m *middleware) checkApikeyLimitForModerations(c core.Context) (httpCode int, errCode int, reason string)`（func1 仅传 c——绑定在核心内部完成，与 audio 双串形态对照） |
 | 源位 | middle_freq_limit.go:1192（DWARF） |
-| 指令数 | 596（entry 0xe53860，body_end(excl) 0xe544c7，3191B） |
+| 指令数 | 596（entry 0xe53860，body_end(excl) 0xe544c6，body 3174B；master pclntab 槽位 3200B=entry..next entry 含对齐填充，两口径并存） |
 | 调用方 | FUNC-0xe53480 @0xe5352a |
 
 ## 语义（伪源码重建；反编译可用，三方一致 E5；=audio 核心骨架+自含 body/bind+三处策略差异）

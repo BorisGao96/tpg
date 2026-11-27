@@ -5,7 +5,7 @@
 |---|---|
 | 签名(DWARF) | `func1(gin-core.Context c)`；捕获 `m *middleware`；ABI 同 FreqLimit.func1 |
 | 源位 | middle_param_validate.go:39 |
-| 指令数 | 166（entry 0xe5ed00，body_end(excl) 0xe5f09e） |
+| 指令数 | 166（entry 0xe5ed00，body_end(excl) 0xe5f09f，body 927B；master pclntab 槽位 928B=entry..next entry 含对齐填充，两口径并存） |
 
 ## 源码级语义重建
 与 `FreqLimit.func1` **完全同构**（166 指令逐块对应），仅两处差异：

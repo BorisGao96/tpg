@@ -8,7 +8,7 @@
 |---|---|
 | 签名 | `func (m *middleware) checkParamRange(c core.Context, p *CompletionsParam 展开参数) (*CompletionsParam, bool, string, error, int)` —— 入参为 CompletionsParam 全字段展开（调用方 duffcopy 传参），返回（回填默认值后的 CompletionsParam 栈返回, 越界 bool, 动态 reason, err, errCode） |
 | 源位 | middle_param_validate.go:696（DWARF） |
-| 指令数 | 552（entry 0xe64ce0，body_end(excl) 0xe65820，2880B） |
+| 指令数 | 552（entry 0xe64ce0，body_end(excl) 0xe65818，body 2872B；master pclntab 槽位 2880B=entry..next entry 含对齐填充，两口径并存） |
 | 调用方 | checkParam（FUNC-0xe5f600 @0xe5fdd1）、checkParamForNoFilter（FUNC-0xe60be0）——B3 已记录调用契约 |
 
 ## 语义（伪源码重建；反编译可用，三方一致 E5；v2 修正 function 存在性分支方向）

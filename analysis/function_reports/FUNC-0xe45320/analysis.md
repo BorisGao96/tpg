@@ -8,7 +8,7 @@
 |---|---|
 | 签名 | `func (m *middleware) checkApikeyLimit(c core.Context) (httpCode int, errCode int, reason string)` |
 | 源位 | middle_freq_limit.go:89（DWARF） |
-| 指令数 | 871（entry 0xe45320，body_end(excl) 0xe4666c，4960B） |
+| 指令数 | 871（entry 0xe45320，body_end(excl) 0xe4666d，body 4941B；master pclntab 槽位 4960B=entry..next entry 含对齐填充，两口径并存） |
 | 调用方 | FreqLimit.func1（FUNC-0xe443a0 @0xe44408，B2） |
 
 ## 语义（伪源码重建，逐坐标见下表；反编译伪代码可用，三方一致 E5）
@@ -99,7 +99,7 @@ func (m *middleware) checkApikeyLimit(c core.Context) (int, int, string) {
 | 日志 | 0xe46467 NewLogger(0xd1b960)；0xe464d6 concatstring4(0x4595e0,"_"@0x1af0ef8,"_flag"5B@0x10eeec7)；0xe46518 Sprintf(0x5001c0, 29B@0x110f5e4)；0xe4658a zap.log(0xad58c0) |
 
 ## 未决问题（置信声明）
-1. `freqLimitFunc`（FUNC-0xe46680，2080B）内部算法未在本批范围——调用契约（11 参布局）已逐寄存器记录；其分析留 B3+ 前缀族后续子批。
+1. `freqLimitFunc`（FUNC-0xe46680，body 2072B）内部算法未在本批范围——调用契约（11 参布局）已逐寄存器记录；其分析留 B3+ 前缀族后续子批。
 2. GetFreqInfo 返回结构 `freq_limit_info_entity.GetFreqInfoResponse/FrequencyData`（RPM/TPM/FrequencyName/ID/文案字段）字段名由 Ghidra DWARF 重建，`[Data+0x28]` 非零时限值覆盖语义置信 B。
 3. cnf 模型覆盖表（步长 0x20 {model string, a, b}）来源 `app/configs.ConfigExtCnfFile`（Ghidra 局部名）；GetCnf 返回结构字段偏移未逐一命名（置信 B）。
 4. `codeText` 全表内容属 MOD-012 code 包（B1 未决延续；本批只记录访问序列 @0x2262398）。

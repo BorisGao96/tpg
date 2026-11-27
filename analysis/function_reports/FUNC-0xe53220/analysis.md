@@ -8,7 +8,7 @@
 |---|---|
 | 签名 | `func()`（闭包：RDX=ctx；捕获 t=[ctx+0x8..0x18] 3 词 time.Time） |
 | 源位 | middle_freq_limit.go:1134（DWARF） |
-| 指令数 | 43（entry 0xe53220，body_end(excl) 0xe53304，228B） |
+| 指令数 | 43（entry 0xe53220，body_end(excl) 0xe53305，body 229B；master pclntab 槽位 256B=entry..next entry 含对齐填充，两口径并存） |
 | 调用方 | FUNC-0xe52f40（defer 内联调用，DB 边 1 条） |
 
 ## 语义（伪源码重建；反编译可用，三方一致 E5）

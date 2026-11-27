@@ -8,7 +8,7 @@
 |---|---|
 | 签名 | `func (m *middleware) FreqLimitForImagesInfer() core.HandlerFunc` |
 | 源位 | middle_freq_limit.go:983（DWARF） |
-| 指令数 | 26（entry 0xe50b40，body_end(excl) 0xe50ba1，97B） |
+| 指令数 | 26（entry 0xe50b40，body_end(excl) 0xe50ba2，body 98B；master pclntab 槽位 128B=entry..next entry 含对齐填充，两口径并存） |
 | 调用方 | 同 B6 wrapper（0 直接边，间接装配） |
 
 ## 语义（伪源码重建；反编译可用，三方一致 E5）

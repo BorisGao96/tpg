@@ -8,7 +8,7 @@
 |---|---|
 | 签名 | `func resolveAppMetadata(r appInfoGetter, rawApp string) (app, externalApp, appName string)` |
 | 源位 | app_info.go:15（DWARF；app_info.go:15——本批 DWARF 源文件首现） |
-| 指令数 | 102（entry 0xe44160，body_end(excl) 0xe44300，416B） |
+| 指令数 | 102（entry 0xe44160，body_end(excl) 0xe442e5，body 389B；master pclntab 槽位 416B=entry..next entry 含对齐填充，两口径并存） |
 | 调用方 | checkApikeyLimit @0xe459e7（P06-B3；以 m.cache 经 convI2I(appInfoGetter) 传入） |
 
 ## 语义（伪源码重建；反编译可用，三方一致 E5）

@@ -3,7 +3,9 @@
   "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
   "function_name": "app/internal/router/middleware.getMultiModalText",
   "entry_va": "0xe646c0",
-  "end_va_exclusive": "0xe64ce0",
+  "end_va_exclusive": "0xe64cda",
+  "body_size_bytes": 1562,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size=1568 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明；v1 记录值为 pclntab 槽位端 0xe64ce0，本次统一为函数体排他端",
   "instruction_count": 331,
   "address_space": "VA, non-PIE imageBase 0x400000",
   "dwarf_source": "middle_param_validate.go:643",
@@ -36,8 +38,8 @@
       "sha256": "57e907a6d626e2a709529c85b4f95612f8caea569f122ae552cefd040ccf7883"
     },
     "analysis.md": {
-      "size": 3759,
-      "sha256": "e8cbe4ceb1fd4d7dea23547693171a87d1b5c45e8e3a1c7cca5b2e82f7ca574f"
+      "size": 3846,
+      "sha256": "ecbbf09322e54cb9beec6ba2d4f3c2a23ae2050c8adf39f1fb3bb6e6a61a3653"
     }
   },
   "created_at": "2026-11-26T09:20:00Z"

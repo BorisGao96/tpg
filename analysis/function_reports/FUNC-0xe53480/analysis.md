@@ -8,7 +8,7 @@
 |---|---|
 | 签名 | `func(c core.Context)`（闭包布局同 B6） |
 | 源位 | middle_freq_limit.go:1168（DWARF） |
-| 指令数 | 129（entry 0xe53480，body_end(excl) 0xe53753，736B） |
+| 指令数 | 129（entry 0xe53480，body_end(excl) 0xe53754，body 724B；master pclntab 槽位 736B=entry..next entry 含对齐填充，两口径并存） |
 | 调用方 | wrapper FUNC-0xe53400；调用目标 checkApikeyLimitForModerations（FUNC-0xe53860 @0xe5352a 直呼）与 func1.1（defer） |
 
 ## 语义（伪源码重建；反编译可用，三方一致 E5；形态=Proxy func1（无 body/绑定；open-coded defer 延时打点）——审核核心自带绑定）

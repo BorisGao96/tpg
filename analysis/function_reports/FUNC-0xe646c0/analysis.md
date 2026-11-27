@@ -8,7 +8,7 @@
 |---|---|
 | 签名 | `func getMultiModalText(messages []Message) []string` |
 | 源位 | middle_param_validate.go:643（DWARF） |
-| 指令数 | 331（entry 0xe646c0，body_end(excl) 0xe64ce0，1568B） |
+| 指令数 | 331（entry 0xe646c0，body_end(excl) 0xe64cda，body 1562B；master pclntab 槽位 1568B=entry..next entry 含对齐填充，两口径并存） |
 | 调用方 | getPromptTokens（FUNC-0xe64460 @0xe644cd，P06-B4；文本聚合供 rune 计数） |
 
 ## 语义（伪源码重建；反编译可用，三方一致 E5；v2 修正 type=="text" 值比较遗漏）

@@ -16,7 +16,7 @@
   },
   "entries": [
     {
-      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry/end/instruction_count）；反编译失败的函数（如有）如实登记（导出器标记文件）",
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xe58580/排他端 0xe59268（末条指令 0xe59263+5B）/524 指令）；反编译失败的函数（如有）如实登记（导出器标记文件）",
       "level": "E2",
       "source": "analysis/disassembly/db + Ghidra 12.2 read-only export",
       "confidence": "A",

@@ -8,7 +8,7 @@
 |---|---|
 | 签名 | `func (m *middleware) checkParamForNoFilter(c core.Context) (httpCode int, errCode int, reason string)` |
 | 源位 | middle_param_validate.go:203（DWARF） |
-| 指令数 | 1234（entry 0xe60be0，body_end(excl) 0xe62600，6688B） |
+| 指令数 | 1234（entry 0xe60be0，body_end(excl) 0xe625fd，body 6685B；master pclntab 槽位 6688B=entry..next entry 含对齐填充，两口径并存） |
 | 调用方 | ParamValidateForNoFilter.func1（FUNC-0xe5f120，B2；放行判定 httpCode==200） |
 
 ## 语义（伪源码重建；反编译可用，三方一致 E5）

@@ -8,7 +8,7 @@
 |---|---|
 | 签名 | `func()`（闭包：捕获 t 3 词） |
 | 源位 | middle_freq_limit.go:1170（DWARF） |
-| 指令数 | 43（entry 0xe53760，body_end(excl) 0xe53851，241B） |
+| 指令数 | 43（entry 0xe53760，body_end(excl) 0xe53845，body 229B；master pclntab 槽位 256B=entry..next entry 含对齐填充，两口径并存） |
 | 调用方 | FUNC-0xe53480（defer 内联调用） |
 
 ## 语义（伪源码重建；反编译可用，三方一致 E5）

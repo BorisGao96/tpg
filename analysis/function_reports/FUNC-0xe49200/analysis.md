@@ -8,7 +8,7 @@
 |---|---|
 | 签名 | `func (m *middleware) FreqLimitForImages() core.HandlerFunc`（DWARF 原型：返回闭包指针） |
 | 源位 | middle_freq_limit.go:445（DWARF） |
-| 指令数 | 26（entry 0xe49200，body_end(excl) 0xe49261，97B） |
+| 指令数 | 26（entry 0xe49200，body_end(excl) 0xe49262，body 98B；master pclntab 槽位 128B=entry..next entry 含对齐填充，两口径并存） |
 | 调用方 | DB 直接调用边 0 条——wrapper 以 HandlerFunc 接口值参与中间件装配（闭包指针作数据引用，调用为间接）；装配方属 MOD-011 余批 |
 
 ## 语义（伪源码重建；反编译可用，三方一致 E5）

@@ -3,7 +3,9 @@
  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
  "function_name": "app/internal/web/controller/chat_handler.(*handler).Completions",
  "entry_va": "0xea3880",
- "end_va_exclusive": "0xea38e1",
+ "end_va_exclusive": "0xea38e2",
+ "body_size_bytes": 98,
+ "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size=128 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
  "instruction_count": 26,
  "address_space": "VA, non-PIE imageBase 0x400000",
  "dwarf_source": "func_completions.go:29",
@@ -35,8 +37,8 @@
    "sha256": "68903c1658f896fbff9dbac55f65d95594226b2ea843b9c3b26b28fc70386fe1"
   },
   "analysis.md": {
-   "size": 2309,
-   "sha256": "bb8d7d3f0f32e4b6d0da73c0b09e76969b114ec3495b1eb82838ded100a534bb"
+   "size": 2388,
+   "sha256": "9558c422b3a34c2ab6f03410a429b7746b5468946f0c99f5786456a77474e52f"
   }
  },
  "created_at": "2026-11-26T01:01:07Z"

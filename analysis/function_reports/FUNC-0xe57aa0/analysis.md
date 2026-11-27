@@ -8,7 +8,7 @@
 |---|---|
 | 签名 | `func(c core.Context)`（闭包布局同 B6 图片 func1） |
 | 源位 | middle_freq_limit.go:1486（DWARF） |
-| 指令数 | 381（entry 0xe57aa0，body_end(excl) 0xe582e0，2112B） |
+| 指令数 | 381（entry 0xe57aa0，body_end(excl) 0xe582cb，body 2091B；master pclntab 槽位 2112B=entry..next entry 含对齐填充，两口径并存） |
 | 调用方 | wrapper FUNC-0xe57a20；调用目标 checkApikeyLimitForAudioSpeech（FUNC-0xe4ab00 @0xe580c6 直呼） |
 
 ## 语义（伪源码重建；反编译可用，三方一致 E5；骨架=FUNC-0xe49280，差异=①AudioSpeechParam②无默认值块③核心调用带 (Model, Input) 双串）

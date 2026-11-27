@@ -8,7 +8,7 @@
 |---|---|
 | 签名 | `func (m *middleware) checkApikeyLimitForAudioSpeech(c core.Context, model string, input string) (httpCode int, errCode int, reason string)`（DWARF 原型） |
 | 源位 | middle_freq_limit.go:562（DWARF） |
-| 指令数 | 692（entry 0xe4ab00，body_end(excl) 0xe4bb3a，4154B） |
+| 指令数 | 692（entry 0xe4ab00，body_end(excl) 0xe4bb3b，body 4155B；master pclntab 槽位 4160B=entry..next entry 含对齐填充，两口径并存） |
 | 调用方 | FUNC-0xe57aa0 @0xe580c6 |
 
 ## 语义（伪源码重建；反编译可用，三方一致 E5；与 B3 ForEvaluate/v1 图片同族但有三点独有差异）

@@ -8,7 +8,7 @@
 |---|---|
 | 签名 | `func (m *middleware) FreqLimitForProxy() core.HandlerFunc` |
 | 源位 | middle_freq_limit.go:1131（DWARF） |
-| 指令数 | 26（entry 0xe52ec0，body_end(excl) 0xe52f21，97B） |
+| 指令数 | 26（entry 0xe52ec0，body_end(excl) 0xe52f22，body 98B；master pclntab 槽位 128B=entry..next entry 含对齐填充，两口径并存） |
 | 调用方 | 同 e49200（0 直接边，间接装配） |
 
 ## 语义（伪源码重建；反编译可用，三方一致 E5）

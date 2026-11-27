@@ -8,7 +8,7 @@
 |---|---|
 | 签名 | `func trimMessagesImgBase64(messages []Message) []Message`（就地修改并返回） |
 | 源位 | middle_freq_limit.go:63（DWARF） |
-| 指令数 | 495（entry 0xe449e0，body_end(excl) 0xe45320，2368B） |
+| 指令数 | 495（entry 0xe449e0，body_end(excl) 0xe45319，body 2361B；master pclntab 槽位 2368B=entry..next entry 含对齐填充，两口径并存） |
 | 调用方 | checkApikeyLimit @0xe45420（P06-B3：http_req Set 前裁剪，防日志/上下文携带完整 base64） |
 
 ## 语义（伪源码重建；反编译可用，三方一致 E5）

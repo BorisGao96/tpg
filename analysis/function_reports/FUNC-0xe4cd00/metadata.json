@@ -3,7 +3,9 @@
   "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
   "function_name": "app/internal/router/middleware.(*middleware).FreqLimitForImagesPanoramaGen",
   "entry_va": "0xe4cd00",
-  "end_va_exclusive": "0xe4cd61",
+  "end_va_exclusive": "0xe4cd62",
+  "body_size_bytes": 98,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size=128 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
   "instruction_count": 26,
   "address_space": "VA, non-PIE imageBase 0x400000",
   "dwarf_source": "middle_freq_limit.go:721",
@@ -36,8 +38,8 @@
       "sha256": "8bec972771ae64675b20160d88cc933b068a18d93407069e08724dec4c8bb166"
     },
     "analysis.md": {
-      "size": 1332,
-      "sha256": "881e8a45ac1bde9f8589b14fec7adc25d1b69e289f4754dba106fede0e8bb0d9"
+      "size": 1418,
+      "sha256": "80fcbfae8f7e4e04a81c2e36e40f4b56e54fbbdcad985f8f747250f0d4afa988"
     }
   },
   "created_at": "2026-11-26T13:58:00Z"

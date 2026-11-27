@@ -8,7 +8,7 @@
 |---|---|
 | 签名 | `func (m *middleware) checkApikeyLimitForImagesV2(c core.Context, scene string, extra *T) (httpCode int, errCode int, reason string)`（第三参为调用方传入的场景标识串；*T 指针参用途未定，置信 B） |
 | 源位 | middle_freq_limit_v2.go:74（DWARF） |
-| 指令数 | 524（entry 0xe58580，body_end(excl) 0xe59280，3328B） |
+| 指令数 | 524（entry 0xe58580，body_end(excl) 0xe59268，body 3304B；master pclntab 槽位 3328B=entry..next entry 含对齐填充，两口径并存） |
 | 调用方 | FreqLimitForImages* 闭包族（DB 调用边直证：FreqLimitForImagesChangeBg.func1 @0xe54ba0、FreqLimitForImagesSimpleDraw.func1 @0xe57800 等——调用点传参 `MOV (%rdx),%rdi; 0x8(%rdx),%rsi` 取请求参数结构内字符串） |
 
 ## 语义（伪源码重建；反编译可用，三方一致 E5）

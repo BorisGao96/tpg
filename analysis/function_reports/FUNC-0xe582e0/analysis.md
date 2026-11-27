@@ -8,7 +8,7 @@
 |---|---|
 | 签名 | `func (l *SlidingWindowLimiter) Limit(ctx context.Context, key string) (bool, error)` |
 | 源位 | middle_freq_limit_v2.go:60（DWARF；middle_freq_limit_v2.go:60——新源文件首现） |
-| 指令数 | 133（entry 0xe582e0，body_end(excl) 0xe58580，672B） |
+| 指令数 | 133（entry 0xe582e0，body_end(excl) 0xe5856f，body 655B；master pclntab 槽位 672B=entry..next entry 含对齐填充，两口径并存） |
 | 调用方 | checkApikeyLimitForImagesV2（FUNC-0xe58580 @0xe58a80） |
 
 ## 语义（伪源码重建；反编译可用，三方一致 E5）

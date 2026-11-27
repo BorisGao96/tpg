@@ -8,7 +8,7 @@
 | 名称 | app/internal/web/controller/chat_handler.(*handler).Completions.func1 |
 | 模块 | MOD-013, P0_CRITICAL |
 | 批次 | P06-B1, 会话 S-20261126-005 |
-| 入口/结束(VA) | 0xea3900 / 0xea4164（381 条指令） |
+| 入口/结束(VA) | 0xea3900 / 0xea4165（381 条指令，body 2149B；master pclntab 槽位 2176B=entry..next entry 含对齐填充，两口径并存） |
 | DWARF 源 | /go/src/app/internal/web/controller/chat_handler/func_completions.go:30 |
 | 签名(DWARF) | `func1(gin-core.Context c)`；闭包捕获 `h *handler` |
 | 调用 ABI 观察 | 入口 RAX=c 接口 itab、RBX=c 接口 data、RDX=闭包 funcval（`[RDX+8]` 取捕获 h）；具体类型 `*gin-core.context`（itab 符号 `go:itab.*...gin-core.context,...gin-core.Context` @0x1b13918） |

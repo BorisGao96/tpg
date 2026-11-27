@@ -16,7 +16,7 @@
   },
   "entries": [
     {
-      "claim": "asm 导出与 DB v1.2 边界一致（entry/end/instruction_count）；e46ea0 反编译失败如实登记（导出器标记文件）",
+      "claim": "asm 导出与 DB v1.2 边界一致（entry 0xe5f600/排他端 0xe60bcc（末条指令 0xe60bc7+5B）/1026 指令）；e46ea0 反编译失败如实登记（导出器标记文件）",
       "level": "E2",
       "source": "analysis/disassembly/db + Ghidra 12.2 read-only export",
       "confidence": "A",

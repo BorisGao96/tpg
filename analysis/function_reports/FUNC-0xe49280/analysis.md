@@ -8,7 +8,7 @@
 |---|---|
 | 签名 | `func(c core.Context)`（闭包：RAX=c.itab，RBX=c.data，RDX=closure.ctx；m=[ctx+0x8]） |
 | 源位 | middle_freq_limit.go:446（DWARF） |
-| 指令数 | 379（entry 0xe49280，body_end(excl) 0xe49aa4，2112B） |
+| 指令数 | 379（entry 0xe49280，body_end(excl) 0xe49aa5，body 2085B；master pclntab 槽位 2112B=entry..next entry 含对齐填充，两口径并存） |
 | 调用方 | wrapper FUNC-0xe49200（闭包指针数据装配，DB 无直接边）；调用目标 checkApikeyLimitForImages（FUNC-0xe49ac0 @0xe498a2 直呼，B5 契约 (m,c,Model,Samples) 落地） |
 
 ## 语义（伪源码重建；反编译可用，三方一致 E5）

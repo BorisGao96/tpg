@@ -6,7 +6,7 @@
 | 签名(DWARF) | `func1(gin-core.Context c)`；闭包捕获 `m *middleware`（funcval X0；入口 `MOV RCX,[RDX+8]` @0xe443ca） |
 | ABI | RAX=c.itab, RBX=c.data, RDX=funcval（与 B1 控制器闭包同约定） |
 | 源位 | middle_freq_limit.go:29 |
-| 指令数 | 166（entry 0xe443a0，body_end(excl) 0xe4473e） |
+| 指令数 | 166（entry 0xe443a0，body_end(excl) 0xe4473f，body 927B；master pclntab 槽位 928B=entry..next entry 含对齐填充，两口径并存） |
 
 ## 源码级语义重建（伪代码，坐标逐条）
 ```go

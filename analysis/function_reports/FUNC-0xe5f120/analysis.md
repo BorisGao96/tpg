@@ -5,7 +5,7 @@
 |---|---|
 | 签名(DWARF) | `func1(gin-core.Context c)`；捕获 `m *middleware`；ABI 同族 |
 | 源位 | middle_param_validate.go:59 |
-| 指令数 | 109（entry 0xe5f120，body_end(excl) 0xe5f344） |
+| 指令数 | 109（entry 0xe5f120，body_end(excl) 0xe5f345，body 549B；master pclntab 槽位 576B=entry..next entry 含对齐填充，两口径并存） |
 
 ## 源码级语义重建
 ```go
