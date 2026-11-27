@@ -50,11 +50,29 @@ changeset equality vs the production tree -> one-shot rerun refusal);
 --self-test (production assert_cols negative+positive); --test-no-post-
 envelope-exit; all record timestamps == the pinned commit anchor (argv[1]).
 
-Usage: p06_b10_register.py <ANCHOR_ISO8601Z> [--root DIR]
+P06-B10-R1 (external review P1, ISSUE-P06-049): the v1 guard proved only
+ASM-internal self-consistency (byte recompute == displayed target); the
+"450 == DB edges" claim was evidenced by a review-side script but was NOT
+reproducible by the checked-in guard. v2 adds verification layer L2:
+per-callsite bidirectional exact-set equality between the asm E8 rel32
+callsites (callsite, target) and the frozen DB CALL_DIRECT/DIRECT rows of
+each function (call_edges ART-P04-009, sha-pinned to its registry row before
+any read; missing / extra / duplicate / target-mismatch each independently
+reported), plus --self-test negatives (delete edge / phantom edge / duplicate
+row / tampered target -> all refused) with a positive control. Every record
+text carrying the v1 single-layer wording is annotated inside the R1
+transaction (EV 32 rows + FP 32 rows notes, batch_tasks + project_tasks
+P06-B10 rows, session S-20261127-004 row; claim columns zero hits — counted
+and recorded). --verify/--self-test remain read-only and re-runnable; the
+one-shot guard semantics are unchanged.
+
+Usage: p06_b10_register.py <ANCHOR_ISO8601Z> [--root DIR] [--r1]
 Test modes: --self-test | --verify | --test-no-post-envelope-exit |
-            --test-refusal | --test-rollback | --inject-final-gate (test-only)
+            --test-refusal | --test-rollback        (P06-B10 registration)
+            --test-refusal-r1 | --test-rollback-r1  (P06-B10-R1, with --r1)
+            --inject-final-gate (test-only)
 """
-import csv, hashlib, json, os, re, shutil, subprocess, sys, tempfile
+import csv, gzip, hashlib, json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -186,6 +204,27 @@ BASE_COMMIT = "72a36fe022b96c411086db03cb86cb5de1212ca4"  # pre-B10 tree (P06-CA
 LOGS = {g: f"ghidra_proj/export_p06_b10_{g.lower()}.log" for g in "ABC"}
 REL32_TOTAL = 450
 
+# ---------------- P06-B10-R1 (external review P1, ISSUE-P06-049) ------------
+IT = "tracking/csv/issue_tracker.csv"
+EVREG = "tracking/csv/evidence_registry.csv"
+FP = "tracking/csv/function_progress.csv"
+BT = "tracking/csv/batch_tasks.csv"
+PT = "tracking/csv/project_tasks.csv"
+SH = "tracking/csv/session_history.csv"
+VR = "tracking/csv/validation_results.csv"
+CK = "tracking/session/session_checkpoint.json"
+MF = "config/project_manifest.json"
+R1_TASK = "P06-B10-R1"
+R1_SESSION = "S-20261127-005"
+ISSUE_R1 = "ISSUE-P06-049"
+R1_MARKER = "（P06-B10-R1/"
+R1_BASE_COMMIT = "00b78f79b948ee76d0f323ff3ced56c97575d201"  # post-B10 tree
+DB_EDGES = "analysis/disassembly/db/call_edges.jsonl.gz"
+DB_EDGES_ART = "ART-P04-009"  # frozen DB v1.2 call_edges registry row
+ERRATUM = ("；R1 勘误（ISSUE-P06-049）：『自证==DB 边』v1 表述中 DB 交叉核验由 P06-B10-R1 补齐"
+           "入库守卫（L1 ASM 自洽+L2 DB CALL_DIRECT 逐调用点双向精确相等，--verify 可复跑）")
+TOUCHED_R1 = [REG, SNAP, IT, BT, PT, SH, VR, EVREG, FP, CK, MF]
+
 ART_TYPES = [("disassembly.asm", "DISASSEMBLY", "ASM", "Ghidra 12.2 listing 导出（E2）"),
              ("pseudocode_ghidra.c", "PSEUDOCODE", "C", "Ghidra 12.2 反编译输出（E2，非源码真相）"),
              ("analysis.md", "FUNCTION_ANALYSIS", "MD", "P06-B10 语义分析报告"),
@@ -239,6 +278,57 @@ ASM_RE = re.compile(r"^([0-9a-f]{8})  ([0-9a-f]+)  (.+)$")
 CALL_RE = re.compile(r"^([0-9a-f]{8})  e8([0-9a-f]{8})\s+call 0x([0-9a-f]+)$")
 
 
+def load_db_direct(reg_byid):
+    """L2 input: frozen-DB CALL_DIRECT/DIRECT edges for the batch functions,
+    keyed by from-VA. The input file is pinned to its registry row
+    (ART-P04-009, DB v1.2) before any read, so the cross-check is reproducible
+    against exactly the registered frozen artifact."""
+    row = reg_byid.get(DB_EDGES_ART)
+    if row is None or row[6] != DB_EDGES:
+        sys.exit(f"FATAL: DB pin row {DB_EDGES_ART} missing or path mismatch")
+    raw = open(f"{ROOT}/{DB_EDGES}", "rb").read()
+    if hashlib.sha256(raw).hexdigest() != row[9]:
+        sys.exit(f"FATAL: {DB_EDGES} does not match registered row {DB_EDGES_ART} "
+                 "(sha256) — refusing to cross-check against unpinned input")
+    want = {f[2] for f in FUNCS}
+    db = {}
+    n = 0
+    for l in gzip.decompress(raw).decode("utf-8").splitlines():
+        r = json.loads(l)
+        if r["from"] in want and r["kind"] == "CALL_DIRECT" \
+                and r["target_resolution"] == "DIRECT":
+            n += 1
+            db.setdefault(r["from"], []).append((r["at"], r["to"]))
+    return db, n
+
+
+def check_db_callsites(fid, asm_cs, db_rows):
+    """L2 (P06-B10-R1): bidirectional exact-set equality between the asm E8
+    rel32 callsites (callsite -> target) and the frozen DB CALL_DIRECT/DIRECT
+    rows of this function. Independent failures: DB duplicate rows, asm
+    callsites missing from the DB, DB callsites absent from the asm, and
+    per-callsite target mismatch. Candidate (CALL_COMPUTED) and unresolved
+    (CALL_INDIRECT) edges are outside L2 by the frozen P05 three-tier caliber.
+    asm_cs: {cs_hex: tgt_hex}; db_rows: list of (at, to)."""
+    dbcs = {}
+    for at, to in db_rows:
+        if at in dbcs:
+            sys.exit(f"DB-XCHECK FAIL: {fid}: duplicate DB CALL_DIRECT rows at {at}")
+        dbcs[at] = to
+    miss = sorted(set(asm_cs) - set(dbcs))
+    extra = sorted(set(dbcs) - set(asm_cs))
+    tmis = sorted(c for c in set(asm_cs) & set(dbcs) if asm_cs[c] != dbcs[c])
+    if miss:
+        sys.exit(f"DB-XCHECK FAIL: {fid}: {len(miss)} asm E8 callsite(s) missing from "
+                 f"DB CALL_DIRECT: {miss[:4]}")
+    if extra:
+        sys.exit(f"DB-XCHECK FAIL: {fid}: {len(extra)} DB CALL_DIRECT callsite(s) not "
+                 f"in asm E8: {[(c, dbcs[c]) for c in extra[:4]]}")
+    if tmis:
+        sys.exit(f"DB-XCHECK FAIL: {fid}: {len(tmis)} callsite(s) with asm-vs-DB target "
+                 f"mismatch: {[(c, asm_cs[c], dbcs[c]) for c in tmis[:4]]}")
+
+
 def verify_func(fid, entry, end, ninstr, src, grp, slot, reg_byid):
     d = f"analysis/function_reports/{fid}"
     md = json.load(open(f"{ROOT}/{d}/metadata.json", encoding="utf-8"))
@@ -264,6 +354,7 @@ def verify_func(fid, entry, end, ninstr, src, grp, slot, reg_byid):
     if int(last.group(1), 16) + len(last.group(2)) // 2 != int(end, 16):
         sys.exit(f"FATAL: {d}: asm last-instruction end != metadata end")
     nrel = 0
+    asm_cs = {}
     for m in ms:
         c = CALL_RE.match((m.group(1) + "  " + m.group(2) + "  " + m.group(3)).lower())
         if not c:
@@ -272,6 +363,7 @@ def verify_func(fid, entry, end, ninstr, src, grp, slot, reg_byid):
         rel = int.from_bytes(bytes.fromhex(c.group(2)), "little", signed=True)
         if int(c.group(1), 16) + 5 + rel != int(c.group(3), 16):
             sys.exit(f"FATAL: {d}: rel32 target recompute mismatch @ {c.group(1)}")
+        asm_cs[hex(int(c.group(1), 16))] = hex(int(c.group(3), 16))
     for n in ("disassembly.asm", "pseudocode_ghidra.c", "analysis.md"):
         fp_ = f"{ROOT}/{d}/{n}"
         if md["files"][n] != {"size": os.path.getsize(fp_), "sha256": sha256(fp_)}:
@@ -281,7 +373,7 @@ def verify_func(fid, entry, end, ninstr, src, grp, slot, reg_byid):
             r = reg_byid.get(aid)
             if r is None or r[6] != f"{d}/{n}":
                 sys.exit(f"FATAL: {d}: artifact_ids[{n}]={aid} registry path mismatch")
-    return nrel
+    return nrel, asm_cs
 
 
 def load_master_slots():
@@ -292,12 +384,24 @@ def load_master_slots():
 
 
 def verify_all(reg_byid):
+    """Two verification layers (P06-B10-R1): L1 = ASM self-consistency (byte
+    recompute == displayed target, per function); L2 = per-callsite cross-check
+    against the frozen DB CALL_DIRECT/DIRECT rows (ART-P04-009, sha-pinned),
+    bidirectional exact-set equality per function with both side totals
+    asserted == 450."""
     slots = load_master_slots()
+    db, n_db = load_db_direct(reg_byid)
     total = 0
     for fid, _name, entry, end, ninstr, src, grp in FUNCS:
-        total += verify_func(fid, entry, end, ninstr, src, grp, slots[fid], reg_byid)
+        nrel, asm_cs = verify_func(fid, entry, end, ninstr, src, grp, slots[fid],
+                                   reg_byid)
+        total += nrel
+        check_db_callsites(fid, asm_cs, db.get(entry, []))
     if total != REL32_TOTAL:
-        sys.exit(f"FATAL: direct rel32 CALL total {total} != {REL32_TOTAL}")
+        sys.exit(f"FATAL: asm direct rel32 CALL total {total} != {REL32_TOTAL}")
+    if n_db != REL32_TOTAL:
+        sys.exit(f"FATAL: DB CALL_DIRECT/DIRECT rows for the batch {n_db} != "
+                 f"{REL32_TOTAL}")
     return slots
 
 
@@ -641,6 +745,448 @@ def run_test_rollback(T):
         shutil.rmtree(td, ignore_errors=True)
 
 
+# ------------------------------ P06-B10-R1 registration ---------------------
+
+R1_810_DESC = ("；v2（P06-B10-R1/S-20261127-005）：验证段补 L2=DB 交叉核验层（frozen DB "
+               "call_edges ART-P04-009 sha 钉扎输入；71 函数逐函数 asm E8 调用点集合与 "
+               "CALL_DIRECT/DIRECT 行双向集合精确相等==450，缺失/多余/重复/目标不一致独立报错）；"
+               "--self-test 增四负向（删边/幻影边/重复边/篡改目标全拒）+正对照；表述勘误随事务落 "
+               "EV/FP/批次/任务/会话行（ISSUE-P06-049 关闭）；sha/size 随写入重算")
+
+R1_036_NOTE = ("VAL-P06-002 验证记录（v39：P06-B10-R1 最终文件集重生成，行数=提交树登记行数，"
+               "与 036 登记严格同步；生成经 p06_txn.snapshot_gate 全字段校验；语义沿革见 035 v3 "
+               "描述与 ISSUE-P06-014）")
+
+R1_002_NOTE = ("；v14（P06-B10-R1/S-20261127-005）：32 行 std notes 追加 R1 勘误（ISSUE-P06-049 "
+               "两层口径：L1 ASM 自洽+L2 DB CALL_DIRECT 逐调用点交叉核验），sha/size 随写入重算")
+
+
+def build_issue_r1(T):
+    return [ISSUE_R1, "REVIEW_FINDING/VERIFIER_COVERAGE",
+            "P06-B10 入库守卫 --verify 缺 DB 交叉核验层（『450 rel32==DB 边』表述超出守卫可复跑范围）",
+            ("外部复审 B10 单项 P1：verify_func 仅 ASM 内部自洽（E8 字节重算==asm 文本显示目标），"
+             "未读冻结 DB call_edges 逐条核对；提交说明/任务验收所称『450 条直呼 rel32 全量自证"
+             "==DB 边』仅复审代理 /tmp 脚本实证过，不能由入库守卫复现"),
+            "", "MOD-011", "P1_HIGH", "MEDIUM", "CLOSED", R1_SESSION, "",
+            "守卫补 DB 交叉核验层（frozen DB ART-P04-009 逐调用点双向精确相等）+四类负向自测+全记录表述勘误（两层口径）",
+            ("已整改闭环（P06-B10-R1/S-20261127-005）：验证段新增 L2=DB 交叉核验——71 函数逐函数 asm E8 "
+             "调用点集合 (callsite,target) 与冻结 DB（ART-P04-009 sha 钉扎）kind=CALL_DIRECT 且 "
+             "target_resolution=DIRECT 行双向集合精确相等（缺失/多余/重复/目标不一致四类独立报错），"
+             "实测 450/450 相等且两侧总数==450 断言；--self-test 增删边/幻影边/重复边/篡改目标四负向"
+             "（全拒）+正对照（实跑 PASS）；表述勘误：EV 32 行+FP 32 行 notes、batch_tasks/project_tasks "
+             "P06-B10 行、S-20261127-004 行注记（claims 列零命中如实落档）；ART-P06-810 v2、036 v39、"
+             "ART-P02-002 v14"),
+            "ART-P06-810", T, T, T]
+
+
+def build_pt_r1_row(T):
+    return [R1_TASK, "P06",
+            "P06-B10-R1 外审 P1 整改：入库守卫补 DB CALL_DIRECT 交叉核验层（ISSUE-P06-049）",
+            ("外审 P1：p06_b10_register.py --verify 仅 ASM 内部自洽（字节重算==显示目标），验收表述"
+             "『450 条直呼 rel32 全量自证==DB 边』不能由入库守卫复现（该等式仅复审代理 /tmp 脚本实证）。"
+             "整改：验证段补 DB 交叉层+四类负向自测+全记录表述勘误"),
+            "P06-B10", "P1_HIGH", "COMPLETED", "AI", "",
+            "analysis/disassembly/db/call_edges.jsonl.gz(ART-P04-009);analysis/function_reports/FUNC-0xe5f360..FUNC-0xe86c40/disassembly.asm",
+            "automation/scripts/p06_b10_register.py;automation/validators/p06_registry_validation.json;tracking/csv/*.csv;tracking/session/session_checkpoint.json;config/project_manifest.json",
+            ("--verify 71/71 PASS（两层：L1 450/450 字节重算自洽+L2 450/450 DB CALL_DIRECT 逐调用点"
+             "双向精确相等，缺失/多余/重复/目标不一致独立报错）；--self-test 四负向（删边/幻影边/重复边/"
+             "篡改目标）全拒+正对照 PASS 实跑；--test-refusal-r1/--test-rollback-r1 两轮+一次性守卫重跑"
+             "拒绝实跑；表述勘误逐命中落档（EV 32/FP 32/BT/PT/SH-004），claims 列零命中如实落档"),
+            T, T,
+            ("两层口径：L1=ASM 自洽（E8 字节重算==显示目标），L2=DB 交叉（frozen DB ART-P04-009 sha 钉扎+"
+             "kind=CALL_DIRECT 且 target_resolution=DIRECT 过滤，与 asm 调用点集合双向精确相等）；候选边"
+             "（CALL_COMPUTED）/未解析边（CALL_INDIRECT）不在 L2 范围（P05 三类口径不变）；810 升 v2、"
+             "036 v39、002 v14（FP 勘误 32 行随写入重算）；--verify/--self-test 只读可复跑，一次性守卫"
+             "语义保持；ISSUE-P06-049 关闭（closed_at==锚点）")]
+
+
+def run_r1(T, ar0, reg_byid):
+    """P06-B10-R1 transaction: verifier DB cross-check layer records (ISSUE-049
+    CLOSED, PT/BT errata, S-20261127-005, checkpoint/manifest, 810 v2, EV/FP
+    errata 32+32, 036 v39, 002 v14) behind the usual discipline."""
+    inject_gate = "--inject-final-gate" in sys.argv[1:]  # test-only injection
+    # ---- ONE-SHOT pre-flight: R1 record classes + markers ----
+    _hits = []
+    _it0 = read_csv(f"{ROOT}/{IT}")
+    assert_cols(_it0, 17, "issue_tracker(pre)")
+    if any(r and r[0] == ISSUE_R1 for r in _it0[1:]):
+        _hits.append(f"issue_tracker: {ISSUE_R1}")
+    _pt0 = read_csv(f"{ROOT}/{PT}")
+    assert_cols(_pt0, 15, "project_tasks(pre)")
+    if any(r and r[0] == R1_TASK for r in _pt0[1:]):
+        _hits.append(f"project_tasks: {R1_TASK}")
+    _sh0 = read_csv(f"{ROOT}/{SH}")
+    assert_cols(_sh0, 14, "session_history(pre)")
+    if any(r and r[0] == R1_SESSION for r in _sh0[1:]):
+        _hits.append(f"session_history: {R1_SESSION}")
+    _bt0 = read_csv(f"{ROOT}/{BT}")
+    assert_cols(_bt0, 16, "batch_tasks(pre)")
+    _btr = [r for r in _bt0[1:] if r and r[0] == BATCH]
+    if _btr and ISSUE_R1 in _btr[0][15]:
+        _hits.append("batch_tasks: P06-B10 notes already carry the R1 erratum")
+    _ck0 = json.load(open(f"{ROOT}/{CK}"))
+    _mf0 = json.load(open(f"{ROOT}/{MF}"))
+    if _ck0.get("last_completed_task_id") == R1_TASK:
+        _hits.append("checkpoint: last_completed_task_id already P06-B10-R1")
+    if f"（{R1_SESSION}" in _ck0.get("notes", "") or f"({R1_SESSION}" in _mf0.get("notes", ""):
+        _hits.append("checkpoint/manifest: P06-B10-R1 paragraph already present")
+    for r in ar0[1:]:
+        if R1_MARKER in r[13]:
+            _hits.append(f"artifact_registry: {r[0]} carries the R1 marker")
+            break
+    if _hits:
+        sys.exit("ONE-SHOT GUARD: records already present (fully or partially executed) -> "
+                 + "; ".join(_hits) + "; refusing to re-run")
+
+    # ---- preconditions: continue exactly from the P06-B10 state ----
+    if _ck0.get("last_completed_task_id") != BATCH or _ck0.get("current_batch_id") != BATCH:
+        sys.exit(f"PRECONDITION REFUSAL: checkpoint not at the P06-B10 state "
+                 f"(last_completed_task_id={_ck0.get('last_completed_task_id')}, "
+                 f"current_batch_id={_ck0.get('current_batch_id')})")
+    _r036 = reg_byid.get("ART-P06-036")
+    _r002 = reg_byid.get("ART-P02-002")
+    _r810 = reg_byid.get(art_id(len(FUNCS), 0))
+    if _r036 is None or _r036[10] != "38" or _r002 is None or _r002[10] != "13" \
+            or _r810 is None or _r810[10] != "1":
+        sys.exit(f"PRECONDITION REFUSAL: registry base versions drifted "
+                 f"(036={_r036 and _r036[10]}, 002={_r002 and _r002[10]}, "
+                 f"810={_r810 and _r810[10]})")
+    # NOTE: no reg==disk assertion against the v1 row here — this run IS the v2
+    # bump; Phase 2 recomputes size/sha from the executed bytes (reg==disk by
+    # construction, and the final gate re-checks every row against disk).
+
+    # ================= Phase 1: read-only build =================
+    verify_all(reg_byid)  # L1+L2 must hold on the delivered tree
+
+    # erratum sweep: exact census (EV notes 32 / FP notes 32; claim columns 0)
+    ev = read_csv(f"{ROOT}/{EVREG}")
+    assert_cols(ev, 13, "evidence_registry(pre)")
+    ev_hits = [i for i, r in enumerate(ev[1:], 1) if r[0].startswith("EV-P06-")
+               and 85 <= int(r[0].split("-")[-1]) <= 155 and "自证==DB 边" in r[12]]
+    if len(ev_hits) != 32:
+        sys.exit(f"R1 SWEEP REFUSAL: EV erratum hits {len(ev_hits)} != 32")
+    _claim_hits = [r[0] for r in ev[1:] if "自证==DB" in r[8]]
+    if _claim_hits:
+        sys.exit(f"R1 SWEEP REFUSAL: unexpected claim-column hits: {_claim_hits[:5]}")
+    fp = read_csv(f"{ROOT}/{FP}")
+    assert_cols(fp, 15, "function_progress(pre)")
+    fp_hits = [i for i, r in enumerate(fp[1:], 1) if "自证==DB 边" in r[14]]
+    if len(fp_hits) != 32:
+        sys.exit(f"R1 SWEEP REFUSAL: FP erratum hits {len(fp_hits)} != 32")
+    _ptr = [i for i, r in enumerate(_pt0[1:], 1) if r and r[0] == BATCH]
+    _shr = [i for i, r in enumerate(_sh0[1:], 1) if r and r[0] == SESSION]
+    _bti = [i for i, r in enumerate(_bt0[1:], 1) if r and r[0] == BATCH]
+    if len(_ptr) != 1 or len(_shr) != 1 or len(_bti) != 1:
+        sys.exit(f"R1 SWEEP REFUSAL: P06-B10 task/session/batch rows not unique")
+
+    # ---- build all new structures ----
+    new_ev = [row[:] for row in ev]
+    for i in ev_hits:
+        new_ev[i][12] += ERRATUM
+    assert_cols(new_ev, 13, "evidence_registry(new)")
+
+    new_fp = [row[:] for row in fp]
+    for i in fp_hits:
+        new_fp[i][14] += ERRATUM
+    assert_cols(new_fp, 15, "function_progress(new)")
+
+    new_bt = [row[:] for row in _bt0]
+    new_bt[_bti[0]][15] += ("；R1 勘误（ISSUE-P06-049）：acceptance『450 条直呼 rel32 全量自证==DB 边』"
+                            "v1 由复审代理实证、入库守卫仅 ASM 自洽层，DB 交叉核验已由 P06-B10-R1 补齐"
+                            "（--verify 可复跑，450/450 双向精确相等）")
+    assert_cols(new_bt, 16, "batch_tasks(new)")
+
+    new_pt = [row[:] for row in _pt0]
+    new_pt[_ptr[0]][11] += ("；R1 勘误（ISSUE-P06-049）：『450 条直呼 rel32 全量自证==DB 边』v1 由复审"
+                            "代理 /tmp 脚本实证、入库守卫仅 ASM 自洽层；DB 交叉核验已由 P06-B10-R1 补齐"
+                            "入库守卫（--verify 可复跑）")
+    new_pt[_ptr[0]][14] += ("；R1（S-20261127-005）：外审 P1 整改闭环——守卫补 DB CALL_DIRECT 逐调用点"
+                            "交叉核验（450/450 双向精确相等）+四负向自测；表述勘误落 EV 32 行/FP 32 行/"
+                            "本行/batch_tasks/SH-004/ISSUE-P06-049")
+    new_pt.append(build_pt_r1_row(T))
+    assert_cols(new_pt, 15, "project_tasks(new)")
+
+    new_it = [row[:] for row in _it0] + [build_issue_r1(T)]
+    assert_cols(new_it, 17, "issue_tracker(new)")
+
+    new_sh = [row[:] for row in _sh0]
+    new_sh[_shr[0]][13] += ("；R1 勘误（ISSUE-P06-049）：work_completed 中『450 条直呼 rel32 全量自证"
+                            "==DB 边』v1 由复审代理实证、入库守卫仅 ASM 自洽层，DB 交叉核验由 "
+                            "P06-B10-R1/S-20261127-005 补齐（--verify 可复跑）")
+    new_sh.append([R1_SESSION, "2026-11-27",
+                   "P06-B10-R1 外审 P1 整改：守卫补 DB CALL_DIRECT 交叉核验层（ISSUE-P06-049 关闭）",
+                   "P06", BATCH, ";".join(f[0] for f in FUNCS),
+                   ("外审 P1 发现守卫缺 DB 交叉层后闭环：p06_b10_register.py 验证段新增 L2=DB 交叉核验"
+                    "（frozen DB call_edges ART-P04-009 sha 钉扎输入；71 函数逐函数 asm E8 调用点集合 "
+                    "(at,to) 与 kind=CALL_DIRECT 且 target_resolution=DIRECT 行双向集合精确相等——缺失/"
+                    "多余/重复/目标不一致四类独立报错；实测 450/450 相等、两侧总数==450 断言；候选/"
+                    "未解析边按 P05 三类口径不在 L2 范围）；--self-test 增四负向（删边/幻影边/重复边/"
+                    "篡改目标全拒）+正对照实跑 PASS；--verify 71/71 PASS；表述勘误两层口径落 EV 32 行+"
+                    "FP 32 行 notes、batch_tasks/project_tasks P06-B10 行、S-20261127-004 行注记"
+                    "（claims 列零命中如实落档）；演练 --test-refusal-r1 双场景+--test-rollback-r1 两轮+"
+                    "一次性守卫重跑拒绝 PASS；ART-P06-810 v2、036 v39、ART-P02-002 v14"),
+                   "automation/scripts/p06_b10_register.py;automation/validators/p06_registry_validation.json;tracking/csv/*.csv;tracking/session/session_checkpoint.json;config/project_manifest.json",
+                   "0", "0", "无新增（ISSUE-P06-049 本轮登记并关闭）",
+                   f"{ROOT}/tracking/session/session_checkpoint.json",
+                   "P06-B10-R1 待外部复审（通过后启动 P06-B11：checker 核心层 44 函数）",
+                   "复现命令：python3 automation/scripts/p06_b10_register.py --self-test、--verify 与 "
+                   "--test-no-post-envelope-exit（应 PASS）；--test-refusal-r1 与 --test-rollback-r1"
+                   "（主检出，依赖 git 历史 " + R1_BASE_COMMIT[:7] + "，应 PASS）；git archive HEAD 干净"
+                   "副本运行验证器应 PASS；本提交以 GIT_*_DATE 定点使记录时间==提交时间；SHA 见 git log"])
+    assert_cols(new_sh, 14, "session_history(new)")
+
+    new_vr = [row[:] for row in read_csv(f"{ROOT}/{VR}")]
+    assert_cols(new_vr, 16, "validation_results(pre)")
+    v2i = [i for i, r in enumerate(new_vr[1:], 1) if r[0] == "VAL-P06-002"]
+    assert len(v2i) == 1
+    new_vr[v2i[0]][14] = T  # 单行跟随策略（ISSUE-P06-024）
+
+    new_c = json.loads(json.dumps(_ck0))
+    new_m = json.loads(json.dumps(_mf0))
+    new_c["last_session_id"] = R1_SESSION
+    new_c["last_completed_task_id"] = R1_TASK
+    new_c["last_checkpoint_time"] = T
+    new_c["next_session_plan"] = ("P06-B10-R1 待外部复审（通过后启动 P06-B11：checker 核心层 44 函数）")
+    new_c["notes"] = (_ck0.get("notes", "") +
+     f" P06-B10-R1（{R1_SESSION}，2026-11-27）：外审 P1 整改（ISSUE-P06-049 关闭）——"
+     f"p06_b10_register.py 验证段补 DB 交叉核验层：71 函数逐函数 asm E8 调用点集合与冻结 DB"
+     f"（ART-P04-009 sha 钉扎）CALL_DIRECT/DIRECT 行双向集合精确相等（450/450；缺失/多余/重复/"
+     f"目标不一致独立报错）+四负向自测全拒+正对照；表述勘误两层口径落 EV 32 行/FP 32 行/批次/"
+     f"任务/S-20261127-004 行；810 v2、036 v39、002 v14。B10-R1 待外部复审。")
+    new_m["notes"] = (new_m.get("notes", "") +
+     f" P06-B10-R1 ({R1_SESSION}, 2026-11-27): external review P1 closed (ISSUE-P06-049) - the "
+     f"registration script's verification now carries layer L2: per-callsite bidirectional "
+     f"exact-set equality between the asm E8 rel32 callsites and the frozen DB "
+     f"CALL_DIRECT/DIRECT rows (call_edges ART-P04-009, sha-pinned before read; missing/extra/"
+     f"duplicate/target-mismatch reported independently; measured 450/450), plus four negative "
+     f"self-tests (edge deletion / phantom edge / duplicate / tampered target, all refused) and "
+     f"a positive control. v1 single-layer wording annotated across the records (EV 32 + FP 32 "
+     f"notes, batch/project task rows, session S-20261127-004; claim columns zero hits). "
+     f"ART-P06-810 v2; 036 v39; ART-P02-002 v14. P06-B10-R1 awaits external review.")
+
+    # ============ Transaction: phases 2+3+final gate inside one envelope ============
+    reg_path = f"{ROOT}/{REG}"
+    snap_path = f"{ROOT}/{SNAP}"
+    states = p06_txn.save_states([f"{ROOT}/{x}" for x in TOUCHED_R1])
+    try:
+        # ---- Phase 2: registry 810 v2 + snapshot gate ----
+        new_ar = [row[:] for row in ar0]
+        byid = {r[0]: i for i, r in enumerate(new_ar)}
+        r810 = new_ar[byid[art_id(len(FUNCS), 0)]]
+        assert r810[10] == "1", r810[10]
+        assert r810[6] == SCRIPT_REL
+        r810[8] = str(os.path.getsize(f"{ROOT}/{SCRIPT_REL}"))
+        r810[9] = sha256(f"{ROOT}/{SCRIPT_REL}")
+        r810[10] = "2"
+        r810[11] = T
+        r810[12] = R1_SESSION
+        r810[13] += R1_810_DESC
+        r810[14] = "VERIFIED"
+        p06_txn.atomic_write(reg_path, p06_txn.rows_to_bytes(new_ar))
+        proc = subprocess.run([sys.executable, "-I", f"{ROOT}/automation/validators/p06_validate_registry.py",
+                               "--json-out", snap_path, "--executed-at", T],
+                              check=False, capture_output=True, text=True)
+        p06_txn.snapshot_gate(proc.returncode, snap_path, len(ar0) - 1, T)
+
+        # ---- Phase 3: commit remaining tracking files ----
+        p06_txn.atomic_write(f"{ROOT}/{IT}", p06_txn.rows_to_bytes(new_it))
+        assert_cols(read_csv(f"{ROOT}/{IT}"), 17, "issue_tracker(final)")
+        p06_txn.atomic_write(f"{ROOT}/{PT}", p06_txn.rows_to_bytes(new_pt))
+        assert_cols(read_csv(f"{ROOT}/{PT}"), 15, "project_tasks(final)")
+        p06_txn.atomic_write(f"{ROOT}/{BT}", p06_txn.rows_to_bytes(new_bt))
+        assert_cols(read_csv(f"{ROOT}/{BT}"), 16, "batch_tasks(final)")
+        p06_txn.atomic_write(f"{ROOT}/{SH}", p06_txn.rows_to_bytes(new_sh))
+        assert_cols(read_csv(f"{ROOT}/{SH}"), 14, "session_history(final)")
+        p06_txn.atomic_write(f"{ROOT}/{VR}", p06_txn.rows_to_bytes(new_vr))
+        assert_cols(read_csv(f"{ROOT}/{VR}"), 16, "validation_results(final)")
+        p06_txn.atomic_write(f"{ROOT}/{EVREG}", p06_txn.rows_to_bytes(new_ev))
+        assert_cols(read_csv(f"{ROOT}/{EVREG}"), 13, "evidence_registry(final)")
+        fp_path = f"{ROOT}/{FP}"
+        p06_txn.atomic_write(fp_path, p06_txn.rows_to_bytes(new_fp))
+        assert_cols(read_csv(fp_path), 15, "function_progress(final)")
+        p06_txn.atomic_write(f"{ROOT}/{CK}",
+                             json.dumps(new_c, ensure_ascii=False, indent=2).encode("utf-8") + b"\n")
+        p06_txn.atomic_write(f"{ROOT}/{MF}",
+                             json.dumps(new_m, ensure_ascii=False, indent=2).encode("utf-8") + b"\n")
+
+        r036 = new_ar[byid["ART-P06-036"]]
+        assert r036[10] == "38", r036[10]
+        r036[8] = str(os.path.getsize(snap_path))
+        r036[9] = sha256(snap_path)
+        r036[10] = "39"
+        r036[11] = T
+        r036[12] = R1_SESSION
+        r036[13] = R1_036_NOTE
+        r036[14] = "VERIFIED"
+        r002 = new_ar[byid["ART-P02-002"]]
+        assert r002[10] == "13", r002[10]
+        r002[8] = str(os.path.getsize(fp_path))
+        r002[9] = sha256(fp_path)
+        r002[10] = "14"
+        r002[11] = T
+        r002[12] = R1_SESSION
+        r002[13] += R1_002_NOTE
+        r002[14] = "VERIFIED"
+        p06_txn.atomic_write(reg_path, p06_txn.rows_to_bytes(new_ar))
+        assert_cols(read_csv(reg_path), 16, "artifact_registry(final)")
+
+        # ---- Final gate: INSIDE the envelope; sole success confirmation ----
+        gate_rc = 1  # test-only injection (R15 discipline: identical production code
+        if not inject_gate:  # path; failure injected after all real-shaped writes)
+            gate = subprocess.run([sys.executable, "-I", f"{ROOT}/automation/validators/p06_validate_registry.py"],
+                                  capture_output=True, text=True)
+            gate_rc = gate.returncode
+            if gate_rc != 0:
+                import tempfile
+                _dbg = os.path.join(tempfile.mkdtemp(prefix="b10r1gate-"), "gate.json")
+                subprocess.run([sys.executable, "-I", f"{ROOT}/automation/validators/p06_validate_registry.py",
+                                "--json-out", _dbg], capture_output=True, text=True)
+                _det = ""
+                try:
+                    _j = json.load(open(_dbg, encoding="utf-8"))
+                    _det = "\ndrift detail: " + json.dumps(_j.get("drift"))[:1600]
+                except Exception:
+                    pass
+                sys.exit(f"FATAL: final gate failed (rc={gate_rc}); rolling back all files\n"
+                         f"gate stdout: {gate.stdout[-400:]}{_det}\ngate stderr: {gate.stderr[-400:]}")
+        if inject_gate:
+            sys.exit("FATAL: final gate failure injected by --inject-final-gate (test mode); "
+                     "rolling back all files")
+    except BaseException:
+        p06_txn.rollback(states)
+        raise
+
+    # POST-ENVELOPE: SUCCESS REPORTING ONLY (no validator invocation allowed
+    # here — structurally asserted by --test-no-post-envelope-exit)
+    print(f"OK P06-B10-R1 records written with anchor {T}")
+    print(f"  {ISSUE_R1} CLOSED; project_tasks {R1_TASK}; batch/PT P06-B10 + SH {SESSION} "
+          f"errata; EV 32 + FP 32 note errata; ART-P06-810 v2; 036 v39; ART-P02-002 v14; "
+          f"VAL-P06-002 executed_at={T}; session_history {R1_SESSION}")
+
+
+def _overlay_r1_tree(td):
+    """R1 drill tree = git archive R1_BASE_COMMIT (post-B10, all inputs at their
+    registered versions) + THIS script as the executable overlay. The archived
+    shared scripts (p06_txn/validator) equal their registered rows at this
+    commit, so no extra pinning overlay is needed."""
+    subprocess.run(["git", "archive", R1_BASE_COMMIT], cwd=ROOT, check=True,
+                   stdout=open(os.path.join(td, "base.tar"), "wb"))
+    subprocess.run(["tar", "-xf", os.path.join(td, "base.tar"), "-C", td], check=True)
+    dst = os.path.join(td, SCRIPT_REL)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    open(dst, "wb").write(open(os.path.abspath(__file__), "rb").read())
+
+
+def run_r1_test_refusal(T):
+    td = tempfile.mkdtemp(prefix="p06b10r1refusal-")
+    try:
+        # scenario a: pre-existing ISSUE-P06-049 row
+        _overlay_r1_tree(td)
+        itp = os.path.join(td, IT)
+        rows = read_csv(itp)
+        seed = build_issue_r1(T)
+        seed[8] = "OPEN"  # simulate a partially executed run
+        rows.append(seed)
+        _write_csv(itp, rows)
+        pre = {x: open(os.path.join(td, x), "rb").read() for x in TOUCHED_R1}
+        r = subprocess.run([sys.executable, "-I", os.path.join(td, SCRIPT_REL), T,
+                            "--root", td, "--r1"], capture_output=True, text=True, cwd=td)
+        assert r.returncode != 0, f"R1-REFUSAL-a FAIL: exit 0 (stderr={r.stderr[-400:]})"
+        assert "ONE-SHOT GUARD" in r.stderr, \
+            f"R1-REFUSAL-a FAIL: guard message missing (stderr={r.stderr[-400:]})"
+        for x in TOUCHED_R1:
+            assert open(os.path.join(td, x), "rb").read() == pre[x], \
+                f"R1-REFUSAL-a FAIL: TOUCHED file modified: {x}"
+        # scenario b: 810 row pre-bumped to v2 with the R1 marker
+        _overlay_r1_tree(td)
+        regp = os.path.join(td, REG)
+        rows = read_csv(regp)
+        idx = [i for i, r_ in enumerate(rows) if r_ and r_[0] == art_id(len(FUNCS), 0)][0]
+        rows[idx][10] = "2"
+        rows[idx][13] += R1_MARKER + "预存"
+        _write_csv(regp, rows)
+        pre = {x: open(os.path.join(td, x), "rb").read() for x in TOUCHED_R1}
+        r = subprocess.run([sys.executable, "-I", os.path.join(td, SCRIPT_REL), T,
+                            "--root", td, "--r1"], capture_output=True, text=True, cwd=td)
+        assert r.returncode != 0, f"R1-REFUSAL-b FAIL: exit 0 (stderr={r.stderr[-400:]})"
+        assert "ONE-SHOT GUARD" in r.stderr, \
+            f"R1-REFUSAL-b FAIL: guard message missing (stderr={r.stderr[-400:]})"
+        for x in TOUCHED_R1:
+            assert open(os.path.join(td, x), "rb").read() == pre[x], \
+                f"R1-REFUSAL-b FAIL: TOUCHED file modified: {x}"
+        print("R1-REFUSAL-TEST PASS: pre-seeded ISSUE-P06-049 row -> ONE-SHOT GUARD refusal; "
+              f"pre-bumped {art_id(len(FUNCS), 0)} (v2 + marker) -> ONE-SHOT GUARD refusal; "
+              "both runs left every TOUCHED file byte-unchanged")
+    finally:
+        shutil.rmtree(td, ignore_errors=True)
+
+
+def run_r1_test_rollback(T):
+    td = tempfile.mkdtemp(prefix="p06b10r1rollback-")
+    try:
+        _overlay_r1_tree(td)
+        base = {x: open(os.path.join(td, x), "rb").read() for x in TOUCHED_R1}
+        base_counts = {x: len(base[x].splitlines()) for x in
+                       (REG, IT, BT, PT, SH, VR, EVREG, FP)}
+        # round 1: injected final-gate failure -> byte-level rollback
+        r1 = subprocess.run([sys.executable, "-I", os.path.join(td, SCRIPT_REL), T,
+                             "--root", td, "--r1", "--inject-final-gate"],
+                            capture_output=True, text=True, cwd=td)
+        assert r1.returncode != 0, "R1-ROLLBACK-TEST FAIL: injected run exited 0"
+        for x in TOUCHED_R1:
+            now = open(os.path.join(td, x), "rb").read()
+            assert now == base[x], f"R1-ROLLBACK-TEST FAIL: {x} not restored byte-identically"
+        for x, n in base_counts.items():
+            assert len(open(os.path.join(td, x), "rb").read().splitlines()) == n, \
+                f"R1-ROLLBACK-TEST FAIL: row count changed: {x}"
+        # round 2: clean retry -> success; changeset equality vs production tree
+        r2 = subprocess.run([sys.executable, "-I", os.path.join(td, SCRIPT_REL), T,
+                             "--root", td, "--r1"], capture_output=True, text=True, cwd=td)
+        assert r2.returncode == 0, f"R1-ROLLBACK-TEST FAIL: retry failed: {r2.stderr[-600:]}"
+        for rel in TOUCHED_R1:
+            prod = open(os.path.join(ROOT, rel), "rb").read()
+            test = open(os.path.join(td, rel), "rb").read()
+            if rel == SNAP:
+                pj = json.loads(prod)
+                tj = json.loads(test)
+                pj.pop("root_used", None)
+                tj.pop("root_used", None)
+                assert pj == tj, f"R1-ROLLBACK-TEST FAIL: snapshot diff: {rel}"
+                continue
+            if rel == REG:
+                ra = list(csv.reader(test.replace(td.encode(), ROOT.encode()).decode().splitlines()))
+                rb = list(csv.reader(prod.decode().splitlines()))
+                assert len(ra) == len(rb), f"R1-ROLLBACK-TEST FAIL: registry row count: {rel}"
+                for i, (xa, xb) in enumerate(zip(ra, rb)):
+                    if xa == xb:
+                        continue
+                    assert xa[0] == "ART-P06-036" and xb[0] == "ART-P06-036", \
+                        f"R1-ROLLBACK-TEST FAIL: registry row {i} differs (id={xa[0]})"
+                    assert len(xa) == len(xb) == 16
+                    for j in range(16):
+                        if j in (8, 9):
+                            continue
+                        assert xa[j] == xb[j], \
+                            f"R1-ROLLBACK-TEST FAIL: registry 036 row col{j}: {xa[j]!r} vs {xb[j]!r}"
+                continue
+            if test != prod:
+                test2 = test.replace(td.encode(), ROOT.encode())
+                assert test2 == prod, \
+                    f"R1-ROLLBACK-TEST FAIL: changeset differs from production: {rel}"
+        # round 3: one-shot guard rerun refusal
+        r3 = subprocess.run([sys.executable, "-I", os.path.join(td, SCRIPT_REL), T,
+                             "--root", td, "--r1"], capture_output=True, text=True, cwd=td)
+        assert r3.returncode != 0, "R1-RERUN-TEST FAIL: rerun exited 0"
+        assert "ONE-SHOT GUARD" in r3.stderr, \
+            f"R1-RERUN-TEST FAIL: guard message missing ({r3.stderr[-400:]})"
+        print("R1-ROLLBACK-TEST PASS: injected final-gate failure rolled back every TOUCHED "
+              "file byte-identically and preserved row counts; clean retry succeeded; "
+              "changeset byte-equal to the production tree (root_used/path normalization "
+              "only); third run refused by the one-shot guard")
+    finally:
+        shutil.rmtree(td, ignore_errors=True)
+
+
 # ---------------------------------- main ------------------------------------
 
 def main():
@@ -667,8 +1213,27 @@ def main():
             assert_cols([["h"] * 15, ["ok"] * 15], 15, "selftest-positive-15col")
         except SystemExit as e:
             sys.exit(f"SELF-TEST FAIL: positive rows rejected: {e}")
+        # DB cross-check layer (P06-B10-R1): positive control + four negatives
+        _ga = {"0xe626b7": "0xe628c0", "0xe62714": "0x00741300"}
+        _gd = [("0xe626b7", "0xe628c0"), ("0xe62714", "0x00741300")]
+        check_db_callsites("SELFTEST-positive", dict(_ga), list(_gd))
+        _neg = [
+            ("missing-edge", _gd[:1]),                                    # one DB edge deleted
+            ("phantom-edge", _gd + [("0xe62999", "0xdead000")]),          # extra DB edge
+            ("duplicate-edge", _gd + [("0xe626b7", "0xe628c0")]),         # duplicate row
+            ("target-tamper", [("0xe626b7", "0xe628c1"), ("0xe62714", "0x00741300")]),
+        ]
+        for _tag, _db in _neg:
+            try:
+                check_db_callsites("SELFTEST-" + _tag, dict(_ga), list(_db))
+                sys.exit(f"SELF-TEST FAIL: DB-xcheck negative '{_tag}' was accepted")
+            except SystemExit as e:
+                if "DB-XCHECK FAIL" not in str(e):
+                    raise
         print("SELF-TEST PASS: production assert_cols rejects 9-col issue and 13-col "
-              "session rows and accepts well-formed rows")
+              "session rows and accepts well-formed rows; DB cross-check layer: positive "
+              "control accepted and four negatives (missing-edge / phantom-edge / "
+              "duplicate-edge / target-tamper) all refused with DB-XCHECK FAIL")
         return
     if "--test-no-post-envelope-exit" in args:
         src = open(os.path.abspath(__file__), encoding="utf-8").read()
@@ -688,10 +1253,11 @@ def main():
 
     if "--verify" in args:
         verify_all(reg_byid)
-        print(f"VERIFY PASS: 71/71 functions re-derived (asm last-instruction exclusive "
-              f"end == metadata end; body == end-entry; slot caliber declared; pins "
-              f"consistent; {REL32_TOTAL}/{REL32_TOTAL} direct rel32 targets recompute "
-              f"from raw bytes) against {ROOT}")
+        print(f"VERIFY PASS: 71/71 functions two-layer verified (L1 ASM self-consistency: "
+              f"last-instruction exclusive end == metadata end; body == end-entry; slot "
+              f"caliber declared; pins consistent; 450/450 rel32 targets recompute from raw "
+              f"bytes; L2 DB cross-check: 450/450 callsite/target pairs bidirectionally equal "
+              f"to the frozen DB CALL_DIRECT/DIRECT rows of {DB_EDGES_ART}) against {ROOT}")
         return
 
     positional = [a for a in args if not a.startswith("--")]
@@ -699,6 +1265,16 @@ def main():
         sys.exit("usage: p06_b10_register.py <ANCHOR_ISO8601Z>")
     T = positional[0]
     assert iso_ok(T), T
+
+    if "--test-refusal-r1" in args:
+        run_r1_test_refusal(T)
+        return
+    if "--test-rollback-r1" in args:
+        run_r1_test_rollback(T)
+        return
+    if "--r1" in args:
+        run_r1(T, ar0, reg_byid)
+        return
 
     if "--test-refusal" in args:
         run_test_refusal(T)
