@@ -1,0 +1,26 @@
+{
+  "function_id": "FUNC-0xe9f7a0",
+  "session_id": "S-20261127-007",
+  "batch_id": "P06-B12",
+  "registered_evidence_ids": [
+    "EV-P06-264"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1352",
+    "pseudocode_ghidra.c": "ART-P06-1353",
+    "analysis.md": "ART-P06-1354",
+    "metadata.json": "ART-P06-1355",
+    "evidence.json": "ART-P06-1356"
+  },
+  "registration_note": "EV id 由 P06-B12 registrar 登记后回填；本文件 entries 为建议证据集",
+  "entries": [
+    {
+      "claim": "getter 语义：闭包型 0xfd86e0{func1 0xe9f820 rel32+0x5a, m}；26 指令/98B；itab fun[76]@+0x278",
+      "level": "E5",
+      "source": "asm + decompiler + ELF itab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-28T11:59:34Z"
+}

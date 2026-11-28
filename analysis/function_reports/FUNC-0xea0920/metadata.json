@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xea0920",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/router/middleware.(*middleware).UpdateLog.func1",
+  "entry_va": "0xea0920",
+  "end_va_exclusive": "0xea0e25",
+  "body_size_bytes": 1285,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
+  "instruction_count": 222,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "middle_update_log.go:33",
+  "module_id": "MOD-011",
+  "batch_id": "P06-B12",
+  "session_id": "S-20261127-007",
+  "role": "UpdateLog.func1：c.Next 后按 modelAction∈{tools_enlarge,tools_removebg,tools_remove} 门控，读 11 个 intid context 字段组 MultiModelApiTraceStruct(168B/13 字段全解码) json.Marshal 打点（image_and_audio_api）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1367",
+    "pseudocode_ghidra.c": "ART-P06-1368",
+    "analysis.md": "ART-P06-1369",
+    "metadata.json": "ART-P06-1370",
+    "evidence.json": "ART-P06-1371"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b12_a.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 13182,
+      "sha256": "c98b7575c62241be331f3d6f886cec588413717f0c8b9c1594ec6ae4f0bdc457"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 8261,
+      "sha256": "12452fbda7e5914d72051fe5bb05be1eb75963dce6802f6a6ec5c59ba1714171"
+    },
+    "analysis.md": {
+      "size": 4855,
+      "sha256": "95e99c65a7a79becae510f0f5bb0e121d5163e819f74ceefd9212d1d36defd80"
+    }
+  },
+  "created_at": "2026-11-28T11:59:34Z"
+}

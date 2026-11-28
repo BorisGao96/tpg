@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xea0920",
+  "session_id": "S-20261127-007",
+  "batch_id": "P06-B12",
+  "registered_evidence_ids": [
+    "EV-P06-267"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1367",
+    "pseudocode_ghidra.c": "ART-P06-1368",
+    "analysis.md": "ART-P06-1369",
+    "metadata.json": "ART-P06-1370",
+    "evidence.json": "ART-P06-1371"
+  },
+  "registration_note": "EV id 由 P06-B12 registrar 登记后回填；本文件 entries 为建议证据集",
+  "entries": [
+    {
+      "claim": "打点全语义：c.Next 先行+三值 action 门控（tools_enlarge/tools_removebg/tools_remove）+11 字段读取+168B trace 结构 Marshal+zap Info/log.Error 兜底；222 指令/1285B",
+      "level": "E5",
+      "source": "asm + decompiler + ELF 字面量",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "MultiModelApiTraceStruct（0x10a1320）13 字段全解码（含 json tag 前缀）；MMApiS3Cost=DoProcessCost−ModelCost 派生（SUB 0xea0b7d）",
+      "level": "E1",
+      "source": "ELF structType 解码（name 基 0xeab001）+ asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "DB 出边 24 直呼+2 间接 ==asm；入边 0（静态 funcval 间接装配）",
+      "level": "E3",
+      "source": "冻结 DB v1.2",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-28T11:59:34Z"
+}

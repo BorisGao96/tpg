@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xe5b8a0",
+  "session_id": "S-20261127-007",
+  "batch_id": "P06-B12",
+  "registered_evidence_ids": [
+    "EV-P06-205"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1057",
+    "pseudocode_ghidra.c": "ART-P06-1058",
+    "analysis.md": "ART-P06-1059",
+    "metadata.json": "ART-P06-1060",
+    "evidence.json": "ART-P06-1061"
+  },
+  "registration_note": "EV id 由 P06-B12 registrar 登记后回填；本文件 entries 为建议证据集",
+  "entries": [
+    {
+      "claim": "代理参数初始化全语义：请求 ID 三级派生（X-Request-ID→TRACE-ID→uuid v1）、X-Real-IP/ClientIP 回写、Bearer 剥离→c.Set(\"api-key\")、pathModels/ref_prom/plan 模型解析→c.Set(\"model\")+Ref-Prom 头回写；346 指令/1765B",
+      "level": "E5",
+      "source": "asm + decompiler + 槽位表 + ELF 字面量",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "与 B6 checkApikeyLimitForProxies 同键 \"model\" 上下游互证（本函数写、B6 函数读并恒放行）",
+      "level": "E3",
+      "source": "本组 asm + analysis/function_reports/FUNC-0xe53320/analysis.md (B6)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "DB 出边 35 直呼+14 间接 ==asm E8/间接清单；DB 入边 0（HandlerFunc 间接装配）",
+      "level": "E3",
+      "source": "冻结 DB v1.2 call_edges",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-28T11:59:34Z"
+}

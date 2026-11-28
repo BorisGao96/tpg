@@ -1,0 +1,33 @@
+{
+  "function_id": "FUNC-0xe5b740",
+  "session_id": "S-20261127-007",
+  "batch_id": "P06-B12",
+  "registered_evidence_ids": [
+    "EV-P06-203"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1047",
+    "pseudocode_ghidra.c": "ART-P06-1048",
+    "analysis.md": "ART-P06-1049",
+    "metadata.json": "ART-P06-1050",
+    "evidence.json": "ART-P06-1051"
+  },
+  "registration_note": "EV id 由 P06-B12 registrar 登记后回填；本文件 entries 为建议证据集",
+  "entries": [
+    {
+      "claim": "c.Get(slot12)+int 断言（类型字 0xf3a640）缺省 0；39 指令/133B；排他端 0xe5b7c5",
+      "level": "E5",
+      "source": "asm + decompiler",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "DB 入边 6 条全部来自 getCompletionTraceLogData（6 调用点坐标逐条记录）",
+      "level": "E3",
+      "source": "冻结 DB v1.2 call_edges",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-28T11:59:34Z"
+}

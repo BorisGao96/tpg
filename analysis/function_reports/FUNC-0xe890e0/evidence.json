@@ -1,0 +1,26 @@
+{
+  "function_id": "FUNC-0xe890e0",
+  "session_id": "S-20261127-007",
+  "batch_id": "P06-B12",
+  "registered_evidence_ids": [
+    "EV-P06-221"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1137",
+    "pseudocode_ghidra.c": "ART-P06-1138",
+    "analysis.md": "ART-P06-1139",
+    "metadata.json": "ART-P06-1140",
+    "evidence.json": "ART-P06-1141"
+  },
+  "registry_note": "evidence/artifact CSV 登记由 b12-registrar 汇总执行（本批写盘授权不含 tracking/）",
+  "entries": [
+    {
+      "claim": "go trampoline：newproc funcval（X0=func1 闭包，X1=idx，X2=url）→(*X0->F)(X1,X2) 间接跳 func1",
+      "level": "E2",
+      "source": "asm + decompiler",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-28T11:59:34Z"
+}

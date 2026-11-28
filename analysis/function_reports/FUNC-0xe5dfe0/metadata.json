@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xe5dfe0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/router/middleware.(*middleware).ModelRedirectForEvaluate.func1",
+  "entry_va": "0xe5dfe0",
+  "end_va_exclusive": "0xe5e2a5",
+  "body_size_bytes": 709,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（末条指令地址+字节数，asm 头部 body_end 标签为 Ghidra body 上界语义不采信）；function_master.function_size=736 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
+  "instruction_count": 135,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "middle_model_redirect.go:94",
+  "module_id": "MOD-011",
+  "batch_id": "P06-B12",
+  "session_id": "S-20261127-007",
+  "role": "ForEvaluate 变体请求闭包（恒 200 AbortWithStatusJSON + OpenaiForEvaluateResponse Code=\"failed\"；同键 model_redirect_cost；无 zap/trace 段）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1102",
+    "pseudocode_ghidra.c": "ART-P06-1103",
+    "analysis.md": "ART-P06-1104",
+    "metadata.json": "ART-P06-1105",
+    "evidence.json": "ART-P06-1106"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b12_b.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 7857,
+      "sha256": "2ad753bc9d8554fd72db71c24e24683d1d87d4877fd7f66d2e28b83d4115b9c7"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 4868,
+      "sha256": "b5e7e962ed70ceeeab0cd1ffb2b42b7c542d8c710f5e2ab24fa68958e48cb0b3"
+    },
+    "analysis.md": {
+      "size": 3671,
+      "sha256": "3441a86f2941339c2ab9a68a40fed00a1c809bd57fdec6e6dce2c083b5a75626"
+    }
+  },
+  "created_at": "2026-11-28T11:59:34Z"
+}

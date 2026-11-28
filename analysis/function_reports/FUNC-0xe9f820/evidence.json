@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xe9f820",
+  "session_id": "S-20261127-007",
+  "batch_id": "P06-B12",
+  "registered_evidence_ids": [
+    "EV-P06-265"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1357",
+    "pseudocode_ghidra.c": "ART-P06-1358",
+    "analysis.md": "ART-P06-1359",
+    "metadata.json": "ART-P06-1360",
+    "evidence.json": "ART-P06-1361"
+  },
+  "registration_note": "EV id 由 P06-B12 registrar 登记后回填；本文件 entries 为建议证据集",
+  "entries": [
+    {
+      "claim": "evaluate 白名单全语义：Authorization Bearer 剥离→c.Set(\"api-key\")→GetKeyInfo→errCode==0 裸 RET 放行→四路拒绝恒 HTTP 200（业务码 1002/1006/1004/1002）+log.Error 取证；492 指令/2740B",
+      "level": "E5",
+      "source": "asm + decompiler + ELF 实读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "与 Whitelist.func1 五处差分（key 通道/api-key 预置/无 whitelist_cost/无 org_id/恒 200+无 trace）逐条 asm 实锚",
+      "level": "E2",
+      "source": "asm 对照（两函数逐差坐标）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "DB 出边 47 直呼+18 间接 ==asm 清单；入边 0",
+      "level": "E3",
+      "source": "冻结 DB v1.2 call_edges",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-28T11:59:34Z"
+}

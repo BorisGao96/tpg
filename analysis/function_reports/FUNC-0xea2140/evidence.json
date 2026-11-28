@@ -1,0 +1,33 @@
+{
+  "function_id": "FUNC-0xea2140",
+  "session_id": "S-20261127-007",
+  "batch_id": "P06-B12",
+  "registered_evidence_ids": [
+    "EV-P06-277"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1417",
+    "pseudocode_ghidra.c": "ART-P06-1418",
+    "analysis.md": "ART-P06-1419",
+    "metadata.json": "ART-P06-1420",
+    "evidence.json": "ART-P06-1421"
+  },
+  "registration_note": "EV id 由 P06-B12 registrar 登记后回填；本文件 entries 为建议证据集",
+  "entries": [
+    {
+      "claim": "单动作语义：c.disableTrace()（itab fun[61]@+0x200 实锚，receiver=c.data）；20 指令/70B",
+      "level": "E5",
+      "source": "asm + decompiler + ART-P06-094 槽位表",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "DB 出边 1 直呼(morestack)+1 间接(disableTrace)==asm；入边 0",
+      "level": "E3",
+      "source": "冻结 DB v1.2",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-28T11:59:34Z"
+}

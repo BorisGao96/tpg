@@ -1,0 +1,61 @@
+openjdk version "25.0.5.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)
+openjdk version "25.0.5.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode)
+INFO  Using log config file: jar:file:/home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: /home/bas/.config/ghidra/ghidra_12.2_PUBLIC/application.log (LoggingInitialization)  
+INFO  Loading user preferences: /home/bas/.config/ghidra/ghidra_12.2_PUBLIC/preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (834 ms) (ClassSearcher)  
+INFO  Initializing SSL Context (DefaultSSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: NativePRNGNonBlocking (SecureRandomFactory)  
+INFO  Loaded 146 trusted CA certificate(s) from /etc/ssl/certs/ca-certificates.crt (UnixSystemTrustKeyStoreUtil)  
+INFO  Loaded 146 trusted CA certificates from the OS trust store. (DefaultTrustManagerFactory)  
+INFO  Loaded 117 trusted CA certificates from the Java default trust store. (DefaultTrustManagerFactory)  
+INFO  Headless startup complete (1925 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 60 extension points (19 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/Decompiler/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/VersionTracking/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Processors/8051/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/GnuDemangler/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/FileFormats/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/FunctionID/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/WildcardAssembler/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Processors/PIC/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Debug/Debugger/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/PyGhidra/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Processors/DATA/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/DecompilerDependent/ghidra_scripts
+    /home/bas/Projects/tpg/automation/exporters/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/BSim/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Debug/Debugger-rmi-trace/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/MicrosoftCodeAnalyzer/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Processors/Atmel/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/Base/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/BytePatterns/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Processors/JVM/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/PDB/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/SystemEmulation/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/Swift/ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Opening existing project: /home/bas/Projects/tpg/ghidra_proj/tpg_app (HeadlessAnalyzer)  
+INFO  Opening project: /home/bas/Projects/tpg/ghidra_proj/tpg_app (HeadlessProject)  
+INFO  REPORT: Processing read-only project file: /app (HeadlessAnalyzer)  
+INFO  REPORT: Execute script: P06FunctionExport.java 'analysis/function_reports' '0xe5bfa0' '0xe5c020' '0xe5c3c0' '0xe5cba0' '0xe5d260' '0xe5d2e0' '0xe5d680' '0xe5df60' '0xe5dfe0' '0xe5e2c0' '0xe5e960'  (HeadlessAnalyzer)  
+INFO  SCRIPT: /home/bas/Projects/tpg/automation/exporters/ghidra_scripts/P06FunctionExport.java (HeadlessAnalyzer)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe5bfa0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ModelDispatch instrs=26 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe5c020 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ModelDispatch.func1 instrs=166 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe5c3c0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).doModelDispatch instrs=355 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe5cba0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).updateParamByModelDispatch instrs=318 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe5d260 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ModelRedirect instrs=26 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe5d2e0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ModelRedirect.func1 instrs=166 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe5d680 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).doModelRedirect instrs=426 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe5df60 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ModelRedirectForEvaluate instrs=26 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe5dfe0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ModelRedirectForEvaluate.func1 instrs=135 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe5e2c0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).doModelRedirectForEvaluate instrs=313 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe5e960 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).getModelRedirect instrs=153 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-SUMMARY ok=11 fail=0 (GhidraScript)  

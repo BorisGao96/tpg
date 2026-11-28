@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xea1740",
+  "session_id": "S-20261127-007",
+  "batch_id": "P06-B12",
+  "registered_evidence_ids": [
+    "EV-P06-276"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1412",
+    "pseudocode_ghidra.c": "ART-P06-1413",
+    "analysis.md": "ART-P06-1414",
+    "metadata.json": "ART-P06-1415",
+    "evidence.json": "ART-P06-1416"
+  },
+  "registration_note": "EV id 由 P06-B12 registrar 登记后回填；本文件 entries 为建议证据集",
+  "entries": [
+    {
+      "claim": "参数初始化全语义：10 键 Set 矩阵+请求头回写（X-Real-IP/X-Request-ID）+uuid v1 三级派生+config map is_jianguan 检测（strings.Index≥0 累计 OR）+is_private 恒 true；450 指令/2556B",
+      "level": "E5",
+      "source": "asm + decompiler + ELF 实读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "为下游链成员预置 context 键的数据流闭合：InitParam 写 \"api-key\"/\"aisg-api-key\" 等 → Whitelist 读 AisgApiKeyString（链位1→2 语义互证）",
+      "level": "E3",
+      "source": "本组 asm + FUNC-0xe9e800 asm（同批互证）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "DB 出边 50 直呼+24 间接 ==asm；入边 0（静态 funcval）",
+      "level": "E3",
+      "source": "冻结 DB v1.2",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-28T11:59:34Z"
+}

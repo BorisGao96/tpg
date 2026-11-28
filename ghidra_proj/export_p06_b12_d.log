@@ -1,0 +1,78 @@
+openjdk version "25.0.5.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode)
+INFO  Using log config file: jar:file:/home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: /home/bas/.config/ghidra/ghidra_12.2_PUBLIC/application.log (LoggingInitialization)  
+INFO  Loading user preferences: /home/bas/.config/ghidra/ghidra_12.2_PUBLIC/preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (962 ms) (ClassSearcher)  
+INFO  Initializing SSL Context (DefaultSSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: NativePRNGNonBlocking (SecureRandomFactory)  
+INFO  Loaded 146 trusted CA certificate(s) from /etc/ssl/certs/ca-certificates.crt (UnixSystemTrustKeyStoreUtil)  
+INFO  Loaded 146 trusted CA certificates from the OS trust store. (DefaultTrustManagerFactory)  
+INFO  Loaded 117 trusted CA certificates from the Java default trust store. (DefaultTrustManagerFactory)  
+INFO  Headless startup complete (2206 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 60 extension points (19 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/Decompiler/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/VersionTracking/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Processors/8051/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/GnuDemangler/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/FileFormats/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/FunctionID/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/WildcardAssembler/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Processors/PIC/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Debug/Debugger/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/PyGhidra/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Processors/DATA/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/DecompilerDependent/ghidra_scripts
+    /home/bas/Projects/tpg/automation/exporters/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/BSim/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Debug/Debugger-rmi-trace/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/MicrosoftCodeAnalyzer/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Processors/Atmel/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/Base/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/BytePatterns/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Processors/JVM/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/PDB/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/SystemEmulation/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/Swift/ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Opening existing project: /home/bas/Projects/tpg/ghidra_proj/tpg_app (HeadlessAnalyzer)  
+INFO  Opening project: /home/bas/Projects/tpg/ghidra_proj/tpg_app (HeadlessProject)  
+INFO  REPORT: Processing read-only project file: /app (HeadlessAnalyzer)  
+INFO  REPORT: Execute script: P06FunctionExport.java 'analysis/function_reports' '0xe92b00' '0xe92b80' '0xe92e00' '0xe93500' '0xe95ac0' '0xe95e60' '0xe960c0' '0xe96200' '0xe96440' '0xe968e0' '0xe97cc0' '0xe98f80' '0xe99300' '0xe99460' '0xe994c0' '0xe99ca0' '0xe9a2c0' '0xe9b840' '0xe9ba60' '0xe9d0c0' '0xe9d140' '0xe9d4a0' '0xe9dfa0' '0xe9e3a0' '0xea0e40' '0xea0f60' '0xea1080' '0xea11a0' '0xea12c0' '0xea13e0' '0xea1500'  (HeadlessAnalyzer)  
+INFO  SCRIPT: /home/bas/Projects/tpg/automation/exporters/ghidra_scripts/P06FunctionExport.java (HeadlessAnalyzer)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe92b00 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ProcessWebSearch instrs=26 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe92b80 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ProcessWebSearch.func1 instrs=122 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe92e00 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).doProcessWebSearch instrs=324 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe93500 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).updateParamByWebSearch instrs=1899 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe95ac0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).updateParamByWebSearch.func4 instrs=169 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe95e60 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).updateParamByWebSearch.func3 instrs=105 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe960c0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).updateParamByWebSearch.func2 instrs=69 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe96200 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).updateParamByWebSearch.func1 instrs=121 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe96440 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).getWebSearchResult instrs=236 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe968e0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).GetIntentResult instrs=1009 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe97cc0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).GetSkillCategoryResult instrs=955 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe98f80 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).GetSkillCategoryWithRagModeration instrs=158 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe99300 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).GetSkillCategoryWithRagModeration.func1 instrs=59 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe99460 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).GetSkillCategoryWithRagModeration.func1.2 instrs=21 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe994c0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).GetIntentResultByRagModeration instrs=370 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe99ca0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).GetSkillCategoryByRagModeration instrs=305 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe9a2c0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).GetIntentResultNew instrs=1060 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe9b840 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).GetIntentResultNew.func1 instrs=94 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe9ba60 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).GetSearchKeywordsResult instrs=1092 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe9d0c0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ProcessWebSearchAndRetrieval instrs=26 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe9d140 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).ProcessWebSearchAndRetrieval.func1 instrs=153 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe9d4a0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).doProcessWebSearchAndRetrieval instrs=533 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe9dfa0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).doProcessWebSearchAndRetrieval.func2 instrs=169 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe9e3a0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).doProcessWebSearchAndRetrieval.func1 instrs=158 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xea0e40 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).doProcessWebSearchAndRetrieval.func1.1 instrs=53 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xea0f60 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).doProcessWebSearchAndRetrieval.func2.1 instrs=53 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xea1080 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).GetIntentResultNew.func1.1 instrs=53 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xea11a0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).GetSkillCategoryWithRagModeration.func1.1 instrs=53 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xea12c0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).updateParamByWebSearch.func2.1 instrs=53 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xea13e0 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).updateParamByWebSearch.func3.1 instrs=53 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xea1500 name=app/internal/router/middleware::app/internal/router/middleware.(*middleware).updateParamByWebSearch.func4.1 instrs=53 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-SUMMARY ok=31 fail=0 (GhidraScript)  

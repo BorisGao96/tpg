@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xea1620",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/router/middleware.(*middleware).updateParamByBrowser.func1.1",
+  "entry_va": "0xea1620",
+  "end_va_exclusive": "0xea1725",
+  "body_size_bytes": 261,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
+  "instruction_count": 53,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "middle_process_browser.go:118",
+  "module_id": "MOD-011",
+  "batch_id": "P06-B12",
+  "session_id": "S-20261127-007",
+  "role": "func1 内 defer（后注册后行）：recover()→zap.S().Error(string(debug.Stack()))",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1407",
+    "pseudocode_ghidra.c": "ART-P06-1408",
+    "analysis.md": "ART-P06-1409",
+    "metadata.json": "ART-P06-1410",
+    "evidence.json": "ART-P06-1411"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b12_c.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 3170,
+      "sha256": "f4343f7af2bf15042ac2fd23898b626dad66095d57a8f249e572e39bd8a3e12f"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 2050,
+      "sha256": "b6d616633fb8c51c216f41ee489e4b6e4e2532d168c9a9ef0a06482814f08066"
+    },
+    "analysis.md": {
+      "size": 1510,
+      "sha256": "6283bcdc8c9d9cf0878d5c8d477ed08dd9d2ea134183b8252db49796c4b63016"
+    }
+  },
+  "created_at": "2026-11-28T11:59:34Z"
+}

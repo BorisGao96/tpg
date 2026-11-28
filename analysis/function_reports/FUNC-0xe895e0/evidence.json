@@ -1,0 +1,26 @@
+{
+  "function_id": "FUNC-0xe895e0",
+  "session_id": "S-20261127-007",
+  "batch_id": "P06-B12",
+  "registered_evidence_ids": [
+    "EV-P06-226"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1162",
+    "pseudocode_ghidra.c": "ART-P06-1163",
+    "analysis.md": "ART-P06-1164",
+    "metadata.json": "ART-P06-1165",
+    "evidence.json": "ART-P06-1166"
+  },
+  "registry_note": "evidence/artifact CSV 登记由 b12-registrar 汇总执行（本批写盘授权不含 tracking/）",
+  "entries": [
+    {
+      "claim": "handler 语义同 B2 全链版（166 指令同数）；独有增量：信封 message=concatstring3(FormatInt(errCode), codeText[errCode](全局 0x2262398, map 0xf8f2c0), reason) @0xe8984a；打点键 process_prompt_cost 19B@0x1101f61",
+      "level": "E5",
+      "source": "asm + decompiler + 原图解码 + B2 契约",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-28T11:59:34Z"
+}

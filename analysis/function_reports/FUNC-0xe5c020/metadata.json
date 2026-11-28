@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xe5c020",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/router/middleware.(*middleware).ModelDispatch.func1",
+  "entry_va": "0xe5c020",
+  "end_va_exclusive": "0xe5c3bf",
+  "body_size_bytes": 927,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（末条指令地址+字节数，asm 头部 body_end 标签为 Ghidra body 上界语义不采信）；function_master.function_size=928 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
+  "instruction_count": 166,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "middle_model_dispatch.go:22",
+  "module_id": "MOD-011",
+  "batch_id": "P06-B12",
+  "session_id": "S-20261127-007",
+  "role": "ModelDispatch 请求闭包（计时+Set(model_dispatch_cost)+doModelDispatch；非200→codeText+\":\"+reason 组 OpenaiNotStreamErrorResponse+trace+zap+AbortWithStatusJSON(httpCode)）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1067",
+    "pseudocode_ghidra.c": "ART-P06-1068",
+    "analysis.md": "ART-P06-1069",
+    "metadata.json": "ART-P06-1070",
+    "evidence.json": "ART-P06-1071"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b12_b.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 9700,
+      "sha256": "fd3825939656f092aa6e0c0a0531ba107d84e7d11382972773e950f2168b72bb"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 6318,
+      "sha256": "d7befd28931aec36e14214cd451dcc726b3272e256fd52126330ed13bc5daf60"
+    },
+    "analysis.md": {
+      "size": 4622,
+      "sha256": "9c613e4b43f8a10fcb30261fab979fffbf5275301345f31c853c7ab0a691a297"
+    }
+  },
+  "created_at": "2026-11-28T11:59:34Z"
+}

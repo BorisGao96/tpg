@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xe5d680",
+  "session_id": "S-20261127-007",
+  "batch_id": "P06-B12",
+  "registered_evidence_ids": [
+    "EV-P06-212"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1092",
+    "pseudocode_ghidra.c": "ART-P06-1093",
+    "analysis.md": "ART-P06-1094",
+    "metadata.json": "ART-P06-1095",
+    "evidence.json": "ART-P06-1096"
+  },
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xe5d680/排他端 0xe5df59，body 2265B/426 指令；decompile=OK；DIRECT CALL rel32 全量字节级自证==DB 边且双向精确相等——11 函数 207 直呼点一次通过）",
+      "level": "E2",
+      "source": "analysis/disassembly/db + Ghidra 12.2 read-only headless export (ghidra_proj/export_p06_b12_b.log)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义判定全坐标钉扎（决策表/改写点/数据源/常量立即数逐字节解码；itab 槽位引自 ART-P06-094；详见 analysis.md 证据坐标表）",
+      "level": "E5",
+      "source": "asm + decompiler + rodata 串表/立即数解码 + DB v1.2 调用边",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "跨批互证：getModelRedirect 0xe5e960 全量展开与 B11-C FUNC-0xe7efe0 报告的调用契约（返回值=重定向后模型名、err 透传）一致；updateParamByModelDispatch/getPromptTokens(B4)/getCompletionTraceLogData(B9) 契约衔接",
+      "level": "E5",
+      "source": "analysis/function_reports/FUNC-0xe7efe0 + FUNC-0xe64460 + FUNC-0xe592a0 报告 + DB v1.2 调用边",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-28T11:59:34Z",
+  "note": "本批为分析产物，evidence/artifact 登记由 registrar 子批统一执行（任务边界：不改 tracking/）"
+}

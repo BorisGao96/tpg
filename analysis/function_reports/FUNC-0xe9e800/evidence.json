@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xe9e800",
+  "session_id": "S-20261127-007",
+  "batch_id": "P06-B12",
+  "registered_evidence_ids": [
+    "EV-P06-263"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1347",
+    "pseudocode_ghidra.c": "ART-P06-1348",
+    "analysis.md": "ART-P06-1349",
+    "metadata.json": "ART-P06-1350",
+    "evidence.json": "ART-P06-1351"
+  },
+  "registration_note": "EV id 由 P06-B12 registrar 登记后回填；本文件 entries 为建议证据集",
+  "entries": [
+    {
+      "claim": "白名单全语义：GetKeyInfo(itab fun[0])+whitelist_cost 打点+err!=nil→500 信封+errCode==0→Set org_id/is_open_location_suffix 放行+四路 401 拒绝（30037→1002/30039→1006/30040→1004/默认→1002）+invalid api key request 日志（errCode+XFF）；669 指令/3989B",
+      "level": "E5",
+      "source": "asm + decompiler + ELF 常量/字面量实读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "无 c.Next（全函数无 itab+0xf8 装载）+AbortWithStatusJSON(slot2@+0x28) 为唯一终止手段——go-lego 顺序执行链语义",
+      "level": "E2",
+      "source": "asm 逐指令",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "白名单数据源=admManageApi.GetKeyInfo 远端核验（非本地配置/Redis/硬编码）；key=intid.AisgApiKeyString(context)",
+      "level": "E3",
+      "source": "asm + New 装配结构 + itab fun[0] 解码",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "DB 出边 70 直呼+20 间接 ==asm 清单；入边 0（间接装配）",
+      "level": "E3",
+      "source": "冻结 DB v1.2 call_edges",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-28T11:59:34Z"
+}

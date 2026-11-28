@@ -1,0 +1,26 @@
+{
+  "function_id": "FUNC-0xe8ec20",
+  "session_id": "S-20261127-007",
+  "batch_id": "P06-B12",
+  "registered_evidence_ids": [
+    "EV-P06-232"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1192",
+    "pseudocode_ghidra.c": "ART-P06-1193",
+    "analysis.md": "ART-P06-1194",
+    "metadata.json": "ART-P06-1195",
+    "evidence.json": "ART-P06-1196"
+  },
+  "registry_note": "evidence/artifact CSV 登记由 b12-registrar 汇总执行（本批写盘授权不含 tracking/）",
+  "entries": [
+    {
+      "claim": "handler 语义=骨架同 browser func1 但无 trace 日志链（16 CALL 清单无 NewLogger 0xd1b960/getCompletionTraceLogData 0xe592a0/zap 0xad58c0）；信封{FormatInt(errCode),reason}；键 process_retrieval_cost 22B@0x1105d5c",
+      "level": "E5",
+      "source": "asm + decompiler + 原图解码",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-28T11:59:34Z"
+}

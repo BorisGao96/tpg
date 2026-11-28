@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xe92e00",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/router/middleware.(*middleware).doProcessWebSearch",
+  "entry_va": "0xe92e00",
+  "end_va_exclusive": "0xe934f9",
+  "body_size_bytes": 1785,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（末条指令地址+字节数，asm 头部 body_end 标签为 Ghidra body 上界语义不采信）；function_master.function_size 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
+  "instruction_count": 324,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "middle_process_web_search.go:71",
+  "module_id": "MOD-011",
+  "batch_id": "P06-B12",
+  "session_id": "S-20261127-007",
+  "role": "WebSearch 编排：io.ReadAll(body)→NopCloser 重置→ShouldBindJSON(reply)（败:log.Error(err,Mid)+400/1001/请检查参数类型和必传参数）→重置原始 body→updateParamByWebSearch→成功再 Marshal(reply) 重置 body→(200,0,\"\")；败路 codeText 映射 {10104,10105,10116,10117,10119}→400/1001，余→500/errCode",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1227",
+    "pseudocode_ghidra.c": "ART-P06-1228",
+    "analysis.md": "ART-P06-1229",
+    "metadata.json": "ART-P06-1230",
+    "evidence.json": "ART-P06-1231"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b12_d.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 18676,
+      "sha256": "5deb1746b65a47a96d2e0b088e9a84a620addf3dc0248839e9dff40821fa5de0"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 10784,
+      "sha256": "236dcad2b31bc8f3b7e54da810a67c68361c98a4244ee40c63369c4ee52cc20c"
+    },
+    "analysis.md": {
+      "size": 2932,
+      "sha256": "5d725a731e848692b7b3b887868e5b0059bea22fea12de1c4c97026b56ec0ff2"
+    }
+  },
+  "created_at": "2026-11-28T11:59:34Z"
+}

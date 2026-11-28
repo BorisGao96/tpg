@@ -1,0 +1,33 @@
+{
+  "function_id": "FUNC-0xe876e0",
+  "session_id": "S-20261127-007",
+  "batch_id": "P06-B12",
+  "registered_evidence_ids": [
+    "EV-P06-219"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1127",
+    "pseudocode_ghidra.c": "ART-P06-1128",
+    "analysis.md": "ART-P06-1129",
+    "metadata.json": "ART-P06-1130",
+    "evidence.json": "ART-P06-1131"
+  },
+  "registry_note": "evidence/artifact CSV 登记由 b12-registrar 汇总执行（本批写盘授权不含 tracking/）",
+  "entries": [
+    {
+      "claim": "do 层骨架：body 读/回卷×3+ShouldBindJSON(CompletionsParam 0x10c59e0 344B)+绑定失败(400,1001,\"请检查参数类型和必传参数\"@0x11199dc)+updateParamByBrowser 编排（0xe87beb rel32=0x310 自证）+errno==10108→(400,1001,codeText[10108]) else (500,errno,codeText)+Model 回写+Marshal+回卷③→(200,0,\"\")",
+      "level": "E5",
+      "source": "asm + decompiler + DB call_edges",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "回卷/NopCloser 常量集（0x100a7e0/0x1009ee0/0xffca80/0xfa5aa0 族）与 B11 checkParam 报告逐项相同",
+      "level": "E1",
+      "source": "rtypesize 实测 + B10/B11 E1 互证",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-28T11:59:34Z"
+}

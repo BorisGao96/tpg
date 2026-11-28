@@ -1,0 +1,33 @@
+{
+  "function_id": "FUNC-0xe89980",
+  "session_id": "S-20261127-007",
+  "batch_id": "P06-B12",
+  "registered_evidence_ids": [
+    "EV-P06-227"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1167",
+    "pseudocode_ghidra.c": "ART-P06-1168",
+    "analysis.md": "ART-P06-1169",
+    "metadata.json": "ART-P06-1170",
+    "evidence.json": "ART-P06-1171"
+  },
+  "registry_note": "evidence/artifact CSV 登记由 b12-registrar 汇总执行（本批写盘授权不含 tracking/）",
+  "entries": [
+    {
+      "claim": "do 层=browser 骨架+4 增量：Set(original_params)/特判 errno∈{10128,10112,10113}→(400,1001)/Set(request_model)/Set(messages_outer)+回卷×3；updateParamByPrompt @0xe89eed rel32 自证，isDispatch=false(XOR EDI,EDI @0xe89edb)",
+      "level": "E5",
+      "source": "asm + decompiler + DB call_edges",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "errno 10113(0x2781) 在 updateParamByPrompt/replaceToolsQueryValue 无生产点（MOV ECX,0x2781 零命中）——开放问题",
+      "level": "E2",
+      "source": "两函数 asm 常量扫描",
+      "confidence": "A",
+      "verification_status": "VERIFIED（负向事实）"
+    }
+  ],
+  "created_at": "2026-11-28T11:59:34Z"
+}

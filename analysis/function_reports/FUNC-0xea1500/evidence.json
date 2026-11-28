@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xea1500",
+  "session_id": "S-20261127-007",
+  "batch_id": "P06-B12",
+  "registered_evidence_ids": [
+    "EV-P06-274"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1402",
+    "pseudocode_ghidra.c": "ART-P06-1403",
+    "analysis.md": "ART-P06-1404",
+    "metadata.json": "ART-P06-1405",
+    "evidence.json": "ART-P06-1406"
+  },
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xea1500/排他端 0xea1605，body 261B/53 指令；decompile=OK；本组 741 条直呼 rel32 两层自证通过——L1 逐条字节重算、L2 与冻结 DB CALL_DIRECT 集合比对；直呼/间呼明细见 analysis.md）",
+      "level": "E2",
+      "source": "analysis/disassembly/db + Ghidra 12.2 read-only headless export (ghidra_proj/export_p06_b12_d.log)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义契约逐坐标钉扎（LLM/搜索管线调用链、常量池/串箱字节实读、Set 键与打点、goroutine 协作时序、边界口径；骨架族归一化对照与跨族对照见 analysis.md）",
+      "level": "E5",
+      "source": "asm + decompiler + rodata 串箱实读 + DB v1.2 调用边 + ART-P06-094 gin 槽位表 + B11 getModelRedirect/GetModelConfig 契约互证",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "身份与源位互证（DWARF 源行+未解析局部变量名（Ghidra 恢复）与 E2 槽位/字段偏移一致；接口槽位换算 fun[i]@itab+0x18+8i 引 ART-P06-094）",
+      "level": "E1",
+      "source": "ELF runtime type metadata + analysis/metadata/gin_core_interface_methods.json + DB v1.2",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-28T11:59:34Z",
+  "note": "本批为分析产物，evidence/artifact 登记由 registrar 子批统一执行（任务边界：不改 tracking/）"
+}

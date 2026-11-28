@@ -1,0 +1,33 @@
+{
+  "function_id": "FUNC-0xe59280",
+  "session_id": "S-20261127-007",
+  "batch_id": "P06-B12",
+  "registered_evidence_ids": [
+    "EV-P06-201"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1037",
+    "pseudocode_ghidra.c": "ART-P06-1038",
+    "analysis.md": "ART-P06-1039",
+    "metadata.json": "ART-P06-1040",
+    "evidence.json": "ART-P06-1041"
+  },
+  "registration_note": "EV id 由 P06-B12 registrar 登记后回填；本文件 entries 为建议证据集",
+  "entries": [
+    {
+      "claim": "getter 语义：静态 funcval 0x19bfc78={0xea1740}（ELF 实读）；2 指令/8B；无捕获",
+      "level": "E5",
+      "source": "asm + ELF .rodata 实读 + decompiler",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "P05 互证：Middleware itab fun[27]@+0xf0=0xe59280 == P05 route_registration_evidence InitParam itab_offset 0xf0（链位1）",
+      "level": "E5",
+      "source": "ELF itab 重读 + analysis/modules/route_registration_evidence.json (ART-P05-009)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-28T11:59:34Z"
+}

@@ -1,0 +1,33 @@
+{
+  "function_id": "FUNC-0xe8e6c0",
+  "session_id": "S-20261127-007",
+  "batch_id": "P06-B12",
+  "registered_evidence_ids": [
+    "EV-P06-230"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1182",
+    "pseudocode_ghidra.c": "ART-P06-1183",
+    "analysis.md": "ART-P06-1184",
+    "metadata.json": "ART-P06-1185",
+    "evidence.json": "ART-P06-1186"
+  },
+  "registry_note": "evidence/artifact CSV 登记由 b12-registrar 汇总执行（本批写盘授权不含 tracking/）",
+  "entries": [
+    {
+      "claim": "query 哨兵映射：user（prompt）(16B 立即数 @0xe8e6f7/0xe8e70a)→模板尾 user 消息；system（prompt）(18B @0x1100a7d)→模板首 system 消息；{{k}}→promptParamsMap[k] 全替换+剥 {{#context#}}(13B)；其余→空串",
+      "level": "E5",
+      "source": "asm + decompiler + 原图解码",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "map 迭代序随机→多变量嵌套替换非确定性（行为级开放问题，P10）",
+      "level": "E2",
+      "source": "mapiterinit 序列",
+      "confidence": "A",
+      "verification_status": "VERIFIED（建议性结论）"
+    }
+  ],
+  "created_at": "2026-11-28T11:59:34Z"
+}

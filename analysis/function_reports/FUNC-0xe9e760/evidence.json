@@ -1,0 +1,33 @@
+{
+  "function_id": "FUNC-0xe9e760",
+  "session_id": "S-20261127-007",
+  "batch_id": "P06-B12",
+  "registered_evidence_ids": [
+    "EV-P06-261"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1337",
+    "pseudocode_ghidra.c": "ART-P06-1338",
+    "analysis.md": "ART-P06-1339",
+    "metadata.json": "ART-P06-1340",
+    "evidence.json": "ART-P06-1341"
+  },
+  "registration_note": "EV id 由 P06-B12 registrar 登记后回填；本文件 entries 为建议证据集",
+  "entries": [
+    {
+      "claim": "getter 语义：静态 funcval 0x19bfc80={0xea0920}（ELF 实读）；2 指令/8B",
+      "level": "E5",
+      "source": "asm + ELF .rodata 实读 + decompiler",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "Middleware itab fun[74]@+0x268=0xe9e760（78 槽全表重读）",
+      "level": "E1",
+      "source": "ELF itab 解码",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-28T11:59:34Z"
+}

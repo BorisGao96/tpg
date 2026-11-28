@@ -1,0 +1,33 @@
+{
+  "function_id": "FUNC-0xe89140",
+  "session_id": "S-20261127-007",
+  "batch_id": "P06-B12",
+  "registered_evidence_ids": [
+    "EV-P06-222"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1142",
+    "pseudocode_ghidra.c": "ART-P06-1143",
+    "analysis.md": "ART-P06-1144",
+    "metadata.json": "ART-P06-1145",
+    "evidence.json": "ART-P06-1146"
+  },
+  "registry_note": "evidence/artifact CSV 登记由 b12-registrar 汇总执行（本批写盘授权不含 tracking/）",
+  "entries": [
+    {
+      "claim": "goroutine 体：budget=*rstLen/urlCnt（0xe891e0 panicdivide 守卫+IDIV）→getUrlContent(0xe89207 rel32 自证，实参 RAX=m/RBX=c.tab/RCX=c.data/RDI=url.ptr/RSI=url.len/R8=budget)→urlContent[idx] 写回（边界检查+WriteBarrier）",
+      "level": "E5",
+      "source": "asm + decompiler + DB call_edges",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "defer 序 LIFO：func1.2(wg.Done) 先触发 @0xe8924b，func1.1(recover→zap) 后触发 @0xe8925a",
+      "level": "E2",
+      "source": "asm 出口序列",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-28T11:59:34Z"
+}

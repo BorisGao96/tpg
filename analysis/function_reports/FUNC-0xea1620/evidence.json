@@ -1,0 +1,26 @@
+{
+  "function_id": "FUNC-0xea1620",
+  "session_id": "S-20261127-007",
+  "batch_id": "P06-B12",
+  "registered_evidence_ids": [
+    "EV-P06-275"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1407",
+    "pseudocode_ghidra.c": "ART-P06-1408",
+    "analysis.md": "ART-P06-1409",
+    "metadata.json": "ART-P06-1410",
+    "evidence.json": "ART-P06-1411"
+  },
+  "registry_note": "evidence/artifact CSV 登记由 b12-registrar 汇总执行（本批写盘授权不含 tracking/）",
+  "entries": [
+    {
+      "claim": "defer recover：gorecover→非 nil 时 zap.S().Error(string(debug.Stack()))（slicebytetostring+convTstring+string 型 0xf3a4c0）",
+      "level": "E2",
+      "source": "asm + decompiler",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-28T11:59:34Z"
+}

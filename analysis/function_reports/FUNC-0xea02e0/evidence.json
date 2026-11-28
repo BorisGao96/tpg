@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xea02e0",
+  "session_id": "S-20261127-007",
+  "batch_id": "P06-B12",
+  "registered_evidence_ids": [
+    "EV-P06-266"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1362",
+    "pseudocode_ghidra.c": "ART-P06-1363",
+    "analysis.md": "ART-P06-1364",
+    "metadata.json": "ART-P06-1365",
+    "evidence.json": "ART-P06-1366"
+  },
+  "registration_note": "EV id 由 P06-B12 registrar 登记后回填；本文件 entries 为建议证据集",
+  "entries": [
+    {
+      "claim": "构造器全语义：12 仓库实例（adm_repo 三实例分离/openaiTokenize=zerobase 空实例）+middleware 结构 0xd8B 14 字段偏移表逐 store 实证；返回 (itab 0x1b13de8, m)",
+      "level": "E5",
+      "source": "asm + decompiler + ELF itab/类型实读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "Middleware itab 78 槽全解码逐项==function_master 名；slot77=unreachableMethod sentinel；P05 五链槽位（27/75/1/30/32）逐字一致",
+      "level": "E1",
+      "source": "ELF itab/interfacetype 解码 + ART-P06-094 基线 + ART-P05-009",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "DB 入边 1 条=NewHTTPServer(0xea4e00)@0xea5319（P05 步骤3 store 0xea5323/0xea5340 紧邻）；出边 41 直呼==asm",
+      "level": "E3",
+      "source": "冻结 DB v1.2 + ART-P05-009",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-28T11:59:34Z"
+}
