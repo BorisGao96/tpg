@@ -1,0 +1,60 @@
+{
+  "function_id": "FUNC-0xdff2e0",
+  "session_id": "S-20261127-008",
+  "batch_id": "P06-B13",
+  "registered_evidence_ids": [
+    "EV-P06-295"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1508",
+    "pseudocode_ghidra.c": "ART-P06-1509",
+    "analysis.md": "ART-P06-1510",
+    "metadata.json": "ART-P06-1511",
+    "evidence.json": "ART-P06-1512"
+  },
+  "entries": [
+    {
+      "claim": "preReportUse(s,c,done *sync.Map) 返回 (int,int,string)：asm 出边 62 直呼+2 间接==DB；入边 2（doProcessQuestionStream@0xe04b40、doProcessQuestionNotStream@0xe10af6）",
+      "level": "E3",
+      "source": "DB call_edges + asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "PreReportUseParam=adm_manage_api_entity 结构型 0x109dd20 144B/12 字段（KeyVal/Model/UseTokensReq/UseTokensRep/Images/ImgW/ImgH/ReqId/UserId/Action/Quality/OrgId，typelink 绝对 VA 名解码）；填充：KeyVal=ApiKeyString、Model=RequestModelString、UseTokensReq=PromptTokensInt、UseTokensRep=CompletionsParamNInt×CompletionsDefaultMaxTokens(IMUL@0xdff3fe)、ReqId=RequestIdString、UserId=ParamUserString；与 B11 FUNC-0xe7c5a0 中间件侧填充（ReqId/UserId/UseTokensRep=0）互补互证",
+      "level": "E1+E5",
+      "source": "ELF rtype/structType + asm + B11 报告",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "接口调用 itab+0x38=fun[4]@0xdff4ce 与 B11 中间件侧同槽位；err 判定寄存器 RSI、错误码寄存器 R9、成功 pid 寄存器 RDI（接口方法集签名寄存器映射留 P07）",
+      "level": "E2+E5",
+      "source": "asm + B11 报告",
+      "confidence": "A",
+      "verification_status": "VERIFIED(映射留 P07)"
+    },
+    {
+      "claim": "errno 分派 @0xdff740：30104→log.Error(pre report apikey not enough)+Swap(1-0)+codeText[0x3ec]→(401,1004)；30103→(day limit,1006)；30102→(expire,1008)；30101→(not exist,1007)；0→Set(adm_pre_report_use_pid 22B@0xf3a4c0, int(RDI))+Swap(1-1,true)+200/0；未知非零→fallback 日志+Swap(1-1)+200/0；codeText map 头 0x2262398 与 B11 同址；文案 ELF 实读：30104=not enough(0x1af1a60)/30103=day limit(0x1af1a70)/30102=expire(0x1af1a90, 25B)/30101=not exist(0x1af1a80, 28B)/未知=error unknown(0x1af1aa0)",
+      "level": "E2+E5",
+      "source": "asm + B11 互证",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "err!=nil 路径模型特判：HasPrefix(Model,\"360GPT\" 6B@0x10f2506)||strings.Contains(Model,\"360gpt\" 6B@0x10f250c)→按成功处理(marshal+NewLogger.With(request_param,json).Info(PreReportUse fallback)+Swap(1-1)+200)；否则 Swap(1-0)+(500,R9,codeText[R9])",
+      "level": "E2",
+      "source": "asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "sync.Map 键为静态串 1-1(0x1af3e80)/1-0(0x1af3e90)、值=静态 bool true(0x2212ac8)；Set 键=adm_pre_report_use_pid 经 fun[43]（ART-P06-094 fun[43]=Set 互证）",
+      "level": "E1+E5",
+      "source": "ELF rodata + gin 接口表 ART-P06-094",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-28T14:17:32Z"
+}

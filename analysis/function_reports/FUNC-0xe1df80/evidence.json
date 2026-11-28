@@ -1,0 +1,33 @@
+{
+  "function_id": "FUNC-0xe1df80",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "generated": "2026-11-28T13:16:54Z",
+  "batch_id": "P06-B13",
+  "claims": [
+    {
+      "claim": "string 直取；[]any text 分片 text 值三层扁平化；splitIdx=末消息前计数",
+      "grade": "E2",
+      "source": "asm hash 0x778cdb8/0xd99de76 + efaceeq \"text\"",
+      "verification": "VERIFIED"
+    },
+    {
+      "claim": "与 middleware.getMultiModalText(0xe646c0,B5) 同名不同址：签名/扁平化深度/调用方三差异",
+      "grade": "E5",
+      "source": "两报告对照",
+      "verification": "VERIFIED"
+    }
+  ],
+  "callsite_self_check": "DB 出边 15 全直呼；唯一入边 getSplitMessages",
+  "session_id": "S-20261127-008",
+  "registered_evidence_ids": [
+    "EV-P06-336"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1713",
+    "pseudocode_ghidra.c": "ART-P06-1714",
+    "analysis.md": "ART-P06-1715",
+    "metadata.json": "ART-P06-1716",
+    "evidence.json": "ART-P06-1717"
+  },
+  "created_at": "2026-11-28T14:17:32Z"
+}

@@ -1,0 +1,74 @@
+{
+  "function_id": "FUNC-0xe19380",
+  "session_id": "S-20261127-008",
+  "batch_id": "P06-B13",
+  "registered_evidence_ids": [
+    "EV-P06-332"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1693",
+    "pseudocode_ghidra.c": "ART-P06-1694",
+    "analysis.md": "ART-P06-1695",
+    "metadata.json": "ART-P06-1696",
+    "evidence.json": "ART-P06-1697"
+  },
+  "entries": [
+    {
+      "claim": "getCompletionTraceLogData(s,c)：2453 指令/268 直呼+17 间接出边==DB；入边 55 全部来自 chat_service 内部（processMain/processMainNotStream/doProcess* 家族等 17 个函数）；B2–B12 中间件 func1 对本函数无一直接入边——中间件侧为同构 NewLogger+zap 打点链（UpdateLog.func1 模式），非本函数调用者（对任务书表述的 DB 实测修正）",
+      "level": "E3",
+      "source": "DB call_edges",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "apiKey 归一化：ApiKeyString→截断≤16→前缀 \"fk\"(0x6b66)剥离→strings.genSplit(sep=\".\" 1B@0x1aeda20)取首段",
+      "level": "E2",
+      "source": "asm + rodata",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "模板参数合并：ParamSystemPromptTplParamString/ParamUserPromptTplParamString→stringtoslicebyte→json.Unmarshal(*map[string]string)→双 map 迭代合并入 m3(0x688)",
+      "level": "E2",
+      "source": "asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "字段提取全景（DB 出边序）：耗时基准 time.Since(InitTime(c))@0xe1980f-0xe19866；DstUrlString+SplitHostPort@0xe19952-0xe199a6；getTraceFieldData ×45/getTraceFieldDataInt ×10（chat_service 包级助手 0xe19080/0xe19120）；21 相位 Cost 读取块@0xe1a5c0-0xe1a840（InterfaceFirstWord/Whitelist/ProcessPrompt/ProcessWebSearch×4/ProcessRetrieval/WebSearchAndRetrieval/FreqLimit/ModelRedirect/ParamValidate/ModelDispatch/PreReport/Report/Vector/SensitiveInput/ModelFirstWord/Model/ModelInterval/Interface）+第二结构 4 Cost 重复读取@0xe1a8f0；BuildSecurityTrace@0xe19fe0；os.Getenv@0xe1ac2b；MIMEHeader.Get@0xe1ad21；IsSafetyModelPromptOversizedBool@0xe1aeb0",
+      "level": "E2+E3",
+      "source": "DB call_edges + asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "双 prom 打点：QpsCountLog(0xcf9940)×4 块@0xe1bb6b-0xe1c30d（ApiKeyShortString 分键）+LatencyLog(0xcf9c60)@0xe1c0cb；zap 主日志 log.New(0xd1c0c0)+zap Info(0xad2120)@0xe1ba25-0xe1ba60（Marshal→slicebytetostring）；二次 log.Error 分支×3@0xe1c647/0xe1cd22/0xe1ce80",
+      "level": "E2",
+      "source": "asm + DB",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "异步派发：c.Set 类间接调用×6（0xe198c1/0xe19920/0xe19993/0xe1cb66/0xe1cc01/0xe1cc4c 等 CALL_INDIRECT）；newproc@0xe1cb29 启动 func2 trampoline→func1(string)——go func1(str) 传参全链实证（funcval 0x1061200/0x1003380 型元数据）",
+      "level": "E3+E5",
+      "source": "DB + ELF rtype + asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "decompile FAILED（Ghidra Joined varnode 错误）→asm-first 分析；伪代码产物为 exporter marker 文件（F05 规则声明）",
+      "level": "E2",
+      "source": "export_p06_b13_b.log",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "PARTIAL 区域声明：0xe1b284 起后半区（打点/字符串装配/闭包派发区）为骨架级分析（B 级证据）——DB 出边 268 直呼+17 间接与 asm 调用点逐条对齐（坐标全录，含 0xe1b284-0xe1c4xx 打点区、0xe1c5xx-0xe1cb29 闭包装配与 newproc、0xe1cb33-0xe1ce8x 尾区及 panicdivide×2@0xe1ceb4），深层逐指令语义未展开；复审增补后方可宣称该区全分支 F06（与 analysis.md 深度声明一致）",
+      "level": "E2",
+      "source": "asm 分段读 + DB call_edges",
+      "confidence": "B",
+      "verification_status": "PARTIAL"
+    }
+  ],
+  "created_at": "2026-11-28T14:17:32Z"
+}

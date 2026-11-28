@@ -1,0 +1,32 @@
+{
+  "function_id": "FUNC-0xe1cf00",
+  "session_id": "S-20261127-008",
+  "batch_id": "P06-B13",
+  "registered_evidence_ids": [
+    "EV-P06-333"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1698",
+    "pseudocode_ghidra.c": "ART-P06-1699",
+    "analysis.md": "ART-P06-1700",
+    "metadata.json": "ART-P06-1701",
+    "evidence.json": "ART-P06-1702"
+  },
+  "entries": [
+    {
+      "claim": "func2=trampoline：25 指令；DX=funcval，RCX=[DX+8](capture0=func1 的 *funcval)，RSI=[RCX]=func1 代码指针，AX/BX=[DX+0x10/0x18]→CALL；funcval 型 0x1003380=struct{F uintptr; X0 func(string); X1 string}（typelink 直证）",
+      "level": "E1+E2",
+      "source": "asm + ELF rtype",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "goroutine 传参全链：getCompletionTraceLogData@0xe1cac5 装配 func2 funcval{fn=0xe1cf00, X0=func1 funcval 对象([0x710]), X1/X2=串字([0x260]/[0x620])}→newproc@0xe1cb29→func2→func1(AX=ptr,BX=len)；DB 入边 0（funcval 数据引用型）",
+      "level": "E3+E5",
+      "source": "DB call_edges/references + asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-28T14:17:32Z"
+}

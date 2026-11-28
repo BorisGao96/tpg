@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xdff2e0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "preReportUse",
+  "entry_va": "0xdff2e0",
+  "end_va_exclusive": "0xdffe53",
+  "body_size_bytes": 2931,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
+  "instruction_count": 519,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "service_completions.go:953",
+  "module_id": "MOD-033",
+  "batch_id": "P06-B13",
+  "session_id": "S-20261127-008",
+  "role": "服务端计费预报告：PreReportUseParam(144B 12 字段全解码)填充(KeyVal/Model/UseTokensReq/UseTokensRep=N×DefaultMaxTokens/ReqId/UserId)→admManageApi.fun[4]=PreReportUse（与 B11 itab 槽位互证）→errno 分派 30104→(401,1004)/30103→(401,1006)/30102→(401,1008)/30101→(401,1007)/0→Set(adm_pre_report_use_pid fun[43])+Swap(1-1,true)/未知→(200,0) fallback 日志；err 时 HasPrefix 360GPT||Contains 360gpt 绕过；codeText map@0x2262398 与 B11 同址",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1508",
+    "pseudocode_ghidra.c": "ART-P06-1509",
+    "analysis.md": "ART-P06-1510",
+    "metadata.json": "ART-P06-1511",
+    "evidence.json": "ART-P06-1512"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b13_b.log"
+  },
+  "created_at": "2026-11-28T14:17:32Z",
+  "files": {
+    "disassembly.asm": {
+      "size": 29064,
+      "sha256": "d0952924a9568cab9bb6c5a909f741936ced58afbcdf9390aa007126bdb55bda"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 18462,
+      "sha256": "a018d66bdfe7795c1b402373441e5774d84dcc64b2b6216102daab5189ddcd17"
+    },
+    "analysis.md": {
+      "size": 6835,
+      "sha256": "129c921d0127accbdd7f18222bf736cc7f2de58434b838d798becc771a7b92c5"
+    }
+  }
+}

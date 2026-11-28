@@ -1,0 +1,50 @@
+{
+  "function_id": "FUNC-0xdf5d00",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/service/chat_service.(*service).reportToolCallMessages",
+  "entry_va": "0xdf5d00",
+  "end_va_exclusive": "0xdf613f",
+  "body_size_bytes": 1087,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
+  "instruction_count": 205,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "service_completions.go:236",
+  "module_id": "MOD-033",
+  "batch_id": "P06-B13",
+  "session_id": "S-20261127-008",
+  "role": "POST_TOOL 行为审计：末条 role==tool 消息定位→payload=messages[last-1:last+1:last+1 cap]（len2）→c.Set(behavior_post_tool, postTool)→IsPrivate 时 GetCnf 选 abilityList→newproc 起 func1",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1443",
+    "pseudocode_ghidra.c": "ART-P06-1444",
+    "analysis.md": "ART-P06-1445",
+    "metadata.json": "ART-P06-1446",
+    "evidence.json": "ART-P06-1447"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b13_e.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 11983,
+      "sha256": "12df8657463ce72816bc5b8f3873f7cae3f34fcf7347178262f25d2cfd72da10"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 7113,
+      "sha256": "e996dbd447b9df1f61c19f209cf2c96c052e9d9ebc7d4b3aba1aa75c4b3f5144"
+    },
+    "analysis.md": {
+      "size": 2283,
+      "sha256": "099fc0a1f26be5da983dd10648a440ffeff4efce04fa4cca16e66fbfc5104cc6"
+    },
+    "evidence.json": {
+      "size": 1135,
+      "sha256": "66e6f9b0f889d4cc5af708f2d0ab5f237aefc7328d17d19970069d7d235f1e6b"
+    }
+  },
+  "created_at": "2026-11-28T14:17:32Z"
+}

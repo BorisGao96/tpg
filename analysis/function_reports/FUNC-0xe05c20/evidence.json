@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xe05c20",
+  "session_id": "S-20261127-008",
+  "batch_id": "P06-B13",
+  "registered_evidence_ids": [
+    "EV-P06-306"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1563",
+    "pseudocode_ghidra.c": "ART-P06-1564",
+    "analysis.md": "ART-P06-1565",
+    "metadata.json": "ART-P06-1566",
+    "evidence.json": "ART-P06-1567"
+  },
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xe05c20/排他端 0xe05d6a，body 330B/63 指令；decompile=OK；本函数 6 条直呼 rel32 两层自证通过——L1 逐条字节重算、L2 与冻结 DB CALL_DIRECT 集合精确相等（组内 36 函数合计 988 条直呼==DB，0 缺/0 多/0 重））",
+      "level": "E2",
+      "source": "analysis/disassembly/db + Ghidra 12.2 read-only headless export (ghidra_proj/export_p06_b13_c.log)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义契约逐坐标钉扎（骨架段表、常量池/串箱字节实读、Set 键与打点、goroutine 协作时序、defer funcval、边界口径；归一化对照与跨组衔接见 analysis.md）",
+      "level": "E5",
+      "source": "asm + decompiler + rodata/串箱 ELF 实读（含 0x1af1c60→{0x1101ff9,19}→\"panic recover. err:\" 复验） + DB v1.2 调用边 + ART-P06-094 gin 槽位表 + B11/B12 契约参照",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "身份与源位互证（DWARF 源行+Ghidra 恢复的未解析局部变量名与 E2 槽位/字段偏移一致；gin Context 接口槽位换算引 ART-P06-094；itab 0x1b13918=(*gin-core.context→core.Context) 与父核伪代码同名 itab 地址互证）",
+      "level": "E1",
+      "source": "ELF runtime type metadata + analysis/metadata/gin_core_interface_methods.json (ART-P06-094) + DB v1.2",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-28T14:17:32Z",
+  "note": "本批为分析产物，evidence/artifact 登记由 registrar 子批统一执行（任务边界：不改 tracking/）"
+}

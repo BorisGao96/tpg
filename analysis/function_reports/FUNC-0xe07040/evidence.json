@@ -1,0 +1,53 @@
+{
+  "function_id": "FUNC-0xe07040",
+  "session_id": "S-20261127-008",
+  "batch_id": "P06-B13",
+  "registered_evidence_ids": [
+    "EV-P06-316"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1613",
+    "pseudocode_ghidra.c": "ART-P06-1614",
+    "analysis.md": "ART-P06-1615",
+    "metadata.json": "ART-P06-1616",
+    "evidence.json": "ART-P06-1617"
+  },
+  "entries": [
+    {
+      "claim": "流式消费-改发主核语义：chanrecv2 主循环（0xe07267）按 SSE 事件名分派 message/end/其他；message 块 Unmarshal@0xe0738d、tool_calls 聚合 accumMap（mapassign@0xe0cfe1/Builder panic@0xe0d1b6）、行为审计 ReportAgentBehavior CALL R11@0xe0c366、敏感审计 processSensitiveAnswerNewForStream@0xe0a019（每 4 事件，gate@0xe0758e）、发布经 sse.Publish@0xd30ee0×10、[DONE] 字节组 0x5b444f4e455d 收尾；调用方向实证为 doProcessQuestionStream→processMain（DB 入边 0xe0564a/0xe0592a），非反向",
+      "level": "E5",
+      "source": "asm 4712 指令 + Ghidra 伪代码 + DB v1.2 call_edges 三方一致",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "直呼 CALL 440 条 e8 rel32 字节级自证 440/440 零失败（与 DB CALL_DIRECT 计数精确一致）；间接 CALL 34：Context.Set×33（itab fun+0x170=slot43，ART-P06-094）+ admManageApi.ReportAgentBehavior×1（[RDX+0x78]→[+0x40] 双跳）",
+      "level": "E3",
+      "source": "disassembly.asm 字节复算脚本 + DB call_edges.jsonl.gz",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "常量 11 项原图解码：assistant@0x10f6ffe、解题过程出现错误（45B）@0x1125680=hdr[2]@0x1af3fd0、Completion First Res@0x1103cc8、串表 0x1af3fb0-0x1af3fe0（blocked 文案/completions response:/45B 流式兜底=hdr[2]；hdr[3]=141B 兜底答案本函数 0 条 LEA 未引用，属 NotStream 系）、http_code 500/429@0x1af1148/0x1af1150、behavior_pre_tool@0x10ff588、[DONE] 字面字节",
+      "level": "E1",
+      "source": "original/app 原图字节直读（SHA256=774c2207...已 pin）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "边界口径：entry 0xe07040/end_excl 0xe0d525（asm 末条 0xe0d520+5B），body 25829B；master 槽位 25856B 含对齐填充",
+      "level": "E2",
+      "source": "Ghidra 12.2 headless 导出 disassembly.asm + function_master.csv",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "replySig（DWARF 第3参 RDI）函数体内未见消费点；S12 空 Choices 终响应触发字段与掩码重排相等性降级语义待 P10/B12-E 互证（开放，不阻塞 F06）",
+      "level": "E2",
+      "source": "asm 全文检索",
+      "confidence": "B",
+      "verification_status": "OPEN"
+    }
+  ],
+  "created_at": "2026-11-28T14:17:32Z"
+}

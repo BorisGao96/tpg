@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xe1cf60",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "getCompletionTraceLogData.func1",
+  "entry_va": "0xe1cf60",
+  "end_va_exclusive": "0xe1d72c",
+  "body_size_bytes": 1996,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
+  "instruction_count": 395,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "service_completions.go:3621",
+  "module_id": "MOD-033",
+  "batch_id": "P06-B13",
+  "session_id": "S-20261127-008",
+  "role": "异步 safe-review goroutine 体：defer func1.1 recover 守卫→isNeedSafeReview(reply_rst)→role 重写(User→user/BOT→system)+Content 提取→messages JSON→robotRepo.SendMessage(接口 fun[0])→err.Error 含 context canceled 静默否则 log.Error(send robot message failed:)；funcval 型 0x1061200{F,X0 service,X1 core.Context,X2 *string,X3 *string,X4 *error}",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1703",
+    "pseudocode_ghidra.c": "ART-P06-1704",
+    "analysis.md": "ART-P06-1705",
+    "metadata.json": "ART-P06-1706",
+    "evidence.json": "ART-P06-1707"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b13_b.log"
+  },
+  "created_at": "2026-11-28T14:17:32Z",
+  "files": {
+    "disassembly.asm": {
+      "size": 22379,
+      "sha256": "4cdd59584943aec1673c2d3d80970bf8f583322e447a048cbd54425c43bde746"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 12556,
+      "sha256": "67925160870a0c4955be9bbd68b8097c868276dec21b9d02bea27f3d07d50790"
+    },
+    "analysis.md": {
+      "size": 4986,
+      "sha256": "2543f78528ebddff0f2f5fc9a77edf80d443f3c867898342fdf56c08d191e5e7"
+    }
+  }
+}

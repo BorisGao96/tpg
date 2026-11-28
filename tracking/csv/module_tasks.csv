@@ -31,7 +31,7 @@ MOD-029,app/internal/web/repository/api_repo/so_model_repo,上游 API 仓库层,
 MOD-030,app/internal/web/repository/api_repo/so_model_tokenize_repo,上游 API 仓库层,,4,0,0,0,P1_HIGH,NOT_STARTED,,,P06 语义分析批次完成或明确阻塞原因；P07 可重建或受控占位,
 MOD-031,app/internal/web/repository/api_repo/vector_model_repo,上游 API 仓库层,,3,0,0,0,P1_HIGH,NOT_STARTED,,,P06 语义分析批次完成或明确阻塞原因；P07 可重建或受控占位,
 MOD-032,app/internal/web/service/audio_service/entity,业务服务层,,1,0,0,0,P1_HIGH,NOT_STARTED,,,P06 语义分析批次完成或明确阻塞原因；P07 可重建或受控占位,
-MOD-033,app/internal/web/service/chat_service,业务服务层,FUNC-0xdf4ca0,94,0,0,0,P0_CRITICAL,NOT_STARTED,,,P06 语义分析批次完成或明确阻塞原因；P07 可重建或受控占位,
+MOD-033,app/internal/web/service/chat_service,业务服务层,FUNC-0xdf4ca0,94,94,0,0,P0_CRITICAL,IN_PROGRESS,,,P06 语义分析批次完成或明确阻塞原因；P07 可重建或受控占位,P06-B13/S-20261127-008：94/94 函数 F06_SEMANTIC_ANALYZED（B13 五组并行：A 主链路组 4（processMain 4712/processMainNotStream 2401 双巨核段表）+B 参数/计费/trace 组 9+C 编排六核组 33（六核同构矩阵 2134/2123/1044/937/888/785）+D 评测分发/敏感审核组 21（敏感词族矩阵问题/答案×流式/非流式）+E 服务装配/处置组 27）；2 FAILED asm-first（e19380/e16380）+1 PARTIAL 尾区（e25f60）条件口径如实落档（91 全量+3 条件）；ISSUE-P06-051（messagesDataMask 死存储）/ISSUE-P06-052（getCompletionTraceLogData goroutine 出参竞争嫌疑）新建 OPEN；P07 重建未开始故 IN_PROGRESS，待外部复审通过后由用户宣告模块完成
 MOD-034,app/internal/web/service/chat_service/entity,业务服务层,FUNC-0xd31fa0,3,0,0,0,P1_HIGH,NOT_STARTED,,,P06 语义分析批次完成或明确阻塞原因；P07 可重建或受控占位,
 MOD-035,app/internal/web/service/crontab_service,业务服务层,FUNC-0xea2ce0,2,0,0,0,P1_HIGH,NOT_STARTED,,,P06 语义分析批次完成或明确阻塞原因；P07 可重建或受控占位,
 MOD-036,app/internal/web/service/images_service/entity,业务服务层,FUNC-0xd45a00,3,0,0,0,P1_HIGH,NOT_STARTED,,,P06 语义分析批次完成或明确阻塞原因；P07 可重建或受控占位,

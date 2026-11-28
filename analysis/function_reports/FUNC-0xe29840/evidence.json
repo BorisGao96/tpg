@@ -1,0 +1,32 @@
+{
+  "function_id": "FUNC-0xe29840",
+  "session_id": "S-20261127-008",
+  "batch_id": "P06-B13",
+  "registered_evidence_ids": [
+    "EV-P06-354"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1803",
+    "pseudocode_ghidra.c": "ART-P06-1804",
+    "analysis.md": "ART-P06-1805",
+    "metadata.json": "ART-P06-1806",
+    "evidence.json": "ART-P06-1807"
+  },
+  "entries": [
+    {
+      "claim": "func1.1=defer recover 守卫：gorecover@0xe29862→RAX 非零时 zap.S()@0xe2987a+runtime/debug.Stack@0xe29884→slicebytetostring+convTstring→zap.(*SugaredLogger).log@0xe2992b（EBX=2=Error 级, 空 template, fmtArgs=[stack 串]）",
+      "level": "E2",
+      "source": "asm + zap 调用约定",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "唯一直接入边 func1@0xe1d24c；func1 各返回点经 open-coded defer 落地垫（[RSP+0x4f] 旗标+静态 funcval 0x19c0a30）调本函数",
+      "level": "E3",
+      "source": "DB call_edges + asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-28T14:17:32Z"
+}

@@ -1,0 +1,48 @@
+{
+  "function_id": "FUNC-0xe24260",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/service/chat_service.(*service).processSensitiveAnswerNewForNotStream.func1",
+  "entry_va": "0xe24260",
+  "end_va_exclusive": "0xe24808",
+  "body_size_bytes": 1448,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明（本函数槽位 1472B vs 实测 1448B）",
+  "instruction_count": 290,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "service_completions.go:4277",
+  "module_id": "MOD-033",
+  "batch_id": "P06-B13",
+  "session_id": "S-20261127-008",
+  "role": "逐片答案检测协程：Sleep(chunk*20ms)→string(questionAllRune[i:i+300])→processSensitiveAnswerCommon→IsMask 命中则 strings.Replace 原位掩写共享 Content/ReasoningContent 串→写 sensitiveRst[chunk]，defer func1.1",
+  "signature_dwarf": "func (s *service) processSensitiveAnswerNewForNotStream.func1(i int)（闭包捕获 wg/[]rune/s/c/结果数组/共享串指针）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1768",
+    "pseudocode_ghidra.c": "ART-P06-1769",
+    "analysis.md": "ART-P06-1770",
+    "metadata.json": "ART-P06-1771",
+    "evidence.json": "ART-P06-1772"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b13_d.log",
+    "gin_context_itab": "ART-P06-094（Context 73 方法槽位；Set=fun[43]/ResponseWriter=fun[42]/Request=fun[37]）"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 16853,
+      "sha256": "fab894be26c20becba3543d7e99937a028c4186163277000831c6713e2572bcd"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 8317,
+      "sha256": "b4a3ba323cd4a7368ad43d2deb901035fccbe9b3a81cf7a18b23cd759e7f8a5d"
+    },
+    "analysis.md": {
+      "size": 2537,
+      "sha256": "1d26f718fafacac1cba87480c7701a5decd35dbda49184d840b54ef1fd987770"
+    }
+  },
+  "created_at": "2026-11-28T14:17:32Z"
+}

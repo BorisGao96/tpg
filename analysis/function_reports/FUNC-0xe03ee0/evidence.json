@@ -1,0 +1,53 @@
+{
+  "function_id": "FUNC-0xe03ee0",
+  "session_id": "S-20261127-008",
+  "batch_id": "P06-B13",
+  "registered_evidence_ids": [
+    "EV-P06-303"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1548",
+    "pseudocode_ghidra.c": "ART-P06-1549",
+    "analysis.md": "ART-P06-1550",
+    "metadata.json": "ART-P06-1551",
+    "evidence.json": "ART-P06-1552"
+  },
+  "entries": [
+    {
+      "claim": "非流式模型调度：与 FUNC-0xe034e0 同构，差异=GetResultNotStream（itab fun+0x28/0x38，CALL R11@0xe04385/0xe04600）、无 chan 参数、返回 (RawMessage,error,int)、错误路径 reply=getErrorEventDataFromErrCode bytes；成功 Swap(\"4-1\",true)@0xe04860→return (reply,nil,0)",
+      "level": "E5",
+      "source": "asm 440 指令+伪代码+DB 三方一致；与流式对逐项对照",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "分派判定与流式对一致：!useSaas && !useAscend && model==360gpt-turbo-32k-responsibility（memequal@0xe0432c JZ@0xe04333）→soModel（字段+0x18）else openaiModel（字段+0x28）；错误码 10146/10133/10143→http_code 429",
+      "level": "E3",
+      "source": "asm 分支极性逐指令核验",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "直呼 CALL 50 条 rel32 自证 50/50；间接 15（Set×13@0x170+GetResultNotStream×2）；调用方 doProcessQuestionNotStream 直呼@0xe115b2+func3 闭包@0xe11a72（DB 入边）",
+      "level": "E3",
+      "source": "字节复算+DB call_edges",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "消费契约：reply 交 processMainNotStream Unmarshal@0xe0d5c3（FUNC-0xe0d540 分析互证）",
+      "level": "E5",
+      "source": "跨函数 asm 互证",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "错误 reply 的消费端兼容性、GetResultNotStream 接口定义名——开放项（P10/openai_model_repo 批次）",
+      "level": "E2",
+      "source": "asm",
+      "confidence": "B",
+      "verification_status": "OPEN"
+    }
+  ],
+  "created_at": "2026-11-28T14:17:32Z"
+}

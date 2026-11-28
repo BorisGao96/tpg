@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xe156c0",
+  "session_id": "S-20261127-008",
+  "batch_id": "P06-B13",
+  "registered_evidence_ids": [
+    "EV-P06-325"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1658",
+    "pseudocode_ghidra.c": "ART-P06-1659",
+    "analysis.md": "ART-P06-1660",
+    "metadata.json": "ART-P06-1661",
+    "evidence.json": "ART-P06-1662"
+  },
+  "entries": [
+    {
+      "claim": "getModelParamForEval 返回 ([]byte,error,int)：入边 2（doProcessQuestionForEval.func1@0xdfef01、doProcessQuestionNotStreamForEval@0xe13b28）；首步 admManageApi.fun[1]=GetModelConfig(model)（112B 值返回 duffcopy×2），err 直通返回",
+      "level": "E2+E3",
+      "source": "asm + DB call_edges + 接口方法表",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "cfg+0x3a 旗标 byte 分叉：旗标 1=特型路径绕过 360 门控且保留原始 messages（不 role 重写），组装 SoModel10BParams(0x10adec0, 16 字段)：Temperature=0.1/TopP=0.2（仅 text-360gpt-turbo-safegen-2k-231113/360gpt-pro-responsibility-2k-240116/360gpt-turbo-32k-responsibility 三特型）、Stop=json.RawMessage([\"<eod>\"])(9B@newobject 0x223e646f653c225b+0x5d)、MaxTokens∈[1,2048]、Stream=*arg；cfg.Stop 字段(串,==\"[]\" 视为空)非空覆盖 Stop",
+      "level": "E1+E2",
+      "source": "ELF rtype + rodata + asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "旗标 0=常规路径：360 门控→role 重写 map{user→user, model→system(0x10eeec2=5B model 键)}→SoModelParams(0x1099520){Message, MaxTokens∈[1,2048]}（无 Temperature/TopP 域）",
+      "level": "E2",
+      "source": "asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "Marshal 失败契约与 ForEvaluate 同：log.Error(marshal model template param err)+code 10120",
+      "level": "E2+E5",
+      "source": "asm + ForEvaluate 对照",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-28T14:17:32Z"
+}

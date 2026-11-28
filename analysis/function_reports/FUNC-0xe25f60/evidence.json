@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xe25f60",
+  "session_id": "S-20261127-008",
+  "batch_id": "P06-B13",
+  "registered_evidence_ids": [
+    "EV-P06-353"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1798",
+    "pseudocode_ghidra.c": "ART-P06-1799",
+    "analysis.md": "ART-P06-1800",
+    "metadata.json": "ART-P06-1801",
+    "evidence.json": "ART-P06-1802"
+  },
+  "entries": [
+    {
+      "claim": "appendBufferData(s,c,ev *sse.Event(R9),events []*sse.Event(RDI/RSI/R8))：3033 指令/153 直呼+2 间接==DB；唯一入边 processMain@0xe07696；两处 CALL_INDIRECT=GetModelConfig.fun[1]@0xe26023+0xe26cb0 处接口调用",
+      "level": "E3",
+      "source": "DB call_edges + asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "旗标 0 快路径：GetModelConfig(RealModelString(c),c) 112B 值返回，cfg+0x39 旗标 byte==0→events append ev（growslice 0xf815e0=*sse.Event 8B 指针元素，写 [RAX+len*8-8]=R9）→return(0,0)",
+      "level": "E2+E1",
+      "source": "asm + rtype(0xf815e0)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "旗标 1 增量路径：Unmarshal(ev.Data(+0x30 切片)→*openai_model_entity.OpenaiResponse 0x10978a0)→needConcat(events,RDI/RSI/R8)@0xe26176→true 时 Unmarshal(events[len-1].Data)→delta content 与 \"\"(0x1af1490) efaceq 比较+string/[]interface{} 类型分支→0xe295e1 起拼接主循环（100+ Index/concatstring2/panicIndex 守卫块=分块字符级拼接）；0xe26cb0 第二接口调用后 len-1 比较",
+      "level": "E2+E1",
+      "source": "asm + rtype",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "尾部巨块（0xe26d2f-0xe29801，约 2000 指令）为同构重复拼接单元——入口坐标全录、逐块语义未展开（骨架级，留复审增补）",
+      "level": "E2",
+      "source": "asm 分段读",
+      "confidence": "B",
+      "verification_status": "PARTIAL"
+    }
+  ],
+  "created_at": "2026-11-28T14:17:32Z"
+}

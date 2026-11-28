@@ -1,0 +1,50 @@
+{
+  "function_id": "FUNC-0xdf5580",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/service/chat_service.(*service).Completions",
+  "entry_va": "0xdf5580",
+  "end_va_exclusive": "0xdf5cf3",
+  "body_size_bytes": 1907,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
+  "instruction_count": 325,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "service_completions.go:176",
+  "module_id": "MOD-033",
+  "batch_id": "P06-B13",
+  "session_id": "S-20261127-008",
+  "role": "服务入口：Stream/ContentFilter/ContentFilterAzure/FallbackThreshold 默认指针填充→tools 非空时 kafka ReportAgentTools→reportToolCallMessages→param 深拷贝+trimMessagesImgBase64→日志+c.Set×7→按 *Stream 分派 doProcessQuestionStream/NotStream",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1438",
+    "pseudocode_ghidra.c": "ART-P06-1439",
+    "analysis.md": "ART-P06-1440",
+    "metadata.json": "ART-P06-1441",
+    "evidence.json": "ART-P06-1442"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b13_e.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 18863,
+      "sha256": "799ac9541c7309c6b5f77c64c10e895405878d7c635183261842e9ed4ddeffeb"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 17877,
+      "sha256": "c7a7457f2fcbf80235a60e8c80c53abec267a66b61789351c07b7b9e435cb84e"
+    },
+    "analysis.md": {
+      "size": 5340,
+      "sha256": "9c5492a1a934ec98892408e9dd7cf28b6f7327f0d6a73d93a41cf143e5d34d64"
+    },
+    "evidence.json": {
+      "size": 2610,
+      "sha256": "2eae12c89bcb2697b406100ad84a73c9bb8804d8eb8d1c969c1de1b124c62799"
+    }
+  },
+  "created_at": "2026-11-28T14:17:32Z"
+}

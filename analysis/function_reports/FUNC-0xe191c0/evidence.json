@@ -1,0 +1,27 @@
+{
+  "function_id": "FUNC-0xe191c0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "generated": "2026-11-28T13:16:54Z",
+  "batch_id": "P06-B13",
+  "claims": [
+    {
+      "claim": "url.Parse→SplitHostPort→missing port 补:80 递归→ParseIP 直返否则 LookupIP[0]",
+      "grade": "E2",
+      "source": "asm \"missing port\"(12)/\":80\"(3) + 递归边",
+      "verification": "VERIFIED"
+    }
+  ],
+  "callsite_self_check": "DB 出边 10（直呼 9/间呼 1）；自递归边在册",
+  "session_id": "S-20261127-008",
+  "registered_evidence_ids": [
+    "EV-P06-331"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1688",
+    "pseudocode_ghidra.c": "ART-P06-1689",
+    "analysis.md": "ART-P06-1690",
+    "metadata.json": "ART-P06-1691",
+    "evidence.json": "ART-P06-1692"
+  },
+  "created_at": "2026-11-28T14:17:32Z"
+}

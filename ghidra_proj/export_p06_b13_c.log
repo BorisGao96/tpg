@@ -1,0 +1,83 @@
+openjdk version "25.0.5.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode)
+INFO  Using log config file: jar:file:/home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: /home/bas/.config/ghidra/ghidra_12.2_PUBLIC/application.log (LoggingInitialization)  
+INFO  Loading user preferences: /home/bas/.config/ghidra/ghidra_12.2_PUBLIC/preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (968 ms) (ClassSearcher)  
+INFO  Initializing SSL Context (DefaultSSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: NativePRNGNonBlocking (SecureRandomFactory)  
+INFO  Loaded 146 trusted CA certificate(s) from /etc/ssl/certs/ca-certificates.crt (UnixSystemTrustKeyStoreUtil)  
+INFO  Loaded 146 trusted CA certificates from the OS trust store. (DefaultTrustManagerFactory)  
+INFO  Loaded 117 trusted CA certificates from the Java default trust store. (DefaultTrustManagerFactory)  
+INFO  Headless startup complete (2041 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 60 extension points (19 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/Decompiler/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/VersionTracking/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Processors/8051/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/GnuDemangler/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/FileFormats/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/FunctionID/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/WildcardAssembler/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Processors/PIC/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Debug/Debugger/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/PyGhidra/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Processors/DATA/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/DecompilerDependent/ghidra_scripts
+    /home/bas/Projects/tpg/automation/exporters/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/BSim/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Debug/Debugger-rmi-trace/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/MicrosoftCodeAnalyzer/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Processors/Atmel/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/Base/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/BytePatterns/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Processors/JVM/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/PDB/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/SystemEmulation/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/Swift/ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Opening existing project: /home/bas/Projects/tpg/ghidra_proj/tpg_app (HeadlessAnalyzer)  
+INFO  Opening project: /home/bas/Projects/tpg/ghidra_proj/tpg_app (HeadlessProject)  
+INFO  REPORT: Processing read-only project file: /app (HeadlessAnalyzer)  
+INFO  REPORT: Execute script: P06FunctionExport.java 'analysis/function_reports' '0xdf9040' '0xdfbbe0' '0xdfc300' '0xdfee60' '0xe048e0' '0xe05bc0' '0xe05c20' '0xe05d80' '0xe05de0' '0xe05e40' '0xe05ea0' '0xe06160' '0xe063a0' '0xe06780' '0xe108e0' '0xe11b40' '0xe11f20' '0xe11900' '0xe12300' '0xe13ac0' '0xe29960' '0xe29a80' '0xe29ba0' '0xe29cc0' '0xe29de0' '0xe29f00' '0xe2a020' '0xe2a140' '0xe2a260' '0xe2a380' '0xe2a4a0' '0xe2a5c0' '0xe2a6e0' '0xe2a800' '0xe2a920' '0xe2aa40'  (HeadlessAnalyzer)  
+INFO  SCRIPT: /home/bas/Projects/tpg/automation/exporters/ghidra_scripts/P06FunctionExport.java (HeadlessAnalyzer)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xdf9040 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionForEvaluate instrs=2134 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xdfbbe0 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionForEvaluate.func1 instrs=317 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xdfc300 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionForEval instrs=2123 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xdfee60 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionForEval.func1 instrs=215 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe048e0 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionStream instrs=888 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe05bc0 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionStream.func9 instrs=21 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe05c20 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionStream.func8 instrs=63 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe05d80 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionStream.func7 instrs=21 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe05de0 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionStream.func6 instrs=21 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe05e40 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionStream.func5 instrs=21 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe05ea0 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionStream.func4 instrs=140 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe06160 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionStream.func3 instrs=103 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe063a0 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionStream.func2 instrs=170 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe06780 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionStream.func1 instrs=170 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe108e0 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionNotStream instrs=785 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe11b40 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionNotStream.func2 instrs=170 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe11f20 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionNotStream.func1 instrs=170 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe11900 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionNotStream.func3 instrs=107 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe12300 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionNotStreamForEvaluate instrs=1044 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe13ac0 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionNotStreamForEval instrs=937 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe29960 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionNotStream.func1.1 instrs=53 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe29a80 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionNotStream.func2.1 instrs=53 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe29ba0 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionNotStream.func3.1 instrs=53 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe29cc0 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionStream.func1.1 instrs=53 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe29de0 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionStream.func2.1 instrs=53 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe29f00 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionStream.func3.1 instrs=53 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe2a020 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionStream.func4.1 instrs=53 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe2a140 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionStream.func5.1 instrs=53 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe2a260 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionStream.func6.1 instrs=53 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe2a380 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionStream.func7.1 instrs=53 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe2a4a0 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionStream.func8.1 instrs=53 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe2a5c0 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionStream.func9.1 instrs=53 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe2a6e0 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionForEval.func1.1 instrs=53 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe2a800 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).doProcessQuestionForEvaluate.func1.1 instrs=53 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe2a920 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).CompletionsEval.func1.1 instrs=53 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xe2aa40 name=app/internal/web/service/chat_service::app/internal/web/service/chat_service.(*service).CompletionsEvaluate.func1.1 instrs=53 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-SUMMARY ok=36 fail=0 (GhidraScript)  

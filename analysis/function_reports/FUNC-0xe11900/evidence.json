@@ -1,0 +1,33 @@
+{
+  "function_id": "FUNC-0xe11900",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "generated": "2026-11-28T13:16:54Z",
+  "batch_id": "P06-B13",
+  "claims": [
+    {
+      "claim": "10ms 轮询 dispatchMap Load(\"2-2\")&&Load(\"3-3\")后 processModelGenerateNotStream",
+      "grade": "E1+E3",
+      "source": "Sleep 10e6 常量 + 键 \"2-2\"/\"3-3\" ELF 直读；与 processVector Swap(\"2-2\") 构成生产-消费",
+      "verification": "VERIFIED"
+    },
+    {
+      "claim": "9 字段 funcval 闭包（dispatchMap/wait/reply/err/errCode/s/c/params/errorInfo）",
+      "grade": "E2",
+      "source": "asm funcval 类型名",
+      "verification": "VERIFIED"
+    }
+  ],
+  "callsite_self_check": "DB 出边 10 全直呼；defer func3.1(0xe29ba0) 边在册",
+  "session_id": "S-20261127-008",
+  "registered_evidence_ids": [
+    "EV-P06-319"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1628",
+    "pseudocode_ghidra.c": "ART-P06-1629",
+    "analysis.md": "ART-P06-1630",
+    "metadata.json": "ART-P06-1631",
+    "evidence.json": "ART-P06-1632"
+  },
+  "created_at": "2026-11-28T14:17:32Z"
+}

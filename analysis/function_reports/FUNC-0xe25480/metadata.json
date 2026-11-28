@@ -1,0 +1,50 @@
+{
+  "function_id": "FUNC-0xe25480",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/service/chat_service.(*service).getCompletionTokens",
+  "entry_va": "0xe25480",
+  "end_va_exclusive": "0xe259b5",
+  "body_size_bytes": 1333,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
+  "instruction_count": 220,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "service_completions.go:4423",
+  "module_id": "MOD-033",
+  "batch_id": "P06-B13",
+  "session_id": "S-20261127-008",
+  "role": "completion token 结算：CompletionTokensInt<1 则 soModelTokenize.GetResult(fun[0]) 兜底→Set completion_tokens/total_tokens(=prompt+val)→Info(get completion tokenize:)→ReportUseParam 装配→admManageApi.ReportUse(fun[6])→resp.code!=0 时 With(request_param).Info(ReportUse fallback)→Set report_cost=耗时ms",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1788",
+    "pseudocode_ghidra.c": "ART-P06-1789",
+    "analysis.md": "ART-P06-1790",
+    "metadata.json": "ART-P06-1791",
+    "evidence.json": "ART-P06-1792"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b13_e.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 13162,
+      "sha256": "2bcf9af6f3409433f35b88422912509d39b94d84509f1053d148907a3510e0d7"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 9619,
+      "sha256": "8e43a7863c969f4d135cb2ca59c5fbd723a0570d6ff99aae9a9d983b0266c735"
+    },
+    "analysis.md": {
+      "size": 3201,
+      "sha256": "d83ede189c950be2a4ebce22c7fe4bbeb739d3515fb797898a7433b8c6efe031"
+    },
+    "evidence.json": {
+      "size": 654,
+      "sha256": "26d03d21572f8150d811bec9a20d077508541323f99bb88716e5a11b8c764833"
+    }
+  },
+  "created_at": "2026-11-28T14:17:32Z"
+}

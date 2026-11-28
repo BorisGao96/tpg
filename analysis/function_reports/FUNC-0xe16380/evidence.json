@@ -1,0 +1,74 @@
+{
+  "function_id": "FUNC-0xe16380",
+  "session_id": "S-20261127-008",
+  "batch_id": "P06-B13",
+  "registered_evidence_ids": [
+    "EV-P06-327"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1668",
+    "pseudocode_ghidra.c": "ART-P06-1669",
+    "analysis.md": "ART-P06-1670",
+    "metadata.json": "ART-P06-1671",
+    "evidence.json": "ART-P06-1672"
+  },
+  "entries": [
+    {
+      "claim": "getModelParam(s,c,...)：2174 指令/130 直呼+8 间接==DB；入边 2（processModelGenerate@0xe0358e、processModelGenerateNotStream@0xe03f8b）；decompile FAILED（Join address range not covered）→asm-first",
+      "level": "E3",
+      "source": "DB call_edges + export log",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetCnf(config.GetCnf 0xd17160)×2@0xe163d3/0xe16fb3（56B 快照 duffcopy）→QID/模型配置查表：mapaccess2_faststr 类型 map[string]int(0xf8c440)/map[string]float64(0xf8c3e0)/map[string][]string(0xf8c560)/map[string]map[string]int(0xf8c500)，键含 strconv.FormatInt(AdmQidInt(c),10)@0xe16475/0xe1656d 与 RequestModelString",
+      "level": "E2+E1",
+      "source": "asm + DB + rtype",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "模型重定向：getModelRedirect(0xe16060)×2 键 360gpt-pro(10B@0x10f7c50)/360gpt-pro-perf(15B@0x10fd338)，结果替换模型变量@0xe168b4",
+      "level": "E2",
+      "source": "asm + rodata",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "gpuUsage 门控：s.gpuUsage(s+0xa8 接口).fun[0]（0xe167d1/0xe169cd 双调用）→float64；==-1.0(0x1af0f48 哨兵)→跳过；ContextIsNil 检查后 c.Set(model_usage 11B@0x10f92c2, convT64(gpu))（fun[43] 间接）；gpu>阈值([0x288] 配置默认或 1.0)或>*[0xfa0]→超限错误：log.Error(model gpu usage exceed limit +gpu)→codeText[10146(0x27a2)]@0x2262398→errors.callers→24B 错误对象→return(model, \"\", 0, 0x1af6520, err, 10146)",
+      "level": "E2+E5",
+      "source": "asm + rodata + codeText 同址互证",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "360 门控(重定向后模型)：HasPrefix(360GPT)||Contains(360gpt)→360 路径再走 gpuUsage 门控；zhinao 系统提示注入：模型∈{zhinao(6B@0x10f2950), 360zhinao-turbo-safetyguard-bf16-16k-250807(43B), 360zhinao-turbo-safetyguard(27B)}→mapaccess1(prompt map{zhinao:64B 提示 29a1ad27 policy:cn 你是360公司开发的智能聊天助手, 43B 模型:同}，GetCnf 覆盖优先)@0xe17045→messages[0].Role==system 时内容合并（string/[]interface{} 类型分支同 Eval 家族）",
+      "level": "E2+E5",
+      "source": "asm + rodata",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetModelConfig(重定向模型, c)@0xe16cf0 fun[1]+cfg+0x3a 旗标特型分支（同 Eval 家族模式）：特型=360GPT_S2_V10.2.72(18B@0x1100ff9)/360GPT_S2_V10.2.1.72(20B@0x1103cdc) 且 *arg 非空→0xe18ab5 切片装配",
+      "level": "E2",
+      "source": "asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "function 字段门控：\"function\"(8B 立即数 0x6e6f6974636e7566)≤0x800 检查@0xe18ea9-0xe18eb5，超限→模型回退 360GPT_S2_V10.1_AGENT(21B@0x1104a6b)；ApiKeyShortString(c) 与列表元素 memequal 白名单扫描@0xe18f48-0xe18f8d",
+      "level": "E2",
+      "source": "asm + rodata",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "未逐指令展开区（骨架级）：0xe17113-0xe179a5 消息装配细节、0xe17fd3-0xe18ab5 特型切片装配、0xe18e40 N 分支循环——出边/入口坐标已全录，深层语义留复审增补（不得据此声明 F06 全分支完成）",
+      "level": "E2",
+      "source": "asm 分段读",
+      "confidence": "B",
+      "verification_status": "PARTIAL"
+    }
+  ],
+  "created_at": "2026-11-28T14:17:32Z"
+}

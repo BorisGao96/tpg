@@ -1,0 +1,27 @@
+{
+  "function_id": "FUNC-0xdf4ac0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "generated": "2026-11-28T13:16:54Z",
+  "batch_id": "P06-B13",
+  "claims": [
+    {
+      "claim": "scheme 判定 TLS/X-Forwarded-Proto(https EqualFold)；SplitHostPort 失败/空返空串；IPv6 [h]:p 括号",
+      "grade": "E2",
+      "source": "asm 常量 X-Forwarded-Proto/https/[ /]:/://",
+      "verification": "VERIFIED"
+    }
+  ],
+  "callsite_self_check": "DB 出边 8 全直呼；唯一入边 Completions@0xdf5716",
+  "session_id": "S-20261127-008",
+  "registered_evidence_ids": [
+    "EV-P06-278"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1423",
+    "pseudocode_ghidra.c": "ART-P06-1424",
+    "analysis.md": "ART-P06-1425",
+    "metadata.json": "ART-P06-1426",
+    "evidence.json": "ART-P06-1427"
+  },
+  "created_at": "2026-11-28T14:17:32Z"
+}

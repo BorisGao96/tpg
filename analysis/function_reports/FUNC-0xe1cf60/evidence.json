@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xe1cf60",
+  "session_id": "S-20261127-008",
+  "batch_id": "P06-B13",
+  "registered_evidence_ids": [
+    "EV-P06-334"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1703",
+    "pseudocode_ghidra.c": "ART-P06-1704",
+    "analysis.md": "ART-P06-1705",
+    "metadata.json": "ART-P06-1706",
+    "evidence.json": "ART-P06-1707"
+  },
+  "entries": [
+    {
+      "claim": "func1(s string)：funcval 型 0x1061200=struct{F;X0 *chat_service.service;X1 core.Context;X2 *string;X3 *string;X4 *error}——捕获 s/c/两个 *string 出参/一个 *error；newproc 实启动 func2 trampoline 转发",
+      "level": "E1+E2",
+      "source": "ELF rtype + asm + getCompletionTraceLogData 装配区",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "defer func1.1()（静态 funcval 0x19c0a30）+isNeedSafeReview(s,c,getTraceFieldData(c,\"reply_rst\" 9B@0x10f6947))@0xe1d027——false 即返回；true→*X2=\"api安全审核\"(15B@0x10fd365)、*X3=入参串",
+      "level": "E2+E5",
+      "source": "asm + rodata",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "map[string]string{request_id:RequestIdString(c), messages:<内容>, reply:intid.PotVarString 类(@0xd184e0)}→Marshal→RequestPostFormParams(fun[41])@0xe1d35b→robotRepo(s+0x48 接口).fun[0]=SendMessage(<eface>, jsonBody, 入参串, 0,0)@0xe1d3f5→err→*X4；err.Error() 含 context canceled(16B@0x10fde88)→静默；否则 log.Error(c, send robot message failed:(0x1af4010), msg)",
+      "level": "E2+E5",
+      "source": "asm + rodata + robotRepo 接口方法表(fun[0]=SendMessage)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "Content 提取类型分支（同 Eval 家族模式）：json.Unmarshal([]byte(ParamMessageString), *[]Message)→末元素+0x10 any：string 直取；[]interface{}(itab 0xf29fe0)→map[string]interface{} 迭代 concatstring2 拼接；空/未知→原始 message 回退",
+      "level": "E2",
+      "source": "asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-28T14:17:32Z"
+}

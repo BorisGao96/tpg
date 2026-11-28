@@ -1,0 +1,53 @@
+{
+  "function_id": "FUNC-0xe034e0",
+  "session_id": "S-20261127-008",
+  "batch_id": "P06-B13",
+  "registered_evidence_ids": [
+    "EV-P06-302"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1543",
+    "pseudocode_ghidra.c": "ART-P06-1544",
+    "analysis.md": "ART-P06-1545",
+    "metadata.json": "ART-P06-1546",
+    "evidence.json": "ART-P06-1547"
+  },
+  "entries": [
+    {
+      "claim": "流式模型调度包装器：getModelParam@0xe0358e→get_model_param_cost Set@0xe03664→错误块（0x27a2→429，Swap(\"4-0\",true)@0xe03840，return (err,errCode)）→triple 条件（memequal 360gpt-turbo-32k-responsibility@0xe0392c+双安全布尔）分派 soModel.GetResult（CALL R12@0xe0399a，itab fun+0x20）/openaiModel.GetResult（CALL R12@0xe03c13，itab fun+0x30）；成功 Swap(\"4-1\",true)@0xe03e40→return (nil,0)；错误码 10133/10143→429",
+      "level": "E5",
+      "source": "asm 432 指令+伪代码+DB 三方一致",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "dispatchMap 键 \"4-0\"/\"4-1\" 原图解码（串表 0x1af3f10/0x1af3f20，len3），值 static bool true@0x2212ac8；调用方为 doProcessQuestionStream.func3/func8 闭包（DB 入边 0xe05ce0/0xe062e3）",
+      "level": "E1",
+      "source": "original/app 字节直读 + DB call_edges",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "replyChan 生产者契约：GetResult 入参 (c,newModel,modelParams,replySig,replyChan)——与 FUNC-0xe07040 processMain 的 chanrecv2 消费端互证（E5 跨函数）",
+      "level": "E5",
+      "source": "asm 寄存器/栈传参 + FUNC-0xe07040 分析",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "直呼 CALL 47 条 rel32 自证 47/47；间接 15（Set×13@0x170+GetResult×2）",
+      "level": "E3",
+      "source": "字节复算+DB",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "getModelParam（0xe16380）内部语义未展开（本组范围外，返回 4 元组已由调用侧实证）",
+      "level": "E2",
+      "source": "asm",
+      "confidence": "B",
+      "verification_status": "OPEN"
+    }
+  ],
+  "created_at": "2026-11-28T14:17:32Z"
+}

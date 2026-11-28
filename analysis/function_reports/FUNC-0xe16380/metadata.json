@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xe16380",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "getModelParam",
+  "entry_va": "0xe16380",
+  "end_va_exclusive": "0xe18fd3",
+  "body_size_bytes": 11347,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
+  "instruction_count": 2174,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "service_completions.go:2947",
+  "module_id": "MOD-033",
+  "batch_id": "P06-B13",
+  "session_id": "S-20261127-008",
+  "role": "主链模型参数组装：GetCnf 快照→QID/模型配置查表(map[string]int/float64/[]string/map[string]int)→getModelRedirect(360gpt-pro/360gpt-pro-perf)→gpuUsage 门控(-1.0 哨兵, 超限 codeText[10146]+errors.callers)→c.Set(model_usage)→GetModelConfig(旗标特型 360GPT_S2_V10.2.72/…1.72)→zhinao 系统提示注入→\"function\" 0x800 门控→回退模型 360GPT_S2_V10.1_AGENT→ApiKeyShort 白名单扫描；decompile FAILED(asm-first)",
+  "decompile_status": "FAILED: Low-level Error: Join address range not covered (Ghidra 12.2; exporter marker file registered as the pseudocode artifact; analysis is asm-first E1/E2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1668",
+    "pseudocode_ghidra.c": "ART-P06-1669",
+    "analysis.md": "ART-P06-1670",
+    "metadata.json": "ART-P06-1671",
+    "evidence.json": "ART-P06-1672"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b13_b.log"
+  },
+  "created_at": "2026-11-28T14:17:32Z",
+  "files": {
+    "disassembly.asm": {
+      "size": 120935,
+      "sha256": "d4af67d39f3faac2cce647dcda8a694b94c951f32c1939a3cad5380f441a0785"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 421,
+      "sha256": "43bdc6ac612a82b89b83ea0b82ed05699460ff0d2def525f5eb70876a8b75f6f"
+    },
+    "analysis.md": {
+      "size": 5575,
+      "sha256": "beef2dd99dfdc131f7e6671d934322e7022853a945bf7102ffdc464bf24cc2bd"
+    }
+  }
+}

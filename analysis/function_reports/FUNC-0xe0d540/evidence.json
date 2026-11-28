@@ -1,0 +1,53 @@
+{
+  "function_id": "FUNC-0xe0d540",
+  "session_id": "S-20261127-008",
+  "batch_id": "P06-B13",
+  "registered_evidence_ids": [
+    "EV-P06-317"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1618",
+    "pseudocode_ghidra.c": "ART-P06-1619",
+    "analysis.md": "ART-P06-1620",
+    "metadata.json": "ART-P06-1621",
+    "evidence.json": "ART-P06-1622"
+  },
+  "entries": [
+    {
+      "claim": "非流式主核语义：Unmarshal(reply)@0xe0d5c3 一次成型→GetModelConfig@0xe0d628（pot 决策）→potApi.GetResult@0xe0fba0（\"<<\"/\">>\" 定界+PotVarString(all_outputs) 回填，流式版无此链路）→多 Choice \"|\" 聚合（efaceeq 空串跳过@0xe0d920）→ReportAgentBehavior@0xe0df5b（BLOCK 即断，content_filter 应答）→processSensitiveAnswerNewForNotStream@0xe0e860（isHit 断/isMask 整体替换）→return (reply,nil,0)；全程 0 条 sse.* 出边（与流式版最大结构差异，DB 证实）",
+      "level": "E5",
+      "source": "asm 2401 指令 + Ghidra 伪代码 + DB v1.2 三方一致；与 FUNC-0xe07040 结构互证",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "直呼 CALL 200 条 e8 rel32 自证 200/200 零失败；间接 CALL 18：Context.Set×16（fun+0x170）+GetModelConfig×1（fun+0x20）+potApi.GetResult×1（fun+0x18）+ReportAgentBehavior CALL R11@0xe0df5b",
+      "level": "E3",
+      "source": "disassembly.asm 字节复算 + DB call_edges",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "常量解码：assistant@0x10f6ffe、PRE_TOOL@0x10f5b3f、behavior_pre_tool@0x10ff588、串表 hdr[0]/hdr[1]/hdr[3]、空串 iface 基准 0x1af1490、http_code 500@0x1af1148；返回契约 (RawMessage,error,int) DWARF 实证",
+      "level": "E1",
+      "source": "original/app 原图字节直读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "边界口径：entry 0xe0d540/end_excl 0xe108da，body 13210B；master 槽位 13216B 含填充",
+      "level": "E2",
+      "source": "Ghidra 12.2 导出 + function_master.csv",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetModelConfig 第二参语义、pot 定界协议意图、isMask 降级一致性——开放项，待 adm_manage 批次/P10",
+      "level": "E2",
+      "source": "asm",
+      "confidence": "B",
+      "verification_status": "OPEN"
+    }
+  ],
+  "created_at": "2026-11-28T14:17:32Z"
+}

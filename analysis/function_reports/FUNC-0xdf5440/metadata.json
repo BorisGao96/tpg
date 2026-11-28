@@ -1,0 +1,50 @@
+{
+  "function_id": "FUNC-0xdf5440",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/service/chat_service.contentAuditEnabledForContext",
+  "entry_va": "0xdf5440",
+  "end_va_exclusive": "0xdf557f",
+  "body_size_bytes": 319,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
+  "instruction_count": 75,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "service_completions.go:154",
+  "module_id": "MOD-033",
+  "batch_id": "P06-B13",
+  "session_id": "S-20261127-008",
+  "role": "内容审核开关：!contentFilter→false；ContextKeyInfo 缺失→true；否则 KeyInfo 列表含 \"content_audit\"(len13 memequal)→true 否则 false",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1433",
+    "pseudocode_ghidra.c": "ART-P06-1434",
+    "analysis.md": "ART-P06-1435",
+    "metadata.json": "ART-P06-1436",
+    "evidence.json": "ART-P06-1437"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b13_e.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 4311,
+      "sha256": "7a27567481f499dc3e04032ccd4f369e2ae826ea5c464e2a6b5b2f2be5a2e5e9"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 2471,
+      "sha256": "04bed09b87a0ea6c9ae2f77f010910a5d585bab1637b14102d59a2827ce8f85a"
+    },
+    "analysis.md": {
+      "size": 1723,
+      "sha256": "ee564dfa960b80ebc32363fcd968cc79f3d92f81cd7d1ef3792e99f871402ae9"
+    },
+    "evidence.json": {
+      "size": 542,
+      "sha256": "8572d114c6d19bea5ef09f51977e52b3199c9dcb3176fb2cda50244d28dc8802"
+    }
+  },
+  "created_at": "2026-11-28T14:17:32Z"
+}

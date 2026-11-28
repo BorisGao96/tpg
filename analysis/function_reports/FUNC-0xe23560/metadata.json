@@ -1,0 +1,48 @@
+{
+  "function_id": "FUNC-0xe23560",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/service/chat_service.(*service).processSensitiveQuestionNew.func1.1",
+  "entry_va": "0xe23560",
+  "end_va_exclusive": "0xe2367e",
+  "body_size_bytes": 286,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明（本函数槽位 288B vs 实测 286B）",
+  "instruction_count": 58,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "service_completions.go:3936",
+  "module_id": "MOD-033",
+  "batch_id": "P06-B13",
+  "session_id": "S-20261127-008",
+  "role": "func1 延迟 panic 守卫：先 wg.Add(-1) 记账，recover 命中则 zap.S().log(Error,\"panic recover. err:\",r,stack)",
+  "signature_dwarf": "defer func()（func1 开放式 defer；捕获 wg）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1753",
+    "pseudocode_ghidra.c": "ART-P06-1754",
+    "analysis.md": "ART-P06-1755",
+    "metadata.json": "ART-P06-1756",
+    "evidence.json": "ART-P06-1757"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b13_d.log",
+    "gin_context_itab": "ART-P06-094（Context 73 方法槽位；Set=fun[43]/ResponseWriter=fun[42]/Request=fun[37]）"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 3457,
+      "sha256": "110bc58c8b4d9cb38b3d09b58c7795b454e34794f995fd385efd0a5072a48221"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 2286,
+      "sha256": "cd572a688d9b615d261184590486e953128b07257c32034a1d0b47d4d77df326"
+    },
+    "analysis.md": {
+      "size": 1370,
+      "sha256": "1dc53e4e0c0d852c61c1a4f54b1b64685f71a05e8ae4b31b2e167064f2479716"
+    }
+  },
+  "created_at": "2026-11-28T14:17:32Z"
+}

@@ -1,0 +1,50 @@
+{
+  "function_id": "FUNC-0xe1e9a0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/service/chat_service.trimMessagesImgBase64",
+  "entry_va": "0xe1e9a0",
+  "end_va_exclusive": "0xe1f339",
+  "body_size_bytes": 2457,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
+  "instruction_count": 516,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "service_completions.go:3813",
+  "module_id": "MOD-033",
+  "batch_id": "P06-B13",
+  "session_id": "S-20261127-008",
+  "role": "base64 图片瘦身：[]any 分片 type==\"image_url\"→image_url.url 扁平化后含 \"data:image/\"→Split(\";base64,\")==2 则 url=parts[0]+\";base64,\"（剥除载荷）原地写回 message",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1723",
+    "pseudocode_ghidra.c": "ART-P06-1724",
+    "analysis.md": "ART-P06-1725",
+    "metadata.json": "ART-P06-1726",
+    "evidence.json": "ART-P06-1727"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b13_e.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 28094,
+      "sha256": "f9ed93bb8e71f59680d3ec1eca3c26abecb143dc909a333375770df4b52822a7"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 13729,
+      "sha256": "0637344e541afaa5e10f4be10a7be7188250c05ee30c9b8ba528faf89acabecf"
+    },
+    "analysis.md": {
+      "size": 2283,
+      "sha256": "e7584aee71abc1f038383be15235c25982ae722fe9daca419f7dba58047829b1"
+    },
+    "evidence.json": {
+      "size": 571,
+      "sha256": "a176f5021b1340ed27dc5fc16484b76222c8d4c65cfda6a6ff3d9072155a09ee"
+    }
+  },
+  "created_at": "2026-11-28T14:17:32Z"
+}

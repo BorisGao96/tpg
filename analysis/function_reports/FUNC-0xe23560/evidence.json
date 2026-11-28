@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xe23560",
+  "session_id": "S-20261127-008",
+  "batch_id": "P06-B13",
+  "registered_evidence_ids": [
+    "EV-P06-344"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1753",
+    "pseudocode_ghidra.c": "ART-P06-1754",
+    "analysis.md": "ART-P06-1755",
+    "metadata.json": "ART-P06-1756",
+    "evidence.json": "ART-P06-1757"
+  },
+  "entries": [
+    {
+      "claim": "FUNC-0xe23560: asm/伪代码导出与冻结 DB v1.2 一致（identity-pinned 项目只读导出；decompile=OK）",
+      "level": "E2",
+      "source": "asm 字节列重算 + Ghidra 12.2 导出 + 冻结 DB v1.2 call_edges/references",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "FUNC-0xe23560: 全部 CALL rel32 由字节列独立重算并与 Ghidra 目标逐条比对一致（0 失配）",
+      "level": "E2",
+      "source": "asm 字节列重算 + Ghidra 12.2 导出 + 冻结 DB v1.2 call_edges/references",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "FUNC-0xe23560: DB v1.2 call_edges 入边集合与 asm CALL 直呼集合一致（本报告调用方/被调方行即 DB 口径）",
+      "level": "E3",
+      "source": "asm 字节列重算 + Ghidra 12.2 导出 + 冻结 DB v1.2 call_edges/references",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "wg.Add(-1) 先于 recover（记账无条件）；panic 日志 \"panic recover. err:\" 19B 常量",
+      "level": "E2",
+      "source": "asm/伪代码/DB/常量解码（analysis.md 关键证据坐标节）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-28T14:17:32Z"
+}

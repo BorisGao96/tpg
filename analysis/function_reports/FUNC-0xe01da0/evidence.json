@@ -1,0 +1,45 @@
+{
+  "function_id": "FUNC-0xe01da0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "generated": "2026-11-28T13:16:54Z",
+  "batch_id": "P06-B13",
+  "claims": [
+    {
+      "claim": "白答案短路 Swap(\"2-1\")；GetCnf err 门控+VectorEnableApikey 前缀匹配；messages 空或未匹配 Swap(\"2-2\")",
+      "grade": "E1+E2",
+      "source": "键 \"2-1\"/\"2-2\" ELF 直读（0x1af3ea0/0x1af3eb0，连字符非下划线）；TEST RAX(GetCnf err) JZ 扫描",
+      "verification": "VERIFIED"
+    },
+    {
+      "claim": "image_url 分片命中→Swap(\"2-2\") 拒绝",
+      "grade": "E2",
+      "source": "asm 0xe02031 Swap 块 + \"image_url\"@0x10f692c 唯一实例",
+      "verification": "VERIFIED"
+    },
+    {
+      "claim": "模板参数：Role==system→ParamSystemPromptTplParam / else user→ParamUserPromptTplParam，map[string]string 值拼接",
+      "grade": "E2",
+      "source": "asm \"syst\"+\"em\"(6)/\"user\"(4) 直比 + Unmarshal(map[string]string) ×2",
+      "verification": "VERIFIED"
+    },
+    {
+      "claim": "向量检索经 sensitiveWord.InterventionAnswer（itab fun 偏移 0x38）；结果 56B 末 16B 为 string，len==0→2-2 否则 2-1+返回该字段",
+      "grade": "E2+E4",
+      "source": "asm 调用点 0xe02490-0xe02551；GoReSym 接口签名；被调 epilogue RAX..R11+DWARF 双 ~r0 三互证；被调 FUNC-0xd4bd80 /tmp 临时导出复核",
+      "verification": "VERIFIED"
+    }
+  ],
+  "callsite_self_check": "DB 出边 55（直呼 54/间呼 1）；消费端 func3 Load(\"2-2\") 边互证；InterventionAnswerResult 前段字段名未落盘（已列未决）",
+  "session_id": "S-20261127-008",
+  "registered_evidence_ids": [
+    "EV-P06-300"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1533",
+    "pseudocode_ghidra.c": "ART-P06-1534",
+    "analysis.md": "ART-P06-1535",
+    "metadata.json": "ART-P06-1536",
+    "evidence.json": "ART-P06-1537"
+  },
+  "created_at": "2026-11-28T14:17:32Z"
+}

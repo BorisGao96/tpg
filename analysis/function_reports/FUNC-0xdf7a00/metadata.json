@@ -1,0 +1,48 @@
+{
+  "function_id": "FUNC-0xdf7a00",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/service/chat_service.(*service).CompletionsEval",
+  "entry_va": "0xdf7a00",
+  "end_va_exclusive": "0xdf82be",
+  "body_size_bytes": 2238,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明（本函数槽位 2240B vs 实测 2238B）",
+  "instruction_count": 407,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "service_completions.go:529",
+  "module_id": "MOD-033",
+  "batch_id": "P06-B13",
+  "session_id": "S-20261127-008",
+  "role": "Eval 分发入口：与 CompletionsEvaluate 同构（无默认 Model 覆写；ContentFilter 字段偏移不同），NotStream 落 doProcessQuestionNotStreamForEval",
+  "signature_dwarf": "func (s *service) CompletionsEval(c core.Context, param CompletionsEvalParam) (json.RawMessage, error, int) [from_rtti_method]",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1468",
+    "pseudocode_ghidra.c": "ART-P06-1469",
+    "analysis.md": "ART-P06-1470",
+    "metadata.json": "ART-P06-1471",
+    "evidence.json": "ART-P06-1472"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b13_d.log",
+    "gin_context_itab": "ART-P06-094（Context 73 方法槽位；Set=fun[43]/ResponseWriter=fun[42]/Request=fun[37]）"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 23427,
+      "sha256": "ea2d2f04821c2dae303e36e4947fb797422a6d398aa315c2648f12f1e2bec2a1"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 14456,
+      "sha256": "49bdad67928b85bd5d82c68de5f5a59bc621e3b0701bb442c40b7bb901656345"
+    },
+    "analysis.md": {
+      "size": 2218,
+      "sha256": "57756a2d70e21c9b90cdef07d67fa06fca69fc268a3f44190c656d668c4cda89"
+    }
+  },
+  "created_at": "2026-11-28T14:17:32Z"
+}

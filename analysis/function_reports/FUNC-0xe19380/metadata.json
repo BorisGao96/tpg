@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xe19380",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "getCompletionTraceLogData",
+  "entry_va": "0xe19380",
+  "end_va_exclusive": "0xe1cef9",
+  "body_size_bytes": 15225,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
+  "instruction_count": 2453,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "service_completions.go:3363",
+  "module_id": "MOD-033",
+  "batch_id": "P06-B13",
+  "session_id": "S-20261127-008",
+  "role": "chat trace 日志全景组装（≈60 上下文字段提取+双 prom 打点+zap Info+异步 safe-review goroutine func1/func2 派发）；getTraceFieldData×45+getTraceFieldDataInt×10+21 相位 Cost 读取+2×gpuUsage；decompile FAILED(asm-first)",
+  "decompile_status": "FAILED: Low-level Error: Joined varnode does not match size of record (Ghidra 12.2; exporter marker file registered as the pseudocode artifact; analysis is asm-first E1/E2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1693",
+    "pseudocode_ghidra.c": "ART-P06-1694",
+    "analysis.md": "ART-P06-1695",
+    "metadata.json": "ART-P06-1696",
+    "evidence.json": "ART-P06-1697"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b13_b.log"
+  },
+  "created_at": "2026-11-28T14:17:32Z",
+  "files": {
+    "disassembly.asm": {
+      "size": 145469,
+      "sha256": "18c8fd4f60de98d9e771a6cdb2d30a11c0ddfedc34a5e8c3e5edb3b86e5f44a7"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 447,
+      "sha256": "152278aca13dd57ced0c6af0bae5ff1f4ca39d3e9b1378afb82c9ac79447d69f"
+    },
+    "analysis.md": {
+      "size": 9128,
+      "sha256": "8cb3896408e57643bb01fef9fc58532f613bfe3be8e7fc7866ce97044e17068b"
+    }
+  }
+}

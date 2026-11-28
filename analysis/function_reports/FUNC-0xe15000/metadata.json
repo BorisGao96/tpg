@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xe15000",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "getModelParamForEvaluate",
+  "entry_va": "0xe15000",
+  "end_va_exclusive": "0xe156a8",
+  "body_size_bytes": 1704,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
+  "instruction_count": 330,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "service_completions.go:2796",
+  "module_id": "MOD-033",
+  "batch_id": "P06-B13",
+  "session_id": "S-20261127-008",
+  "role": "Evaluate 参数组装：360 门控(HasPrefix 360GPT||Contains 360gpt, 其余零返回)→role 重写 USER→user/BOT→system→SoModelParams{Message, Temperature∈(0,1.0), TopP∈(0,1.0) 默认 0.7 仅 360GPT_S_V9.3, RepetitionPenalty∈[1.0,2.0] 默认 1.0, TopK∈[1,1024], NumBeams∈[1,5]}；marshal 失败→log.Error(3 元)+code 10120",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1653",
+    "pseudocode_ghidra.c": "ART-P06-1654",
+    "analysis.md": "ART-P06-1655",
+    "metadata.json": "ART-P06-1656",
+    "evidence.json": "ART-P06-1657"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b13_b.log"
+  },
+  "created_at": "2026-11-28T14:17:32Z",
+  "files": {
+    "disassembly.asm": {
+      "size": 18708,
+      "sha256": "244bbf1b117b451d387d12a7682e0f4075751e609b16a3c79fd8c57203aae55c"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 11235,
+      "sha256": "a600664206667fd640246a926801d3da57729b436ed3e8dfd59c2ac22d434961"
+    },
+    "analysis.md": {
+      "size": 4825,
+      "sha256": "bafa484c36afc28cdf5a140b210583ff8dd8cffdb0e7e26ca6b3961a4072f2ef"
+    }
+  }
+}
