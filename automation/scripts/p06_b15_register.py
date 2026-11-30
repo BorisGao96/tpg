@@ -739,8 +739,7 @@ def check_deliverables():
 # ------------------------------ record builders -----------------------------
 
 MODULE_EV_NOTES = {
-    "MOD-006": ("B15/MOD-006 app/internal/pkg/intid 全模块 88 函数（纯 String/Int 取值器"
-                "家族，统一语义：util.ContextIsNil（FUNC-0xd174c0，util 包 F01 外部依赖）→"
+    "MOD-006": ("B15/MOD-006 app/internal/pkg/intid 全模块 88 函数（Context 键读取取值器家族（B15-R1 勘误：返回类型 string/int/int64/bool/float64/time.Time 六种并存——断言描述符 0xf3a4c0×36/0xf3a640×13/0xf3a700×28/0xf3a500×9/0xf3a600×1/0x10c7ca0×1，分布由交付件机械推导断言；缺省行为分化：多数零值回退，例外三 bool 缺省 true/HttpCodeInt 缺省 200/InitTime 回退 time.Now/ApiKeyShortString min(len,16) 截断；P07 重建须按类型分族+缺省分化模板化）统一骨架语义：util.ContextIsNil（FUNC-0xd174c0，util 包 F01 外部依赖）→"
                 "itab Get(key)（[RAX+0x78] 槽，CALL RDX 间接分发）→类型断言失配 "
                 "runtime.panicdottypeE @0x40f940→零值回退（错误/缺失→\"\"/0/false）→"
                 "runtime.morestack_noctxt @0x471de0；逐函数偏离仅 3：d17de0 另调同模块 "
@@ -1574,7 +1573,7 @@ def main():
     new_mt[i][5] = new_mt[i][4]
     new_mt[i][9] = "IN_PROGRESS"
     new_mt[i][13] = ("P06-B15/S-20261130-004：88/88 函数 F06_SEMANTIC_ANALYZED（intid 全模块"
-                     "单批四导出组 a22/b21/c23/d22；纯 String/Int 取值器家族统一语义："
+                     "单批四导出组 a22/b21/c23/d22；Context 键读取取值器家族（B15-R1 勘误：返回类型 string/int/int64/bool/float64/time.Time 六种并存——断言描述符 0xf3a4c0×36/0xf3a640×13/0xf3a700×28/0xf3a500×9/0xf3a600×1/0x10c7ca0×1，分布由交付件机械推导断言；缺省行为分化：多数零值回退，例外三 bool 缺省 true/HttpCodeInt 缺省 200/InitTime 回退 time.Now/ApiKeyShortString min(len,16) 截断；P07 重建须按类型分族+缺省分化模板化）统一骨架语义："
                      "util.ContextIsNil→itab Get [RAX+0x78] 槽→panicdottypeE @0x40f940 失配"
                      "→零值回退→morestack @0x471de0，逐函数偏离 3 处如实落档；268 条直呼 rel32"
                      "两层自证==冻结 DB 边 a 68/b 65/c 69/d 66；funcs_full.tsv end 列勘误="
