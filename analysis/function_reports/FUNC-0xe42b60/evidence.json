@@ -1,0 +1,61 @@
+{
+  "function_id": "FUNC-0xe42b60",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "边界口径：entry 0xe42b60/排他端 0xe43445（组表 end_excl，asm 末条 JMP@0xe43440 长 5B 实算收口）/408 指令/body 2277B；槽位 function_size=2304=0x900（pclntab entry..next entry 0xe43460 含填充 27B）；asm 头部 body_end(excl)=0xe43444 为 getMaxAddress 含端值恒小 1（P06-CAL 定性）；decompile=OK",
+      "level": "E2",
+      "source": "FUNC-0xe42b60/disassembly.asm 头部+末行 + /tmp/tpg_b19/grp_c.tsv + tracking/csv/function_master.csv",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边直呼 36 条逐坐标 symtab 解析（convT/json.Marshal/getDomain/concatstring2/getTimeout/WithTimeout/NewBeegoRequestWithCtx/convTslice/Body/CanonicalMIMEHeaderKey/newobject×5/mapassign_faststr/gcWriteBarrier×6/growslice/typedslicecopy/Bytes/convTstring×4/log.Error×2/errors.Wrap×2/Unmarshal/DecodeB64/stringtoslicebyte/DoZlibUnCompress/slicebytetostring×2/morestack）；间接 4 条：cancel 四出口（0xe430c9/0xe43397/0xe43190/0xe4321a）",
+      "level": "E1",
+      "source": "FUNC-0xe42b60/disassembly.asm 逐 CALL 坐标 + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "trimHtml 主语义（远程主块提取，与 datasets 同名函数不同实现）：Marshal(TrimParam{Html,RstUrl})→POST getDomain+\"/url_mainblock\"（相对路径）→单 Content-Type:application/json 头，Retries=1，DefaultTransport，PrometheusBuilder{Api 动态,Module:browser_trim_html} 闭包→Bytes 错误 (\"\",Wrap,10145=0x27a1)；Unmarshal 到 BrowserTrimHtmlResponse{Values{Mainblock}} 错误 (\"\",Wrap,10139=0x279b)；Mainblock 空→(\"\",nil,0)；否则 DecodeB64→DoZlibUnCompress→string→(rst,nil,0)；cancel 四出口显式；无本地正则清洗（与 FUNC-0xd28620 同名异实，各自独立登记）",
+      "level": "E2",
+      "source": "FUNC-0xe42b60/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ELF 直读：/url_mainblock@0x10fc2f5(14B)/browser_trim_html@0x10ffc92(17B)/get browser trim html api err@0x110ff68(29B)/unmarshal browser trim html response err@0x111fddf(40B)；gostr 头 0x1af47b0/0x1af47c0；类型 TrimParam@0xfeeec0（32B Struct{Html@0,Url@16}）/BrowserTrimHtmlResponse@0xfcd1a0（16B Struct{Values 16B{Mainblock string}}）/*指针@0xf1de20",
+      "level": "E5",
+      "source": "python3 -I ELF 直读 original/app + nm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边：DB 冻结调用图 1 条 DETERMINED（GetResult FUNC-0xe42180 @0xe42a80）；另调用本包 getTimeout（@0xe42400 属 GetResult）等内部边已在各函数登记",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz 流式过滤 to_function_id=FUNC-0xe42b60",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发面：无 goroutine/channel/锁/defer/panic 构造；map 写仅局部 req 头；全局只读（DefaultTransport/writeBarrier）；cancel 四出口显式 CALL；不读 env.active",
+      "level": "E2",
+      "source": "FUNC-0xe42b60/disassembly.asm 全量逐条复核（408 指令）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-649"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3291",
+    "pseudocode_ghidra.c": "ART-P06-3292",
+    "analysis.md": "ART-P06-3293",
+    "metadata.json": "ART-P06-3294",
+    "evidence.json": "ART-P06-3295"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

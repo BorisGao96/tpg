@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd20f40",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/repository/api_repo/adm_manage_api_repo.(*repo).GetPromptTemplate",
+  "entry_va": "0xd20f40",
+  "end_va_exclusive": "0xd22712",
+  "body_size_bytes": 6098,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（组表 end_excl 列，冻结指令库末条指令推导）；function_master.function_size=6112（=0x17e0，pclntab 槽位口径 entry..next entry 0xd22720，含对齐填充 14B），两者并存已声明；asm 头部 body_end(excl) 标签为 getMaxAddress 含端值恒小 1（P06-CAL 定性），排他端=标签+1",
+  "instruction_count": 1037,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/web/repository/api_repo/adm_manage_api_repo/repo_result.go:314",
+  "module_id": "MOD-014",
+  "batch_id": "P06-B19",
+  "role": "提示词模板拉取：IsPrivate 门卫→GET /adminu/info（params[prompt_id]）→PromptTemplateFallback sync.Map（键=promptId）缓存；三错误级 errno 0x2781/0x278e/0x2791（unmarshal Wrap/not zero/message empty）；成功全量展开 rsp.Data 多返回并 Store 回写",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b19_a.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 61714,
+      "sha256": "e7715dcaf4c8ec8693a6b6f7f5df0948b08c5ddf79de2f1866752949dcc431e2"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 45061,
+      "sha256": "324ceee8920eb53cccf10126b848a2f83274fce776a5a8ab282adeae696eea9b"
+    },
+    "analysis.md": {
+      "size": 16073,
+      "sha256": "5564dd876c16fceb9f253cd74e371db02264c75805a5e033b01641e94ffda6a4"
+    }
+  },
+  "session_id": "S-20261130-012",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3091",
+    "pseudocode_ghidra.c": "ART-P06-3092",
+    "analysis.md": "ART-P06-3093",
+    "metadata.json": "ART-P06-3094",
+    "evidence.json": "ART-P06-3095"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

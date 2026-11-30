@@ -1,0 +1,61 @@
+{
+  "function_id": "FUNC-0xe435c0",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "边界口径：entry 0xe435c0/排他端 0xe436a5（组表 end_excl，asm 末条 JMP@0xe436a0 长 5B 实算收口）/53 指令/body 229B；槽位 function_size=256=0x100（pclntab entry..next entry 0xe436c0 含填充 27B）；asm 头部 body_end(excl)=0xe436a4 为 getMaxAddress 含端值恒小 1（P06-CAL 定性）；decompile=OK",
+      "level": "E2",
+      "source": "FUNC-0xe435c0/disassembly.asm 头部+末行 + /tmp/tpg_b19/grp_c.tsv + tracking/csv/function_master.csv",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边逐坐标：makeslice 0x455600 @0xe43625（uint8 0xf3a800）/stringtoslicebyte 0x4599c0 @0xe43641/Encoding.Decode 0x4bc140 @0xe43666/slicebytetostring 0x459800 @0xe43677/morestack @0xe4368c；间接 0 条",
+      "level": "E1",
+      "source": "FUNC-0xe435c0/disassembly.asm 逐 CALL 坐标 + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "DecodeB64 语义：enc=base64.StdEncoding（全局 @0x2261cc8）→n=DecodedLen(len(s))（padChar@+0x140≠-1 走 len/4*3 分支）→make([]byte,n)→Decode(dst,[]byte(s))（返回 n 实际值与 err 均被丢弃，0xe4366b 直证）→string(dst[:n 预算值])——尾部可能含未写入零字节、非法字符不报错（汇编事实）",
+      "level": "E2",
+      "source": "FUNC-0xe435c0/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ELF/symtab 直读：encoding/base64.StdEncoding 全局 @0x2261cc8（nm B）；uint8 类型 @0xf3a800（Size=1 Kind=8）；DecodedLen 内联分支 padChar 字段偏移 +0x140 比对常量 -1",
+      "level": "E5",
+      "source": "python3 -I ELF 直读 original/app + nm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边：DB 冻结调用图 1 条 DETERMINED（trimHtml FUNC-0xe42b60 @0xe431c4）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz 流式过滤 to_function_id=FUNC-0xe435c0",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发面：无（53 指令逐查，StdEncoding 全局只读）",
+      "level": "E2",
+      "source": "FUNC-0xe435c0/disassembly.asm 全量逐条复核",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-651"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3301",
+    "pseudocode_ghidra.c": "ART-P06-3302",
+    "analysis.md": "ART-P06-3303",
+    "metadata.json": "ART-P06-3304",
+    "evidence.json": "ART-P06-3305"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

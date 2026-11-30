@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd203e0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/repository/api_repo/adm_manage_api_repo.(*repo).ReportUse",
+  "entry_va": "0xd203e0",
+  "end_va_exclusive": "0xd20f25",
+  "body_size_bytes": 2885,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（组表 end_excl 列，冻结指令库末条指令推导）；function_master.function_size=2912（=0xb60，pclntab 槽位口径 entry..next entry 0xd20f40，含对齐填充 27B），两者并存已声明；asm 头部 body_end(excl) 标签为 getMaxAddress 含端值恒小 1（P06-CAL 定性），排他端=标签+1",
+  "instruction_count": 512,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/web/repository/api_repo/adm_manage_api_repo/repo_result.go:277",
+  "module_id": "MOD-014",
+  "batch_id": "P06-B19",
+  "role": "用量正式上报：与 PreReportUse 骨架同构（IsPrivate 门卫→POST /manage_api/report_use 同硬编码 token→Unmarshal），errno 0/0x27c9/0x27ca；反编译失败，asm 单证重建（PARTIAL_VERIFIED 函数级编排）",
+  "decompile_status": "FAILED: Low-level Error: Cannot specify logical size for multiple piece join (GhidraScript)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b19_a.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 29896,
+      "sha256": "0c08346fdd664b88fb032f7d3d7c4a99cbb0a870353e53a27943339dfa39bd38"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 473,
+      "sha256": "22500d7ebe607ca56df0917a17878ef8366460e937e8a94c42697f69efcf4aae"
+    },
+    "analysis.md": {
+      "size": 10915,
+      "sha256": "3d3380af51a49c03a527616ab22dc94f16d0b0c54246bee0b7170b8b3d417646"
+    }
+  },
+  "session_id": "S-20261130-012",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3086",
+    "pseudocode_ghidra.c": "ART-P06-3087",
+    "analysis.md": "ART-P06-3088",
+    "metadata.json": "ART-P06-3089",
+    "evidence.json": "ART-P06-3090"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

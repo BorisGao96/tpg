@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd51b60",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "GetResult.func1.1 = once.Do 回调：replySig <- struct{}{}，与 FUNC-0xd51b20 逐指令同构（13 指令，仅 entry/捕获槽不同）；父函数空 choices 守卫路径 @0xd5086a doSlow 调用",
+      "level": "E5",
+      "source": "asm 0xd51b6e-0xd51b77 + FUNC-0xd50ba0 @0xd5086a + 与 FUNC-0xd51b20 逐指令比对",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "函数边界：entry 0xd51b60、排他端 0xd51b89、body 41B、指令数 13；槽位 64（..0xd51ba0 填充 23B）",
+      "level": "E1",
+      "source": "组表 + function_master.csv + asm 头部",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边 rel32：0xd51b77→0x40a4e0(chansend1)、0xd51b82→0x471d40(morestack.abi0)；入边 0 条 DETERMINED",
+      "level": "E3",
+      "source": "asm + symtab + call_graph_determined.jsonl.gz",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发面：同 FUNC-0xd51b20（channel 单次信号+Once；反压挂起 P10）",
+      "level": "E2",
+      "source": "asm 全量走查",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-636"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3226",
+    "pseudocode_ghidra.c": "ART-P06-3227",
+    "analysis.md": "ART-P06-3228",
+    "metadata.json": "ART-P06-3229",
+    "evidence.json": "ART-P06-3230"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

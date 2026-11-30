@@ -1,0 +1,61 @@
+{
+  "function_id": "FUNC-0xd27d80",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "边界口径：entry 0xd27d80/排他端 0xd28616（组表 end_excl，asm 末条 JMP@0xd28611 长 5B 实算收口）/383 指令/body 2198B；槽位 function_size=2208=0x8A0（pclntab entry..next entry 0xd28620 含填充 10B）；asm 头部 body_end(excl)=0xd28615 为 getMaxAddress 含端值恒小 1（P06-CAL 定性）；decompile=OK",
+      "level": "E2",
+      "source": "FUNC-0xd27d80/disassembly.asm 头部+末行 + /tmp/tpg_b19/grp_c.tsv + tracking/csv/function_master.csv",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边直呼 30 条逐坐标 symtab 解析（convT/json.Marshal/newobject×6/concatstring3（死分支）/concatstring2/getTimeout/WithTimeout/NewBeegoRequestWithCtx/CanonicalMIMEHeaderKey/mapassign_faststr/gcWriteBarrier2×5/convTslice/Body/growslice/typedslicecopy/Bytes/convTstring×4/slicebytetostring×2/log.Error×2/errors.Wrap×2/trimHtml/Unmarshal/morestack）；间接 5 条：0xd2822a+0xd283c9（err.Error()）/0xd2835a+0xd284fa+0xd28577（cancel 三出口）；无 env.active 谓词间接调用",
+      "level": "E1",
+      "source": "FUNC-0xd27d80/disassembly.asm 逐 CALL 坐标 + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "Crawl 主语义：Marshal(CrawlParam{Url:url, Timeout:0x278d00=2591488, Source:\"zhinao_api\"}) → host 编译器常量折叠恒取 http://apikb.rag.qihoo.net（0xd27e8e CMP ECX,ECX 恒真，死分支 concat3 保留）→ POST host+/v1/urls/upload，仅 Content-Type:application/json 一头（无 Authorization/X-Request-ID），Body=paramsJson，Retries=1，Transport=DefaultTransport，FilterChains 追加 PrometheusBuilder{Api:/v1/urls/upload,Module:browser_result} 闭包 → Bytes 错误返回 (\"\",Wrap(err,\"browser crawl api err\"),10109=0x277d)；Unmarshal(CrawlResponse{Name,Content}) 错误返回 (\"\",Wrap(...),10138=0x279a)；成功 cancel() 后返回 (trimHtml(response.Content), nil, 0)；Name 字段解析后未使用",
+      "level": "E2",
+      "source": "FUNC-0xd27d80/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ELF 直读：/v1/urls/upload@0x10fd3fb(15B)/browser_result@0x10fc2e7(14B)/zhinao_api@0x10f829a(10B)/apikb@0x10ef2eb(5B，死分支)/browser crawl api err@0x11051a3(21B)/unmarshal browser crawl response err@0x111a3d8(36B)；gostr 头 0x1af4770/0x1af4780；类型 CrawlParam@0x100fca0（40B Struct，字段 Url@0/Timeout@16 int/Source@24）/CrawlResponse@0xfeed80（32B Struct，Name@0/Content@16）",
+      "level": "E5",
+      "source": "python3 -I ELF 直读 original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边：DB 冻结调用图 0 条 DETERMINED（candidate 亦 0）；Crawl 经 repo 接口间接调用，如实声明",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + call_graph_candidate.jsonl.gz 流式过滤 to_function_id=FUNC-0xd27d80",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发面（Crawl）：无 goroutine/channel/锁/defer/panic 构造；map 写仅局部 req 头；全局只读（DefaultTransport/writeBarrier）；不读 env.active；cancel 三出口显式 CALL 非 defer；cancel 坐标 0xd2835a/0xd284fa/0xd28577（本函数实测）",
+      "level": "E2",
+      "source": "FUNC-0xd27d80/disassembly.asm 全量逐条复核",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-618"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3136",
+    "pseudocode_ghidra.c": "ART-P06-3137",
+    "analysis.md": "ART-P06-3138",
+    "metadata.json": "ART-P06-3139",
+    "evidence.json": "ART-P06-3140"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

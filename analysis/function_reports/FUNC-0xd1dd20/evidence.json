@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd1dd20",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "getTimeout 导出与 DB v1.2 边界一致：entry 0xd1dd20/排他端 0xd1de29/body 265B/52 指令；槽位 288B=0x120（pclntab entry..0xd1de40 含填充 23B）；出边 6 条全直呼逐坐标：0xd1dd6a→0x4742f8(duffzero 512B)/0xd1dd73→0xd17160(config.GetCnf)/0xd1dd8d+0xd1ddb0→0x474580(duffcopy 512B)/0xd1dde4→0x417a80(mapaccess2_faststr)/0xd1de15→0x471de0(morestack)；无间接调用；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd1dd20/disassembly.asm + 组表 grp_a.tsv (export_p06_b19_a.log) + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "getTimeout 语义：清 512B 副本槽(0xd1dd4d+0xd1dd6a)→CALL config.GetCnf(0xd1dd73)→duffcopy 512B×2(0xd1dd8d/0xd1ddb0)→err(TEST RAX@0xd1ddb9)非零返 500(0xd1ddbe MOV ESI,0x1f4)→副本偏移 0xC0=192 处 map 指针(0xd1ddc5)经 mapaccess2_faststr(类型 0xf8c440)以 scene{0xd1dd3d/0xd1dd45 溢出槽}查值→ok 用 CMOVNZ(0xd1ddf7)否则 500→IMUL RAX,RSI,0xf4240(0xd1ddfb)毫秒转 time.Duration 纳秒返回；无日志无错误包装",
+      "level": "E2",
+      "source": "FUNC-0xd1dd20/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "getTimeout E5：map 类型描述符 0xf8c440 ELF 直读（.rodata off=VA−0x400000）size=8 Kind=0x35 name=map[string]int，key=*string(0xf3a4c0)/elem=*int(0xf3a640)；duffzero base 0x474240 入口 0x4742f8 逐指令解码实测清零恰 512B、duffcopy base 0x4743c0 入口 0x474580 实测 512B（块步长 23B/14B 计数）",
+      "level": "E5",
+      "source": "original/app ELF 直读（readelf 段表+python 字节读）+ FUNC-0xd1dd20/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "getTimeout 入边 7 条全 DETERMINED 且全在本包（GetKeyInfo@0xd1eafa/PreReportUse@0xd1fad0/ReportUse@0xd20680/GetPromptTemplate@0xd2108c/GetModelConfig@0xd22b5a/GetModelRoute@0xd23f5a/ReportAgentBehavior@0xd24f81），包外零入边（小写未导出）；并发面：无锁/goroutine/channel/defer/panic（52 指令逐查），所读 map 为本次调用新分配副本无共享",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd1dd20/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-602"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3056",
+    "pseudocode_ghidra.c": "ART-P06-3057",
+    "analysis.md": "ART-P06-3058",
+    "metadata.json": "ART-P06-3059",
+    "evidence.json": "ART-P06-3060"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

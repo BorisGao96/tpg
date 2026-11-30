@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd51c00",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/repository/api_repo/so_model_repo.(*repo).GetResult.ClientRequestHeader.func4",
+  "entry_va": "0xd51c00",
+  "end_va_exclusive": "0xd51c7f",
+  "body_size_bytes": 127,
+  "size_caliber_note": "function_master.function_size=128（=0x80，pclntab 槽位口径 entry..next entry 0xd51c80，含对齐填充 1B），两者并存已声明；asm 头部 body_end(excl) 标签为 getMaxAddress 含端值恒小 1（P06-CAL 定性），排他端=标签+1；body_size_bytes 按组表排他端计算",
+  "instruction_count": 33,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/pkg/r3labs/sse/client.go:37",
+  "module_id": "MOD-029",
+  "batch_id": "P06-B19",
+  "role": "sse 选项闭包：c.Headers[\"Content-Type\"]=\"application/json\"（与 func3 逐指令同构，不同捕获）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b19_b.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 2199,
+      "sha256": "e06bb98dd753ecf757bcc9be244abda007bff6acf217945738c63752a470468e"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 1780,
+      "sha256": "d997f133ab92ed255e67f1b144f4a5303312479c21c7dbc86bcf9c4709af7fb5"
+    },
+    "analysis.md": {
+      "size": 2868,
+      "sha256": "ee79f1c6e46178e53871fa43c8b1cf45d03974b562b9cecd6b43494377064f32"
+    }
+  },
+  "session_id": "S-20261130-012",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3236",
+    "pseudocode_ghidra.c": "ART-P06-3237",
+    "analysis.md": "ART-P06-3238",
+    "metadata.json": "ART-P06-3239",
+    "evidence.json": "ART-P06-3240"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

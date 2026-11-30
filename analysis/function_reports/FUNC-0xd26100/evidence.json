@@ -1,0 +1,68 @@
+{
+  "function_id": "FUNC-0xd26100",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "边界口径：entry 0xd26100/排他端 0xd27076（组表 end_excl，asm 末条 JMP@0xd27071 长 5B 实算收口）/682 指令/body 3958B；槽位 function_size=3968=0xF80（pclntab entry..next entry 0xd27080 含填充 10B）；asm 头部 body_end(excl)=0xd27075 为 getMaxAddress 含端值恒小 1（P06-CAL 定性）；decompile=OK（Ghidra 12.2，含 11 处 unreachable block 警告属反编译器规范化，不影响指令面）",
+      "level": "E2",
+      "source": "FUNC-0xd26100/disassembly.asm 头部+末行 + /tmp/tpg_b19/grp_c.tsv + tracking/csv/function_master.csv",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边直呼 58 条逐坐标全部 symtab 解析（convT/json.Marshal/newobject×7/AdmQidInt/FormatInt×2/RealOrgIdInt×2/concatstring2×5/memequal×2/concatstring3/getTimeout/WithTimeout/NewBeegoRequestWithCtx/CanonicalMIMEHeaderKey×3/mapassign_faststr×3/RequestIdString/gcWriteBarrier×11/convTslice/Body/growslice/typedslicecopy/Bytes/convTstring×6/slicebytetostring×4/log.Error×2/errors.Wrap×2/NewLogger×2/zap.Info×2/json.Unmarshal/morestack）；间接 5 条：0xd26262（env.active.fun[0]）/0xd26a47+0xd26e46（err.Error()）/0xd26ba8+0xd26fa8+0xd26df7（cancel 三出口）",
+      "level": "E1",
+      "source": "FUNC-0xd26100/disassembly.asm 逐 CALL 坐标 + nm original/app（/tmp/tpg_b19/symtab.txt）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "Search 主语义：json.Marshal(params)（错误被忽略，0xd26196-0xd261a6 只存 ptr/len/cap）→ new(SearchResponse) → uid=FormatInt(RealOrgIdInt(c)或 AdmQidInt(c))，IsTest（env.active@0x2263160 fun[0]）时置固定 uid \"2678692278\"（0x10f8290 ELF 直读）→ token 默认 \"user-\"+uid，scene==\"moderation\"→\"<已脱敏，32B 静态字面量>\"，scene==\"intent_rag_moderation\"→\"<已脱敏，32B 静态字面量>\"（32B ELF 直读）→ host 三态（apikb/空→http://apikb.rag.qihoo.net；两个 moderation scene→http://moderation.rag.qihoo.net；其余→http://<scene>.rag.qihoo.net）→ POST host+/v1/datasets/search，带 Content-Type:application/json、Authorization:Bearer <token>、X-Request-ID:RequestIdString(c)，Body=paramsJson，Retries=1，Transport=net/http.DefaultTransport，FilterChains 追加 PrometheusBuilder{Api:/v1/datasets/search,Module:datasets_search+scene}.FilterChain 闭包 → req.Bytes() → 错误路径 log.Error+errors.Wrap 返回码 10114；Unmarshal 失败返回码 10115；Records 空时 Info 日志；成功返回 (*response,nil,0)；cancel 三出口显式调用（非 defer）",
+      "level": "E2",
+      "source": "FUNC-0xd26100/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ELF .rodata 直读（off=VA-0x400000）20 字面量+4 gostr 头逐一核对：test@0x10ea593/2678692278@0x10f8290/user-@0x10ef2e6/intent_rag_moderation@0x1104ad4/<已脱敏，32B 静态字面量>@0x1114145/<已脱敏，32B 静态字面量>@0x1114165/http://@0x10f3ba8/.rag.qihoo.net@0x10fc2d9/http://apikb.rag.qihoo.net@0x110baed(26B)/http://moderation.rag.qihoo.net@0x1112a90(31B)//v1/datasets/search@0x110285c(19B)/datasets_search@0x10fd3ec(15B)/POST@0x10e9ef7/Content-Type@0x10f9b9d/application/json@0x10fe188/Bearer @0x10f3cdc/Authorization@0x10fabe4/X-Request-ID@0x10f9d7d/datasets search api err@0x1107bb7(23B)/unmarshal datasets search response err@0x111d278(38B)；gostr 头 0x1af4710/0x1af4720（=\"datasets search response \" 25B 含尾空格）/0x1af4730/0x1af4740（=\"datasets search response empty \" 31B 含尾空格）",
+      "level": "E5",
+      "source": "python3 -I ELF 直读 original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "类型描述符 ELF 直读：SearchParam 0x1042c20（144B Struct）/SearchResponse 0xfc7aa0（24B 单字段 Records）/\\*SearchResponse 0xf16fa0（8B Pointer）/[3]interface{} 0xf4f480（48B Array）/[1]string 0xf4d800（16B）/httplib_filter.PrometheusBuilder 0xff3100（32B Struct，字段 Api@0/Module@16）/struct{F uintptr; R *PrometheusBuilder} 0xfd9fe0（16B）/httplib.FilterChain 0xf84820（8B Func）/textproto.MIMEHeader 0x1038960（8B Map）；全局 nm：env.active@0x2263160、net/http.DefaultTransport@0x22426d0、runtime.zerobase@0x2298dc0、runtime.writeBarrier@0x22995e0",
+      "level": "E5",
+      "source": "python3 -I ELF 直读 original/app + nm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边：DB 冻结调用图 0 条 DETERMINED（candidate 亦 0）；方法经 repo 接口被 service 层间接调用，接口间接边不在直呼图，如实声明不推断",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + call_graph_candidate.jsonl.gz 流式过滤 to_function_id=FUNC-0xd26100",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发面：无 goroutine/channel/锁/defer/panic 构造；map 写仅作用于局部 req 头；全局只读消费 env.active 与 DefaultTransport（无锁读，写侧不在本函数范围不判定）；cancel 三出口显式 CALL 非 defer",
+      "level": "E2",
+      "source": "FUNC-0xd26100/disassembly.asm 全量逐条复核（无 deferproc/deferreturn/newproc 调用点）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-616"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3126",
+    "pseudocode_ghidra.c": "ART-P06-3127",
+    "analysis.md": "ART-P06-3128",
+    "metadata.json": "ART-P06-3129",
+    "evidence.json": "ART-P06-3130"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

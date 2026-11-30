@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd203e0",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "ReportUse 导出与 DB v1.2 边界一致：entry 0xd203e0/排他端 0xd20f25/body 2885B/512 指令；槽位 2912B=0xB60（pclntab entry..0xd20f40 含填充 27B）；出边直呼 26 类 59 条逐坐标（分析.md 出边行全列：newobject@0xd2044a、IsPrivateBool@0xd2046f、json.Marshal@0xd204c9、errors.Wrap@0xd205e2/0xd20ba1、getTimeout@0xd20680、WithTimeout@0xd20696、Body@0xd206f8、json.Unmarshal@0xd20c4b、errors.callers@0xd20ce8、morestack@0xd20f0a 等），间接 5 条（err.Error×3@0xd204eb/0xd20a7d/0xd20aaa、cancel×2@0xd20d9b/0xd20e20）；decompile=FAILED: Low-level Error: Cannot specify logical size for multiple piece join (GhidraScript)——pseudocode_ghidra.c 仅含 DECOMPILE FAILED 注记",
+      "level": "E2",
+      "source": "FUNC-0xd203e0/disassembly.asm + 组表 grp_a.tsv + ghidra_proj/export_p06_b19_a.log + nm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ReportUse 语义主链（asm 单证重建——反编译不可用，无第二证，函数级伪源码编排记 PARTIAL_VERIFIED、逐坐标机器码事实记 VERIFIED）：rsp=new(ReportUseResponse)（0xd2044a，0x100f9a0 E5 32B）→IsPrivateBool 真则零值返回（0xd20476 JNZ 0xd20e58）→POST getDomain()+\"/manage_api/report_use\"（0xd20499，后缀 0x110652e/22 E5）→json.Marshal（convT 0x1068520/56B *ReportUseParam）失败 log.Error（hdr 0x1af4190/28B）+Wrap 同串+errno 0x27c9=10185（0xd20bfa）→getTimeout(\"adm_report_use\"（0x10fc285/14 E5））→headers token:<已脱敏，28B 静态字面量 @0x110e803>（与 PreReportUse 同串 0x110e803/28B E5）+Content-Type:application/json；[RBX+0x78]=1 Retries（0xd208d5）→Bytes 失败 \"context canceled\" 过滤+log.Error（hdr 0x1af41a0/18B）+Wrap+errno 0x27c9→Unmarshal（0xd20c4b iface 0xf16820）失败 log.Error（hdr 0x1af41b0/38B）+callers+fundamental（msg 0x1115d67/33='unmarshal report use response err' E5，itab 0x1af6520@0xd20d6b）+errno 0x27ca=10186（0xd20d9b）→成功 errno 0（0xd20e20）",
+      "level": "E2",
+      "source": "FUNC-0xd203e0/disassembly.asm 逐坐标 + original/app ELF 直读（无伪代码第二证）",
+      "confidence": "B",
+      "verification_status": "PARTIAL_VERIFIED"
+    },
+    {
+      "claim": "ReportUse E5 直读（不受反编译失败影响的字节级事实）：rsp 类型 0x100f9a0 32B、param 0x1068520 56B、iface 0xf16820；硬编码 token 同串 28B@0x110e803；字符串 '/manage_api/report_use'22B@0x110652e、'adm_report_use'14B@0x10fc285、fundamental msg 33B@0x1115d67；itab 0x1af6520",
+      "level": "E5",
+      "source": "original/app ELF 直读 + nm + FUNC-0xd203e0/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ReportUse 入边 0 条 DETERMINED——Repo 接口（itab）方法调用形态；并发面（asm 单证）：无 goroutine/channel/mutex/sync 直呼（59 条出边核查）+cancel 标志字节手工展开（0xd20bfa/0xd20d9b/0xd20e20）——512 指令逐查结论 PARTIAL_VERIFIED（反编译不可用，遗留 P10/P11 复核建议：params 形参口径与日志第 3 参内容）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd203e0/disassembly.asm",
+      "confidence": "B",
+      "verification_status": "PARTIAL_VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-608"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3086",
+    "pseudocode_ghidra.c": "ART-P06-3087",
+    "analysis.md": "ART-P06-3088",
+    "metadata.json": "ART-P06-3089",
+    "evidence.json": "ART-P06-3090"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

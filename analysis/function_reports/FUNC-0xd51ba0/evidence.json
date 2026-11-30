@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xd51ba0",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "ClientRequestBody.func5 = sse.NewClient 选项闭包：c.Body(@0x98 *bytes.Buffer，MOD-038 布局) = 捕获指针（[DX+8]），带 nil 接收者检查（TEST [RAX],AL）与写屏障；捕获对象=父函数 newobject(bytes.Buffer){buf=modelParam}",
+      "level": "E2",
+      "source": "asm 0xd51baa-0xd51bcc + MOD-038 Client 字段表 + FUNC-0xd4f680 @0xd4fe86 装配",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "decl_file=/go/src/app/pkg/r3labs/sse/client.go:43 与归属包 so_model_repo 分叉（内联工厂闭包改名，沿 B17 同型判定，推断 B）；身份按 binary_id+entry 归 so_model_repo",
+      "level": "E1",
+      "source": "dwarf_function_sources.json + symtab 命名 + B17 FUNC-0xd40960 先例",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "函数边界：entry 0xd51ba0、排他端 0xd51be6、body 70B、指令数 19；槽位 96（..0xd51c00 填充 26B）",
+      "level": "E1",
+      "source": "组表 + function_master.csv + asm 头部",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边 rel32：0xd51bb9→0x473cc0(gcWriteBarrier2)、0xd51bda→0x471d40(morestack.abi0)；无语义 CALL；入边 0 条 DETERMINED（NewClient 选项循环间接调用 MOD-038 CALL RSI @0xd2d0d7）",
+      "level": "E3",
+      "source": "asm + symtab + call_graph_determined.jsonl.gz",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发面：构造期单线程写字段，运行期只读，创建序 happens-before；无静态竞争",
+      "level": "E2",
+      "source": "asm 全量走查",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-637"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3231",
+    "pseudocode_ghidra.c": "ART-P06-3232",
+    "analysis.md": "ART-P06-3233",
+    "metadata.json": "ART-P06-3234",
+    "evidence.json": "ART-P06-3235"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

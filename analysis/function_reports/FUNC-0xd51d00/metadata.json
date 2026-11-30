@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd51d00",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/repository/api_repo/so_model_repo.(*repo).GetResultNotStream",
+  "entry_va": "0xd51d00",
+  "end_va_exclusive": "0xd538be",
+  "body_size_bytes": 7102,
+  "size_caliber_note": "function_master.function_size=7104（=0x1bc0，pclntab 槽位口径 entry..next entry 0xd538c0，含对齐填充 2B），两者并存已声明；asm 头部 body_end(excl) 标签为 getMaxAddress 含端值恒小 1（P06-CAL 定性），排他端=标签+1；body_size_bytes 按组表排他端计算",
+  "instruction_count": 1211,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/web/repository/api_repo/so_model_repo/repo_result.go:265",
+  "module_id": "MOD-029",
+  "batch_id": "P06-B19",
+  "role": "非流式模型调用主流程：与 GetResult 同前段(domain/GetModelConfig/替换链/超时键 so_model_not_stream_timeout)→backoff.RetryNotify(func1,StopBackOff,nil)单次执行→Unmarshal SoModelNotStreamResponse→Output→choices(assistant)+agent 表替换→token 双指标→OpenaiNotStreamResponse(Usage 五值)Marshal 返回；错误码 10143/10141/10142",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b19_b.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 70315,
+      "sha256": "8793c357b3aa9ee33c5a58bc8b17afada2253714de32309f70842d70fdc06672"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 37217,
+      "sha256": "3086b22e92ee2e7d062e44908b573056bdb62083702d7992a888ad9f1414cc8c"
+    },
+    "analysis.md": {
+      "size": 13080,
+      "sha256": "d73434cdca077a413fce05604c24f002a67e474e04a1a739e547f38324c91c5d"
+    }
+  },
+  "session_id": "S-20261130-012",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3246",
+    "pseudocode_ghidra.c": "ART-P06-3247",
+    "analysis.md": "ART-P06-3248",
+    "metadata.json": "ART-P06-3249",
+    "evidence.json": "ART-P06-3250"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

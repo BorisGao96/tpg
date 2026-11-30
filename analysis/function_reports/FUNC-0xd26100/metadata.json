@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd26100",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/repository/api_repo/datasets_repo.(*repo).Search",
+  "entry_va": "0xd26100",
+  "end_va_exclusive": "0xd27076",
+  "body_size_bytes": 3958,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size=3968（=0xF80，pclntab 槽位口径 entry..next entry 0xd27080，含对齐填充 10B），两者并存已声明；asm 头部 body_end(excl) 标签为 getMaxAddress 含端值恒小 1（P06-CAL 定性），排他端=标签+1",
+  "instruction_count": 682,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/web/repository/api_repo/datasets_repo/repo_result.go:61",
+  "module_id": "MOD-017",
+  "batch_id": "P06-B19",
+  "role": "Search：scene 驱动数据集检索 HTTP 客户端——uid（AdmQid/RealOrg+IsTest 固定 2678692278）与 token 三态（user-+uid/moderation/intent_rag_moderation 硬编码 32B）+host 三态，POST host+/v1/datasets/search（三头 Bearer/Content-Type/X-Request-ID，Retries=1，Prometheus filter 闭包）；Bytes 错误 10114/Unmarshal 错误 10115/成功 (*response,nil,0)；cancel 三出口显式非 defer",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b19_c.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 39669,
+      "sha256": "42661189e37a66c7ea4717ceb8c7e4eaa99c522b66e13836799555151315827b"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 25081,
+      "sha256": "04d7940c193041ebde475a1367f2494362eef97953415870d0586730aee7023b"
+    },
+    "analysis.md": {
+      "size": 16580,
+      "sha256": "2baae3a64ea3123200cb1e31271e07dbaf757b22df8bd2b790b9a5a919fcf636"
+    }
+  },
+  "session_id": "S-20261130-012",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3126",
+    "pseudocode_ghidra.c": "ART-P06-3127",
+    "analysis.md": "ART-P06-3128",
+    "metadata.json": "ART-P06-3129",
+    "evidence.json": "ART-P06-3130"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

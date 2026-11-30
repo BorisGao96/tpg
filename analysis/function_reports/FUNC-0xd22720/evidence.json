@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd22720",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "ContextModelConfig 导出与 DB v1.2 边界一致：entry 0xd22720/排他端 0xd227b7/body 151B/48 指令；槽位 160B=0xA0（pclntab entry..0xd227c0 含填充 9B）；出边直呼 ContextIsNil(0xd174c0)@0xd22738+morestack@0xd227a3；间接 CALL RDX@0xd22760=[itab+0x78]=fun[12]；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd22720/disassembly.asm + 组表 grp_a.tsv + nm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ContextModelConfig 语义：与 FUNC-0xd1e680（ContextKeyInfo）逐指令同构（单组内事实），差异仅键串与断言类型——键 {0x10fa341,0xc}='model_config'（E5 直读），断言 *adm_manage_api_entity.ModelConfigResponse（0xf164a0）；ContextIsNil→Get 双检→tab 相等返回 data 否则 nil；写入方为 GetModelConfig 成功路径 c.Set(\"model_config\",rsp)（见 FUNC-0xd227c0 证据）",
+      "level": "E2",
+      "source": "FUNC-0xd22720/disassembly.asm + pseudocode_ghidra.c + ELF 直读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ContextModelConfig E5：键串 0x10fa341 12B='model_config'；类型 0xf164a0 rtype 直读 name='*adm_manage_api_entity.ModelConfigResponse'；itab fun[12]=0xd0bc80=(*context).Get（同一方法槽与 ContextKeyInfo 共用）",
+      "level": "E5",
+      "source": "original/app ELF 直读 + nm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ContextModelConfig 入边 1 条 DETERMINED：本包 GetModelConfig@0xd22887；并发面同 ContextKeyInfo（自身无锁，间接 gin RWMutex 读锁）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd22720/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-610"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3096",
+    "pseudocode_ghidra.c": "ART-P06-3097",
+    "analysis.md": "ART-P06-3098",
+    "metadata.json": "ART-P06-3099",
+    "evidence.json": "ART-P06-3100"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

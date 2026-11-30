@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd448c0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/repository/api_repo/search_result_repo.(*repo).GetResult",
+  "entry_va": "0xd448c0",
+  "end_va_exclusive": "0xd456aa",
+  "body_size_bytes": 3562,
+  "size_caliber_note": "function_master.function_size=3584（=0xe00，pclntab 槽位口径 entry..next entry 0xd456c0，含对齐填充 22B），两者并存已声明；asm 头部 body_end(excl) 标签为 getMaxAddress 含端值恒小 1（P06-CAL 定性），排他端=标签+1；body_size_bytes 按组表排他端计算",
+  "instruction_count": 640,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/web/repository/api_repo/search_result_repo/repo_result.go:75",
+  "module_id": "MOD-027",
+  "batch_id": "P06-B19",
+  "role": "搜索结果仓储主流程：X-Forwarded-For→URL 拼装(oq/q/a/sid)→Date+HMAC Authorization 头→beego GET(Bytes)→json.Unmarshal→Onebox(Type=weather/poem_card)选择→trimHtml 循环(上限30)→错误码 10121/10122",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b19_b.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 36870,
+      "sha256": "c65379ca6cc8743b19f9f5ec7fc48a72cc5e3e0e7463cf86b8747b912fe05bf4"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 23442,
+      "sha256": "06eaf3fad6c01d5def2e560d6252e6ed7f8aac5ae12dd585a9af9f399a821204"
+    },
+    "analysis.md": {
+      "size": 13819,
+      "sha256": "4b20aeecff85ff09a1a21e545f6817766d85da0c2f43a82fa06a85e7acd22ad9"
+    }
+  },
+  "session_id": "S-20261130-012",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3196",
+    "pseudocode_ghidra.c": "ART-P06-3197",
+    "analysis.md": "ART-P06-3198",
+    "metadata.json": "ART-P06-3199",
+    "evidence.json": "ART-P06-3200"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

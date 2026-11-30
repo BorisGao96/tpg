@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd51c80",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/repository/api_repo/so_model_repo.(*repo).GetResult.ClientRequestHeader.func3",
+  "entry_va": "0xd51c80",
+  "end_va_exclusive": "0xd51cff",
+  "body_size_bytes": 127,
+  "size_caliber_note": "function_master.function_size=128（=0x80，pclntab 槽位口径 entry..next entry 0xd51d00，含对齐填充 1B），两者并存已声明；asm 头部 body_end(excl) 标签为 getMaxAddress 含端值恒小 1（P06-CAL 定性），排他端=标签+1；body_size_bytes 按组表排他端计算",
+  "instruction_count": 33,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/pkg/r3labs/sse/client.go:37",
+  "module_id": "MOD-029",
+  "batch_id": "P06-B19",
+  "role": "sse 选项闭包：c.Headers[\"sid\"]=RequestIdString(c)（与 func4 逐指令同构，不同捕获）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b19_b.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 2199,
+      "sha256": "b3feb6b412e8a2b97ac1b42f313a6a92dd4bf39b93f227fe3c41f0bc6e3621e1"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 1780,
+      "sha256": "2c425dece317581e6c9f187f2b588d40b2df794cdf9d6247846752adffc2d8c7"
+    },
+    "analysis.md": {
+      "size": 3552,
+      "sha256": "90170592e0e034790b027fb47a9bedf6b3aed277ded3ea4d061ed27341400908"
+    }
+  },
+  "session_id": "S-20261130-012",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3241",
+    "pseudocode_ghidra.c": "ART-P06-3242",
+    "analysis.md": "ART-P06-3243",
+    "metadata.json": "ART-P06-3244",
+    "evidence.json": "ART-P06-3245"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

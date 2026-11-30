@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xd44540",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "语义：getTimeout(scene string) time.Duration——config.GetCnf() 错误时 timeout=500，否则读 cfg.TimeoutConfig[scene]（map[string]int，ConfigExtCnfFile offset 0xc0）命中则取值，统一 ×1e6 ms→ns 返回 time.Duration（唯一调用方 GetResult 传 scene=\"search_result\"）",
+      "level": "E5",
+      "source": "analysis/function_reports/FUNC-0xd44540/disassembly.asm @0xd44593/0xd445d9/0xd445e5-0xd44617/0xd4461b + pseudocode_ghidra.c + ELF 直读 + DWARF ConfigExtCnfFile.TimeoutConfig@0xc0",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "函数边界：entry 0xd44540、排他端 0xd44649、body 265B=0x109、指令数 52；asm 头部 body_end(excl)=0xd44648 为导出器 getMaxAddress 含端值（P06-CAL），排他端=标签+1；pclntab 槽位 function_size=288（entry..0xd44660 含填充 23B）双口径并存",
+      "level": "E1",
+      "source": "组表 grp_b.tsv + tracking/csv/function_master.csv + asm 头部",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边 rel32：0xd4458a→0x4742f8(duffzero 512B 实测)、0xd44593→0xd17160(config.GetCnf)、0xd445ad/0xd445d0→0x474580(duffcopy 512B 实测×2)、0xd44604→0x417a80(runtime.mapaccess2_faststr)、0xd44635→0x471de0(morestack_noctxt.abi0)",
+      "level": "E3",
+      "source": "asm CALL 坐标逐条 + symtab nm original/app + instructions.jsonl.gz duff 链逐指令解码（64 MOVUPS×16B）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边 1 条 DETERMINED：FUNC-0xd448c0 @0xd44bcb（scene 实参 \"search_result\" 13B @0x10fb493 ELF 直读）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz 流式查询 + ELF 直读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发面：52 条指令无锁/goroutine/channel/defer/panic；map 只读访问无共享写",
+      "level": "E2",
+      "source": "asm 全量走查",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-627"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3181",
+    "pseudocode_ghidra.c": "ART-P06-3182",
+    "analysis.md": "ART-P06-3183",
+    "metadata.json": "ART-P06-3184",
+    "evidence.json": "ART-P06-3185"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

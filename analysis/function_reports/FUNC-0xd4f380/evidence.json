@@ -1,0 +1,61 @@
+{
+  "function_id": "FUNC-0xd4f380",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "getDomain(c,scene,modelType)(string,string)：IsPrivateBool(c) 时读 cfg.DependencyAdrIdc[scene+\"_\"+modelType]（ConfigExtCnfFile@0x108，map[string]map[string]string）命中则返回 val[env.active.Value()]；否则无条件二次 GetCnf 读 cfg.ModelProxyAdrIdc[env.active.Value()]（@0xc8）非空返回之，再回退 cfg.ModelProxyAdr（@0xa0）非空返回之；全部路径第二返回值恒 \"\"",
+      "level": "E5",
+      "source": "asm @0xd4f3cd-0xd4f577 + ELF 直读（\"_\" 1B、类型描述符 0xf8c5c0/0xf8c260）+ DWARF ConfigExtCnfFile DependencyAdrIdc@0x108/ModelProxyAdrIdc@0xc8/ModelProxyAdr@0xa0（DIE @0x16b93f 重提取）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "env.active（0x2263160/0x2263168 iface 全局，env.Environment itab @0x1b009a8）三处间接调用均 fun[2]=Value() string（方法字典序 IsDev,IsPro,Value）；第二分支同 key 双调用双查询、GetCnf 无条件两次为源码形态",
+      "level": "E2",
+      "source": "asm @0xd4f52e-0xd4f540/0xd4f598-0xd4f5aa/0xd4f5e5-0xd4f5f7 + symtab env 符号",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "函数边界：entry 0xd4f380、排他端 0xd4f66d、body 749B、指令数 151；槽位 768（..0xd4f680 填充 19B）",
+      "level": "E1",
+      "source": "组表 + function_master.csv + asm 头部",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边 rel32：0xd4f3cd→0xd1a0a0(IsPrivateBool)、0xd4f3f5/0xd4f4d3→0xd17160(GetCnf×2)、0xd4f489→0x459520(concatstring3)、0xd4f4a3→0x417a80(mapaccess2_faststr)、0xd4f557/0xd4f5c1/0xd4f60e→0x4176c0(mapaccess1_faststr)、0xd4f3ec/0xd4f4ca→0x4742f8(duffzero 512B)、0xd4f40f/0xd4f432/0xd4f4ed/0xd4f510→0x474580(duffcopy 512B×4)、0xd4f645→0x471de0；间接 3：0xd4f540/0xd4f5f7 CALL RDX、0xd4f5aa CALL RCX（env.active.Value）",
+      "level": "E3",
+      "source": "asm CALL 坐标逐条 + symtab + duff 逐指令实测",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边 3 条 DETERMINED（全 so_model_repo）：FUNC-0xd4f680@0xd4f7f9、FUNC-0xd51d00@0xd51e25、FUNC-0xd540e0@0xd541f9",
+      "level": "E3",
+      "source": "call_graph_determined.jsonl.gz",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发面：无锁/goroutine/channel/defer/panic；map 均 GetCnf 新对象只读，无共享写",
+      "level": "E2",
+      "source": "asm 全量走查",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-632"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3206",
+    "pseudocode_ghidra.c": "ART-P06-3207",
+    "analysis.md": "ART-P06-3208",
+    "metadata.json": "ART-P06-3209",
+    "evidence.json": "ART-P06-3210"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

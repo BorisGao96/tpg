@@ -1,0 +1,68 @@
+{
+  "function_id": "FUNC-0xd50ba0",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "GetResult.func1(msg *sse.Event) SSE 回调：Set(infer_pod_ip,string(msg.Comment@0x78))→utf8.Valid(msg.Data@0x30)→<br>→\\n 替换→isChinese 条件全角逗号替换→中文正则 ^[一-龥]{0,}$ 更新 *isChinese→\"data: \" 前缀剥离→首/次事件双计时（Every Res/First Res/First Res KToken 三段 LatencyLog+modelWordMaxIntervalCost 取最大+PromptTokensInt/1000+1 除法）→构造 choices[1]{Delta.Content=any(data)}→StreamJson 时 Unmarshal 校验空 choices（efaceeq \"\"）once.Do(func1.1)+return→prompt/completion/total/prompt_cache_hit_tokens 四 Set→agent 五模型名 memequal 表+json.Valid 时 choices 整表替换→json.Marshal(OpenaiResponse)→replyChan←&Event{\"message\",replyJson}→once.Do(func1.2)→QpsCountLog(Token Usage)",
+      "level": "E5",
+      "source": "asm 733 指令全走查 @0xd50ba0-0xd51b0c + ELF 直读（模式串/全角逗号 EF BC 8C/三 tag/\"\" 0x1af1490）+ DWARF sse.Event 布局（Data@0x30/Comment@0x78 重提取）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "once.Do 两处（0xd5086a func1.1、0xd51a0c func1.2）经 sync.(*Once).doSlow(0x47f080) 调用，闭包={fn,replySig}；json.Marshal 错误丢弃（0xd518f8 后无检查）为源码形态",
+      "level": "E2",
+      "source": "asm @0xd5150e/0xd51a0c + symtab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "函数边界：entry 0xd50ba0、排他端 0xd51b1b、body 3963B、指令数 733；槽位 3968（..0xd51b20 填充 5B）",
+      "level": "E1",
+      "source": "组表 + function_master.csv + asm 头部",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边 rel32 主链：0xd50e37→0x61c200(regexp.MatchString)、0xd514b4→0x4088c0(runtime.efaceeq)、0xd5150e/0xd51a0c→0x47f080(doSlow)、0xd519c5→0x40a4e0(chansend1)、0xd51454/0xd518a0→0x51b400(json.Unmarshal)、0xd518f8→0x521c60(json.Marshal)、0xd51011/0xd51141/0xd512e0→0xcf9c60(LatencyLog×3)、0xd50da3/0xd51ad5→0xcf9940(QpsCountLog)、0xd5104b→0xd1a520(PromptTokensInt)、panicIndex/panicdivide/panicSliceB 0xd51ae8-0xd51b01；间接 6 条（c.Set@0x170 槽等）",
+      "level": "E3",
+      "source": "asm CALL 坐标逐条 + symtab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边 0 条 DETERMINED：handler 闭包经 SubscribeWithContext 读循环 funcval 间接调用（MOD-038 CALL RCX @0xd2d752）——如实声明",
+      "level": "E3",
+      "source": "call_graph_determined.jsonl.gz + MOD-038 报告",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发面：跨事件共享可变状态经捕获指针（isChinese/isFirst/sTime/modelWordMaxIntervalCost/once），由 SSE 读循环同 goroutine 顺序调用无竞争；replyChan 阻塞发送=消费方反压时回调与读循环挂起（P10 候选）；无锁",
+      "level": "E2",
+      "source": "asm 全量走查 + MOD-038 同步调用记录",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "中文判定正则 ^[一-龥]{0,}$ 语义=\"全中文或空\"（区间上界不限量），作为 isChinese 更新依据如实记录，不推断意图（HYPOTHESIS→语义事实 VERIFIED，意图未证）",
+      "level": "E5",
+      "source": "ELF 模式串直读 @0x10fd392 + RE2 语义",
+      "confidence": "A",
+      "verification_status": "PARTIAL_VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-634"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3216",
+    "pseudocode_ghidra.c": "ART-P06-3217",
+    "analysis.md": "ART-P06-3218",
+    "metadata.json": "ART-P06-3219",
+    "evidence.json": "ART-P06-3220"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

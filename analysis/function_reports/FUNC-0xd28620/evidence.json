@@ -1,0 +1,61 @@
+{
+  "function_id": "FUNC-0xd28620",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "边界口径：entry 0xd28620/排他端 0xd28785（组表 end_excl，asm 末条 JMP@0xd28780 长 5B 实算收口）/81 指令/body 357B；槽位 function_size=384=0x180（pclntab entry..next entry 0xd287a0 含填充 27B）；asm 头部 body_end(excl)=0xd28784 为 getMaxAddress 含端值恒小 1（P06-CAL 定性）；decompile=OK",
+      "level": "E2",
+      "source": "FUNC-0xd28620/disassembly.asm 头部+末行 + /tmp/tpg_b19/grp_c.tsv + tracking/csv/function_master.csv",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边逐坐标：regexp.compile 0x61aba0 ×5（0xd28650/0xd28689/0xd286c3/0xd286f9/0xd28737，flags 0xd4 @ECX）/ReplaceAllStringFunc 0x61c660 @0xd28666（funcval 0x19c0a88→strings.ToLower 0x5130e0）/ReplaceAllString 0x61c2c0 ×4（0xd286a0/0xd286d6 repl=\"\"，0xd28714/0xd28752 repl=\" \"@0x1af0e58 len1）/strings.TrimSpace 0x514780 @0xd28757/morestack 0x471de0 @0xd2876c；间接 0 条",
+      "level": "E1",
+      "source": "FUNC-0xd28620/disassembly.asm 逐 CALL 坐标 + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "trimHtml 语义：每次调用重编译 5 正则（无缓存）→ 标签内容 ToLower → 删 style 块 → 删 script 块 → 剩余标签→空格 → \\s{2,}→单空格 → TrimSpace 返回；compile 的 error 返回被忽略（五处，pattern 恒为合法常量字面量）",
+      "level": "E2",
+      "source": "FUNC-0xd28620/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ELF 直读：\\<[\\S\\s]+?\\>@0x10fa43d(12B)/\\<style[\\S\\s]+?\\</style\\>@0x110a4ae(25B)/\\<script[\\S\\s]+?\\</script\\>@0x110d13a(27B)/\\s{2,}@0x10f29b6(6B)；空格替换串数据 @0x1af0e58 首字节 0x20 len=1；funcval @0x19c0a88 首字 0x5130e0=strings.ToLower（nm）",
+      "level": "E5",
+      "source": "python3 -I ELF 直读 original/app + nm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边：DB 冻结调用图 1 条 DETERMINED（Crawl FUNC-0xd27d80 @0xd28540，本包内）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz 流式过滤 to_function_id=FUNC-0xd28620",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发面：无锁/goroutine/channel/defer；无共享态写；regexp.Compile error 忽略为唯一异常面（pattern 恒合法常量，实际不触发）",
+      "level": "E2",
+      "source": "FUNC-0xd28620/disassembly.asm 全量逐条复核（81 指令）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-619"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3141",
+    "pseudocode_ghidra.c": "ART-P06-3142",
+    "analysis.md": "ART-P06-3143",
+    "metadata.json": "ART-P06-3144",
+    "evidence.json": "ART-P06-3145"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

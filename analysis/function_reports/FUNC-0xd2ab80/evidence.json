@@ -1,0 +1,61 @@
+{
+  "function_id": "FUNC-0xd2ab80",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "边界口径：entry 0xd2ab80/排他端 0xd2b67d（组表 end_excl，asm 末条 JMP@0xd2b678 长 5B 实算收口）/493 指令/body 2813B；槽位 function_size=2816=0xB00（pclntab entry..next entry 0xd2b680 含填充 3B）；asm 头部 body_end(excl)=0xd2b67c 为 getMaxAddress 含端值恒小 1（P06-CAL 定性）；decompile=OK",
+      "level": "E2",
+      "source": "FUNC-0xd2ab80/disassembly.asm 头部+末行 + /tmp/tpg_b19/grp_c.tsv + tracking/csv/function_master.csv",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边直呼 43 条逐坐标 symtab 解析（newobject×6/duffzero 320B/GetModelConfig 接口 CALL RDX @0xd2acb3/duffcopy×2 320B/err.Error CALL×3/convTstring×6/log.Error×3/func1.1 直呼×4/getDomain/concatstring4/NewLogger×2/zap.Info×2/getTimeout/WithTimeout/NewBeegoRequestWithCtx/CanonicalMIMEHeaderKey/mapassign_faststr/growslice/typedslicecopy/Bytes/strings.Index/Unmarshal/slicebytetostring×2/convT64×2/Map.Swap×2/gcWriteBarrier×8/morestack）；defer 槽 funcval 间接 CALL×6（func1.2 wg.Done 与 cancel，坐标 0xd2adba/0xd2b329/0xd2b340/0xd2b431/0xd2b447/0xd2b638/0xd2b64d）",
+      "level": "E1",
+      "source": "FUNC-0xd2ab80/disassembly.asm 逐 CALL 坐标 + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "func1 主语义（GetGpuUsage 的 goroutine 体，open-coded defer deferBits@[RSP+0x16f]：slot0 func1.1 recover 守卫/slot1 func1.2 wg.Done/slot2 cancel）：defer 注册→responseTmp:=new(GpuUsageResponse)→r.admManageApi.GetModelConfig(c,modelType)（320B 返回暂存实测）→err 时 log.Error(\"get model config err:\") 退出→name=InnerModel 非零替换 modelType→api=domain+\"/getUsage\"+\"?model=\"+name（concatstring4；domain=getDomain(c) 恒空串→api 实为相对路径）→Info 日志→timeout=getTimeout(\"get_gpu_usage\")→WithTimeout+defer cancel→GET 请求（仅 Content-Type 头，Retries=1，DefaultTransport，PrometheusBuilder{Api:api 动态,Module:get_gpu_usage} 闭包）→Bytes 错误时 Index(\"context canceled\")<0 才 log.Error（超时取消静默）→Unmarshal 错误 log.Error(\"unmarshal gpu usage response err res:\")→Info(\"get gpu usage:\")→Usage>1.0 钳制到 1.0（0xd2b506-0xd2b519）→ModelGpuUsageFallback.Swap(modelType,usage)+ModelGpuUsageFallbackTimestamp.Swap(modelType,Unix秒)",
+      "level": "E2",
+      "source": "FUNC-0xd2ab80/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ELF 直读：gostr 头 0x1af4860（\"get model config err:\" 21B）/0x1af4870（\"get model gpu usage api:\" 24B）/0x1af4880（\"get gpu usage api err:\" 22B）/0x1af4890（\"unmarshal gpu usage response err res:\" 37B）/0x1af48a0（\"get gpu usage:\" 14B）；字面量 /getUsage@0x10f707c(9B)/?model=@0x10f4270(7B)/context canceled@0x10fde88(16B)/get_gpu_usage@0x10fb46c(13B)/钳制常量 1.0@0x1af0e78；类型 GpuUsageResponse@0xff37e0（24B Struct）、闭包 0x104e9a0（56B struct{F;X0 *WaitGroup;X1 string;X2 *repo;X3 Context}）",
+      "level": "E5",
+      "source": "python3 -I ELF 直读 original/app + nm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边：DB 冻结调用图 0 条 DETERMINED——唯一启动路径为 GetGpuUsage runtime.newproc 派生（goroutine 边不在直呼图）；candidate 亦 0；func1→func1.2 的 4 处 funcval 间接调用坐标（0xd2adba/0xd2b340/0xd2b447/0xd2b64d）在 candidate 图记为 FUNC-0xd2b680 入边",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + call_graph_candidate.jsonl.gz 流式过滤",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发面：本函数即 goroutine 体；recover 守卫吞 panic 并 zap.S().Error 打日志（防 goroutine panic 崩进程）；sync.Map Swap×2 为缓存写侧；wg.Done 经 func1.2；无 channel/锁直呼/主动 gopanic",
+      "level": "E2",
+      "source": "FUNC-0xd2ab80/disassembly.asm 全量逐条复核 + FUNC-0xd2b6e0/FUNC-0xd2b680 报告互证",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-623"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3161",
+    "pseudocode_ghidra.c": "ART-P06-3162",
+    "analysis.md": "ART-P06-3163",
+    "metadata.json": "ART-P06-3164",
+    "evidence.json": "ART-P06-3165"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xd54080",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "语义：GetResultNotStream.func1.1 = open-coded defer 闭包 resp.Body.Close()——捕获{Body.tab@DX+8,Body.data@DX+0x10}，itab.fun[0]=Close 调用返回值丢弃；头部 g._panic 帧簿记（MOV R12,[R14+0x20]/CMP/MOV [R12],RSP）证明 open-coded defer 注册形态",
+      "level": "E5",
+      "source": "asm 0xd5408e-0xd540c1（22 指令全走查）+ 父函数 FUNC-0xd538c0 funcval 槽 local_30 与内联调用点 0xd53e7b/0xd53ec8 + 200 分支直调同 fun[0] @0xd53e00",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "双口径分歧：组表/pcfile=repo_result.go:328；DWARF decl_file=null、decl_line=null（per_function_map[0x54080]）——按 B18 双口径纪律注记，metadata 沿组表值",
+      "level": "E1",
+      "source": "analysis/functions/dwarf_function_sources.json + 组表 grp_b.tsv",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "函数边界：entry 0xd54080、排他端 0xd540c3、body 67B、指令数 22；槽位 96（..0xd540e0 填充 29B）",
+      "level": "E1",
+      "source": "组表 + function_master.csv + asm 头部",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边 rel32：0xd540ab→0x471d40(morestack.abi0)；间接 1：0xd540a3 CALL RCX=[tab+0x18]；入边 0 条 DETERMINED（defer 内联/deferreturn 双路）——如实声明",
+      "level": "E3",
+      "source": "asm + symtab + call_graph_determined.jsonl.gz",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发面：无锁/goroutine/channel；Close 与 ReadAll 同 goroutine 顺序执行；io.ReadCloser 方法字典序 fun[0]=Close 经父函数直调形态收敛 VERIFIED",
+      "level": "E2",
+      "source": "asm 全量走查 + 父函数调用形态",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-642"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3256",
+    "pseudocode_ghidra.c": "ART-P06-3257",
+    "analysis.md": "ART-P06-3258",
+    "metadata.json": "ART-P06-3259",
+    "evidence.json": "ART-P06-3260"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

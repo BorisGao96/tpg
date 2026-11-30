@@ -1,0 +1,61 @@
+{
+  "function_id": "FUNC-0xd2a540",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "边界口径：entry 0xd2a540/排他端 0xd2ab65（组表 end_excl，asm 末条 JMP@0xd2ab60 长 5B 实算收口）/306 指令/body 1573B；槽位 function_size=1600=0x640（pclntab entry..next entry 0xd2ab80 含填充 27B）；asm 头部 body_end(excl)=0xd2ab64 为 getMaxAddress 含端值恒小 1（P06-CAL 定性）；decompile=OK",
+      "level": "E2",
+      "source": "FUNC-0xd2a540/disassembly.asm 头部+末行 + /tmp/tpg_b19/grp_c.tsv + tracking/csv/function_master.csv",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边直呼 17 条逐坐标 symtab 解析（IsPrivateBool/Map.Load×3/newobject×2/WaitGroup.Add/newproc/duffzero 512B/GetCnf/duffcopy×2/mapaccess2_faststr/time.Now×3/NewLogger/FormatInt/convTstring/zap.Info/WaitGroup.Wait/gcWriteBarrier×4/morestack）；间接 0 条（Map.Load 为直呼）",
+      "level": "E1",
+      "source": "FUNC-0xd2a540/disassembly.asm 逐 CALL 坐标 + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetGpuUsage 主语义：IsPrivateBool(c)→零值返回；Load config.ModelGpuUsageFallback[modelType]（@0x2265cc0 sync.Map，float64 类型+hash 0x93592d94 双检，哨兵 -1.0@0x1af0f48）；Load config.ModelGpuUsageFallbackTimestamp[modelType]（@0x2265ce0，int64 双检 hash 0x99d6dd43/类型 0xf3a700）；无条件 wg.Add(1)+go func1(wg,modelType,r,c)（闭包 0x104e9a0 56B，F=0xd2ab80，runtime.newproc @0xd2a780）；timeout=GetCnf().TimeoutConfig[\"gpu_usage_local_expire_second\"] 默认 10；过期则 Info 日志（gostr 0x1af4850 \"gpu usage local data expire \" 28B 含尾空格）+三次 time.Now().Unix() 分解（常数 0xdd7b17f80/-0xe7791f700）；u==-1（无缓存）→wg.Wait+重读返回；有缓存且 elapsed<=timeout→直接返回缓存（stale-if-fresh）；已过期→wg.Wait+重读；返回 (GpuUsageResponse{Model,Retail Usage@XMM0}, nil, 0)",
+      "level": "E2",
+      "source": "FUNC-0xd2a540/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ELF/symtab 直读：config.ModelGpuUsageFallback@0x2265cc0 与 config.ModelGpuUsageFallbackTimestamp@0x2265ce0（nm BSS 全局，sync.Map）；float64 类型 0xf3a600（Size=8 Kind=14 hash 校验位 0x93592d94 于 [type+0x10]）；int64 类型 0xf3a700（Size=8 Kind=6）；-1.0 哨兵 @0x1af0f48；超时 key \"gpu_usage_local_expire_second\" @0x110ff85(29B)；日志 key gostr@0x1af4850（ptr 0x110e8c7 len 28 含尾空格）；sync.WaitGroup 类型 0x1009b20（16B）；闭包类型 0x104e9a0（56B struct{F;X0 *WaitGroup;X1 string;X2 *repo;X3 Context}）；GpuUsageResponse=24B{Model string;Usage float64}（goresym+0xff37e0 Kind=25 互证）",
+      "level": "E5",
+      "source": "python3 -I ELF 直读 original/app + nm + goresym_app_full.json",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边：DB 冻结调用图 0 条 DETERMINED（candidate 亦 0）；经 repo 接口间接调用，如实声明；本函数→func1 为 newproc 派生（goroutine 边，非直呼图边）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + call_graph_candidate.jsonl.gz 流式过滤 to_function_id=FUNC-0xd2a540",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发面：sync.Map Load×3（与 func1 的 Swap 构成跨 goroutine 缓存协议，sync.Map 内部锁同步）；wg.Add(1)+newproc+wg.Wait 一次性屏障；新鲜路径派生后不等待即返回；无 channel/defer/panic 构造",
+      "level": "E2",
+      "source": "FUNC-0xd2a540/disassembly.asm 全量逐条复核（306 指令）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-622"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3156",
+    "pseudocode_ghidra.c": "ART-P06-3157",
+    "analysis.md": "ART-P06-3158",
+    "metadata.json": "ART-P06-3159",
+    "evidence.json": "ART-P06-3160"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

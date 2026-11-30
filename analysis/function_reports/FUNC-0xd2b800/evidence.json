@@ -1,0 +1,61 @@
+{
+  "function_id": "FUNC-0xd2b800",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "边界口径：entry 0xd2b800/排他端 0xd2b885（组表 end_excl，asm 末条 JMP@0xd2b880 长 5B 实算收口）/39 指令/body 133B；槽位 function_size=160=0xA0（pclntab entry..next entry 0xd2b8a0 含填充 27B）；asm 头部 body_end(excl)=0xd2b884 为 getMaxAddress 含端值恒小 1（P06-CAL 定性）；decompile=OK；GENERATED type:.eq 分类范围外声明（role 已注）",
+      "level": "E2",
+      "source": "FUNC-0xd2b800/disassembly.asm + /tmp/tpg_b19/grp_c.tsv + tracking/csv/function_master.csv",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边逐坐标：runtime.ifaceeq 0x408980 @0xd2b82e（cache iface）+ @0xd2b857（admManageApi iface）；morestack_noctxt.abi0 @0xd2b870；间接 0 条",
+      "level": "E1",
+      "source": "FUNC-0xd2b800/disassembly.asm 逐 CALL 坐标 + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "等值比较语义：逐字段比较 repo{cache cache.Repo @0, admManageApi adm_manage_api_repo.Repo @16}——每 iface 先 tab 字直比（0xd2b811/0xd2b845）后 runtime.ifaceeq(tab,data1,data2)（0xd2b82e/0xd2b857），任一不等即返回 false；不设过度解读（编译器生成包装）",
+      "level": "E2",
+      "source": "FUNC-0xd2b800/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ELF 类型表直读：gpu_usage_api_repo.repo 类型描述符 @0xfeef60（Size=32 PtrData=32 Kind=25，2 字段 cache@0/admManageApi@16，类型 cache.Repo 与 adm_manage_api_repo.Repo 均 Kind=0x14=20 Interface，各 16B）",
+      "level": "E5",
+      "source": "python3 -I ELF 直读 original/app（typelink 扫描定位 0xfeef60）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边：DB 冻结调用图 0 条 DETERMINED（candidate 亦 0）——runtime 按类型描述符 equal 槽位间接分发，调用点不在直呼图，如实声明",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + call_graph_candidate.jsonl.gz 流式过滤 to_function_id=FUNC-0xd2b800",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发面：无（39 指令逐查，纯只读比较）",
+      "level": "E2",
+      "source": "FUNC-0xd2b800/disassembly.asm 全量逐条复核",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-626"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3176",
+    "pseudocode_ghidra.c": "ART-P06-3177",
+    "analysis.md": "ART-P06-3178",
+    "metadata.json": "ART-P06-3179",
+    "evidence.json": "ART-P06-3180"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

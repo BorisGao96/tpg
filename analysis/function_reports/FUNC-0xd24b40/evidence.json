@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd24b40",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "ReportAgentBehavior 导出与 DB v1.2 边界一致：entry 0xd24b40/排他端 0xd257b8/body 3192B/540 指令；槽位 3200B=0xC80（pclntab entry..0xd257c0 含填充 8B；next entry=httplib_filter.(*PrometheusBuilder).FilterChain-fm@0xd257c0）；DWARF 原型 (repo*, gin-core.Context c, []openai_model_entity.Message payload, string reqType, []string abilityList)→(*AgentBehaviorResponse,error)；出边直呼 24 类 59 条逐坐标（分析.md 出边行全列：GetKeyInfo@0xd24c11、intid.AppString@0xd24cf9、RequestIdString@0xd24d20、json.Marshal@0xd24e21、getTimeout@0xd24f81、WithTimeout@0xd24f97、Body@0xd251c9、json.Unmarshal@0xd25527、memequal@0xd25704、morestack@0xd25786 等），间接 5 条（err.Error×3@0xd24e46/0xd253d0/0xd2554c、cancel×3@0xd254b5/0xd2562b/0xd2567b）；59 条直呼中无 errors.Wrap(0xa57240)/errors.callers(0xa58220)/fundamental newobject(0x1005b80)——错误透传不包装（E3 出边核查）；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd24b40/disassembly.asm + pseudocode_ghidra.c + 组表 grp_a.tsv + nm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ReportAgentBehavior 语义主链：AisgApiKeyString→duffzero 128B+GetKeyInfo（0xd24bea/0xd24c11）→keyInfoErr==nil 时校验 BasicAuthorizations 含 'behavior_audit'（0xd25704 memequal 常量 0x10fc293/14 E5；len==14 前置比较）未授权全零返回 (nil,nil)（LAB 0xd256a0）且 keyInfoErr!=nil 跳过校验继续上报（伪代码 extraout_RAX==0 结构，E2 实测行为）→AppString/RequestIdString（0xd24cf9/0xd24d20）→agentBehaviorRequest 112B 静态模板 duffcopy（0xd24d4a，0x4746de 实测，DAT_01b07cd0 rodata 模板；类型 0x1068420 E5）+字段补写→json.Marshal 失败 log.Error（hdr 0x1af42b0/33B）透传原 err→POST \"/llmsec/api/moderate/agent-behavior\"（0xd24f60，0x1118893/35 E5）场景 agent_behavior_report（0x11050fb/21）→headers Content-Type+x-aisg-api-key→Body(convTslice)→Transport=DefaultTransport iface 双字写 [RAX+0x58/0x60]（0xd251e9/0xd25218，全局 0x22426d8）→PrometheusBuilder append→Bytes 失败 log（hdr 0x1af42c0/29B）透传+cancel（0xd254b5）→new(AgentBehaviorResponse)（0xd254f8，0x1042560 E5 208B）+Unmarshal（0xd25527 iface 0xf162e0）失败 log（hdr 0x1af42d0/35B）透传+cancel（0xd2562b）；成功 cancel+返回堆指针（0xd2567b）",
+      "level": "E2",
+      "source": "FUNC-0xd24b40/disassembly.asm + pseudocode_ghidra.c 逐坐标 + nm + ELF 直读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ReportAgentBehavior E5 直读：请求体类型 0x1068420 112B name='*adm_manage_api_repo.agentBehaviorRequest'（包内未导出）、响应 0x1042560 208B/iface 0xf162e0；'behavior_audit' 14B@0x10fc293；字符串 '/llmsec/api/moderate/agent-behavior'35B@0x1118893、'agent_behavior_report'21B@0x11050fb、3 个日志头@0x1af42b0/0x1af42c0/0x1af42d0（33/29/35B）；duff 128B（0x474382）/112B（0x4746de）/96B（0x4746ec）入口逐指令实测；DefaultTransport nm@0x22426d0（数据字 0x22426d8）",
+      "level": "E5",
+      "source": "original/app ELF 直读 + nm + FUNC-0xd24b40/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ReportAgentBehavior 入边 0 条 DETERMINED——Repo 接口（itab）方法调用形态；出边含本包 GetKeyInfo@0xd24c11（授权门卫数据源）；并发面：无共享可变状态、无 goroutine/channel/mutex/sync（59 条出边+伪代码核查 VERIFIED）、cancel 标志字节 [RSP+0xb7] 手工展开覆盖 3 出口无 defer 结构（VERIFIED）；keyInfoErr!=nil 跳过授权门卫的实测行为已登记为未决问题（设计意图待源码侧确认）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd24b40/disassembly.asm + pseudocode_ghidra.c",
+      "confidence": "B",
+      "verification_status": "PARTIAL_VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-614"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3116",
+    "pseudocode_ghidra.c": "ART-P06-3117",
+    "analysis.md": "ART-P06-3118",
+    "metadata.json": "ART-P06-3119",
+    "evidence.json": "ART-P06-3120"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd23c00",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "GetModelRoute 导出与 DB v1.2 边界一致：entry 0xd23c00/排他端 0xd24b39/body 3897B/699 指令；槽位 3904B=0xF40（pclntab entry..0xd24b40 含填充 7B）；DWARF 原型 (repo*, gin-core.Context c)→(map[string]map[string]string,error,int)；出边直呼 27 类 79 条逐坐标（分析.md 出边行全列），间接 4 条（err.Error×2@0xd24398/0xd243c8、c.Set 经 fun[12]@0xd249d0、cancel×2@0xd24973/0xd24a7d）；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd23c00/disassembly.asm + pseudocode_ghidra.c + 组表 grp_a.tsv + nm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetModelRoute 语义主链：rsp=new(ModelRouteResponse)（0xd23c67，0x10427a0 E5）→ContextModelRoute 命中直返（0xd23c84，0xd23ca2 JNZ 0xd24aa8）→ModelRouteFallback.Load(key)@0x2265c60+Timestamp@0x2265c80（key=AisgApiKeyString）→GetCnf 后 map[\"modelroute_local_expire_second\"]（0xd23e60，键 0x1111541/30 E5）缺省 10s→GET \"/llmsec/model/getModelRoute\"（0xd23f39，0x110d07d/27 E5）场景 adm_model_route（0x10fd383/15）→headers Content-Type+x-aisg-api-key→Transport=DefaultTransport（0xd241a0）→PrometheusBuilder append→Bytes 失败过滤+log（hdr 0x1af4280/27B）+回落+Timestamp.Store（0xd24600）→Unmarshal（0xd2464e iface 0xf164e0）双日志（0x1af4290/54B 首败、0x1af42a0/43B 终败）→兜底重解析（0xd247b5）→成功 c.Set(\"model_route\",rsp)（0xd249d0，键 0x10f92e3/11）+Fallback.Store（0xd24a2d）返回 (map,nil,0)；终败 callers+fundamental msg 0x111d252/38='unmarshal adm model route response err'+errno 0x27c1=10177（伪代码 local_5b0）；响应无 not-zero/empty 检查（字符串表无对应文案，与本组其余大方法不同——逐函数事实）",
+      "level": "E2",
+      "source": "FUNC-0xd23c00/disassembly.asm + pseudocode_ghidra.c 逐坐标 + nm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetModelRoute E5 直读：rsp 类型 0x10427a0、iface 0xf164e0；字符串 '/llmsec/model/getModelRoute'27B@0x110d07d、'adm_model_route'15B@0x10fd383、'modelroute_local_expire_second'30B@0x1111541、'model_route'11B@0x10f92e3、3 个日志头@0x1af4280/0x1af4290/0x1af42a0、fundamental msg 38B@0x111d252；sync.Map 全局 nm=config.ModelRouteFallback@0x2265c60/Timestamp@0x2265c80；itab 0x1af6520",
+      "level": "E5",
+      "source": "original/app ELF 直读 + nm + FUNC-0xd23c00/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetModelRoute 入边 0 条 DETERMINED——Repo 接口（itab）方法调用形态；并发面：sync.Map 双缓存（VERIFIED）、cancel 标志字节手工展开覆盖 2 出口（VERIFIED）、无 goroutine/channel/mutex（79 条出边+伪代码核查）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd23c00/disassembly.asm + pseudocode_ghidra.c",
+      "confidence": "B",
+      "verification_status": "PARTIAL_VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-613"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3111",
+    "pseudocode_ghidra.c": "ART-P06-3112",
+    "analysis.md": "ART-P06-3113",
+    "metadata.json": "ART-P06-3114",
+    "evidence.json": "ART-P06-3115"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

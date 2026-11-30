@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd1e5a0",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "getDomain 导出与 DB v1.2 边界一致：entry 0xd1e5a0/排他端 0xd1e665/body 197B/42 指令；槽位 224B=0xE0（pclntab entry..0xd1e680 含填充 27B）；出边 5 条全直呼逐坐标：0xd1e5cf→0x4742f8(duffzero 512B)/0xd1e5d8→0xd17160(GetCnf)/0xd1e5f2+0xd1e615→0x474580(duffcopy 512B)/0xd1e658→0x471de0；无间接调用；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd1e5a0/disassembly.asm + 组表 grp_a.tsv + nm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "getDomain 语义：GetCnf+双 duffcopy 512B 副本（0xd1e5d8/0xd1e5f2/0xd1e615，与 getTimeout 前奏同构）→err(TEST@0xd1e620)或副本偏移 0x1F8=504 处 len 为零（0xd1e625/0xd1e62d）→返回缺省串 {0x11050d1,0x15}；否则返回副本偏移 0x1F0=496 处 string（0xd1e647 ptr）；即 ConfigExtCnfFile 字段@496 域名串，空/出错回退 'http://127.0.0.1:8448'",
+      "level": "E2",
+      "source": "FUNC-0xd1e5a0/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "getDomain E5：缺省串 ELF 直读 0x11050d1 21B='http://127.0.0.1:8448'；duffzero 入口 0x4742f8/duffcopy 入口 0x474580 逐指令实测 512B",
+      "level": "E5",
+      "source": "original/app ELF 直读 + FUNC-0xd1e5a0/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "getDomain 入边 7 条全 DETERMINED 全在本包（GetKeyInfo@0xd1eac0/PreReportUse@0xd1f8b9/ReportUse@0xd20480/GetPromptTemplate@0xd21055/GetModelConfig@0xd22b20/GetModelRoute@0xd23f20/ReportAgentBehavior@0xd24f44）；并发面无（42 指令逐查，无锁/sync/goroutine/defer/panic，读局部副本）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd1e5a0/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-604"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3066",
+    "pseudocode_ghidra.c": "ART-P06-3067",
+    "analysis.md": "ART-P06-3068",
+    "metadata.json": "ART-P06-3069",
+    "evidence.json": "ART-P06-3070"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

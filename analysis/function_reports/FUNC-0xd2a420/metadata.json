@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd2a420",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/repository/api_repo/gpu_usage_api_repo.getTimeout",
+  "entry_va": "0xd2a420",
+  "end_va_exclusive": "0xd2a529",
+  "body_size_bytes": 265,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size=288（=0x120，pclntab 槽位口径 entry..next entry 0xd2a540，含对齐填充 23B），两者并存已声明；asm 头部 body_end(excl) 标签为 getMaxAddress 含端值恒小 1（P06-CAL 定性），排他端=标签+1",
+  "instruction_count": 52,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/web/repository/api_repo/gpu_usage_api_repo/repo_result.go:55",
+  "module_id": "MOD-019",
+  "batch_id": "P06-B19",
+  "role": "gpu_usage 超时查表器：与 datasets_repo.getTimeout 指令级同构（52 条坐标平移），同一 GetCnf/TimeoutConfig(偏移 192)/默认 500ms",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b19_c.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 3138,
+      "sha256": "928b794ed672088e15f14b6502328190e766976a1b3cfc69424f5eb1ac5e4ed3"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 2163,
+      "sha256": "ce85282c5b1c8ed39057eba5a540c86433dc00fd82d211061a8fc595e13f1cc3"
+    },
+    "analysis.md": {
+      "size": 5065,
+      "sha256": "277b5f02ab69f11bb33ebadb41d31072fe1bb0281f790ecb2ab0b252b81d88a9"
+    }
+  },
+  "session_id": "S-20261130-012",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3151",
+    "pseudocode_ghidra.c": "ART-P06-3152",
+    "analysis.md": "ART-P06-3153",
+    "metadata.json": "ART-P06-3154",
+    "evidence.json": "ART-P06-3155"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

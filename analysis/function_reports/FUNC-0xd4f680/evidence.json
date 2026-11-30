@@ -1,0 +1,61 @@
+{
+  "function_id": "FUNC-0xd4f680",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "GetResult 流式主流程：getDomain(\"so_model\",modelType) 空守卫（errors.New+码10140）→ 拼 api（?model=/path）→ Set(dst_url) → admManageApi.GetModelConfig（320B duff 实测）→ InnerModel 替换+mod_glm '-'→'_' 替换链 → sse.NewClient(api,[func3 Content-Type,func4 sid,func5 Body,func2 POST]) + ReconnectStrategy=StopBackOff → cfg.TimeoutConfig[\"so_model_stream_timeout\"](默认600)→WithTimeout → SubscribeWithContext(ctx,func1 handler) 阻塞 → Set(model_cost/model_interval_cost) → replyChan←{end,ok} → err 分支：429→10143、context canceled 判定→10141",
+      "level": "E5",
+      "source": "asm 866 指令全走查 @0xd4f720-0xd50b53 + pseudocode + ELF 直读（10+ 键/tag/funcval 0x19c0a48→0xd54800）+ DWARF 签名",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "opts 四闭包装配：func3@0xd51c80（Content-Type→application/json）、func4@0xd51c00（sid→RequestIdString）、func5@0xd51ba0（Body→newobject(bytes.Buffer){modelParam}）、func2@0xd54800 静态 funcval（Method→POST）；ReconnectStrategy=backoff.StopBackOff itab+zerobase",
+      "level": "E2",
+      "source": "asm @0xd4fe24-0xd4ff80",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "函数边界：entry 0xd4f680、排他端 0xd50b8a、body 5386B、指令数 866；槽位 5408（..0xd50ba0 填充 22B）",
+      "level": "E1",
+      "source": "组表 + function_master.csv + asm 头部",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边 rel32 主链：0xd4f7f9→0xd4f380(getDomain)、0xd5015a→0xd17160(GetCnf)、0xd50206→0x53ea60(WithTimeout)、0xd503b5→0xd2d140(SubscribeWithContext)、0xd4ff60→0xd2cfa0(sse.NewClient)、0xd4fa0a CALL RDX(GetModelConfig iface)、0xd50625→0x40a4e0(chansend1 end/ok)、0xd50660→0x7b6660(StatusText 429)、0xd506e0→0x5001c0(Sprintf)、0xd504a9→0xd174c0(ContextIsNil)、0xd501da→0x417a80(mapaccess2)、错误码立即数 0x279c/0x279f/0x279d；间接 15 条坐标全列（c.Set×5@0x170 槽、err.Error×多、cancel funcval）",
+      "level": "E3",
+      "source": "asm CALL 坐标逐条 + symtab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边 0 条 DETERMINED：Repo 接口方法（itab @0x1b00a50）经 itab 分发，DB 无接口边——如实声明",
+      "level": "E3",
+      "source": "call_graph_determined.jsonl.gz + nm itab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发面：SSE 读循环 goroutine（SubscribeWithContext 内部）与 handler func1 经 replyChan/replySig channel 交接所有权；无共享内存写；cancel 手工调用非 defer；err.Error() 最多 4 次重复调用；P10 候选：channel 反压挂起",
+      "level": "E2",
+      "source": "asm 全量走查 + MOD-038 handler 同步调用记录",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-633"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3211",
+    "pseudocode_ghidra.c": "ART-P06-3212",
+    "analysis.md": "ART-P06-3213",
+    "metadata.json": "ART-P06-3214",
+    "evidence.json": "ART-P06-3215"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

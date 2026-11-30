@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd4f680",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/repository/api_repo/so_model_repo.(*repo).GetResult",
+  "entry_va": "0xd4f680",
+  "end_va_exclusive": "0xd50b8a",
+  "body_size_bytes": 5386,
+  "size_caliber_note": "function_master.function_size=5408（=0x1520，pclntab 槽位口径 entry..next entry 0xd50ba0，含对齐填充 22B），两者并存已声明；asm 头部 body_end(excl) 标签为 getMaxAddress 含端值恒小 1（P06-CAL 定性），排他端=标签+1；body_size_bytes 按组表排他端计算",
+  "instruction_count": 866,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/web/repository/api_repo/so_model_repo/repo_result.go:90",
+  "module_id": "MOD-029",
+  "batch_id": "P06-B19",
+  "role": "流式模型调用主流程：domain 空守卫(10140)→GetModelConfig→InnerModel/mod_glm 替换→sse.NewClient(四选项闭包,StopBackOff)→TimeoutConfig[\"so_model_stream_timeout\"](默认600)→SubscribeWithContext(func1)阻塞→Set 五键→replyChan←{end,ok}→429→10143/context canceled→10141",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b19_b.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 50953,
+      "sha256": "b2a12c90414fcdb7227ae3a1dbbb370ec08a91289771e5c63653094321440e19"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 26984,
+      "sha256": "04e537c9b52ff2f2cb0b34103b488cddbba05d823b34ad4ce71259669993e62a"
+    },
+    "analysis.md": {
+      "size": 12693,
+      "sha256": "697f943a2736333b37ba1c4e7a9f1c7defb464d95d8a7cfa4cd8bb0fd7667587"
+    }
+  },
+  "session_id": "S-20261130-012",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3211",
+    "pseudocode_ghidra.c": "ART-P06-3212",
+    "analysis.md": "ART-P06-3213",
+    "metadata.json": "ART-P06-3214",
+    "evidence.json": "ART-P06-3215"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

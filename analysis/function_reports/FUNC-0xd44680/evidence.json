@@ -1,0 +1,61 @@
+{
+  "function_id": "FUNC-0xd44680",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "语义：generateAuthorizationHeader(ak,secret,headerDate,requestUri) string——fmt.Sprintf(\"GET %s HTTP/1.1\\ndate: %s\",requestUri,headerDate) → hmac.New(sha256.New,[]byte(secret)).Write([]byte(requestLine)) → base64.StdEncoding.EncodeToString(h.Sum(nil)) → fmt.Sprintf(hmac username=... 模板,accessKey,signature)",
+      "level": "E5",
+      "source": "asm @0xd44716/0xd4475e-0xd44765/0xd4479c/0xd447b6/0xd447cb/0xd44829/0xd44842 + ELF 直读（24B/88B 模板串、funcval 0x19c0350→0x543c60=sha256.New、StdEncoding 全局 0x2261cc8）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "hash.Hash itab 方法槽字典序：+0x38=fun[4]=Write、+0x30=fun[3]=Sum（BlockSize,Reset,Size,Sum,Write 排序），与两处间接调用实参形状（Write([]byte) 三词/Sum(nil) 全零）互证",
+      "level": "E2",
+      "source": "asm 0xd4478a/0xd4479c、0xd447a3/0xd447b6 + Go 接口 itab 布局",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "函数边界：entry 0xd44680、排他端 0xd448a7、body 551B、指令数 114；槽位 576（..0xd448c0 填充 25B）",
+      "level": "E1",
+      "source": "组表 + function_master.csv + asm 头部",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边 rel32：0xd446d9/0xd44700/0xd447f3/0xd44813→0x40fd20(convTstring×4)、0xd4472f/0xd44842→0x5001c0(fmt.Sprintf)、0xd44750/0xd44780→0x4599c0(stringtoslicebyte)、0xd44765→0x6e4980(hmac.New)、0xd447cb→0x4bba80(base64 EncodeToString)、0xd44875→0x471de0(morestack)；间接 2：0xd4479c CALL RSI(Write)、0xd447b6 CALL RDX(Sum)",
+      "level": "E3",
+      "source": "asm CALL 坐标逐条 + symtab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边 1 条 DETERMINED：FUNC-0xd448c0 @0xd44d29",
+      "level": "E3",
+      "source": "call_graph_determined.jsonl.gz",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发面：114 指令无锁/goroutine/channel/defer/panic，每次调用独立 hmac 对象",
+      "level": "E2",
+      "source": "asm 全量走查",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-629"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3191",
+    "pseudocode_ghidra.c": "ART-P06-3192",
+    "analysis.md": "ART-P06-3193",
+    "metadata.json": "ART-P06-3194",
+    "evidence.json": "ART-P06-3195"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

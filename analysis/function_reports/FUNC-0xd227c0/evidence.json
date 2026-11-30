@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd227c0",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "GetModelConfig 导出与 DB v1.2 边界一致：entry 0xd227c0/排他端 0xd23b58/body 5016B/899 指令；槽位 5024B=0x13A0（pclntab entry..0xd23b60 含填充 8B）；DWARF 原型 (repo*, gin-core.Context c, string modelType)→(ModelConfigData,error,int)；出边直呼 29 类 103 条逐坐标（分析.md 出边行全列），间接 5 条（err.Error×2@0xd22f98/0xd22fc8、c.Set 经 fun[12]@0xd2345b、cancel×3@0xd2363d/0xd23751/0xd238dd）；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd227c0/disassembly.asm + pseudocode_ghidra.c + 组表 grp_a.tsv + nm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetModelConfig 语义主链：返回槽 ModelConfigData 320B（duffzero 0x47433d@0xd2282a，E5 实测）→rsp=new(ModelConfigResponse)（0xd2284f，0x10426e0 E5 64B）→ContextModelConfig 命中则遍历 ck.Data 按 val.Model==modelType（len+memequal@0xd236c5/0xd23965）选型直返 (val,nil,0)，遍历尽 log.Error 1 参（hdr 0x1af4230/37B）+fundamental 'model config current model info empty' 37B+errno 0x27c0=10176→ModelConfigFallback.Load(key)@0x2265c20（key=AisgApiKeyString）+Timestamp@0x2265c40→GetCnf 后 map[\"modelconfig_local_expire_second\"]（0xd22a67，键 0x1112a33/31 E5）缺省 10s→GET \"/llmsec/model/getModelConfig\"（0xd22b39，0x110e857/28 E5）场景 adm_model_config（0x10fe828/16）→headers Content-Type+x-aisg-api-key→Bytes 失败过滤+log（hdr 0x1af4240/28B）+回落+Timestamp.Store（0xd23200 convT64）→Unmarshal（0xd2324e iface 0xf164a0）双日志（0x1af4250/55B、0x1af4260/44B）→兜底重解析（0xd233a4）→成功 c.Set(\"model_config\",rsp)（0xd2345b，键 0x10fa341/12）+Fallback.Store（0xd234b8）→遍历 rsp.Data 按 modelType 选型（memequal）直返或 log.Error 'model config current model info empty : '（hdr 0x1af4270/40B）+fundamental+errno 0x27c0；unmarshal 终败 fundamental msg 0x111e968/39='unmarshal adm model config response err'+errno 0x27c0",
+      "level": "E2",
+      "source": "FUNC-0xd227c0/disassembly.asm + pseudocode_ghidra.c 逐坐标 + nm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetModelConfig E5 直读：rsp 类型 0x10426e0 64B、iface 0xf164a0、ModelConfigData 返回槽 duffzero 0x47433d/duffcopy 0x474628 逐指令实测 320B；字符串 '/llmsec/model/getModelConfig'28B@0x110e857、'adm_model_config'16B@0x10fe828、'modelconfig_local_expire_second'31B@0x1112a33、'model_config'12B@0x10fa341、5 个日志头@0x1af4230-0x1af4270、fundamental msg 39B@0x111e968；itab 0x1af6520；sync.Map 全局 nm=app/internal/pkg/config.ModelConfigFallback@0x2265c20/ModelConfigFallbackTimestamp@0x2265c40",
+      "level": "E5",
+      "source": "original/app ELF 直读 + nm + FUNC-0xd227c0/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetModelConfig 入边 0 条 DETERMINED——Repo 接口（itab）方法调用形态；出边含本包 ContextModelConfig@0xd22887（上下文缓存读）；并发面：sync.Map 双缓存 Load/Store（VERIFIED）、cancel 标志字节 [RSP+0x207] 手工展开（VERIFIED）、无 goroutine/channel/mutex（103 条出边+伪代码核查）、GetCnf 副本 mapaccess 读局部无共享",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd227c0/disassembly.asm + pseudocode_ghidra.c",
+      "confidence": "B",
+      "verification_status": "PARTIAL_VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-611"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3101",
+    "pseudocode_ghidra.c": "ART-P06-3102",
+    "analysis.md": "ART-P06-3103",
+    "metadata.json": "ART-P06-3104",
+    "evidence.json": "ART-P06-3105"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

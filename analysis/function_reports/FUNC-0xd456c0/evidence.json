@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xd456c0",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "trimHtml 五步正则管道：Compile(\\<[\\S\\s]+?\\>)→ReplaceAllStringFunc(ToLower)→Compile(style)→删→Compile(script)→删→Compile(标签)→替空格→Compile(\\s{2,})→替空格→TrimSpace；5 次编译无缓存，flags=0xd4=syntax.Perl、simplify=false",
+      "level": "E5",
+      "source": "asm @0xd456f0-0xd457f7 + ELF 直读 5 模式串 + 本地 Go regexp/syntax/parse.go 常量表（Perl=212）+ regexp.compile(objdump 0x61aba0：RCX 直通 syntax.parse)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "函数边界：entry 0xd456c0、排他端 0xd45825、body 357B、指令数 81；槽位 384（..0xd45840 填充 27B）",
+      "level": "E1",
+      "source": "组表 + function_master.csv + asm 头部",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边 rel32：0xd456f0/0xd45729/0xd45763/0xd45799/0xd457d7→0x61aba0(regexp.compile)、0xd45706→0x61c660(ReplaceAllStringFunc)、0xd45740/0xd45776/0xd457b4/0xd457f2→0x61c2c0(ReplaceAllString)、0xd457f7→0x514780(TrimSpace)、0xd4580c→0x471de0(morestack)；间接 0",
+      "level": "E3",
+      "source": "asm CALL 坐标逐条 + symtab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边 1 条 DETERMINED：FUNC-0xd448c0 @0xd454cc（GetResult 结果循环内）",
+      "level": "E3",
+      "source": "call_graph_determined.jsonl.gz",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发面：无锁/goroutine/channel/defer/panic；每次调用独立 regexp 对象（热路径重编译为性能观察项）",
+      "level": "E2",
+      "source": "asm 全量走查",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-631"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3201",
+    "pseudocode_ghidra.c": "ART-P06-3202",
+    "analysis.md": "ART-P06-3203",
+    "metadata.json": "ART-P06-3204",
+    "evidence.json": "ART-P06-3205"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

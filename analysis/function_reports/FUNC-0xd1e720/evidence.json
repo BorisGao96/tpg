@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xd1e720",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "GetKeyInfo 导出与 DB v1.2 边界一致：entry 0xd1e720/排他端 0xd1f812/body 4338B/780 指令；槽位 4352B=0x1100（pclntab entry..0xd1f820 含填充 14B）；DWARF 原型 (repo*, gin-core.Context c, string apiKey)→(KeyInfoResponse,error,int)；出边直呼 27 类 88 条逐坐标（分析.md 出边行全列：intid.AisgApiKeyString×6@0xd1e7ae..、newobject@0xd1e7ca、ContextKeyInfo@0xd1e7e7、sync.(*Map).Load×4、GetCnf@0xd1e998、getDomain@0xd1eac0、getTimeout@0xd1eafa、WithTimeout@0xd1eb10、NewBeegoRequestWithCtx@0xd1eb42、Bytes@0xd1eef8、json.Unmarshal@0xd1f238/0xd1f440、errors.callers@0xd1f560 等），间接 4 条（err.Error×2@0xd1ef38/0xd1ef68、cancel×2@0xd1f63d/0xd1f76a、c.Set 经 fun[12]@0xd1f693）；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd1e720/disassembly.asm + pseudocode_ghidra.c + 组表 grp_a.tsv + nm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetKeyInfo 语义主链：rsp=new(KeyInfoResponse)（0xd1e7ca，类型 0x1042620 E5 136B）→AisgApiKeyString 取键→ContextKeyInfo 命中(Errno==0)直返(0xd1e7e7+duffcopy 128B@0xd1e82a)→KeyInfoFallback.Load(key)@0x2265be0+stringtoslicebyte→KeyInfoFallbackTimestamp.Load@0x2265c00→GetCnf 后 map[\"keyinfo_local_expire_second\"]（0xd1ea07，键 0x110d047/27 E5）缺省 10s 过期判断→GET getDomain()+\"/llmsec/model/getModelKeyInfo\"（0xd1ead9，后缀 0x110fe29/29 E5），头 Content-Type:application/json+x-aisg-api-key（0xd1eb6d..0xd1eccd），setting.Transport=DefaultTransport（0xd1ed32 [RBX+0x58]）、Retries=1（0xd1ed62 前 [RBX+0x78]=1）、FilterChains append PrometheusBuilder{Api,Module=\"adm_key_info\"}（0xd1ed62/0xd1ed80 闭包 0xfd9fe0{F=0xd257c0,R=0xff3100}）→Bytes@0xd1eef8→\"context canceled\" 子串过滤（0xd1ef46 strings.Index 0x10fde88/16）后 log.Error(c,\"get adm key info api err interface \",err,key)（0xd1f071，hdr 0x1af4120→{0x1118807,35} E5）→错误回落本地缓存+Unix 时间戳 Store（0xd1f1ea convT64 常量 -0xe7791f700）→json.Unmarshal(res,rsp)（0xd1f238 iface 0xf163a0）双日志（unmarshal err res: 0x1af4150/40B、not zero 0x1af4140/41B）→兜底 Load 重解析（0xd1f3e5/0xd1f440）→成功 c.Set(\"key_info\",rsp)（0xd1f693 fun[12]，键 0x10f5b1f/8 与 ContextKeyInfo 同键）+KeyInfoFallback.Store（0xd1f6f0）返回 (rsp,nil,0)；终败 errors.callers+fundamental（0xd1f560/0xd1f574，msg 0x111882a/35='unmarshal adm key info response err' E5，itab 0x1af6520）返回 (rsp,err,0x27c5=10181)",
+      "level": "E2",
+      "source": "FUNC-0xd1e720/disassembly.asm + pseudocode_ghidra.c 逐坐标 + nm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetKeyInfo 双缓存全局（E1 nm 符号名）：app/internal/pkg/config.KeyInfoFallback @0x2265be0（sync.Map，apiKey→JSON 串）、KeyInfoFallbackTimestamp @0x2265c00（apiKey→Unix 秒 int64，装箱类型 0xf3a700）；并发面：sync.Map Load/Store 为唯一共享同步原语（VERIFIED）；cancel 以标志字节 [RSP+0x207]+出口手工 CALL RAX（0xd1f63d/0xd1f76a）覆盖各返回路径、无 defer 关键字结构（VERIFIED）；c.Set(\"key_info\") 写 gin context 经 gin.(*Context).Set RWMutex 写锁（间接，PARTIAL——gin-core 内部归其自身分析）；无 goroutine/channel/mutex 直接构造（VERIFIED，780 指令逐查）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + nm original/app + FUNC-0xd1e720/disassembly.asm",
+      "confidence": "B",
+      "verification_status": "PARTIAL_VERIFIED"
+    },
+    {
+      "claim": "GetKeyInfo E5 直读：KeyInfoResponse 136B（0x1042620 rtype）；闭包 struct{F uintptr;R *PrometheusBuilder}=16B（0xfd9fe0）、PrometheusBuilder 32B（0xff3100）；[1]string（0xf4d800）/[2]any（0xf4c320）/[3]any（0xf4f480）/[3]any 值头 @0x1af4120/0x1af4140/0x1af4150；字符串 8 条逐一核对：'/llmsec/model/getModelKeyInfo'29B@0x110fe29、'adm_key_info'12B@0x10fa3d1、'Content-Type'/'x-aisg-api-key'/'application/json'/'context canceled'16B@0x10fde88、'keyinfo_local_expire_second'27B@0x110d047、'key_info'8B@0x10f5b1f、错误 msg 35B@0x111882a；duffcopy 入口 0x4746d0 实测 128B、duffzero 0x4742f8/duffcopy 0x474580 实测 512B；backgroundCtx itab 0x1b007b0+zerobase 0x2298dc0",
+      "level": "E5",
+      "source": "original/app ELF 直读 + nm + FUNC-0xd1e720/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetKeyInfo 入边 1 条 DETERMINED（ReportAgentBehavior@0xd24c11）；零直呼入边为 Repo 接口（itab）方法形态（单组内各 (*repo) 方法口径一致，逐函数登记非家族概括）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-606"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3076",
+    "pseudocode_ghidra.c": "ART-P06-3077",
+    "analysis.md": "ART-P06-3078",
+    "metadata.json": "ART-P06-3079",
+    "evidence.json": "ART-P06-3080"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

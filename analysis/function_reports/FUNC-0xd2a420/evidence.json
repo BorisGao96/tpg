@@ -1,0 +1,61 @@
+{
+  "function_id": "FUNC-0xd2a420",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "边界口径：entry 0xd2a420/排他端 0xd2a529（组表 end_excl，asm 末条 JMP@0xd2a524 长 5B 实算收口）/52 指令/body 265B；槽位 function_size=288=0x120（pclntab entry..next entry 0xd2a540 含填充 23B）；asm 头部 body_end(excl)=0xd2a528 为 getMaxAddress 含端值恒小 1（P06-CAL 定性）；decompile=OK",
+      "level": "E2",
+      "source": "FUNC-0xd2a420/disassembly.asm 头部+末行 + /tmp/tpg_b19/grp_c.tsv + tracking/csv/function_master.csv",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边逐坐标：0xd2a46a CALL 0x4742f8（duffzero 512B）/0xd2a473 CALL 0xd17160（config.GetCnf）/0xd2a48d+0xd2a4b0 CALL 0x474580（duffcopy 512B×2）/0xd2a4e4 CALL 0x417a80（runtime.mapaccess2_faststr，nm）/0xd2a515 CALL 0x471de0（morestack，nm）；间接 0 条",
+      "level": "E1",
+      "source": "FUNC-0xd2a420/disassembly.asm 逐 CALL 坐标 + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "getTimeout 语义：cfgContent,err:=config.GetCnf()（duffzero 0xd2a46a+duffcopy 0xd2a48d/0xd2a4b0 转置）→err==nil 时查 cfgContent.TimeoutConfig[scene]（0xd2a4c5 偏移 192；0xd2a4e4 mapaccess2_faststr；0xd2a4f7 CMOVNZ）→返回 timeout*1e6 纳秒（0xd2a4fb IMUL 0xf4240）；err/未命中默认 500（0xd2a4be/0xd2a4f2）；与 datasets_repo.getTimeout 指令级同构（52 条一一对应坐标平移），本函数独立登记",
+      "level": "E2",
+      "source": "FUNC-0xd2a420/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "map 类型 ELF 直读互证：@0xf8c440 Kind 低 5 位=21(Map) Size=8，key @0xf3a4c0 string 16B，elem @0xf3a640 int 8B——map[string]int；TimeoutConfig 字段偏移 192 与 FUNC-0xd25fe0 报告的 ConfigExtCnfFile 字段表直读一致（同一类型描述符 0x10ccee0）",
+      "level": "E5",
+      "source": "python3 -I ELF 直读 original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边：DB 冻结调用图 1 条 DETERMINED（GetGpuUsage.func1 FUNC-0xd2ab80 @0xd2af1a）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz 流式过滤 to_function_id=FUNC-0xd2a420",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发面：无锁/goroutine/channel/defer/panic/共享态写（52 指令逐查）",
+      "level": "E2",
+      "source": "FUNC-0xd2a420/disassembly.asm 全量逐条复核",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-621"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3151",
+    "pseudocode_ghidra.c": "ART-P06-3152",
+    "analysis.md": "ART-P06-3153",
+    "metadata.json": "ART-P06-3154",
+    "evidence.json": "ART-P06-3155"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xd44660",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "getDomain() string 恒返空串：XOR EAX/EAX + XOR EBX/EBX + RET（string{nil,0}），无任何内存/全局访问",
+      "level": "E2",
+      "source": "disassembly.asm 0xd44660-0xd44664（全部 3 条指令）+ pseudocode_ghidra.c return ZEXT816(0)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "函数边界：entry 0xd44660、排他端 0xd44665、body 5B、指令数 3；槽位 function_size=32（entry..0xd44680 含填充 27B）",
+      "level": "E1",
+      "source": "组表 grp_b.tsv + function_master.csv + asm 头部",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边 0 条直呼、0 条间接（无 CALL 指令）；入边 1 条 DETERMINED：FUNC-0xd448c0 @0xd449a9",
+      "level": "E3",
+      "source": "asm 全量 + call_graph_determined.jsonl.gz",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "与 so_model_repo.getDomain 同名不同实现（占位空串 vs 三层回退），跨包语义差异、不做家族概括",
+      "level": "E2",
+      "source": "两函数 asm 对比",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发面：无（纯常量返回，3 条指令逐查无锁/goroutine/channel/defer/panic）",
+      "level": "E2",
+      "source": "asm 全量走查（全部 3 条指令）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-628"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3186",
+    "pseudocode_ghidra.c": "ART-P06-3187",
+    "analysis.md": "ART-P06-3188",
+    "metadata.json": "ART-P06-3189",
+    "evidence.json": "ART-P06-3190"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

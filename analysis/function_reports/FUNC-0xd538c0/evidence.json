@@ -1,0 +1,61 @@
+{
+  "function_id": "FUNC-0xd538c0",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "语义：GetResultNotStream.func1 = backoff 操作闭包 func() error——WithTimeout(timeout 捕获)→NewBeegoRequestWithCtx(ctx,api,\"POST\")→Body(modelParam)→Transport=DefaultTransport→Header[Content-Type=application/json]/[sid=RequestIdString(c)]→FilterChains append PrometheusBuilder{api,\"so_model_not_stream\"}→req.getResponse()→err 透传/Body nil→fmt.Errorf(\"body empty:%s\")/非200→Body.Close 直调+fmt.Errorf(\"http code not 200: %s\")→Header.Get(\"infer_pod_ip\")+c.Set→open-coded defer func1.1(Body.Close)→io.ReadAll(convI2I)→*res=body→cancel→return err",
+      "level": "E5",
+      "source": "asm 365 指令全走查 @0xd538c0-0xd54071 + ELF 直读（\"POST\"/16B/19B Module/两 fmt 格式串）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "退出路径对齐：getResponse err→cancel@0xd53efc；Body nil→cancel@0xd53f72；非200→Close@0xd53e00+cancel@0xd53ffd；ReadAll 两路→defer func1.1 内联@0xd53e7b/0xd53ec8+cancel；cancel 均显式调用非 defer",
+      "level": "E2",
+      "source": "asm 间接 CALL 坐标逐条",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "函数边界：entry 0xd538c0、排他端 0xd5407b、body 1979B、指令数 365；槽位 1984（..0xd54080 填充 5B）",
+      "level": "E1",
+      "source": "组表 + function_master.csv + asm 头部",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边 rel32：0xd53961→0x53ea60(WithTimeout)、0xd5398d→0xd08240(NewBeegoRequestWithCtx)、0xd539c3→0xd08580(Body)、0xd53d37→0xd09920(getResponse)、0xd53dcb→0x73ebc0(MIMEHeader.Get)、0xd53e2d→0x481b20(io.ReadAll)、0xd53e20→0x40fe80(convI2I)、0xd53f4d/0xd53fd8→0x4fd300(fmt.Errorf)、0xd53f07/0xd53f91→0x7b6660(StatusText)、0xd53ac0→0xd17720(RequestIdString)、0xd53c8d→0x4556e0(growslice)、0xd53ce0→0x418c60(typedslicecopy)、0xd54071→0x471d40；间接 9 条（Close/err.Error/cancel/func1.1 内联）",
+      "level": "E3",
+      "source": "asm CALL 坐标逐条 + symtab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边 0 条 DETERMINED：经 RetryNotify operation funcval 间接调用（父 @0xd525af）——如实声明",
+      "level": "E3",
+      "source": "call_graph_determined.jsonl.gz + 父函数坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发面：主 goroutine 同步执行（StopBackOff 单次）；*res 写回父帧后父读——同 goroutine 顺序无竞争；cancel 显式非 defer；Body.Close 为 open-coded defer+一处直调",
+      "level": "E2",
+      "source": "asm 全量走查",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-641"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3251",
+    "pseudocode_ghidra.c": "ART-P06-3252",
+    "analysis.md": "ART-P06-3253",
+    "metadata.json": "ART-P06-3254",
+    "evidence.json": "ART-P06-3255"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

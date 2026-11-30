@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd1e720",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/repository/api_repo/adm_manage_api_repo.(*repo).GetKeyInfo",
+  "entry_va": "0xd1e720",
+  "end_va_exclusive": "0xd1f812",
+  "body_size_bytes": 4338,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（组表 end_excl 列，冻结指令库末条指令推导）；function_master.function_size=4352（=0x1100，pclntab 槽位口径 entry..next entry 0xd1f820，含对齐填充 14B），两者并存已声明；asm 头部 body_end(excl) 标签为 getMaxAddress 含端值恒小 1（P06-CAL 定性），排他端=标签+1",
+  "instruction_count": 780,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/web/repository/api_repo/adm_manage_api_repo/repo_result.go:143",
+  "module_id": "MOD-014",
+  "batch_id": "P06-B19",
+  "role": "adm 密钥信息拉取：context 缓存→config.KeyInfoFallback/Timestamp sync.Map 双缓存（keyinfo_local_expire_second 缺省 10s）→GET /llmsec/model/getModelKeyInfo（x-aisg-api-key 头、Retries=1、PrometheusBuilder）；成功回写 c.Set(\"key_info\")+缓存；终败 fundamental+errno 0x27c5",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b19_a.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 44382,
+      "sha256": "35a10bf22b07ab673a26d6a097767cf28fc5aa37711728ed4c8f21b28df70849"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 29341,
+      "sha256": "2041fcf22d8d8ec0ec73e619874a4785ec41d14e5ead6ce3fe7d5cc41b57a61a"
+    },
+    "analysis.md": {
+      "size": 17029,
+      "sha256": "660b7d2a9bff12ac892d2b70a9280ce7c80d645530d3c272d06ded2aedb58440"
+    }
+  },
+  "session_id": "S-20261130-012",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3076",
+    "pseudocode_ghidra.c": "ART-P06-3077",
+    "analysis.md": "ART-P06-3078",
+    "metadata.json": "ART-P06-3079",
+    "evidence.json": "ART-P06-3080"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

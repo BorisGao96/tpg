@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xd54800",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "语义：ClientRequestMethodPost.func2 = sse 选项闭包（零捕获静态 funcval @0x19c0a48→0xd54800 直读）——c.Method(@0xa0)=\"POST\"（len 4 @[+0xa8]、ptr @[+0xa0] 带写屏障 gcWriteBarrier1）；与 B17 openai 同型 FUNC-0xd40960 指令级同构",
+      "level": "E5",
+      "source": "asm 0xd54800-0xd5484e（18 指令全走查）+ ELF 直读（\"POST\" 4B @0x10e9ef7、funcval 0x19c0a48）+ MOD-038 NewClient 默认 GET 同偏移互证 + B17 FUNC-0xd40960 先例",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "decl_file=/go/src/app/pkg/r3labs/sse/client.go:31 与归属包 so_model_repo 分叉（内联工厂闭包改名，推断 B，沿 B17 判定）；身份按 binary_id+entry 归 so_model_repo",
+      "level": "E1",
+      "source": "dwarf_function_sources.json + symtab + B17 FUNC-0xd40960 报告",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "函数边界：entry 0xd54800、排他端 0xd5484e、body 78B、指令数 18；槽位 96（..0xd54860 填充 18B）",
+      "level": "E1",
+      "source": "组表 + function_master.csv + asm 头部",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边 rel32：0xd54825→0x473ca0(gcWriteBarrier1)、0xd54842→0x471de0(morestack_noctxt.abi0)；无语义 CALL；入边 0 条 DETERMINED（静态 funcval 经 NewClient 选项循环间接调用）——如实声明",
+      "level": "E3",
+      "source": "asm + symtab + call_graph_determined.jsonl.gz + FUNC-0xd4f680 @0xd4ff5c opts[3] 装配",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发面：构造期单线程写字段，读取经 NewClient→SubscribeWithContext 创建序 happens-before；无静态竞争，不作 P10（沿 B17 同型判定）",
+      "level": "E2",
+      "source": "asm 全量走查 + B17 同型报告",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-644"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3266",
+    "pseudocode_ghidra.c": "ART-P06-3267",
+    "analysis.md": "ART-P06-3268",
+    "metadata.json": "ART-P06-3269",
+    "evidence.json": "ART-P06-3270"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

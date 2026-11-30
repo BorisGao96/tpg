@@ -1,0 +1,61 @@
+{
+  "function_id": "FUNC-0xd51d00",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "GetResultNotStream 主流程：getDomain(\"so_model\")→api 拼装/Set(dst_url)→GetModelConfig（320B duff）→InnerModel 替换+mod_glm 链→cfg.TimeoutConfig[\"so_model_not_stream_timeout\"]（默认600，先取超时后替换 api 的顺序与 GetResult 不同）→Set(real_model/proxy_model)→QpsCountLog(Model Usage)→backoff.RetryNotify(func1{timeout,api,modelParam,c,&res}, StopBackOff, nil)（单次执行）→429→10143/context canceled 判定→10141→Set(model_cost)+LatencyLog(\"Not Stream Res\")→json.Unmarshal(res, SoModelNotStreamResponse)→err→10142→In<RealPrefixCacheLength 戒→Output 空且 ctx 非 nil QpsCountLog(Empty Content)→Output[]string 循环构造 choices 144B 元素{Role=\"assistant\",Content=any(out)}（空串/非 UTF8 各自 QpsCountLog）→agent 五模型名表命中时 choices=response.Choices 整表替换→QpsCountLog(Token Usage NotStream)×2（In/Out）→ParamMessageOuterString(json.Valid 门控)+ResponseDatasetsInfoString 装配→构造 OpenaiNotStreamResponse（160B，Usage 五值 In/Out/In+Out/Cached/In−Cached）→c.Set token 四键→json.Marshal 错误丢弃→返回 (b,nil,0)",
+      "level": "E5",
+      "source": "asm 1211 指令全走查 @0xd51d00-0xd5388c + ELF 直读（12+ 键/tag/\"assistant\" 9B）+ DWARF 签名/ModelConfigData",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "func1 捕获块 80B（duffzero 0x474390 逐指令实测=10 词：{fn,timeout,api.ptr,api.len,mp.ptr,mp.len,c.tab,c.data,&res}）经 backoff.RetryNotify @0xd5258a 以 operation funcval 同步调用（0xd525af CALL RCX）",
+      "level": "E3",
+      "source": "asm @0xd524ca/0xd5258a/0xd525af + duff 逐指令实测",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "函数边界：entry 0xd51d00、排他端 0xd538be、body 7102B、指令数 1211；槽位 7104（..0xd538c0 填充 2B）",
+      "level": "E1",
+      "source": "组表 + function_master.csv + asm 头部",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边 rel32 主链：0xd51e25→0xd4f380(getDomain)、0xd51ffa→0xd17160(GetCnf)、0xd5258a→0xd2c960(RetryNotify)、0xd51f6a CALL RDX(GetModelConfig)、0xd52b04→0x51b400(json.Unmarshal)、0xd5384f→0x521c60(json.Marshal)、0xd52b45→0xd174c0(ContextIsNil)、0xd525c6→0x7b6660(StatusText)、0xd52640→0x5001c0(Sprintf)、0xd5360a→0x474374(duffzero 160B OpenaiResponse)、0xd52e8a→0x474379(duffzero 144B)/0xd52faa→0x4746c2(duffcopy 144B)、0xd53080→0x4857a0(utf8.ValidString)、memequal×5@0xd53162-0xd532c2、错误码 0x279f/0x279d/0x279e；间接 17 条全列（c.Set@0x170×6 等）",
+      "level": "E3",
+      "source": "asm CALL 坐标逐条（108 直呼全提取）+ symtab + duff 实测",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边 0 条 DETERMINED：GetResultNotStream 为 Repo 接口方法，经 go:itab.*so_model_repo.repo,so_model_repo.Repo @0x1b00a50 动态分发，DB 无接口边——如实声明",
+      "level": "E3",
+      "source": "call_graph_determined.jsonl.gz + nm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发面：func1 同步执行于主 goroutine（RetryNotify+StopBackOff 单次）；res 同 goroutine 写后读无竞争；无 goroutine/锁/channel 直接构造；P10 候选：Retry 命名 vs 单次执行语义",
+      "level": "E2",
+      "source": "asm 全量走查 + FUNC-0xd538c0 报告",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-640"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3246",
+    "pseudocode_ghidra.c": "ART-P06-3247",
+    "analysis.md": "ART-P06-3248",
+    "metadata.json": "ART-P06-3249",
+    "evidence.json": "ART-P06-3250"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

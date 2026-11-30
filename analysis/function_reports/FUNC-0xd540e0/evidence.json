@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xd540e0",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "GetModerationResult 主流程：log 参数→getDomain(\"so_model\",modelType)→api=domain+\"/360?model=\"+modelType（path2!=\"\" 分支改拼 domain+path2+\"?model=\"）→Set(real_model,modelType)→log api→NewBeegoRequestWithCtx(context.Background(),api,\"POST\")→Body(modelParam)→Header[Content-Type=application/json]→Setting.ConnectTimeout=20e9/ReadWriteTimeout=180e9（固定常量非配置表）→FilterChains append PrometheusBuilder{api,\"moderation_result_not_stream\"}→req.Bytes()→err→log.Error+errors.Wrap(\"get moderation result api err\")+码 10162 且回传原始字节；成功返回 (rst,nil,0)——无 GetModelConfig/mod_glm/Unmarshal（与同包另两方法差异为单函数事实）",
+      "level": "E5",
+      "source": "asm 318 指令全走查 @0xd540e0-0xd547b5 + ELF 直读（\"/360?model=\" 11B、28B Module、静态日志头×3、常量 0x4a817c800/0x29e8d60800）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "函数边界：entry 0xd540e0、排他端 0xd547e7、body 1799B、指令数 318；槽位 1824（..0xd54800 填充 25B）",
+      "level": "E1",
+      "source": "组表 + function_master.csv + asm 头部",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边 rel32：0xd541f9→0xd4f380(getDomain)、0xd54398→0xd08240(NewBeegoRequestWithCtx)、0xd543d7→0xd08580(Body)、0xd54664→0xd0a560(Bytes)、0xd54460→0x417e60(mapassign)、0xd545b3→0x4556e0(growslice)、0xd54607→0x418c60(typedslicecopy)、0xd54751→0xa57240(errors.Wrap)、0xd54733→0xd1bea0(log.Error)、0xd54402→0x741300(Canonical)、0xd541c8/0xd54369→0xad4940(zap.Info)、0xd54140/0xd542eb→0xd1b960(NewLogger)、0xd547b5→0x471de0；间接 2：0xd542d9 CALL RDX(c.Set)、0xd54698 CALL RCX(err.Error())",
+      "level": "E3",
+      "source": "asm CALL 坐标逐条 + symtab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边 0 条 DETERMINED：GetModerationResult 为 Repo 接口方法，经 go:itab.*so_model_repo.repo,so_model_repo.Repo @0x1b00a50 动态分发，DB 无接口边——如实声明",
+      "level": "E3",
+      "source": "call_graph_determined.jsonl.gz + nm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发面：无 goroutine/channel/锁/defer；同步请求、context.Background()+显式 20s/180s 双超时；无共享可变状态，无静态竞争",
+      "level": "E2",
+      "source": "asm 全量走查",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-643"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3261",
+    "pseudocode_ghidra.c": "ART-P06-3262",
+    "analysis.md": "ART-P06-3263",
+    "metadata.json": "ART-P06-3264",
+    "evidence.json": "ART-P06-3265"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

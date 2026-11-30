@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd23b60",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "ContextModelRoute 导出与 DB v1.2 边界一致：entry 0xd23b60/排他端 0xd23bf7/body 151B/48 指令；槽位 160B=0xA0（pclntab entry..0xd23c00 含填充 9B）；出边直呼 ContextIsNil(0xd174c0)@0xd23b78+morestack@0xd23be3；间接 CALL RDX@0xd23ba0=[itab+0x78]=fun[12]；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd23b60/disassembly.asm + 组表 grp_a.tsv + nm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ContextModelRoute 语义：与 FUNC-0xd1e680（ContextKeyInfo）逐指令同构（单组内事实），差异仅键串与断言类型——键 {0x10f92e3,0xb}='model_route'（E5 直读），断言 *adm_manage_api_entity.ModelRouteResponse（0xf164e0）；写入方为 GetModelRoute 成功路径 c.Set(\"model_route\",rsp)（见 FUNC-0xd23c00 证据）",
+      "level": "E2",
+      "source": "FUNC-0xd23b60/disassembly.asm + pseudocode_ghidra.c + ELF 直读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ContextModelRoute E5：键串 0x10f92e3 11B='model_route'；类型 0xf164e0 rtype 直读 name='*adm_manage_api_entity.ModelRouteResponse'",
+      "level": "E5",
+      "source": "original/app ELF 直读 + nm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ContextModelRoute 入边 1 条 DETERMINED：本包 GetModelRoute@0xd23c84；并发面同 ContextKeyInfo（自身无锁，间接 gin RWMutex 读锁）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd23b60/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-612"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3106",
+    "pseudocode_ghidra.c": "ART-P06-3107",
+    "analysis.md": "ART-P06-3108",
+    "metadata.json": "ART-P06-3109",
+    "evidence.json": "ART-P06-3110"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

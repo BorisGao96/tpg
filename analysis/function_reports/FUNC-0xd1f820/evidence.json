@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd1f820",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "PreReportUse 导出与 DB v1.2 边界一致：entry 0xd1f820/排他端 0xd203c5/body 2981B/523 指令；槽位 3008B=0xBC0（pclntab entry..0xd203e0 含填充 27B）；DWARF 原型 (repo*, gin-core.Context c, PreReportUseParam params)→(PreReportUseResponse,error,int)；出边直呼 26 类 59 条逐坐标（分析.md 出边行全列：newobject@0xd1f887、IsPrivateBool@0xd1f8ac、getDomain@0xd1f8b9、json.Marshal@0xd1f902、errors.Wrap@0xd1fa20/0xd1ffd7、getTimeout@0xd1fad0、WithTimeout@0xd1fae6、NewBeegoRequestWithCtx@0xd1fb12、Body@0xd1fb48、json.Unmarshal@0xd20095、errors.callers@0xd2013a 等），间接 5 条（err.Error×3、cancel×2@0xd201f3/0xd2028c）；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd1f820/disassembly.asm + pseudocode_ghidra.c + 组表 grp_a.tsv + nm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "PreReportUse 语义主链：rsp=new(PreReportUseResponse)（0xd1f887，0x100f760 E5 32B）→IsPrivateBool(c) 真则零值返回 (rsp,nil,0)（0xd1f8b3 JNZ 0xd202cc，出口逐字回载 E2）→POST getDomain()+\"/manage_api/pre_report_use\"（0xd1f8d2，后缀 0x110ba1d/26 E5）→json.Marshal(params)（0xd1f902，convT 装箱 0x109dd20/144B E5）失败 log.Error 3 参（hdr 0x1af4160/32B）+errors.Wrap 同串+errno 0x27c7=10183（0xd2003c）→getTimeout(\"adm_pre_report_use\"（0x1101053/18 E5））→WithTimeout→headers：token:<已脱敏，28B 静态字面量 @0x110e803>（硬编码 28B@0x110e803 E5 直读，Canonical 键 0x10ef2d2/5）+Content-Type:application/json；Body(convTslice)（0xd1fb48）→Bytes 失败 \"context canceled\" 过滤（0xd1fec0）+log.Error（hdr 0x1af4170/22B）+errors.Wrap+errno 0x27c7→Unmarshal（0xd20095 iface 0xf165a0）失败 log.Error（hdr 0x1af4180/35B）+callers+fundamental（msg 0x1111523/30='unmarshal pre use response err' E5，itab 0x1af6520）+errno 0x27c5=10181（0xd201f3）→成功 errno 0（0xd2028c）；cancel 标志字节 [RSP+0x37] 手工展开三出口（[RSP+0x140] Funcval）",
+      "level": "E2",
+      "source": "FUNC-0xd1f820/disassembly.asm + pseudocode_ghidra.c 逐坐标 + ELF 直读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "PreReportUse E5 直读：rsp 类型 0x100f760 32B、param 0x109dd20 144B、iface 0xf165a0；硬编码 token '<已脱敏，28B 静态字面量 @0x110e803>' 28B@0x110e803；字符串 '/manage_api/pre_report_use'26B@0x110ba1d、'adm_pre_report_use'18B@0x1101053、'POST'4B@0x10e9ef7、'token'5B@0x10ef2d2、'context canceled'16B@0x10fde88、fundamental msg 30B@0x1111523；itab 0x1af6520（pkg_errors fundamental）",
+      "level": "E5",
+      "source": "original/app ELF 直读 + nm + FUNC-0xd1f820/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "PreReportUse 入边 0 条 DETERMINED——Repo 接口（itab）方法调用形态，冻结图仅含 rel32 直呼边（组内 (*repo) 大方法同口径，逐函数登记）；并发面：无共享可变状态、无 goroutine/channel/mutex/sync（523 指令逐查 VERIFIED）、cancel 标志字节手工展开无 defer 结构（VERIFIED）；硬编码 token 常量记安全观察",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd1f820/disassembly.asm",
+      "confidence": "B",
+      "verification_status": "PARTIAL_VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-607"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3081",
+    "pseudocode_ghidra.c": "ART-P06-3082",
+    "analysis.md": "ART-P06-3083",
+    "metadata.json": "ART-P06-3084",
+    "evidence.json": "ART-P06-3085"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

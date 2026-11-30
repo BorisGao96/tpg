@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xd51c00",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "ClientRequestHeader.func4 = sse 选项闭包：c.Headers(@0x40 map[string]string)[\"Content-Type\"]=\"application/json\"（捕获{key,val}@DX+8..+0x20，mapassign_faststr 类型 0xf8c260）；父装配实参 12B/16B ELF 直读",
+      "level": "E2",
+      "source": "asm 0xd51c0e-0xd51c65 + ELF 直读 @0x10f9b9d/0x10fe188 + FUNC-0xd4f680 装配坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "与 FUNC-0xd51c80（func3）逐指令同构（相同 body 不同捕获）；decl_file=sse client.go:37 分叉判定同组内先例",
+      "level": "E2",
+      "source": "两函数 asm 逐指令比对 + dwarf_function_sources.json",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "函数边界：entry 0xd51c00、排他端 0xd51c7f、body 127B、指令数 33；槽位 128（..0xd51c80 填充 1B）",
+      "level": "E1",
+      "source": "组表 + function_master.csv + asm 头部",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边 rel32：0xd51c33→0x417e60(mapassign_faststr)、0xd51c51→0x473cc0(gcWriteBarrier2)、0xd51c73→0x471d40(morestack.abi0)；入边 0 条 DETERMINED",
+      "level": "E3",
+      "source": "asm + symtab + call_graph_determined.jsonl.gz",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发面：构造期单线程写 Headers，运行期只读；无静态竞争",
+      "level": "E2",
+      "source": "asm 全量走查",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-638"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3236",
+    "pseudocode_ghidra.c": "ART-P06-3237",
+    "analysis.md": "ART-P06-3238",
+    "metadata.json": "ART-P06-3239",
+    "evidence.json": "ART-P06-3240"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

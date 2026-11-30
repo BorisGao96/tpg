@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd1de40",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "GetPreReportAction 导出与 DB v1.2 边界一致：entry 0xd1de40/排他端 0xd1e594/body 1876B/375 指令；槽位 1888B=0x760（pclntab entry..0xd1e5a0 含填充 12B）；出边直呼 makemap(0x412e60)@0xd1de85、mapassign_faststr(0x417e60)×23（0xd1dea5..0xd1e48a）、ContextIsNil(0xd174c0)@0xd1e4c7、mapaccess2_faststr(0x417a80)@0xd1e504、convTstring(0x40fd20)@0xd1e52b、morestack(0x471de0)@0xd1e580；间接 2 条 CALL RDX@0xd1e4e7（itab+0x140=fun[37]）/0xd1e560（itab+0x170=fun[43]）；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd1de40/disassembly.asm + 组表 grp_a.tsv + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetPreReportAction 语义：makemap(map[string]string 0xf8c260,容量 0x17=23)@0xd1de85→23 组 mapassign（键=模型服务路由路径，值=AI_*/tools_* 动作名，E5 逐一 .rodata 直读：text2img→AI_tti、img2img→AI_iti_prompt、panorama_gen→AI_panorama、doodle→AI_drawing、box_text_gen→AI_position、style_transfer→tools_neural_style、sr→tools_enlarge、infer→tools_removebg、extract_image_feature/sam_click_matting/sam_auto_mask 三键同值 tools_removebg_p、clean→tools_remove、article_image→tools_article、id_photo→tools_idimage、ad_image→tools_ad、scene_image→tools_scene、change_bg→AI_change_bg、color→tools_color、ocr→tools_ocr、auto_rm_watermark→tools_auto_rm_watermark、ocr_table→tools_ocr_table、audio/speech→tools_audio_speech、simple_draw→tools_simple_draw）→ContextIsNil 假则空串→c.Path() 内联（0xd1e4e7 CALL itab+0x140=(*context).Request@0xd0d4c0，0xd1e4e9 [RAX+0x10]=req.URL，0xd1e4ed/0xd1e4f1 [RCX+0x38]/[RCX+0x40]=Path——与 go-lego (*context).Path@0xd0d5a0 机器码逐指令同链，E5 互证）→mapaccess2 命中则 convTstring 装箱 c.Set(\"api-key-action\"（0x10fc24d/14，E5）,action)（itab+0x170=(*context).Set@0xd0bc00）返回 action",
+      "level": "E2",
+      "source": "FUNC-0xd1de40/disassembly.asm + pseudocode_ghidra.c + original/app ELF 直读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetPreReportAction E5：23 组键值串逐一 ELF 直读核对（键如 0x11027b1/19='/v1/images/text2img'、值 0x10f2986/6='AI_tti' 等 23/23 吻合）；map[string]string 类型 0xf8c260 直读 Kind=0x35；string 装箱类型 0xf3a4c0；itab go:itab.*gin-core.context,gin-core.Context@0x1b13918 fun[37]=0xd0d4c0/fun[43]=0xd0bc00（nm+ELF fun 表直读）",
+      "level": "E5",
+      "source": "original/app ELF 直读 + nm + FUNC-0xd1de40/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetPreReportAction 入边 19 条全 DETERMINED 且全部来自 app/internal/router/middleware（FUNC-0xe58580@0xe588da..FUNC-0xe79700@0xe79f58）；并发面：映射表为每次调用局部 map（19 调用点逐请求重建，无包级缓存全局），无锁/goroutine/channel/defer/panic（375 指令逐查）；c.Set 经 gin RWMutex 写锁（间接）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd1de40/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-603"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3061",
+    "pseudocode_ghidra.c": "ART-P06-3062",
+    "analysis.md": "ART-P06-3063",
+    "metadata.json": "ART-P06-3064",
+    "evidence.json": "ART-P06-3065"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xd20f40",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "GetPromptTemplate 导出与 DB v1.2 边界一致：entry 0xd20f40/排他端 0xd22712/body 6098B/1037 指令；槽位 6112B=0x17E0（pclntab entry..0xd22720 含填充 14B）；rtti 方法签名返回 9 元组（[]PromptTemplateMessage,string,ModelParams,VarParams,DatasetsParams,[]ToolStruct,string,error,int），完整形参表 rtti 未展开记 PARTIAL；出边直呼 30 类 100 条逐坐标（分析.md 出边行全列，含 errors.Wrap(0xa57240)@0xd223a0/errors.callers×2），间接 8 条（err.Error×4@0xd2155c/0xd21589/0xd21758/0xd222a4、cancel×4@0xd21d34/0xd21fb0/0xd22240/0xd2250d）；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd20f40/disassembly.asm + pseudocode_ghidra.c + 组表 grp_a.tsv + nm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetPromptTemplate 语义主链：IsPrivateBool 真则零值包 errno 0 返回（0xd2104f JNZ 0xd2255e；Messages=&zerobase，errno@0xd22607）→GET getDomain()+\"/adminu/info\"（0xd2106e，0x10fa3dd/12 E5）→getTimeout(\"prompt_template_result\"（0x1106544/22 E5））→Content-Type 头+params[\"prompt_id\"]（0xd211af mapaccess2 map[string][]string 0xf8c560+growslice+mapassign 回写@0xd2125a/0xd2130a，键 0x10f704f/9 E5）→Transport=DefaultTransport（0xd21378 全局 0x22426d8）→PrometheusBuilder append→Bytes→\"context canceled\" 过滤+log.Error（hdr 0x1af41c0/38B）→PromptTemplateFallback.Load(promptId)@0x2265ca0 回落→Unmarshal（0xd21711 iface 0xf16760）三态首查日志→兜底 Load 重解析（0xd219e7/0xd21a40）→终判三分支：err2!=nil（0xd21ac0 JNZ 0xd22290）log.Error 3 参+errors.Wrap msg 0x11256ad/45（0xa57240@0xd223a0）→errno 0x278e=10126@0xd224f4/exit@0xd2250d；Errno!=0（0xd21ad5 JNZ 0xd22001）log.Error+callers+fundamental msg 0x111fd8f/40→errno 0x2791=10145@0xd22227/exit@0xd22240；Message.len==0（0xd21adb 落入）log.Error（hdr 0x1af4220/45B）+callers+fundamental msg 0x11256da/45→errno 0x2781=10113@0xd21d1b/exit@0xd21d34；成功（0xd21ae0 JNZ 0xd21d84）Store（0xd21dd6）+rsp.Data 全字段装配（0xd21e40-0xd21f8e，ModelParams duffcopy 80B@0xd21e0a）→errno 0@0xd21f97/exit@0xd21fb0",
+      "level": "E2",
+      "source": "FUNC-0xd20f40/disassembly.asm + pseudocode_ghidra.c 逐坐标 + nm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetPromptTemplate 缓存键=promptId 实测（非推断）：E1 nm=config.PromptTemplateFallback@0x2265ca0；E2 键串从入参溢出槽回载（0xd20f67/0xd20f7f 存 RDI/RSI=promptId，0xd2162d/0xd21635 回载至 Load 参数区）；与 GetKeyInfo 的缓存键=apiKey（0x2265be0）为不同全局不同键源（两函数逐坐标独立取证，无家族概括）",
+      "level": "E3",
+      "source": "nm original/app + FUNC-0xd20f40/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetPromptTemplate E5 直读：map[string][]string 0xf8c560；iface 类型 0xf16760；Message 切片装箱类型 0xf28620；字符串 '/adminu/info'12B@0x10fa3dd、'prompt_template_result'22B@0x1106544、'prompt_id'9B@0x10f704f、日志头 @0x1af41c0/0x1af41d0/0x1af41e0/0x1af41f0/0x1af4210/0x1af4220（38/56/52/56/40/45B）、Wrap msg 45B@0x11256ad、fundamental msg 40B@0x111fd8f+45B@0x11256da；duffzero 0x474390/duffcopy 0x4746fa 入口逐指令实测 80B；DefaultTransport 全局 nm@0x22426d0（数据字 0x22426d8）；zerobase 0x2298dc0（nm）",
+      "level": "E5",
+      "source": "original/app ELF 直读 + nm + FUNC-0xd20f40/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetPromptTemplate 入边 0 条 DETERMINED——Repo 接口（itab）方法调用形态；并发面：sync.Map Load/Store（VERIFIED）、params map 为请求局部（VERIFIED）、cancel 标志字节 [RSP+0x47] 手工展开覆盖 5 出口无 defer 结构（VERIFIED）、无 goroutine/channel/mutex（100 条出边+伪代码核查）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd20f40/disassembly.asm + pseudocode_ghidra.c",
+      "confidence": "B",
+      "verification_status": "PARTIAL_VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-609"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3091",
+    "pseudocode_ghidra.c": "ART-P06-3092",
+    "analysis.md": "ART-P06-3093",
+    "metadata.json": "ART-P06-3094",
+    "evidence.json": "ART-P06-3095"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

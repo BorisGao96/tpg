@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd1f820",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/repository/api_repo/adm_manage_api_repo.(*repo).PreReportUse",
+  "entry_va": "0xd1f820",
+  "end_va_exclusive": "0xd203c5",
+  "body_size_bytes": 2981,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（组表 end_excl 列，冻结指令库末条指令推导）；function_master.function_size=3008（=0xbc0，pclntab 槽位口径 entry..next entry 0xd203e0，含对齐填充 27B），两者并存已声明；asm 头部 body_end(excl) 标签为 getMaxAddress 含端值恒小 1（P06-CAL 定性），排他端=标签+1",
+  "instruction_count": 523,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/web/repository/api_repo/adm_manage_api_repo/repo_result.go:240",
+  "module_id": "MOD-014",
+  "batch_id": "P06-B19",
+  "role": "用量预上报：IsPrivateBool 门卫→json.Marshal(PreReportUseParam)→POST /manage_api/pre_report_use（硬编码 token 头 <已脱敏，28B 静态字面量 @0x110e803>）→Unmarshal；errno 0/0x27c7/0x27c5，cancel 标志字节手工展开",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b19_a.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 30633,
+      "sha256": "160b1fbb3d8d057b9a403c1883f0b9c783c600741277cec580f8f8fc298d0019"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 20102,
+      "sha256": "ca9de04ad49ed42d834124f5e1a077538822098601cafbc0fae090205e72d744"
+    },
+    "analysis.md": {
+      "size": 11349,
+      "sha256": "c5a73d2a0a966a223c0930dfe5dd4b7efbab859d902c37bf09d71bc62ca9c081"
+    }
+  },
+  "session_id": "S-20261130-012",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3081",
+    "pseudocode_ghidra.c": "ART-P06-3082",
+    "analysis.md": "ART-P06-3083",
+    "metadata.json": "ART-P06-3084",
+    "evidence.json": "ART-P06-3085"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

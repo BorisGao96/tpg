@@ -1,0 +1,61 @@
+{
+  "function_id": "FUNC-0xe42180",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "边界口径：entry 0xe42180/排他端 0xe42b57（组表 end_excl，asm 末条 JMP@0xe42b52 长 5B 实算收口）/467 指令/body 2519B；槽位 function_size=2528=0x9E0（pclntab entry..next entry 0xe42b60 含填充 9B）；asm 头部 body_end(excl)=0xe42b56 为 getMaxAddress 含端值恒小 1（P06-CAL 定性）；decompile=OK（含 3 处 unreachable block 警告属反编译器规范化）",
+      "level": "E2",
+      "source": "FUNC-0xe42180/disassembly.asm 头部+末行 + /tmp/tpg_b19/grp_c.tsv + tracking/csv/function_master.csv",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边直呼 44 条逐坐标 symtab 解析（getDomain/concatstring2/duffzero/fastrand/mapassign_faststr×3/growslice×3/gcWriteBarrier×7/getTimeout/WithTimeout/NewBeegoRequestWithCtx/CanonicalMIMEHeaderKey/newobject×5/Values.Encode/convTstring×5/Body/typedslicecopy/Bytes/errors.Wrap×2/log.Error×2/Unmarshal/slicebytetostring/trimHtml/morestack）；间接 3 条：cancel 三出口（0xe4285c/0xe42a23/0xe42ab7）",
+      "level": "E1",
+      "source": "FUNC-0xe42180/disassembly.asm 逐 CALL 坐标 + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetResult 主语义：browserResultUrl=getDomain(c)+\"/common_download\"（getDomain 恒空串→相对路径）→ url.Values{url:queryUrl, proxy:\"1\"}（内联 hmap+fastrand hint+append×2）→ getTimeout(\"browser_result\" 固定) → WithTimeout → POST（Content-Type: application/x-www-form-urlencoded 33B；Body=Values.Encode() string；Retries=1；Transport=DefaultTransport；FilterChains 追加 PrometheusBuilder{Api:browserResultUrl 动态,Module:\"browser_result\"} 闭包）→ Bytes 错误 log.Error(\"get browser result api err\",err,url)+Wrap 返回 (\"\",wrapped,10109=0x277d)；Unmarshal 到 BrowserResponse{Data{Html,Url},Status} 错误返回 (\"\",Wrap,10138=0x279a)；成功 return trimHtml(c,Data.Html,Data.Url), nil, 0——trimHtml 的 error/int 返回被丢弃（0xe42a85-0xe42aa7 汇编直证）",
+      "level": "E2",
+      "source": "FUNC-0xe42180/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ELF 直读：/common_download@0x10fe868(16B)/url@0x10e98fe(3B)/proxy@0x10ef2f0(5B)/browser_result@0x10fc2e7(14B)/application/x-www-form-urlencoded@0x11150c5(33B)/get browser result api err@0x110bb07(26B)/unmarshal browser result response err@0x111b9e4(37B)；gostr 头 0x1af4790/0x1af47a0；类型 url.Values@0x104a9c0（8B Map）、BrowserResponse@0xff3740（40B Struct，Data@0 32B/Status@32 int）、*BrowserResponse@0xf1dda0",
+      "level": "E5",
+      "source": "python3 -I ELF 直读 original/app + nm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边：DB 冻结调用图 0 条 DETERMINED（candidate 亦 0）；GetResult 经 repo 接口间接调用，如实声明",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + call_graph_candidate.jsonl.gz 流式过滤 to_function_id=FUNC-0xe42180",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发面（GetResult）：无 goroutine/channel/锁/defer/panic 构造；map 写全局部对象（param Values+req 头）；全局只读（DefaultTransport/writeBarrier）；cancel 三出口显式 CALL 非 defer（坐标 0xe4285c/0xe42a23/0xe42ab7，本函数实测；不读 env.active）",
+      "level": "E2",
+      "source": "FUNC-0xe42180/disassembly.asm 全量逐条复核（467 指令）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-648"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3286",
+    "pseudocode_ghidra.c": "ART-P06-3287",
+    "analysis.md": "ART-P06-3288",
+    "metadata.json": "ART-P06-3289",
+    "evidence.json": "ART-P06-3290"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

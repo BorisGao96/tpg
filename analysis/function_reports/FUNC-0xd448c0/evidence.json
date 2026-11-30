@@ -1,0 +1,68 @@
+{
+  "function_id": "FUNC-0xd448c0",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "GetResult 主流程：X-Forwarded-For 取 ip → getDomain()(恒\"\")拼 URL /apis/qss/l1eng/aisearcher?d=pc&src=zhinao_api&from=searcher&ai_c=30&oq=<QueryEscape(word)>[&q=<Join(kw,\"|\")>][&a=<ip>][&sid=<RequestIdString>] → GET 请求带 Date+Authorization(HMAC ak/sk) 头 → req.Bytes() → json.Unmarshal(SearchResultResponse) → OneboxResults[0].Type∈{weather,poem_card} 时用 OneboxResults 否则 OutputResults → 循环 append SearchResultRst{Url,Content:trimHtml(Content)} 上限 30 条 → 返回 (rst,nil,0)",
+      "level": "E5",
+      "source": "disassembly.asm 640 指令全走查 @0xd4494b-0xd455c4 + pseudocode_ghidra.c + ELF 直读（15 条字符串/2 funcval/DefaultTransport 0x22426d0）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "错误路径：Bytes err→log.Error(get_search_result_api_err)+errors.Wrap(\"get search result api err\")+码 0x2789(10121)；Unmarshal err→同构+码 0x278a(10122)；两路均回 &zerobase 空切片+调 cancel",
+      "level": "E2",
+      "source": "asm @0xd44ff6-0xd45156、0xd45287-0xd453eb",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "函数边界：entry 0xd448c0、排他端 0xd456aa、body 3562B、指令数 640；槽位 3584（..0xd456c0 填充 22B）",
+      "level": "E1",
+      "source": "组表 + function_master.csv + asm 头部",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边 rel32 主链：0xd449a9→0xd44660(getDomain)、0xd44bcb→0xd44540(getTimeout)、0xd44d29→0xd44680(generateAuthorizationHeader)、0xd454cc→0xd456c0(trimHtml)、0xd44c0d→0xd08240(NewBeegoRequestWithCtx)、0xd44fe8→0xd0a560(Bytes)、0xd451e0→0x51b400(json.Unmarshal)、0xd45110/0xd453a5→0xa57240(errors.Wrap)、0xd450ef/0xd45384→0xd1bea0(log.Error)、0xd44ac7/0xd44af2→0xd17720(RequestIdString 双调用)、0xd4548a→0x4746de(duffcopy 112B SearchResultOutput 实测)；间接 6：0xd44955 c.Request()/0xd4500d+0xd452a0 err.Error()/0xd45156+0xd453eb+0xd455dd cancel funcval",
+      "level": "E3",
+      "source": "asm CALL 坐标逐条 + symtab + duff 逐指令解码",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边 0 条 DETERMINED：Repo 接口方法经 itab 0x1afb720 动态分发，DB 无接口边——如实声明",
+      "level": "E3",
+      "source": "call_graph_determined.jsonl.gz（仅 DETERMINED/DETERMINED_THUNK 两类）+ nm itab 符号",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发面：无 goroutine/channel/锁；context.WithTimeout 的 cancel 三路返回显式调用（非 defer，0xd45156/0xd453eb/0xd455dd）；结果上限 30（0xd4558e CMP RDX,0x1e）",
+      "level": "E2",
+      "source": "asm 全量走查",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "内嵌凭据坐标：ak 20B @0x1103de0、sk 40B @0x111fe07（按 AGENTS §12 值脱敏，仅坐标+形状）",
+      "level": "E1",
+      "source": "ELF 直读（复核可见值，不入报告正文）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-630"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3196",
+    "pseudocode_ghidra.c": "ART-P06-3197",
+    "analysis.md": "ART-P06-3198",
+    "metadata.json": "ART-P06-3199",
+    "evidence.json": "ART-P06-3200"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

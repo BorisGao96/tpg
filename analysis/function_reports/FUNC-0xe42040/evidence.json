@@ -1,0 +1,61 @@
+{
+  "function_id": "FUNC-0xe42040",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "边界口径：entry 0xe42040/排他端 0xe42149（组表 end_excl，asm 末条 JMP@0xe42144 长 5B 实算收口）/52 指令/body 265B；槽位 function_size=288=0x120（pclntab entry..next entry 0xe42160 含填充 23B）；asm 头部 body_end(excl)=0xe42148 为 getMaxAddress 含端值恒小 1（P06-CAL 定性）；decompile=OK",
+      "level": "E2",
+      "source": "FUNC-0xe42040/disassembly.asm 头部+末行 + /tmp/tpg_b19/grp_c.tsv + tracking/csv/function_master.csv",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边逐坐标：0xe4208a duffzero 512B/0xe42093 config.GetCnf 0xd17160/0xe420ad+0xe420d0 duffcopy 512B×2/0xe42104 mapaccess2_faststr 0x417a80/0xe42135 morestack 0x471de0；间接 0 条",
+      "level": "E1",
+      "source": "FUNC-0xe42040/disassembly.asm 逐 CALL 坐标 + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "getTimeout 语义：GetCnf→TimeoutConfig[scene]（偏移 192，map[string]int @0xf8c440）→返回 timeout*1e6 纳秒；默认 0x3e8=1000（0xe420de/0xe42112）——与 datasets/gpu 两 repo 同构体的唯一实测差异（500 vs 1000）",
+      "level": "E2",
+      "source": "FUNC-0xe42040/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "map 类型 ELF 直读互证：@0xf8c440 Kind 低 5 位=21(Map)、key @0xf3a4c0 string 16B、elem @0xf3a640 int 8B——map[string]int；TimeoutConfig 偏移 192 与 FUNC-0xd25fe0 报告字段表直读一致",
+      "level": "E5",
+      "source": "python3 -I ELF 直读 original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边：DB 冻结调用图 2 条 DETERMINED（GetResult FUNC-0xe42180 @0xe42400 / trimHtml FUNC-0xe42b60 @0xe42c65）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz 流式过滤 to_function_id=FUNC-0xe42040",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发面：无（52 指令逐查）",
+      "level": "E2",
+      "source": "FUNC-0xe42040/disassembly.asm 全量逐条复核",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-646"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3276",
+    "pseudocode_ghidra.c": "ART-P06-3277",
+    "analysis.md": "ART-P06-3278",
+    "metadata.json": "ART-P06-3279",
+    "evidence.json": "ART-P06-3280"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}

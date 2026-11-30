@@ -1,0 +1,61 @@
+{
+  "function_id": "FUNC-0xe43460",
+  "batch_id": "P06-B19",
+  "entries": [
+    {
+      "claim": "边界口径：entry 0xe43460/排他端 0xe435a5（组表 end_excl，asm 末条 JMP@0xe435a0 长 5B 实算收口）/79 指令/body 325B；槽位 function_size=352=0x160（pclntab entry..next entry 0xe435c0 含填充 27B）；asm 头部 body_end(excl)=0xe435a4 为 getMaxAddress 含端值恒小 1（P06-CAL 定性）；decompile=OK",
+      "level": "E2",
+      "source": "FUNC-0xe43460/disassembly.asm 头部+末行 + /tmp/tpg_b19/grp_c.tsv + tracking/csv/function_master.csv",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边逐坐标：newobject 0x412380 ×2（0xe43489/0xe434e0）/gcWriteBarrier1 @0xe434b0/zlib.NewReaderDict 0x5d1800 @0xe43500/convI2I 0x40fe80 @0xe43517/io.copyBuffer 0x481180 @0xe43538/panicSliceB 0x474120 @0xe43575/morestack @0xe4358a；间接 0 条",
+      "level": "E1",
+      "source": "FUNC-0xe43460/disassembly.asm 逐 CALL 坐标 + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "DoZlibUnCompress 语义：bytes.NewReader(src)（Reader 40B，i=0/prevRune=-1）→ zlib.NewReaderDict(r, dict=nil)（err 被忽略，0xe43500 后无检验——src 非法时 zr nil 接口，CopyBuffer 阶段 panic）→ io.CopyBuffer(&bytes.Buffer{}, zr, nil)（空 buf slice，io 内部分配）→ 返回 buf[off:len]（Bytes() 内联；off>len 走 panicSliceB 防御路径）",
+      "level": "E2",
+      "source": "FUNC-0xe43460/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ELF 类型/itab 直读：bytes.Reader 类型 @0x100a8a0（40B Struct）/bytes.Buffer @0x100a7e0（40B Struct）/io.Reader interfacetype @0xfa5aa0（16B Kind=20）/itab 0x1af6a80 具体类型=bytes.Reader、itab 0x1af6e60 具体类型=bytes.Buffer（itab+8 _type 字段核对）",
+      "level": "E5",
+      "source": "python3 -I ELF 直读 original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边：DB 冻结调用图 1 条 DETERMINED（trimHtml FUNC-0xe42b60 @0xe431d6）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz 流式过滤 to_function_id=FUNC-0xe43460",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发面：无锁/goroutine/channel/defer/共享态写；panicSliceB 为切片越界运行时防御非业务 panic；对象全局部",
+      "level": "E2",
+      "source": "FUNC-0xe43460/disassembly.asm 全量逐条复核（79 指令）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B19 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-012",
+  "registered_evidence_ids": [
+    "EV-P06-650"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3296",
+    "pseudocode_ghidra.c": "ART-P06-3297",
+    "analysis.md": "ART-P06-3298",
+    "metadata.json": "ART-P06-3299",
+    "evidence.json": "ART-P06-3300"
+  },
+  "created_at": "2026-11-30T15:03:00Z"
+}
