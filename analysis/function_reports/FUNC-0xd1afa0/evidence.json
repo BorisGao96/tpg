@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd1afa0",
+  "batch_id": "P06-B15",
+  "entries": [
+    {
+      "claim": "导出边界一致：entry 0xd1afa0/指令流排他端 0xd1b049/48 指令（asm 头 \"body_end(excl)\" 标签值 0xd1b048 为 getBody().getMaxAddress() 含端值，导出器 P06FunctionExport.java:106 所致、标签误导（P06-CAL S-20261127-003 定性），不采用；排他端=asm 末条指令地址+指令长=TSV end 列+1，DWARF high_pc=0xd1b049 互证）；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd1afa0/disassembly.asm 头+指令流 + readelf --debug-dump=info subprogram DIE",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "家族语义+key 常量 ELF 直读：util.ContextIsNil 闸（CALL 0xd174c0 @0x00d1afc0，TEST AL,AL @0x00d1afc5）→ itab fun[12]@+0x78 c.Get 间接调用（0x00d1afce → CALL RDX @0x00d1afe3）读键 \"api-key-name\"（LEA RBX,[0x10fa34d] @0x00d1afd7 + MOV ECX,0xc @0x00d1afde；.rodata Addr 0xeab000/File off 0xaab000 直读字节串=\"api-key-name\"，与反编译输出键逐字一致）→ 单值类型断言（CMP @0x00d1aff5，失配 CALL 0x40f940 panicdottypeE @0x00d1b025）→ 断言 string 后 RAX=[RBX] @0x00d1affa / RBX=[RBX+8] @0x00d1affd 返回 ptr/len；失败路径清 RAX/RBX 返回空串",
+      "level": "E5",
+      "source": "disassembly.asm + pseudocode_ghidra.c + original/app ELF .rodata 直读（python3 -I，off=VA−0x400000）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "类型断言目标 ELF 直读互证：0xf3a4c0 runtime._type size=16/kind=24/str 名 *string（tflagExtraStar 剥星→string），Ghidra Go 元数据命名 string___String_type；DWARF ~r0 → struct <0x77985> string（16B），互证一致",
+      "level": "E5",
+      "source": "original/app runtime._type 结构直读（types base=runtime.types 符号 0xeab000，kind/size/str nameOff 三字段核对）+ readelf --debug-dump=info ~r0 类型 DIE + Ghidra Go 元数据命名",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边 7 条全 CALL_DIRECT（edge_class=DETERMINED，冻结 DB v1.2）/5 个调用方：FUNC-0xe49ac0（middleware.(*middleware).checkApikeyLimitForImages）×2；FUNC-0xe4ab00（middleware.(*middleware).checkApikeyLimitForAudioSpeech）×2；FUNC-0xea0920（middleware.(*middleware).UpdateLog.func1）×1；FUNC-0xd1b960（log.NewLogger）×1；FUNC-0xe58580（middleware.(*middleware).checkApikeyLimitForImagesV2）×1；出边 4 类（0xd174c0 直呼/itab+0x78 间接 CALL RDX/0x40f940 panicdottypeE/0x471de0 morestack_noctxt）",
+      "level": "E3",
+      "source": "zcat analysis/modules/call_graph_determined.jsonl.gz | grep '\"to\": \"0xd1afa0\"'",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id 登记由 B15 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级/置信度",
+  "session_id": "S-20261130-004",
+  "registered_evidence_ids": [
+    "EV-P06-467"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2373",
+    "pseudocode_ghidra.c": "ART-P06-2374",
+    "analysis.md": "ART-P06-2375",
+    "metadata.json": "ART-P06-2376",
+    "evidence.json": "ART-P06-2377"
+  },
+  "created_at": "2026-11-30T04:35:34Z"
+}

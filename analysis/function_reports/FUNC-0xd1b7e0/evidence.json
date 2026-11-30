@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xd1b7e0",
+  "batch_id": "P06-B15",
+  "entries": [
+    {
+      "claim": "导出边界一致：entry 0xd1b7e0/指令流排他端 0xd1b885/47 指令（asm 头 \"body_end(excl)\" 标签值 0xd1b884 为 getBody().getMaxAddress() 含端值，导出器 P06FunctionExport.java:106 所致、标签误导（P06-CAL S-20261127-003 定性），不采用；排他端=asm 末条指令地址+指令长=TSV end 列+1，DWARF high_pc=0xd1b885 互证）；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd1b7e0/disassembly.asm 头+指令流 + readelf --debug-dump=info subprogram DIE",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "家族语义+key 常量 ELF 直读：util.ContextIsNil 闸（CALL 0xd174c0 @0x00d1b800，TEST AL,AL @0x00d1b805）→ itab fun[12]@+0x78 c.Get 间接调用（0x00d1b80e → CALL RDX @0x00d1b823）读键 \"mm_api_do_prcess_cost\"（LEA RBX,[0x110503e] @0x00d1b817 + MOV ECX,0x15 @0x00d1b81e；.rodata Addr 0xeab000/File off 0xaab000 直读字节串=\"mm_api_do_prcess_cost\"，与反编译输出键逐字一致）→ 单值类型断言（CMP @0x00d1b835，失配 CALL 0x40f940 panicdottypeE @0x00d1b860）→ 断言 int64 后 MOV RAX,[RBX] @0x00d1b83a 取 8B 值返回；失败路径 XOR EAX,EAX 返回 0",
+      "level": "E5",
+      "source": "disassembly.asm + pseudocode_ghidra.c + original/app ELF .rodata 直读（python3 -I，off=VA−0x400000）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "类型断言目标 ELF 直读互证：0xf3a700 runtime._type size=8/kind=6/str 名 *int64（tflagExtraStar 剥星→int64；nameOff 相对 runtime.types=0xeab000），Ghidra Go 元数据同命名 int64___Int64_type；DWARF ~r0 → base type <0x7777c> int（8B signed）——机器码断言 int64 与返回声明 int 两口径并存已如实记录；同宽转换假设仅作推断，不入本证据",
+      "level": "E5",
+      "source": "original/app runtime._type 结构直读（types base=runtime.types 符号 0xeab000，kind/size/str nameOff 三字段核对）+ readelf --debug-dump=info ~r0 类型 DIE + Ghidra Go 元数据命名",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边 1 条全 CALL_DIRECT（edge_class=DETERMINED，冻结 DB v1.2）/1 个调用方：FUNC-0xea0920（middleware.(*middleware).UpdateLog.func1）×1；出边 4 类（0xd174c0 直呼/itab+0x78 间接 CALL RDX/0x40f940 panicdottypeE/0x471de0 morestack_noctxt）",
+      "level": "E3",
+      "source": "zcat analysis/modules/call_graph_determined.jsonl.gz | grep '\"to\": \"0xd1b7e0\"'",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "特有事实：键名 \"mm_api_do_prcess_cost\" 为原源码拼写错误（prcess 非 process），ELF .rodata 直读自证；且断言 int64（kind6）而非 Int 族 int（kind2），DWARF ~r0=int 两口径并存",
+      "level": "E1",
+      "source": "original/app .rodata 直读（off=VA−0x400000）+ runtime._type kind 字段直读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id 登记由 B15 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级/置信度",
+  "session_id": "S-20261130-004",
+  "registered_evidence_ids": [
+    "EV-P06-478"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2428",
+    "pseudocode_ghidra.c": "ART-P06-2429",
+    "analysis.md": "ART-P06-2430",
+    "metadata.json": "ART-P06-2431",
+    "evidence.json": "ART-P06-2432"
+  },
+  "created_at": "2026-11-30T04:35:34Z"
+}

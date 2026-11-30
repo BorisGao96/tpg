@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xd1a0a0",
+  "batch_id": "P06-B15",
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xd1a0a0/排他端 0xd1a147，body 167B/45 指令；排他端=asm 末条指令地址+该指令长度，头部标签 body_end(excl)=0xd1a146 实为含端值，排他端=标签+1，P06-CAL 定性；decompile=OK；master 槽位 192B 含对齐填充 25B，两口径并存）",
+      "level": "E2",
+      "source": "Ghidra 12.2 read-only export + analysis/disassembly/db",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "家族语义三方一致：util.ContextIsNil(c)（CALL 0xd174c0 @0xd1a0c0，symtab 26224 300B，返回 AL）真→返回 true（MOV EAX,0x1）（块 @0xd1a10e）；c.Get(itab fun[12]@+0x78，ART-P06-094 73 方法表) key=\"is_private\" @0x10f7cf0 len=10，ELF .rodata 直读字节串逐字节一致；!ok(CL==0)或值 nil(RAX==0)→返回 true（MOV EAX,0x1）（块 @0xd1a103）；恢复取值返回（0xd1a0fa）",
+      "level": "E5",
+      "source": "FUNC-0xd1a0a0/disassembly.asm + pseudocode_ghidra.c + original/app .rodata 直读（readelf -S：Addr 0xeab000/File off 0xaab000）+ analysis/metadata/gin_core_interface_methods.json(ART-P06-094)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "类型断言目标 bool 描述符 0xf3a500 自证：ELF 直读 _type 头 size/kind 与 Go bool 基本类型吻合；ptrToThis 指针描述符 elem 字段回指 0xf3a500（往返验证）；Ghidra 命名互证；DWARF 返回类型 bool——失配经 panicdottypeE(0x40f940) + interface{} 类型 0xf74b20（size=16/kind=20）",
+      "level": "E5",
+      "source": "original/app ELF 数据直读 + FUNC-0xd1a0a0/disassembly.asm + pseudocode_ghidra.c（Ghidra DWARF 应用类型）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边 17 条全 CALL_DIRECT（adm_manage_api_repo 3 + gpu_usage_api_repo 1 + openai_model_repo 1 + pot_api_repo 1 + sensitive_word_repo 4 + so_model_repo 1 + so_model_tokenize_repo 2 + chat_service 3 + middleware 1）；出边 4 条分类：CALL 0xd174c0/CALL 0x40f940/CALL 0x471de0 rel32 直呼 + CALL RDX itab 间接（Get）；morestack 再入 JMP 0xd1a0a0 @0xd1a142",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz (v1.2 frozen, grep '\"to\": \"0xd1a0a0\"')",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "特有偏差：缺键/nil 与 ContextIsNil 两路零值返回 true（MOV EAX,0x1）而非 false；本组最高扇入之一（17 入边/9 包）（E2 机器码直证，坐标见 analysis.md 特有发现节）",
+      "level": "E2",
+      "source": "FUNC-0xd1a0a0/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B15 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级",
+  "session_id": "S-20261130-004",
+  "registered_evidence_ids": [
+    "EV-P06-447"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2273",
+    "pseudocode_ghidra.c": "ART-P06-2274",
+    "analysis.md": "ART-P06-2275",
+    "metadata.json": "ART-P06-2276",
+    "evidence.json": "ART-P06-2277"
+  },
+  "created_at": "2026-11-30T04:35:34Z"
+}

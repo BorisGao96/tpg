@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd17d20",
+  "batch_id": "P06-B15",
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xd17d20/排他端 0xd17dc9，body 169B/48 指令；decompile=OK Ghidra 12.2）",
+      "level": "E2",
+      "source": "Ghidra 12.2 read-only export + analysis/disassembly/db",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "键常量 \"messages\"（VA 0x10f568f，len 8）经 asm LEA/ECX 装参 @0xd17d57/@0xd17d5e，ELF .rodata（Addr 0xeab000/File off 0xaab000，off=VA−0x400000）直读字节串 = \"messages\"；家族语义：util.ContextIsNil(0xd174c0) 真→零值 @0xd17d91 → itab+0x78（gin-core.Context.Get，B1 itab 解码）CALL RDX @0xd17d63 → !exist‖nil→零值 @0xd17d87 → 类型断言失配→panicdottypeE(0x40f940) @0xd17da5；morestack_noctxt(0x471de0) @0xd17db5 补栈重入",
+      "level": "E5",
+      "source": "FUNC-*/disassembly.asm + pseudocode_ghidra.c + original/app ELF .rodata 直读（readelf -S 定位）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "类型断言目标描述符 VA 0xf3a4c0 = string 类型描述符（伪代码渲染 string___String_type）（asm `LEA RDX,[0xf3a4c0]`+`CMP RAX,RDX` @0xd17d6e/@0xd17d75；Ghidra 伪代码命名渲染）与 DWARF 返回类型 string 互证；失配走 runtime.panicdottypeE(0x40f940)，itab 期望类型字 0xf74b20（空接口）",
+      "level": "E5",
+      "source": "FUNC-*/disassembly.asm + pseudocode_ghidra.c（Ghidra Go 类型解析）+ DWARF 原型（pseudocode 头）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边 4 条/唯一调用方 3 个（DB DETERMINED）；代表：FUNC-0xd42660（app/internal/web/repository/api_repo/push_to_pingce_repo）、FUNC-0xe1cf60（app/internal/web/service/chat_service）、FUNC-0xe24940（app/internal/web/service/chat_service）；出边 4 条（3 rel32 直呼：0xd174c0 ContextIsNil、0x40f940 panicdottypeE、0x471de0 morestack_noctxt +1 间接 CALL RDX=itab+0x78 Get 槽）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz v1.2（frozen P05 baseline）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id 登记由 B15 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级。",
+  "session_id": "S-20261130-004",
+  "registered_evidence_ids": [
+    "EV-P06-400"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2038",
+    "pseudocode_ghidra.c": "ART-P06-2039",
+    "analysis.md": "ART-P06-2040",
+    "metadata.json": "ART-P06-2041",
+    "evidence.json": "ART-P06-2042"
+  },
+  "created_at": "2026-11-30T04:35:34Z"
+}

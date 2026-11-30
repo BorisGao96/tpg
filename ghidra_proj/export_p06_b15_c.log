@@ -1,0 +1,70 @@
+openjdk version "25.0.5.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode)
+INFO  Using log config file: jar:file:/home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: /home/bas/.config/ghidra/ghidra_12.2_PUBLIC/application.log (LoggingInitialization)  
+INFO  Loading user preferences: /home/bas/.config/ghidra/ghidra_12.2_PUBLIC/preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (869 ms) (ClassSearcher)  
+INFO  Initializing SSL Context (DefaultSSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: NativePRNGNonBlocking (SecureRandomFactory)  
+INFO  Loaded 146 trusted CA certificate(s) from /etc/ssl/certs/ca-certificates.crt (UnixSystemTrustKeyStoreUtil)  
+INFO  Loaded 146 trusted CA certificates from the OS trust store. (DefaultTrustManagerFactory)  
+INFO  Loaded 117 trusted CA certificates from the Java default trust store. (DefaultTrustManagerFactory)  
+INFO  Headless startup complete (1985 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 60 extension points (19 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/Decompiler/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/VersionTracking/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Processors/8051/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/GnuDemangler/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/FileFormats/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/FunctionID/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/WildcardAssembler/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Processors/PIC/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Debug/Debugger/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/PyGhidra/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Processors/DATA/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/DecompilerDependent/ghidra_scripts
+    /home/bas/Projects/tpg/automation/exporters/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/BSim/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Debug/Debugger-rmi-trace/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/MicrosoftCodeAnalyzer/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Processors/Atmel/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/Base/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/BytePatterns/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Processors/JVM/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/PDB/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/SystemEmulation/ghidra_scripts
+    /home/bas/Projects/tpg/tools/ghidra_12.2_PUBLIC/Ghidra/Features/Swift/ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Opening existing project: /home/bas/Projects/tpg/ghidra_proj/tpg_app (HeadlessAnalyzer)  
+INFO  Opening project: /home/bas/Projects/tpg/ghidra_proj/tpg_app (HeadlessProject)  
+INFO  REPORT: Processing read-only project file: /app (HeadlessAnalyzer)  
+INFO  REPORT: Execute script: P06FunctionExport.java 'analysis/function_reports' '0xd197a0' '0xd19860' '0xd19920' '0xd199e0' '0xd19aa0' '0xd19b60' '0xd19c20' '0xd19ce0' '0xd19da0' '0xd19e60' '0xd19f20' '0xd19fe0' '0xd1a0a0' '0xd1a160' '0xd1a220' '0xd1a2e0' '0xd1a3a0' '0xd1a460' '0xd1a520' '0xd1a5e0' '0xd1a6a0' '0xd1a760' '0xd1a820'  (HeadlessAnalyzer)  
+INFO  SCRIPT: /home/bas/Projects/tpg/automation/exporters/ghidra_scripts/P06FunctionExport.java (HeadlessAnalyzer)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xd197a0 name=app/internal/pkg/intid::app/internal/pkg/intid.ReportCostInt instrs=47 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xd19860 name=app/internal/pkg/intid::app/internal/pkg/intid.VectorCostInt instrs=47 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xd19920 name=app/internal/pkg/intid::app/internal/pkg/intid.SensitiveInputCostInt instrs=47 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xd199e0 name=app/internal/pkg/intid::app/internal/pkg/intid.ModelFirstWordCostInt instrs=47 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xd19aa0 name=app/internal/pkg/intid::app/internal/pkg/intid.ModelCostInt instrs=47 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xd19b60 name=app/internal/pkg/intid::app/internal/pkg/intid.ModelIntervalCostInt instrs=47 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xd19c20 name=app/internal/pkg/intid::app/internal/pkg/intid.HttpResString instrs=48 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xd19ce0 name=app/internal/pkg/intid::app/internal/pkg/intid.HttpReqString instrs=48 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xd19da0 name=app/internal/pkg/intid::app/internal/pkg/intid.DstUrlString instrs=48 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xd19e60 name=app/internal/pkg/intid::app/internal/pkg/intid.IsRetrievalEmptyBool instrs=45 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xd19f20 name=app/internal/pkg/intid::app/internal/pkg/intid.IsSafetyModelPromptOversizedBool instrs=47 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xd19fe0 name=app/internal/pkg/intid::app/internal/pkg/intid.IsOpenLocationSuffixBool instrs=47 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xd1a0a0 name=app/internal/pkg/intid::app/internal/pkg/intid.IsPrivateBool instrs=45 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xd1a160 name=app/internal/pkg/intid::app/internal/pkg/intid.IsThirdRiskBool instrs=47 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xd1a220 name=app/internal/pkg/intid::app/internal/pkg/intid.IsFlagInnerBool instrs=47 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xd1a2e0 name=app/internal/pkg/intid::app/internal/pkg/intid.IsContentFilterBool instrs=45 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xd1a3a0 name=app/internal/pkg/intid::app/internal/pkg/intid.IsStreamBool instrs=47 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xd1a460 name=app/internal/pkg/intid::app/internal/pkg/intid.IsSafeBool instrs=47 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xd1a520 name=app/internal/pkg/intid::app/internal/pkg/intid.PromptTokensInt instrs=47 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xd1a5e0 name=app/internal/pkg/intid::app/internal/pkg/intid.PromptCacheHitTokensInt instrs=47 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xd1a6a0 name=app/internal/pkg/intid::app/internal/pkg/intid.PromptPrefixTokensInt instrs=47 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xd1a760 name=app/internal/pkg/intid::app/internal/pkg/intid.HttpCodeInt instrs=45 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-OK FUNC-0xd1a820 name=app/internal/pkg/intid::app/internal/pkg/intid.PromptOrgTokensInt instrs=47 decompile=OK (GhidraScript)  
+INFO  P06FunctionExport.java> EXPORT-SUMMARY ok=23 fail=0 (GhidraScript)  

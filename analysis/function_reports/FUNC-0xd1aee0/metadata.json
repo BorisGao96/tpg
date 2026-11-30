@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd1aee0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/pkg/intid.RealOrgIdInt",
+  "entry_va": "0xd1aee0",
+  "end_va_exclusive": "0xd1af85",
+  "body_size_bytes": 165,
+  "size_caliber_note": "body_size_bytes 按指令流末条指令（JMP rel32 @0x00d1af70）排他端 0xd1af85 计算；asm 头 \"body_end(excl)\" 标签值 0xd1af84 为 getBody().getMaxAddress() 含端末字节地址（导出器 P06FunctionExport.java:106，标签误导，P06-CAL S-20261127-003 定性），不得用作排他端；function_master.function_size=192 为 pclntab 槽位口径（entry..0xd1afa0，含对齐填充），多口径并存已声明；DWARF high_pc=0xd1af85 与指令流口径一致",
+  "instruction_count": 47,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/pkg/intid/intid.go:1080",
+  "module_id": "MOD-006",
+  "batch_id": "P06-B15",
+  "role": "读 gin context \"real_org\" 键：ContextIsNil/存在性/nil 三闸后单值断言 int（描述符 0xf3a640）取 8B 值返回，任一失败返回 0，断言失配 panicdottypeE",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b15_d.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 2622,
+      "sha256": "433368d0746805d84b5273c8935dd14efa8e10f72e0a5c2e6c3e30caa3e1e807"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 1660,
+      "sha256": "58a9e4c1ca85dfd077a332228b500efe95676ba60c4dced6afd2f77dff292884"
+    },
+    "analysis.md": {
+      "size": 5703,
+      "sha256": "87c1d3257e4b74ab73275bb041cf9da5fe1b26d3175355d5e2b4cb21fce76bfb"
+    }
+  },
+  "session_id": "S-20261130-004",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2368",
+    "pseudocode_ghidra.c": "ART-P06-2369",
+    "analysis.md": "ART-P06-2370",
+    "metadata.json": "ART-P06-2371",
+    "evidence.json": "ART-P06-2372"
+  },
+  "created_at": "2026-11-30T04:35:34Z"
+}

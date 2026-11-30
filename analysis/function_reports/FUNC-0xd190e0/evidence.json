@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd190e0",
+  "batch_id": "P06-B15",
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xd190e0/排他端 0xd19185=asm 末条指令 JMP@0xd19180 长 5B 之排他端（asm 头部 body_end(excl) 标签 0xd19184 实为 getBody().getMaxAddress() 末字节地址，偏小 1，P06-CAL 定性），body 165B/47 指令；体内 0xd19165 1B 0x90 NOP；排他端=DWARF DW_AT_high_pc；decompile=OK）",
+      "level": "E2",
+      "source": "Ghidra 12.2 read-only export + analysis/disassembly/db + readelf --debug-dump=info original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "家族语义：util.ContextIsNil→c.Get(\"process_web_search_split_word_cost\")→exist/nil 闸→eface 类型断言→data 字返回；键常量 ELF 直读 34B @0x1116cb2 = \"process_web_search_split_word_cost\"（逐字节吻合）；失配路径 panicdottypeE（interface{} 描述符 0xf74b20，ELF kind=20/size=16）",
+      "level": "E5",
+      "source": "FUNC-0xd190e0/disassembly.asm + pseudocode_ghidra.c + original/app .rodata 直读（Addr 0xeab000 / File off 0xaab000，off=VA−Addr+File_off）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "类型断言目标 0xf3a700 ELF 直读 size=8/kind=reflect.Int64（=int64）+ Ghidra 符号化 int64___Int64_type + DWARF ~r0=int（<0x7777c>） 与局部变量 exist(bool <0x77025>)/initTime(interface{} <0x79224>) 互证；返回路径无转换指令（int64→int 同宽恒等），源码形态 `int(initTime.(int64))` 为推断（源文本不可得）",
+      "level": "E5",
+      "source": "original/app .rodata 直读（Addr 0xeab000 / File off 0xaab000，off=VA−Addr+File_off） + readelf --debug-dump=info original/app（DW_TAG_subprogram，decl_line 453）+ pseudocode_ghidra.c",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边 2 条 CALL_DIRECT/2 个调用方（chat_service.(*service).getCompletionTraceLogData FUNC-0xe19380、router/middleware.getCompletionTraceLogData FUNC-0xe592a0）；出边 4 调用位（ContextIsNil/CALL RDX itab Get/panicdottypeE/morestack，3 rel32+1 间接）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz (frozen DB v1.2)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id 登记由 B15 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级",
+  "session_id": "S-20261130-004",
+  "registered_evidence_ids": [
+    "EV-P06-426"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2168",
+    "pseudocode_ghidra.c": "ART-P06-2169",
+    "analysis.md": "ART-P06-2170",
+    "metadata.json": "ART-P06-2171",
+    "evidence.json": "ART-P06-2172"
+  },
+  "created_at": "2026-11-30T04:35:34Z"
+}

@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd17f80",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/pkg/intid.ParamSystemPromptIdString",
+  "entry_va": "0xd17f80",
+  "end_va_exclusive": "0xd18029",
+  "body_size_bytes": 169,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令地址+字节长（排他端 0xd18029=0xd18024+5B）计算；asm 头部 body_end(excl) 标签 0xd18028 实为含端末字节地址（P06FunctionExport getMaxAddress，P06-CAL 定性）；function_master.function_size=192 为 pclntab 槽位口径（entry..next entry，含对齐填充），口径并存已声明",
+  "instruction_count": 48,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/pkg/intid/intid.go:157",
+  "module_id": "MOD-006",
+  "batch_id": "P06-B15",
+  "role": "系统提示词 ID 键读取器：从 gin-core.Context 取 system_prompt_id 并断言为 string 返回",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b15_a.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 2700,
+      "sha256": "2ba4c34b1ede809f38ebc040563fe6c0d4d88ee9a4886b52150d126f6f50cce3"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 1780,
+      "sha256": "bd73fc5db02f4215e8cf45722b02d3787808a17005e4926526b17a0d827dd7b0"
+    },
+    "analysis.md": {
+      "size": 3763,
+      "sha256": "f16abb1316355f3172745830000d09b23c030c66d425876e205cc7e956dd9d76"
+    }
+  },
+  "session_id": "S-20261130-004",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2053",
+    "pseudocode_ghidra.c": "ART-P06-2054",
+    "analysis.md": "ART-P06-2055",
+    "metadata.json": "ART-P06-2056",
+    "evidence.json": "ART-P06-2057"
+  },
+  "created_at": "2026-11-30T04:35:34Z"
+}

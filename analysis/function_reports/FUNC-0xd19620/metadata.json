@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd19620",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/pkg/intid.ModelDispatchCostInt",
+  "entry_va": "0xd19620",
+  "end_va_exclusive": "0xd196c5",
+  "body_size_bytes": 165,
+  "size_caliber_note": "end_va_exclusive=0xd196c5 为排他端口径（asm 末条指令地址+该指令字节长=清单 TSV end 列+1）；asm 头部 body_end(excl) 标签 0xd196c4 实为 getBody().getMaxAddress() 末字节地址，比排他端小 1（P06-CAL S-20261127-003 已定性该标签误导，本字段不采用标签值）；body_size_bytes=165 含体内 0xd196a5 1 字节 0x90 NOP，与 DWARF DW_AT_high_pc−entry 一致；function_master.function_size=192 为 pclntab 槽位口径（entry..next entry 含对齐填充），三口径并存已声明",
+  "instruction_count": 47,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/pkg/intid/intid.go:543",
+  "module_id": "MOD-006",
+  "batch_id": "P06-B15",
+  "role": "trace 计费/耗时指标读取：取 model_dispatch_cost 断言 int64 转 int 返回（DWARF 声明返回类型 int），失败路径返回 0；由 getCompletionTraceLogData 双实现（service 层与 router/middleware）消费",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b15_b.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 2631,
+      "sha256": "71b0b66e943fa857bd1f5d53284c350d0d1dc2278ec0d251c144503205a250ff"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 1720,
+      "sha256": "382832e371eb00f7c7d825372ced9fc24f47b3c76ad7c923c58112f4caf0fb03"
+    },
+    "analysis.md": {
+      "size": 4660,
+      "sha256": "856cee42a78047bfc078050b56367fb97b815e69b960f98dffd03a4ccbc4a1e0"
+    }
+  },
+  "session_id": "S-20261130-004",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2203",
+    "pseudocode_ghidra.c": "ART-P06-2204",
+    "analysis.md": "ART-P06-2205",
+    "metadata.json": "ART-P06-2206",
+    "evidence.json": "ART-P06-2207"
+  },
+  "created_at": "2026-11-30T04:35:34Z"
+}
