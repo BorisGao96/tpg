@@ -56,12 +56,20 @@ evidence files come in TWO delivered schemas — 67 functions use
 entries[{claim,level,confidence,verification_status}] and 27 use
 claims[{claim,grade,source,verification}]; the EV extraction is
 schema-normalized before the selection rule (first max-rank VERIFIED entry;
-confidence A asserted where the field exists). Stratification guard: EV top
+confidence asserted only where the field REALLY exists). B13-R1 (external
+review P1, ISSUE-P06-053, CLOSED): the original normalization dropped the
+confidence field for the claims schema and a get-default silently filled A —
+missing != A. Fixed: the schema normalization is field-transparent, a missing
+confidence surfaces the explicit BF_NOCONF marker ("未提供"), the EV row
+confidence column carries the derived value (67 real A / 27 未提供), a
+--self-test negative proves the no-default behavior, and --verify carries a
+resident EV-confidence-consistency guard. Stratification guard: EV top
 levels E5 x49 / E3 x29 / E2 x15 / E4 x1 (the single E4 = processVector's
-third-party itab offset evidence); the 33 C-group functions share one
-family-level E5 claim (claim = metadata.role prefix join, disclosed); the 4
-A-group functions carry E2/B OPEN sub-items (disclosed, not downgraded);
-dff2e0 carries VERIFIED(映射留 P07). (2) asm dialect differs: uppercase
+third-party itab offset evidence) and confidence A x67 / 未提供 x27 (the
+claims-schema 27 at E2 x15 / E5 x6 / E3 x5 / E4 x1); the 33 C-group functions
+share one family-level E5 claim (claim = metadata.role prefix join,
+disclosed); the 4 A-group functions carry E2/B OPEN sub-items (disclosed, not
+downgraded); dff2e0 carries VERIFIED(映射留 P07). (2) asm dialect differs: uppercase
 mnemonics and 0x00-prefixed CALL targets — the parsers are dialect-exact.
 The 470 report files were delivered by the analysis sessions
 (analysis.md/disassembly.asm/pseudocode_ghidra.c are read-only inputs here —
@@ -462,6 +470,26 @@ def verify_func(fid, entry, end, ninstr, src, grp, log, slot, adjacency_ok, reg_
     return nrel, asm_cs
 
 
+def verify_ev_confidence():
+    """B13-R1 resident guard (ISSUE-P06-053): the EV rows' confidence column
+    must equal the schema-derived confidence of the delivered evidence — the
+    real field value where the schema carries one, BF_NOCONF where it does
+    not; a default-A on a missing field is exactly the defect class this
+    guards against."""
+    evrows = {r[0]: r for r in read_csv(f"{ROOT}/{EVREG}")[1:]}
+    bad = []
+    for fi, (fid, *_r) in enumerate(FUNCS):
+        row = evrows.get(ev_id(fi))
+        if row is None or row[1] != fid:
+            sys.exit(f"FATAL: EV row {ev_id(fi)} missing or function_id mismatch")
+        want = load_best_claim(fid)[3]
+        if row[9] != want:
+            bad.append(f"{fid}: registry {row[9]!r} != derived {want!r}")
+    if bad:
+        sys.exit("FATAL: EV confidence column drift (default-A class): "
+                 + "; ".join(bad[:6]))
+
+
 def verify_all(reg_byid):
     """Two verification layers (P06-B10-R1 caliber): L1 = ASM self-consistency
     (byte recompute == displayed target, per function); L2 = per-callsite
@@ -489,32 +517,47 @@ def verify_all(reg_byid):
     if n_db != REL32_TOTAL:
         sys.exit(f"FATAL: DB CALL_DIRECT/DIRECT rows for the batch {n_db} != "
                  f"{REL32_TOTAL}")
+    verify_ev_confidence()
     return slots
 
 
 # ------------------------------ mechanical extraction -----------------------
 
 RANK = {"E1": 1, "E2": 2, "E3": 3, "E4": 4, "E5": 5}
+# B13-R1 (ISSUE-P06-053): explicit marker for a delivered schema that carries
+# NO confidence field. Missing != A — no default anywhere.
+BF_NOCONF = "未提供"
+
+
+def normalize_evidence_entries(ev):
+    """Schema-transparent normalization. entries-schema passes through as-is
+    (real confidence fields); claims-schema keeps every delivered field and
+    surfaces a MISSING confidence as the explicit BF_NOCONF marker — never a
+    default (B13-R1: the get-default-A pattern is forbidden)."""
+    if "claims" in ev:
+        return [dict(claim=e["claim"], level=e["grade"],
+                     verification_status=e["verification"],
+                     confidence=e.get("confidence", BF_NOCONF))
+                for e in ev["claims"]]
+    return ev["entries"]
 
 
 def load_best_claim(fid):
     """Mechanical extraction from the delivered evidence.json (no re-analysis).
-    The batch delivers TWO schemas: entries[{claim,level,confidence,
+    The batch delivers TWO schemas — entries[{claim,level,confidence,
     verification_status}] (67) and claims[{claim,grade,source,verification}]
-    (27) — normalized here first. Selection: the first entry whose rank (max
-    E-token of the level/grade) equals the function's top rank; corroboration
-    claims — claims starting with a CORROBORATION_PREFIXES entry — refused as
-    the selected claim; every entry must be VERIFIED-prefixed where the field
-    exists and confidence A where the field exists (B-grade OPEN/PARTIAL
-    entries are allowed only in the disclosed OPEN_SUBITEMS / TRIO sets).
-    Returns (claim, top_level, status)."""
+    (27) — normalized schema-transparently (normalize_evidence_entries). The
+    confidence of the selected entry is returned VERBATIM: the real delivered
+    value where the field exists, BF_NOCONF where the schema has none.
+    Selection: the first entry whose rank (max E-token of the level/grade)
+    equals the function's top rank; corroboration claims refused as the
+    selected claim; every entry must be VERIFIED-prefixed where the field
+    exists; a REAL confidence field must be A (B allowed only for the
+    disclosed OPEN/PARTIAL entries) — a missing field is never assumed A.
+    Returns (claim, top_level, status, confidence)."""
     ev = json.load(open(f"{ROOT}/analysis/function_reports/{fid}/evidence.json",
                         encoding="utf-8"))
-    if "claims" in ev:
-        lst = [dict(claim=e["claim"], level=e["grade"],
-                    verification_status=e["verification"]) for e in ev["claims"]]
-    else:
-        lst = ev["entries"]
+    lst = normalize_evidence_entries(ev)
     ranks = [max(RANK.get(t, 0) for t in re.findall(r"E\d", e.get("level", "")))
              for e in lst]
     top = max(ranks)
@@ -523,12 +566,13 @@ def load_best_claim(fid):
         sys.exit(f"FATAL: {fid}: selected entry is a corroboration claim — "
                  "selection rule violated")
     for e in lst:
-        conf = e.get("confidence", "A")
+        conf = e.get("confidence", BF_NOCONF)
         ver = e.get("verification_status", "")
-        if conf != "A" and not (conf == "B" and ver in ("OPEN", "PARTIAL")):
-            sys.exit(f"FATAL: {fid}: entry confidence/status drifted: {conf}/{ver}")
-        if ver.startswith("VERIFIED") and conf != "A":
-            sys.exit(f"FATAL: {fid}: VERIFIED entry with non-A confidence")
+        if conf != BF_NOCONF:  # real delivered field -> assert it, never invent
+            if conf != "A" and not (conf == "B" and ver in ("OPEN", "PARTIAL")):
+                sys.exit(f"FATAL: {fid}: entry confidence/status drifted: {conf}/{ver}")
+            if ver.startswith("VERIFIED") and conf != "A":
+                sys.exit(f"FATAL: {fid}: VERIFIED entry with non-A confidence")
         if ver and not ver.startswith("VERIFIED") and ver not in ("OPEN", "PARTIAL"):
             sys.exit(f"FATAL: {fid}: entry status not VERIFIED-prefixed: {ver}")
         if ver == "OPEN" and fid not in OPEN_SUBITEMS:
@@ -536,7 +580,8 @@ def load_best_claim(fid):
         if ver == "PARTIAL" and fid not in TRIO:
             sys.exit(f"FATAL: {fid}: unexpected PARTIAL entry outside the trio")
     lvl = "E5" if top == 5 else {4: "E4", 3: "E3", 2: "E2", 1: "E1", 0: "E0"}[top]
-    return sel["claim"], lvl, sel["verification_status"] or "VERIFIED"
+    return sel["claim"], lvl, sel["verification_status"] or "VERIFIED", \
+        sel.get("confidence", BF_NOCONF)
 
 
 def cited_evs(fid, known):
@@ -926,10 +971,27 @@ def main():
             except SystemExit as e:
                 if "DB-XCHECK FAIL" not in str(e):
                     raise
+        # B13-R1 negative (ISSUE-P06-053): a claims-schema entry WITHOUT a
+        # confidence field must surface the explicit marker — never a
+        # default A; a delivered field passes through verbatim
+        _nc = normalize_evidence_entries(
+            {"claims": [{"claim": "c", "grade": "E2", "source": "s",
+                         "verification": "VERIFIED"}]})
+        assert _nc[0]["confidence"] == BF_NOCONF, \
+            f"SELF-TEST FAIL: missing confidence defaulted to {_nc[0]['confidence']!r}"
+        assert _nc[0]["confidence"] != "A", "SELF-TEST FAIL: default-A resurfaced"
+        _wc = normalize_evidence_entries(
+            {"claims": [{"claim": "c", "grade": "E2", "source": "s",
+                         "verification": "VERIFIED", "confidence": "B"}]})
+        assert _wc[0]["confidence"] == "B", \
+            "SELF-TEST FAIL: delivered confidence field not passed through"
         print("SELF-TEST PASS: production assert_cols rejects 9-col issue and 13-col "
               "session rows and accepts well-formed rows; DB cross-check layer: positive "
               "control accepted and four negatives (missing-edge / phantom-edge / "
-              "duplicate-edge / target-tamper) all refused with DB-XCHECK FAIL")
+              "duplicate-edge / target-tamper) all refused with DB-XCHECK FAIL; "
+              "confidence schema-transparency: claims-schema entry without the field "
+              "surfaces 未提供 (never default A) and a delivered field passes through "
+              "verbatim (ISSUE-P06-053 negative)")
         return
     if "--test-no-post-envelope-exit" in args:
         src = open(os.path.abspath(__file__), encoding="utf-8").read()
@@ -958,7 +1020,9 @@ def main():
               f"bidirectionally equal to the frozen DB CALL_DIRECT/DIRECT rows of "
               f"{DB_EDGES_ART}; adjudicated group totals A={GROUP_TOTALS['A']}/"
               f"B={GROUP_TOTALS['B']}/C={GROUP_TOTALS['C']}/D={GROUP_TOTALS['D']}/"
-              f"E={GROUP_TOTALS['E']}) against {ROOT}")
+              f"E={GROUP_TOTALS['E']}; EV confidence column == schema-derived "
+              f"confidence for 94/94 (67 real A / 27 未提供, no-default guard "
+              f"per ISSUE-P06-053)) against {ROOT}")
         return
 
     positional = [a for a in args if not a.startswith("--")]
@@ -1082,12 +1146,14 @@ def main():
     RAW = {}
     LVL = {}
     ST = {}
+    CONF = {}
     DECOMP = {}
     for f in FUNCS:
-        c, lv, st = load_best_claim(f[0])
+        c, lv, st, cf = load_best_claim(f[0])
         RAW[f[0]] = c
         LVL[f[0]] = lv
         ST[f[0]] = st
+        CONF[f[0]] = cf
         DECOMP[f[0]] = json.load(open(
             f"{ROOT}/analysis/function_reports/{f[0]}/metadata.json",
             encoding="utf-8"))["decompile_status"]
@@ -1097,6 +1163,13 @@ def main():
     _lvl_cnt = Counter(LVL.values())
     assert _lvl_cnt == Counter({"E5": 49, "E3": 29, "E2": 15, "E4": 1}), _lvl_cnt
     assert {f[0] for f in FUNCS if LVL[f[0]] == "E4"} == {"FUNC-0xe01da0"}
+    # B13-R1 confidence stratification: real A only where the delivered schema
+    # carries the field; the claims-schema 27 surface BF_NOCONF (never default A)
+    _conf_cnt = Counter(CONF.values())
+    assert _conf_cnt == Counter({"A": 67, BF_NOCONF: 27}), _conf_cnt
+    _noconf = sorted(f[0] for f in FUNCS if CONF[f[0]] == BF_NOCONF)
+    _nlvl = Counter(LVL[f] for f in _noconf)
+    assert _nlvl == Counter({"E2": 15, "E5": 6, "E3": 5, "E4": 1}), _nlvl
     # trio conditional entries (E2/B PARTIAL) delivered exactly as reviewed
     for fid in TRIO:
         evj = json.load(open(f"{ROOT}/analysis/function_reports/{fid}/evidence.json",
@@ -1161,7 +1234,7 @@ def main():
                        LVL[fid], "original/app",
                        f"analysis/function_reports/{fid}/ (asm 逐坐标+analysis.md)",
                        ";".join(art_id(fi, i) for i in range(5)),
-                       EX[fid], "A", ST[fid], T, note])
+                       EX[fid], CONF[fid], ST[fid], T, note])
     assert_cols(new_ev, 13, "evidence_registry(new)")
 
     # ---- function_progress rows ----
