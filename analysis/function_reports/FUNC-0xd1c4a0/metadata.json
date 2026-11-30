@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd1c4a0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/pkg/log.New.WithInfoLevel.func1",
+  "entry_va": "0xd1c4a0",
+  "end_va_exclusive": "0xd1c4a4",
+  "body_size_bytes": 4,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（asm 末条指令地址+字节长）；function_master.function_size=32（=0x20，pclntab 槽位口径 entry..next entry，含对齐填充），两口径并存已声明",
+  "instruction_count": 2,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/vendor/v.src.corp.qihoo.net/soweb/go-lego/pkg/logger/logger.go:56",
+  "module_id": "MOD-008",
+  "batch_id": "P06-B18",
+  "role": "vendor logger Option 闭包（THIRD_PARTY）：WithInfoLevel() 返回的 func(*option)——MOV byte [RAX],0 将 option 首字节（等级字段）置 InfoLevel(0)；静态 funcval 0x19c0990 由 log.New 作为 opts[0] 传入 NewJSONLogger（DB 入边 0）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b18_b.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 342,
+      "sha256": "a64d86411478684a1a528de4b8d1c2bbbdc55b56601ad924914a9914b67ea805"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 886,
+      "sha256": "7d0e926d6e7803fdded68f5f437f996364fa447b9aa7b032f44c087b615ca56c"
+    },
+    "analysis.md": {
+      "size": 2455,
+      "sha256": "385efe42df77301e604855166714c4538b2934fe6e338932e6c11ed0ba1637f8"
+    }
+  },
+  "session_id": "S-20261130-010",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3014",
+    "pseudocode_ghidra.c": "ART-P06-3015",
+    "analysis.md": "ART-P06-3016",
+    "metadata.json": "ART-P06-3017",
+    "evidence.json": "ART-P06-3018"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

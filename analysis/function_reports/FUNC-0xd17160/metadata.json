@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd17160",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/pkg/config.GetCnf",
+  "entry_va": "0xd17160",
+  "end_va_exclusive": "0xd174ab",
+  "body_size_bytes": 843,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size=864（=0x360，pclntab 槽位口径 entry..next entry 0xd174c0，含对齐填充），两者并存已声明；asm 头部 body_end(excl) 标签为 getMaxAddress 含端值恒小 1（P06-CAL 定性），排他端=标签+1",
+  "instruction_count": 180,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/pkg/config/config.go:27",
+  "module_id": "MOD-004",
+  "batch_id": "P06-B18",
+  "role": "ext 配置文件装载器：值拷贝全局 *config(0x2261700, 608B duffcopy 实测)→读 ConfigExt.CnfFile(offset 552)→os.ReadFile→json.Unmarshal 至 new(ConfigExtCnfFile)(512B 三口径互证)；两错误路径同构 zap.S().Error(\"err:\", err)+pkg/errors.New(\"read config file [unmarshal ]err\"+err.Error()) 内联(callers+fundamental)，均返回零值结构；无缓存每次读盘",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b18_c.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 10282,
+      "sha256": "f4bc60e1a056c98f9b281384af176983d5550aae204a3b6a664d6ea4439a3e88"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 5548,
+      "sha256": "1c3041dd20f0f3b80a462fb0c3087e6b9a233eee0b7396dfd78f4d75b83450de"
+    },
+    "analysis.md": {
+      "size": 8234,
+      "sha256": "2d237fe0bbf16a67f03338ce576cf41923fa2329c4421a32ec8f053b7f05140e"
+    }
+  },
+  "session_id": "S-20261130-010",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2969",
+    "pseudocode_ghidra.c": "ART-P06-2970",
+    "analysis.md": "ART-P06-2971",
+    "metadata.json": "ART-P06-2972",
+    "evidence.json": "ART-P06-2973"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

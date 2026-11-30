@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xa5df40",
+  "batch_id": "P06-B18",
+  "entries": [
+    {
+      "claim": "【0XA5DF40】Set 边界：entry 0xa5df40、排他端 0xa5e088、70 指令、body 328B；签名 func (c *cacheRepo) Set(key string, value string, ttl time.Duration) error（DWARF + RTTI from_rtti_method 一致）；槽位 352B（=0x160）",
+      "level": "E2",
+      "source": "FUNC-0xa5df40/disassembly.asm + DWARF DIE <5fa8bc>",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5DF40】Set 走写客户端：c→[c+8]=wclient→[wclient+8]=cmdable（0xa5df7f-0xa5df88 两重间接）；value 经 convTstring@0xa5df7a 装箱、类型字 0xf3a4c0=string 描述符（ELF：size16 kind24 tflag0xf ExtraStar）@0xa5dfa3；ctx=TODO@0xa5df8c/0xa5dfb5；CALL cmdable.Set 0x980740@0xa5dfc0；err.tab@+0x28 非零→Wrapf(0x1104a2c,0x15)@0xa5e012/0xa5e02c（rodata 直读 21B 'redis set key: %s err'，args=[key] XMM15 清槽@0xa5dfdc）；成功 XOR EAX/EAX@0xa5e037",
+      "level": "E2",
+      "source": "FUNC-0xa5df40/disassembly.asm + symtab + ELF 类型描述符/rodata",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5DF40】Set 直接入边=0（call_edges/call_graph_determined 均无 to 0xa5df40）：唯一消费路径为 itab 0x1b0dec8 fun[12]=0xa5df40 接口动态派发（Go interface 专项口径）",
+      "level": "E3",
+      "source": "zcat call_graph_determined.jsonl.gz + ELF itab fun 表",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B18 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级",
+  "session_id": "S-20261130-010",
+  "registered_evidence_ids": [
+    "EV-P06-560"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2844",
+    "pseudocode_ghidra.c": "ART-P06-2845",
+    "analysis.md": "ART-P06-2846",
+    "metadata.json": "ART-P06-2847",
+    "evidence.json": "ART-P06-2848"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

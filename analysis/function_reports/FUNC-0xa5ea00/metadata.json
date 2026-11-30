@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xa5ea00",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/pkg/cache.(*cacheRepo).ZRangeWithScores",
+  "entry_va": "0xa5ea00",
+  "end_va_exclusive": "0xa5ec0b",
+  "body_size_bytes": 523,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（entry 0xa5ea00，排他端 0xa5ec0b，95 条指令，body 523B）；function_master.function_size=544（=0x220，pclntab 槽位口径 entry..next entry，含对齐填充），两口径并存已声明",
+  "instruction_count": 95,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/pkg/cache/redis.go:185",
+  "module_id": "MOD-003",
+  "batch_id": "P06-B18",
+  "role": "ZRANGE 带分查询（wclient）：构造 ZRangeArgs 72B（Key/Start/Stop，Start/Stop 经 convT64 装箱 int64）→cmdable.ZRangeArgsWithScores；错误文案误用 \"redis zincrby key: %s err\"（复制粘贴痕迹）；错误返回 zerobase 空切片",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b18_a.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 5828,
+      "sha256": "56aa640dc51a9091df640663a6d84fa12ab9f2c577cb92e9e0a429c2675e9570"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 4189,
+      "sha256": "e6a8d5c46fb1aa08cb2c79b990f09c0407434201c12c1b2a85b4054c06919259"
+    },
+    "analysis.md": {
+      "size": 5409,
+      "sha256": "b5dccbe2cab95a91cac729ca571168dac934df7eec4f4c7fdf3d6ba3ce26d73c"
+    }
+  },
+  "session_id": "S-20261130-010",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2894",
+    "pseudocode_ghidra.c": "ART-P06-2895",
+    "analysis.md": "ART-P06-2896",
+    "metadata.json": "ART-P06-2897",
+    "evidence.json": "ART-P06-2898"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

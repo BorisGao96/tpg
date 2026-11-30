@@ -1,0 +1,61 @@
+{
+  "function_id": "FUNC-0xd1b960",
+  "batch_id": "P06-B18",
+  "entries": [
+    {
+      "claim": "log.NewLogger（entry 0xd1b960）asm/decompile 导出与 DB v1.2 边界一致：223 指令、排他端 0xd1be8a、body 1322B；function_master.function_size=1344（=0x540，pclntab 槽位口径含对齐填充）并存；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd1b960/disassembly.asm + pseudocode_ghidra.c + analysis/modules/call_graph_determined.jsonl.gz",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "NewLogger 六个结构化 With 键逐字 ELF 直读：ip(0x10e8e64,2B,gostr@0x1af3d90)/hostname(0x10f55f7,8B,0x1af3da0)/request_id(0x10f7ce6,10B,0x1af3db0)/api-key(0x10f3ce3,7B,0x1af3dc0)/model(0x10eeec2,5B,0x1af3dd0)/api-key-name(0x10fa34d,12B,0x1af3de0)；X-Real-IP 头(0x10f6950,9B) 经 itab+0x140 方法→+0x38 Header map→MIMEHeader.Get @0xd1b9f6；7×zap.(*SugaredLogger).With 调用点 0xd1ba69/0xd1baea/0xd1bb61/0xd1bbe9/0xd1bcae/0xd1bd34/0xd1be14",
+      "level": "E1",
+      "source": "original/app ELF .rodata 直读（.rodata Addr 0xeab000/off 0xaab000 换算）+ FUNC-0xd1b960/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "NewLogger 的 api-key 截断语义：itab+0x78 方法（\"api-key\",7 实参 @0xd1bc16）返回 (interface{},bool)，bool=0 → 0xd1be33 直返；类型字==string 描述符 0xf3a4c0 断言 @0xd1bc2f；len>16 → 取前 16 字节 @0xd1bc40-0xd1bc4b（CMP 0x10/MOV EDX,0x10）——字节级截断为直接证据",
+      "level": "E2",
+      "source": "FUNC-0xd1b960/disassembly.asm 0xd1bbf6-0xd1bc4b",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "NewLogger 的 api-key-name 按 rune 截取前 4：ApiKeyNameString(0xd1afa0)@0xd1bd51 → runtime.countrunes @0xd1bd63（CMP 4/JGE @0xd1bd68）→ stringtoslicerune @0xd1bd8f + slicerunetostring @0xd1bdab，越界保护 panicSliceAcap @0xd1be66；rune<4 时原串返回 @0xd1bd6e-0xd1bd7b",
+      "level": "E2",
+      "source": "FUNC-0xd1b960/disassembly.asm 0xd1bd51-0xd1bdab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "NewLogger 入边 195 条/91 调用方、出边 26 条/14 被调方全 CALL_DIRECT（zap.S/ContextIsNil/MIMEHeader.Get/os.hostname/convTstring×7/With×7/intid×3/countrunes/stringtoslicerune/slicerunetostring/panicSliceAcap/morestack_noctxt）——repository/service 层高频日志器热点",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz（from/to 0xd1b960 过滤统计）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "NewLogger 三处 interface 方法槽（itab+0x140/+0x40/+0x78）的方法名归属 Request()/ClientIP()/Get() 为推断：DWARF 中 gin-core.Context 为 typedef→runtime.iface 无方法集；依据调用形态（+0x78 返回 (iface,bool) 配 \"api-key\" 键、+0x40 返回 string 作 ip 回退）与 net/http.Request.Header@+0x38 偏移形状吻合",
+      "level": "E5",
+      "source": "readelf --debug-dump=info（DIE 0x16a190→0x79ee3）+ FUNC-0xd1b960/disassembly.asm",
+      "confidence": "B",
+      "verification_status": "HYPOTHESIS"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B18 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级，禁字段（session_id/artifact_ids/created_at）未含",
+  "session_id": "S-20261130-010",
+  "registered_evidence_ids": [
+    "EV-P06-589"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2989",
+    "pseudocode_ghidra.c": "ART-P06-2990",
+    "analysis.md": "ART-P06-2991",
+    "metadata.json": "ART-P06-2992",
+    "evidence.json": "ART-P06-2993"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

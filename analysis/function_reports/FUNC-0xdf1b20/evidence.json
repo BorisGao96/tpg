@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xdf1b20",
+  "batch_id": "P06-B18",
+  "entries": [
+    {
+      "claim": "kafka_reporter.getWriter.func1（entry 0xdf1b20）边界一致：46 指令、排他端 0xdf1bfe、body 222B；function_master.function_size=224（=0xE0，pclntab 槽位含对齐填充）并存；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xdf1b20/disassembly.asm + pseudocode_ghidra.c",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "func1 的 broker/topic 常量 ELF 直读：network=\"tcp\"（0x10e937c,3B）、addresses=[\"localhost:9092\"]（0x10fc6e5,0xe=14B 逐字）、Topic=\"llmsec_agent_tools\"（0x1101629,0x12=18B 逐字）；kafka-go.makeNetAddr(0xde1e40)@0xdf1b66；Broker 地址为编译期常量（无配置读取路径）",
+      "level": "E1",
+      "source": "original/app ELF .rodata 直读 + FUNC-0xdf1b20/disassembly.asm 0xdf1b32-0xdf1b66",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "func1 的 Writer 构造字段偏移双证：newobject(kafka.Writer 296B 类型 0x10c23e0)@0xdf1b80 → Addr=net.Addr 存 [RAX]/[RAX+8] @0xdf1b85-0xdf1bad（写屏障）、Topic 存 [RAX+0x10]/[RAX+0x18] @0xdf1bb9-0xdf1bc0、AllowAutoTopicCreation=true 存 [RAX+0xc0] @0xdf1bc4——与 DWARF DIE 0x19f944（Addr@0/Topic@16/AllowAutoTopicCreation@192）逐一吻合；发布全局 agentToolsWriter 0x2262b48 @0xdf1be7",
+      "level": "E5",
+      "source": "readelf --debug-dump=info + nm symtab + FUNC-0xdf1b20/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "func1 并发面：funcval 0x19c1280（ELF 直读内容=0xdf1b20 自证）仅由 getWriter 的 sync.Once.doSlow 持锁调用——单写者，无竞争无 P10 候选；其余 Writer 字段（Balancer/BatchSize/RequiredAcks/Async 等）零值默认（DWARF 字段表全表比对）",
+      "level": "E1",
+      "source": "ELF funcval 直读 + readelf DWARF Writer 全字段 + FUNC-0xdf16c0/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B18 registrar 汇总时回填；禁字段（session_id/artifact_ids/created_at）未含",
+  "session_id": "S-20261130-010",
+  "registered_evidence_ids": [
+    "EV-P06-601"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3049",
+    "pseudocode_ghidra.c": "ART-P06-3050",
+    "analysis.md": "ART-P06-3051",
+    "metadata.json": "ART-P06-3052",
+    "evidence.json": "ART-P06-3053"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

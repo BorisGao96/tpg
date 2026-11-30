@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xa5e8e0",
+  "batch_id": "P06-B18",
+  "entries": [
+    {
+      "claim": "【0XA5E8E0】ZIncrBy 边界：entry 0xa5e8e0、排他端 0xa5e9f8、63 指令、body 280B；签名 func (c *cacheRepo) ZIncrBy(key string, increment float64, member string) (float64, error)（DWARF）；槽位 288B（=0x120）",
+      "level": "E2",
+      "source": "FUNC-0xa5e8e0/disassembly.asm + DWARF DIE <5fb1b0>",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5E8E0】ZIncrBy：wclient 路由@0xa5e907-0xa5e90b + CALL cmdable.ZIncrBy 0x994140@0xa5e929；increment 在 XMM0（morestack 慢路径 MOVSD [RSP+0x20],XMM0 spill@0xa5e9bf / restore@0xa5e9e3 自证浮点形参 ABI）；FloatCmd val MOVSD@0xa5e9a1；Wrapf(0x1109c48,0x19)@0xa5e978（rodata 25B——该串被 ZRangeWithScores 复用，本函数为定义位点）",
+      "level": "E2",
+      "source": "FUNC-0xa5e8e0/disassembly.asm + symtab + rodata",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5E8E0】0XA5E8E0 槽位口径核验：pclntab 相邻槽 entry 0xa5e8e0 → next entry 0xa5ea00，function_master.function_size=288（=0x120）；与反汇编排他端 0xa5e9f8（body 280B）差值=对齐填充 8B，两口径差非函数体（B17 守卫口径声明项）",
+      "level": "E5",
+      "source": "readelf --debug-dump=info low_pc/high_pc（本函数与后继 0xa5ea00 的 DWARF subprogram DIE）相邻 entry 差值核验",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B18 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级",
+  "session_id": "S-20261130-010",
+  "registered_evidence_ids": [
+    "EV-P06-569"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2889",
+    "pseudocode_ghidra.c": "ART-P06-2890",
+    "analysis.md": "ART-P06-2891",
+    "metadata.json": "ART-P06-2892",
+    "evidence.json": "ART-P06-2893"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

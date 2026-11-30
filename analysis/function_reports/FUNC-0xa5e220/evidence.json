@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xa5e220",
+  "batch_id": "P06-B18",
+  "entries": [
+    {
+      "claim": "【0XA5E220】Get 边界：entry 0xa5e220、排他端 0xa5e34e、71 指令、body 302B；签名 func (c *cacheRepo) Get(key string) (string, error)（DWARF；局部 value/err@132）；槽位 320B（=0x140）",
+      "level": "E2",
+      "source": "FUNC-0xa5e220/disassembly.asm + DWARF DIE <5fab20>",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5E220】Get 读客户端路由+Nil 吞错：c→[c+0]=rclient→cmdable（0xa5e242/0xa5e245，对比写方法 +0x8）；CALL cmdable.Get 0x97f340@0xa5e260；StringCmd val@+0x48/+0x50；errors.Is@0xa5e2a0(0x47c740) target=iface{itab 0x1af7720, data 0x1af1910}，0x1af1910 串头 ELF 直读→b'redis: nil'(10B)；Nil 命中返回 (val, nil)@0xa5e2b3（err 槽 ECX/EDI 清零）；否则 Wrapf(0x1104a41,0x15)@0xa5e2f7/0xa5e311",
+      "level": "E2",
+      "source": "FUNC-0xa5e220/disassembly.asm + symtab errors.Is + ELF rodata/串头直读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5E220】Get 直接入边=0（接口派发，itab fun[6]=0xa5e220）；「未命中=空串+nil」契约使调用方以空串判 miss（两态合并的语义影响待上层）",
+      "level": "E3",
+      "source": "call_graph_determined.jsonl.gz 无 to 0xa5e220 + ELF itab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B18 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级",
+  "session_id": "S-20261130-010",
+  "registered_evidence_ids": [
+    "EV-P06-563"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2859",
+    "pseudocode_ghidra.c": "ART-P06-2860",
+    "analysis.md": "ART-P06-2861",
+    "metadata.json": "ART-P06-2862",
+    "evidence.json": "ART-P06-2863"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xa5f120",
+  "batch_id": "P06-B18",
+  "entries": [
+    {
+      "claim": "【0XA5F120】Del.func1 边界：entry 0xa5f120、排他端 0xa5f28b、85 指令、body 363B；编译器生成闭包（DWARF：closure，捕获 opt/key/time 对应 noalg.struct{F;X0 *option;X1 string;X2 time.Time} 56B）；槽位 384B（=0x180）",
+      "level": "E2",
+      "source": "FUNC-0xa5f120/disassembly.asm + DWARF DIE <5fb8b8>",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5F120】Del.func1 追踪装配：闭包六段解包 RDX 间接@0xa5f132-0xa5f146；Trace 非空闸 CMP [RAX],0@0xa5f14a；CSTLayoutString@0xa5f172(0xa58b80)→Timestamp（[RDX+8]=len 写屏障@0xa5f180）；Handle=\"del\"（LEA 0x10e993d@0xa5f1c0 + len=3@0xa5f1a3，rodata 直读 b'del'）；Key→[RDX+0x20/0x28]@0xa5f1cf-0xa5f1fe；time.Since@0xa5f211(0x4d7e20)；CostSeconds=商/1e9+余/1e9（魔法数 0x44b82fa09b5a52cc+SAR 0x1c@0xa5f229-0xa5f23d、IMUL 0x3b9aca00@0xa5f240、常量 [0x1af0e88]=1e9 float64 直读@0xa5f25a、MOVSD [RSI+0x48]@0xa5f26a）；AppendRedis 接收者/实参 RAX=[RBX]=opt.Trace、RBX=[RBX+8]=opt.Redis + CALL 0xa5d340@0xa5f276",
+      "level": "E2",
+      "source": "FUNC-0xa5f120/disassembly.asm 逐条 + symtab + rodata/浮点常量直读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5F120】trace.Redis 六字段布局交叉：DWARF @0x10162d {Timestamp@0, Handle@16, Key@32, Value@48, TTL@64, CostSeconds@72}——本闭包存储偏移 0/8(ptr/len)、0x10/0x18、0x20/0x28、0x48 逐项吻合（Value/TTL 未写，保持 Option 注入时的零值）",
+      "level": "E5",
+      "source": "DWARF DIE + FUNC-0xa5f120/disassembly.asm 偏移对照",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B18 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级",
+  "session_id": "S-20261130-010",
+  "registered_evidence_ids": [
+    "EV-P06-576"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2924",
+    "pseudocode_ghidra.c": "ART-P06-2925",
+    "analysis.md": "ART-P06-2926",
+    "metadata.json": "ART-P06-2927",
+    "evidence.json": "ART-P06-2928"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

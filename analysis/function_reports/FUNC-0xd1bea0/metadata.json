@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd1bea0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/pkg/log.Error",
+  "entry_va": "0xd1bea0",
+  "end_va_exclusive": "0xd1c0aa",
+  "body_size_bytes": 522,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（asm 末条指令地址+字节长）；function_master.function_size=544（=0x220，pclntab 槽位口径 entry..next entry，含对齐填充），两口径并存已声明",
+  "instruction_count": 91,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/pkg/log/log.go:61",
+  "module_id": "MOD-008",
+  "batch_id": "P06-B18",
+  "role": "错误日志统一入口：args[0] 为 string 时先报 prometheus.QpsCountLog(QPSRecord{Times:1.0, Api:args[0], Module:\"Error Log\", Method:ModelString(c), Code:200})（全局 prometheus.Wrapper @0x22623b0），随后 NewLogger(c).log(ErrorLevel=2, template=\"\", fmtArgs=args)",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b18_b.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 5640,
+      "sha256": "2f9de8e6324c1796457b284204aa1e23c54dbec8375625cf646d1251ad8cc911"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 2130,
+      "sha256": "d6be80009cb24b43c148a59d49f272f1790ca99f4b0d99e29ae9c386981d4496"
+    },
+    "analysis.md": {
+      "size": 5045,
+      "sha256": "86215506d05b135f277a4b8371222e21862942987356563fc6a1139dd623f209"
+    }
+  },
+  "session_id": "S-20261130-010",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2994",
+    "pseudocode_ghidra.c": "ART-P06-2995",
+    "analysis.md": "ART-P06-2996",
+    "metadata.json": "ART-P06-2997",
+    "evidence.json": "ART-P06-2998"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

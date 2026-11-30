@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xa5f9c0",
+  "batch_id": "P06-B18",
+  "entries": [
+    {
+      "claim": "【0XA5F9C0】HSet 边界：entry 0xa5f9c0、排他端 0xa5fa55、36 指令、body 149B；签名 func (c *cacheRepo) HSet(key string, values ...interface{}) int64（DWARF values=DIE 0x93207 []interface{}）；槽位 160B（=0xa0）",
+      "level": "E2",
+      "source": "FUNC-0xa5f9c0/disassembly.asm + DWARF DIE <5fbcb6>",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5F9C0】HSet：wclient 路由@0xa5f9d8-0xa5f9dc + CALL cmdable.HSet 0x985f20@0xa5fa00 + 返回 [RAX+0x48]@0xa5fa05；err 不读、无 Wrapf/convTstring（短体直通）；values variadic 切片原样转递（成对传参约定属 go-redis 库内）",
+      "level": "E2",
+      "source": "FUNC-0xa5f9c0/disassembly.asm 全量逐条 + symtab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5F9C0】0XA5F9C0 槽位口径核验：pclntab 相邻槽 entry 0xa5f9c0 → next entry 0xa5fa60，function_master.function_size=160（=0xa0）；与反汇编排他端 0xa5fa55（body 149B）差值=对齐填充 11B，两口径差非函数体（B17 守卫口径声明项）",
+      "level": "E5",
+      "source": "readelf --debug-dump=info low_pc/high_pc（本函数与后继 0xa5fa60 的 DWARF subprogram DIE）相邻 entry 差值核验",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B18 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级",
+  "session_id": "S-20261130-010",
+  "registered_evidence_ids": [
+    "EV-P06-581"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2949",
+    "pseudocode_ghidra.c": "ART-P06-2950",
+    "analysis.md": "ART-P06-2951",
+    "metadata.json": "ART-P06-2952",
+    "evidence.json": "ART-P06-2953"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

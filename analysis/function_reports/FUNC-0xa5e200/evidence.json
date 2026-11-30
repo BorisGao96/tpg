@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xa5e200",
+  "batch_id": "P06-B18",
+  "entries": [
+    {
+      "claim": "【0XA5E200】Client 边界：entry 0xa5e200、排他端 0xa5e205（末条 RET @0xa5e204 长 1）、2 指令、body 5B；签名 func (c *cacheRepo) Client() *redis.Client（DWARF+RTTI）；槽位 32B（=0x20）",
+      "level": "E2",
+      "source": "FUNC-0xa5e200/disassembly.asm 全量 2 条 + DWARF DIE <5faac2>",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5E200】Client 全语义=MOV RAX,[RAX+0x8]@0xa5e200 + RET@0xa5e204：返回 wclient（cacheRepo{rclient@0,wclient@8} DWARF data_member_location 8）；itab 0x1b0dec8 fun[0]=0xa5e200（ELF 直读）",
+      "level": "E2",
+      "source": "FUNC-0xa5e200/disassembly.asm + ELF itab/DWARF 布局",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5E200】0XA5E200 槽位口径核验：pclntab 相邻槽 entry 0xa5e200 → next entry 0xa5e220，function_master.function_size=32（=0x20）；与反汇编排他端 0xa5e205（body 5B）差值=对齐填充 27B，两口径差非函数体（B17 守卫口径声明项）",
+      "level": "E5",
+      "source": "readelf --debug-dump=info low_pc/high_pc（本函数与后继 0xa5e220 的 DWARF subprogram DIE）相邻 entry 差值核验",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B18 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级",
+  "session_id": "S-20261130-010",
+  "registered_evidence_ids": [
+    "EV-P06-562"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2854",
+    "pseudocode_ghidra.c": "ART-P06-2855",
+    "analysis.md": "ART-P06-2856",
+    "metadata.json": "ART-P06-2857",
+    "evidence.json": "ART-P06-2858"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

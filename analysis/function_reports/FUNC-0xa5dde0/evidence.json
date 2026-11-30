@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xa5dde0",
+  "batch_id": "P06-B18",
+  "entries": [
+    {
+      "claim": "【0XA5DDE0】redisConnect 边界：entry 0xa5dde0、排他端 0xa5df2f（末条 JMP @0xa5df2a 长 5）、76 指令、body 335B；签名 func redisConnect(cfg configs.RedisConfig) (*redis.Client, error)（DWARF：cfg 值传 80B / 局部 dt@82 rt@83 client@90 err@101）；槽位 352B（=0x160）",
+      "level": "E2",
+      "source": "FUNC-0xa5dde0/disassembly.asm + DWARF subprogram DIE <5fa7e9>",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5DDE0】redisConnect 装配序列：newobject(0x10bafe0=redis.Options 224B)@0xa5de13；Addr.ptr@0xa5de59(+0x10)/Pass@0xa5de7c(+0x40)/DB@+0x50/MaxRetries@+0x58/PoolSize@+0x90/MinIdleConns@+0x98；dt=max(cfg.DialTimeout,300)/rt=max(cfg.ReadTimeout,600) 经 TEST+CMOVG@0xa5de2b-0xa5de44（常量 0x12c/0x258）、IMUL 0xf4240 ms→ns@0xa5dead/0xa5deb8（DialTimeout@+0x70/ReadTimeout@+0x78）；NewClient@0xa5dec3(0x9ab460)；Ping(context.TODO())@0xa5dee2（cmdable=client+0x8，ctx itab 0x1b008c8+zerobase 0x2298dc0）；err→errors.Wrap(0x10fbd53,14B)@0xa5df03",
+      "level": "E2",
+      "source": "FUNC-0xa5dde0/disassembly.asm 逐条 + symtab（NewClient/cmdable.Ping/errors.Wrap）+ rodata 直读 b'ping redis err'",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5DDE0】redisConnect 入边=2：均来自 New（FUNC-0xa5dc60）CALL @0xa5dcd3、@0xa5dd33（DB call_graph_determined DETERMINED）；出边含 0x9ab460 NewClient/0x97b400 cmdable.Ping/0xa57240 errors.Wrap（symtab 全部证实）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + readelf symtab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B18 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级",
+  "session_id": "S-20261130-010",
+  "registered_evidence_ids": [
+    "EV-P06-559"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2839",
+    "pseudocode_ghidra.c": "ART-P06-2840",
+    "analysis.md": "ART-P06-2841",
+    "metadata.json": "ART-P06-2842",
+    "evidence.json": "ART-P06-2843"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

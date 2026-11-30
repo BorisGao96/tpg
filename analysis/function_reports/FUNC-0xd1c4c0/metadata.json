@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd1c4c0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/pkg/log.New.WithDisableGlobalLogger.func2",
+  "entry_va": "0xd1c4c0",
+  "end_va_exclusive": "0xd1c4c5",
+  "body_size_bytes": 5,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（asm 末条指令地址+字节长）；function_master.function_size=32（=0x20，pclntab 槽位口径 entry..next entry，含对齐填充），两口径并存已声明",
+  "instruction_count": 2,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/vendor/v.src.corp.qihoo.net/soweb/go-lego/pkg/logger/logger.go:145",
+  "module_id": "MOD-008",
+  "batch_id": "P06-B18",
+  "role": "vendor logger Option 闭包（THIRD_PARTY）：WithDisableGlobalLogger() 返回的 func(*option)——MOV byte [RAX+0x31],1 将 option 偏移 0x31 布尔字段置 true（全局 logger 旁路）；静态 funcval 0x19c0988 由 log.New 作为 opts[2] 传入 NewJSONLogger（DB 入边 0）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b18_b.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 359,
+      "sha256": "c96393a5641a8b2158b363563443d80237ff12962176df42413d9535feafffd7"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 958,
+      "sha256": "37140cbe9fc15e3fff80cd9dad7aab1ad5f64fd26722c8e67b7cdfd94aee6ae9"
+    },
+    "analysis.md": {
+      "size": 2126,
+      "sha256": "5a5893e11b404c51cd61e0da6b427046524ac5cd28312166d27e2d53ba6e057a"
+    }
+  },
+  "session_id": "S-20261130-010",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3019",
+    "pseudocode_ghidra.c": "ART-P06-3020",
+    "analysis.md": "ART-P06-3021",
+    "metadata.json": "ART-P06-3022",
+    "evidence.json": "ART-P06-3023"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

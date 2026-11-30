@@ -1,0 +1,61 @@
+{
+  "function_id": "FUNC-0xd17160",
+  "batch_id": "P06-B18",
+  "entries": [
+    {
+      "claim": "GetCnf 导出与 DB v1.2 边界一致：entry 0xd17160/排他端 0xd174ab（asm 末条 JMP@0xd174a6 长 5B 实算）/body 843B/180 指令；槽位 864B=0x360（pclntab entry..0xd174c0 含填充）；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd17160/disassembly.asm + funcs_full.tsv (export_p06_b18_c.log)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetCnf 语义：值拷贝全局 *config（app/configs.config @0x2261700，0xd171aa 载入+0xd171b1 强制解引用 nil 检查，0xd171ca duffcopy 实测 608B=BLOCK 到栈）→读副本 offset 552(0x228) 的 ConfigExt.CnfFile string（0xd171d3/db）→os.ReadFile（0xd171e6）→json.Unmarshal(data, iface{*ConfigExtCnfFile 类型 0xf0cc20, newobj})（0xd17326/0xd17332）→成功返回 *src,nil（0xd1748a duffcopy 512B+0xd17493 XOR）；两错误路径同构：zap.S().Error(\"err:\",err)（[2]any{string,\"err:\",err}）+err.Error() 间接 CALL RDX(itab.fun[0])+concatstring2 前缀+pkg/errors.callers+newobject(fundamental Size=24) 内联 New，返回零值 *src+itab 0x1af6520 错误",
+      "level": "E2",
+      "source": "FUNC-0xd17160/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetCnf 三字符串 ELF .rodata 直读（Addr 0xeab000/off 0xaab000，off=VA-0x400000）：\"read config file err\" 20B@0x1103c78、\"read config file unmarshal err\" 30B@0x111146f、zap 参数 \"err:\" 经静态 string 头 @0x1af3d80={ptr 0x10ea9e7,len 4}（头与 4B 内容均直读核对）；返回类型 ConfigExtCnfFile=512B 三口径互证（duffzero 入口 0x4742f8 实测清零 512B、返回 duffcopy 入口 0x474580 实测 512B、类型描述符 @0x10ccee0 直读 Size=512 Kind=0x19）、Config=608B（duffcopy 入口 0x47452c 实测，与 B14 MOD-001 DWARF 608B 互证）；duff 实测方法：duffzero base 0x474240/RET 0x4743b0、duffcopy base 0x4743c0/RET 0x474740 逐指令解码计字节数",
+      "level": "E5",
+      "source": "original/app ELF 直读（readelf 段表+python 字节读）+ B14 FUNC-0x8c0640 报告 DWARF 尺寸 + FUNC-0xd17160/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetCnf 入边 58 条全 DETERMINED（54 去重调用方/19 包：middleware 12、chat_service 11、adm_manage 5、openai_model_repo 5、sensitive_word_repo 5、so_model_repo 4、freq_limit 2、gpu_usage 2、pot 2、10 包各 1）；出边直呼 21+间接 2（err.Error()×2），目标 symtab 全解析：0x4f6520=os.ReadFile/0xad1580=zap.S/0xad4a40=zap.(*SugaredLogger).Error/0x459480=runtime.concatstring2/0xa58220=github.com/pkg/errors.callers/0x412380=runtime.newobject/0x51b400=encoding/json.Unmarshal/0x473cc0=runtime.gcWriteBarrier2/0x471de0=morestack_noctxt.abi0",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + analysis/disassembly/db + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetCnf 无缓存：每次调用重新 ReadFile+Unmarshal（函数内无全局写/无 sync 调用，180 指令逐查）；P10 候选（撕裂读风险）＝608B 值拷贝读 configs.config 与 configs.Init 的 WatchConfig→OnConfigChange(Init.func1@0x8c08c0) 热更新写之间无同步——读侧无锁已证，写侧行为待 Init.func1 分析",
+      "level": "E5",
+      "source": "FUNC-0xd17160/disassembly.asm + B14 FUNC-0x8c0640/analysis.md（WatchConfig/funcval 0x19bf308→0x8c08c0）",
+      "confidence": "B",
+      "verification_status": "PARTIAL_VERIFIED"
+    },
+    {
+      "claim": "GetCnf 即 B14 未决#1 所指 ext 配置装载器（读 config.ConfigExt.CnfFile 路径→JSON 解析为 ConfigExtCnfFile 返回）；B14 将其定性为 configs.config「跨包访问器」不准确——其 DATA 读引用（0xd171aa）仅取文件路径，返回值为 ext 配置文件内容而非 configs.Config",
+      "level": "E5",
+      "source": "FUNC-0xd17160 语义分析 + B14 FUNC-0x8c0640/analysis.md 未决#1/消费方表",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B18 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-010",
+  "registered_evidence_ids": [
+    "EV-P06-585"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2969",
+    "pseudocode_ghidra.c": "ART-P06-2970",
+    "analysis.md": "ART-P06-2971",
+    "metadata.json": "ART-P06-2972",
+    "evidence.json": "ART-P06-2973"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

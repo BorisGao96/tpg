@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xa5fb80",
+  "batch_id": "P06-B18",
+  "entries": [
+    {
+      "claim": "【0XA5FB80】Close 边界：entry 0xa5fb80、排他端 0xa5fc55、57 指令、body 213B；签名 func (c *cacheRepo) Close() error（DWARF 局部 err1@305）；槽位 224B（=0xe0）",
+      "level": "E2",
+      "source": "FUNC-0xa5fb80/disassembly.asm + DWARF DIE <5fbf2b>",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5FB80】Close 关闭顺序与合并：wclient 先（0xa5fb97 [c+8]→0xa5fb9b [RCX]→0xa5fba1 CALL (*baseClient).Close 0x9aa740，err1 存 [RSP+0x28/0x30]）→ rclient 后（0xa5fbb0→0xa5fbc0 同调用）；双 nil 闸 TEST RCX/RAX@0xa5fbca-0xa5fbd2；合并时 iface→eface 换算（err.tab!=0 ? MOV RDX,[itab+8]@0xa5fbe5/_type : 0）装 [RSP+0x38..0x50] 两元素 args；Errorf 格式串 LEA 0x1101eb6/0x13@0xa5fc13-0xa5fc1a（rodata 直读 19B 'close error: %v; %v'）+ CALL errors.Errorf 0xa56da0@0xa5fc2c；第二次 Close 无条件执行（错误不短路，两实例均尝试释放）",
+      "level": "E2",
+      "source": "FUNC-0xa5fb80/disassembly.asm 逐条 + symtab + rodata 直读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5FB80】0XA5FB80 槽位口径核验：pclntab 相邻槽 entry 0xa5fb80 → next entry 0xa5fc60，function_master.function_size=224（=0xe0）；与反汇编排他端 0xa5fc55（body 213B）差值=对齐填充 11B，两口径差非函数体（B17 守卫口径声明项）",
+      "level": "E5",
+      "source": "readelf --debug-dump=info low_pc/high_pc（本函数与后继 0xa5fc60 的 DWARF subprogram DIE）相邻 entry 差值核验",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B18 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级",
+  "session_id": "S-20261130-010",
+  "registered_evidence_ids": [
+    "EV-P06-584"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2964",
+    "pseudocode_ghidra.c": "ART-P06-2965",
+    "analysis.md": "ART-P06-2966",
+    "metadata.json": "ART-P06-2967",
+    "evidence.json": "ART-P06-2968"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

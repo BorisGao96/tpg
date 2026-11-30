@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xa5e5c0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/pkg/cache.(*cacheRepo).ZCard",
+  "entry_va": "0xa5e5c0",
+  "end_va_exclusive": "0xa5e6bd",
+  "body_size_bytes": 253,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（entry 0xa5e5c0，排他端 0xa5e6bd，58 条指令，body 253B）；function_master.function_size=256（=0x100，pclntab 槽位口径 entry..next entry，含对齐填充），两口径并存已声明",
+  "instruction_count": 58,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/pkg/cache/redis.go:154",
+  "module_id": "MOD-003",
+  "batch_id": "P06-B18",
+  "role": "ZCARD 基数查询（读语义但走 wclient 写客户端）：错误 Wrapf(\"redis zcard key: %s err\")，错误分支回传旧 val 槽",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b18_a.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 3448,
+      "sha256": "d9fe092338cfadc4562a5f6f094b69d157904088b0c21b76dc91255a3ecdcafd"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 2806,
+      "sha256": "8294871225e60372d127143f9febda40c65f1a7fa0fe8359d1467fc358ec919e"
+    },
+    "analysis.md": {
+      "size": 3770,
+      "sha256": "c7d0e903b47949330c77a541be13cf6b85e028e8269ddc7726e4afe751ba939e"
+    }
+  },
+  "session_id": "S-20261130-010",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2874",
+    "pseudocode_ghidra.c": "ART-P06-2875",
+    "analysis.md": "ART-P06-2876",
+    "metadata.json": "ART-P06-2877",
+    "evidence.json": "ART-P06-2878"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

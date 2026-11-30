@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xa5f4a0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/pkg/cache.(*cacheRepo).Incr.func1",
+  "entry_va": "0xa5f4a0",
+  "end_va_exclusive": "0xa5f60b",
+  "body_size_bytes": 363,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（entry 0xa5f4a0，排他端 0xa5f60b，85 条指令，body 363B）；function_master.function_size=384（=0x180，pclntab 槽位口径 entry..next entry，含对齐填充），两口径并存已声明",
+  "instruction_count": 85,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/pkg/cache/redis.go:251",
+  "module_id": "MOD-003",
+  "batch_id": "P06-B18",
+  "role": "Incr 的延迟追踪闭包：Handle=\"incr\"（0x10ea53f/4B）；与 Del.func1 机器码同构，稳定差异仅 Handle 串与长度立即数",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b18_a.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 5088,
+      "sha256": "abc1cf99cf39f76e3cdd11f5773bc5622aadc6f35dd8fe545ce21a201a57b24f"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 2555,
+      "sha256": "338d57286123c9fd34eeed3ae92772b9445ad50c9519297a5f971e1aaf4e9afe"
+    },
+    "analysis.md": {
+      "size": 3233,
+      "sha256": "a92643e471a58237ca32d86f09d2e983ac11b59f5e1d31144b711975873d33b1"
+    }
+  },
+  "session_id": "S-20261130-010",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2934",
+    "pseudocode_ghidra.c": "ART-P06-2935",
+    "analysis.md": "ART-P06-2936",
+    "metadata.json": "ART-P06-2937",
+    "evidence.json": "ART-P06-2938"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xa5e5c0",
+  "batch_id": "P06-B18",
+  "entries": [
+    {
+      "claim": "【0XA5E5C0】ZCard 边界：entry 0xa5e5c0、排他端 0xa5e6bd、58 指令、body 253B；签名 func (c *cacheRepo) ZCard(key string) (int64, error)（DWARF）；槽位 256B（=0x100）",
+      "level": "E2",
+      "source": "FUNC-0xa5e5c0/disassembly.asm + DWARF DIE <5fae81>",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5E5C0】ZCard 读语义走写客户端：0xa5e5df MOV RDX,[RAX+0x8]（wclient；对比 Get/TTL/Exists/HGetAll 的 [RAX+0x0]=rclient）；CALL cmdable.ZCard 0x993b80@0xa5e600；Wrapf(0x1107276,0x17)@0xa5e658（rodata 23B）；主从部署下该读落写实例的意图为推断（新鲜度优先或笔误静态不可定案）",
+      "level": "E2",
+      "source": "FUNC-0xa5e5c0/disassembly.asm 路由偏移 + symtab；意图标注为推断",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5E5C0】ZCard 错误分支返回槽：val 先暂存 [RSP+0x40]@0xa5e612，Wrapf 后回读@0xa5e67d——错误时第一返回值为分支前读到的 val 槽（非显式 0）；err 非 nil 时调用方不应消费 val（伪源码保守写 val0）",
+      "level": "E2",
+      "source": "FUNC-0xa5e5c0/disassembly.asm 0xa5e612/0xa5e67d",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B18 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级",
+  "session_id": "S-20261130-010",
+  "registered_evidence_ids": [
+    "EV-P06-566"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2874",
+    "pseudocode_ghidra.c": "ART-P06-2875",
+    "analysis.md": "ART-P06-2876",
+    "metadata.json": "ART-P06-2877",
+    "evidence.json": "ART-P06-2878"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xd174c0",
+  "batch_id": "P06-B18",
+  "entries": [
+    {
+      "claim": "ContextIsNil 导出与 DB v1.2 边界一致：entry 0xd174c0/排他端 0xd175ec（asm 末条 JMP@0xd175e7 长 5B 实算）/body 300B/93 指令；槽位 320B=0x140（pclntab entry..0xd17600 含填充 20B）；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd174c0/disassembly.asm + funcs_full.tsv (export_p06_b18_c.log)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ContextIsNil 两级 nil 语义：接口级 nil（0xd174e0 TEST RAX,RAX 仅查 itab==0）→true（0xd175c3 MOV EAX,1）；类型化 nil（itab≠0/data==0）→unpackEface 内联（0xd174eb t=[itab+8]、0xd174f2 t==nil 零值分支、0xd17508 Kind_=[t+0x17]、0xd17522 KindDirectIface 0x20 测试+0xd17526 CMOVZ 置 flagIndir 0x80）→kind 0x16(Pointer) 则 CALL reflect.Value.Elem（0xd17552，nil 数据走上游 Elem ptr==nil→零值 Value 路径）→kind≠0x19(Struct) →false（0xd175bb）→FieldByName(\"ctx\")（0xd17571/0xd17578，\"ctx\" 3B@0x10e9ab7 ELF 直读）→字段非 Pointer →false（0xd175b3）→内联 IsNil 返回指针字==nil（0xd17592 BT flag,9 flagMethod→false；0xd1759c BT flag,7 flagIndir→0xd175a2 MOV RBX,[RBX] 解引用；0xd175a5-a8 TEST+SETZ），bool 恒经 EAX/AL 返回",
+      "level": "E2",
+      "source": "FUNC-0xd174c0/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ContextIsNil 的 reflect 内联与上游 go1.21.5 src/reflect/value.go 逐行吻合（E4 特征匹配，目标二进制 Go 1.21.5；对照取 go1.21.5 tag 源码而非本地 GOROOT——本地工具链 1.24.9）：unpackEface（t==nil→Value{}、IfaceIndir→flagIndir）、Value.Elem（Pointer ptr==nil→return Value{}）、Value.IsNil（flagMethod=1<<9 提前 false、flagIndir=1<<7 解引用、ptr==nil）；abi.Type.Kind_ 偏移 0x17 与 Go 1.21 布局（Align21/FieldAlign22/Kind_23）一致，Go 1.22+ ExtraStar 布局下应为 0x18——支持 P01 版本结论",
+      "level": "E4",
+      "source": "raw.githubusercontent.com/golang/go/go1.21.5/src/reflect/value.go + FUNC-0xd174c0/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ContextIsNil 与 B15 契约交叉验证通过：B15 intid 族记录「返回 AL=bool，真→零值返回」，本体 asm 实证真路径 MOV EAX,1（0xd175c3）/假路径 SETZ CL→MOV EAX,ECX（0xd175a8/0xd175ab）；调用方侧样例 TEST AL,AL+JNZ 零值块（FUNC-0xd19920@0xd19947、FUNC-0xd17ae0@0xd17b51）一致；入边 174 条中 app/internal/pkg/intid 恰 88 条（88 去重调用方）与 B15 intid 88 族函数计数一致",
+      "level": "E5",
+      "source": "B15 报告（FUNC-0xd19920/FUNC-0xd17ae0 analysis.md）+ call_graph_determined.jsonl.gz + FUNC-0xd174c0/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ContextIsNil 入边 174 条全 DETERMINED（133 去重调用方/8 包：intid 88、chat_service 59/23 方、middleware 16/11 方、adm_manage_api_repo 4、chat_handler 3、so_model_repo 2、pkg/log 1@0xd1b9c0、images_service/entity 1）；出边直呼 3 全 symtab 解析：0x4a8920=reflect.Value.Elem、0x4a9120=reflect.Value.FieldByName、0x471de0=runtime.morestack_noctxt.abi0，间接 0；无 goroutine/channel/defer/panic（93 指令逐查），纯函数无共享可变状态→非 P10 候选",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + nm original/app + FUNC-0xd174c0/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B18 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-010",
+  "registered_evidence_ids": [
+    "EV-P06-586"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2974",
+    "pseudocode_ghidra.c": "ART-P06-2975",
+    "analysis.md": "ART-P06-2976",
+    "metadata.json": "ART-P06-2977",
+    "evidence.json": "ART-P06-2978"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

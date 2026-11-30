@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd17600",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/code.init",
+  "entry_va": "0xd17600",
+  "end_va_exclusive": "0xd17618",
+  "body_size_bytes": 24,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size=32（=0x20，pclntab 槽位口径 entry..next entry 0xd17620，含对齐填充），两者并存已声明；asm 头部 body_end(excl) 标签为 getMaxAddress 含端值恒小 1（P06-CAL 定性），排他端=标签+1",
+  "instruction_count": 9,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/web/code/code.go:508",
+  "module_id": "MOD-012",
+  "batch_id": "P06-B18",
+  "role": "编译器生成的包 init 桩：栈检查+PUSH RBP 后仅 CALL 0xd17620(code.map.init.0) @0xd1760a；DB 入边 0（推断经 runtime inittask 数据结构调度）；无独立语义",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b18_c.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 662,
+      "sha256": "3d6235634efa017b3ed173519fc0915f4c498300f91943f3dca63606a6545557"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 757,
+      "sha256": "b83cc84c718f340a273d47b22716de9b2b0d9c981ff7a42b6646d0e9808315eb"
+    },
+    "analysis.md": {
+      "size": 2343,
+      "sha256": "2f64da501c14b31b3e625fd26ca5818ff1aaab1788f9856ec7a15f66052b5d55"
+    }
+  },
+  "session_id": "S-20261130-010",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2979",
+    "pseudocode_ghidra.c": "ART-P06-2980",
+    "analysis.md": "ART-P06-2981",
+    "metadata.json": "ART-P06-2982",
+    "evidence.json": "ART-P06-2983"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

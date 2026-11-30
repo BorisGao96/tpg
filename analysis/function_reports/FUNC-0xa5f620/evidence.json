@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xa5f620",
+  "batch_id": "P06-B18",
+  "entries": [
+    {
+      "claim": "【0XA5F620】IncrBy 边界：entry 0xa5f620、排他端 0xa5f82d、94 指令、body 525B；签名 func (c *cacheRepo) IncrBy(key string, val int64, options ...Option) int64（DWARF）；槽位 544B（=0x220）",
+      "level": "E2",
+      "source": "FUNC-0xa5f620/disassembly.asm + DWARF DIE <5fbaf6>",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5F620】IncrBy：56B 闭包（F=0xa5f840@0xa5f6c8、armed [RSP+0x37]@0xa5f72d）+ Option 循环 CALL RSI@0xa5f74a + wclient 路由@0xa5f776-0xa5f782 + val 实参回填 MOV R8,[RSP+0x58]@0xa5f794 + CALL cmdable.IncrBy 0x97fe60@0xa5f799 + val 暂存 [RSP+0x38]@0xa5f7a2 + 闭包调用 CALL R9@0xa5f7b7；morestack 慢路径 6 寄存器保存含 R9@0xa5f7f9（形参数量 ABI 证据）",
+      "level": "E2",
+      "source": "FUNC-0xa5f620/disassembly.asm 逐条 + symtab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5F620】0XA5F620 槽位口径核验：pclntab 相邻槽 entry 0xa5f620 → next entry 0xa5f840，function_master.function_size=544（=0x220）；与反汇编排他端 0xa5f82d（body 525B）差值=对齐填充 19B，两口径差非函数体（B17 守卫口径声明项）",
+      "level": "E5",
+      "source": "readelf --debug-dump=info low_pc/high_pc（本函数与后继 0xa5f840 的 DWARF subprogram DIE）相邻 entry 差值核验",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B18 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级",
+  "session_id": "S-20261130-010",
+  "registered_evidence_ids": [
+    "EV-P06-579"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2939",
+    "pseudocode_ghidra.c": "ART-P06-2940",
+    "analysis.md": "ART-P06-2941",
+    "metadata.json": "ART-P06-2942",
+    "evidence.json": "ART-P06-2943"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

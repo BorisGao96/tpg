@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xa5f2a0",
+  "batch_id": "P06-B18",
+  "entries": [
+    {
+      "claim": "【0XA5F2A0】Incr 边界：entry 0xa5f2a0、排他端 0xa5f48b、88 指令、body 491B；签名 func (c *cacheRepo) Incr(key string, options ...Option) int64（DWARF）；槽位 512B（=0x200）",
+      "level": "E2",
+      "source": "FUNC-0xa5f2a0/disassembly.asm + DWARF DIE <5fb94a>",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5F2A0】Incr 装配（56B 闭包 F=0xa5f4a0@0xa5f33b、armed 标志 [RSP+0x2f]@0xa5f39a）+ Option 循环 CALL RSI@0xa5f3b7 + wclient 路由@0xa5f3e5-0xa5f3f1 + CALL cmdable.Incr 0x97fce0@0xa5f403 + val 暂存 [RSP+0x30]@0xa5f40c + 闭包手动调用 CALL R8@0xa5f421 + 返回@0xa5f424；无空键短路（对比 Del 的 TEST RCX 分支——Incr 无该检查）；err 不读（0=首增∨错误，语义过载）",
+      "level": "E2",
+      "source": "FUNC-0xa5f2a0/disassembly.asm 逐条 + symtab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5F2A0】0XA5F2A0 槽位口径核验：pclntab 相邻槽 entry 0xa5f2a0 → next entry 0xa5f4a0，function_master.function_size=512（=0x200）；与反汇编排他端 0xa5f48b（body 491B）差值=对齐填充 21B，两口径差非函数体（B17 守卫口径声明项）",
+      "level": "E5",
+      "source": "readelf --debug-dump=info low_pc/high_pc（本函数与后继 0xa5f4a0 的 DWARF subprogram DIE）相邻 entry 差值核验",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B18 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级",
+  "session_id": "S-20261130-010",
+  "registered_evidence_ids": [
+    "EV-P06-577"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2929",
+    "pseudocode_ghidra.c": "ART-P06-2930",
+    "analysis.md": "ART-P06-2931",
+    "metadata.json": "ART-P06-2932",
+    "evidence.json": "ART-P06-2933"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

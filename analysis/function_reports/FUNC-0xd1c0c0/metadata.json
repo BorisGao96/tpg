@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd1c0c0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/pkg/log.New",
+  "entry_va": "0xd1c0c0",
+  "end_va_exclusive": "0xd1c3e7",
+  "body_size_bytes": 807,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（asm 末条指令地址+字节长）；function_master.function_size=832（=0x340，pclntab 槽位口径 entry..next entry，含对齐填充），两口径并存已声明",
+  "instruction_count": 152,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/pkg/log/log.go:84",
+  "module_id": "MOD-008",
+  "batch_id": "P06-B18",
+  "role": "按模块的 JSON 文件日志构造（双检锁缓存）：filename=fmt.Sprintf(\"log/zhinao_common_service_%s.log\", module) → mlog map（0x2262390）锁外首查 → module==\"\" 返回 zap.L() → mmux（0x2299110）加锁+defer func4 解锁 → 持锁二查 → lumberjack{MaxSize:128,MaxAge:1,MaxBackups:2,LocalTime:true}+Filename → WithFileRotationPConfig → NewJSONLogger([WithInfoLevel, opt, WithDisableGlobalLogger, WithDisableConsole]) → err!=nil gopanic → mlog[filename]=newLog。含 P10 候选：锁外 map 读与持锁 mapassign 并发嫌疑",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b18_b.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 8647,
+      "sha256": "15d75450e8b10c11f516c2a78798b05473f66771c71f7083cbb88587a3bf83d4"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 4949,
+      "sha256": "16e8f1024fd8a4aced18968299854edf19fea7e8248aaa9d0813f4f6ee549211"
+    },
+    "analysis.md": {
+      "size": 6892,
+      "sha256": "8e93a48b55bf693a730f7fd47a1b8e7b0fb49d7b434b962967463419b1475766"
+    }
+  },
+  "session_id": "S-20261130-010",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2999",
+    "pseudocode_ghidra.c": "ART-P06-3000",
+    "analysis.md": "ART-P06-3001",
+    "metadata.json": "ART-P06-3002",
+    "evidence.json": "ART-P06-3003"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

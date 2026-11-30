@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xa5ee40",
+  "batch_id": "P06-B18",
+  "entries": [
+    {
+      "claim": "【0XA5EE40】Exists 边界：entry 0xa5ee40、排他端 0xa5eec6、35 指令、body 134B；签名 func (c *cacheRepo) Exists(keys ...string) bool（DWARF keys=DIE 0x7bbf0 []string）；槽位 160B（=0xa0）",
+      "level": "E2",
+      "source": "FUNC-0xa5ee40/disassembly.asm + DWARF DIE <5fb705>",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5EE40】Exists 空键短路：TEST RCX(keys.len)@0xa5ee53 → MOV EAX,1@0xa5ee58（不发出 redis 命令）；rclient 路由 0xa5ee63 MOV RDX,[RAX] + 切片转递 ptr/len/cap→RDI/RSI/R8 + CALL cmdable.Exists 0x97bb20@0xa5ee81；返回 IntCmd.val>0（CMP [RAX+0x48],0 + SETG AL@0xa5ee86-0xa5ee8b）——「任一键存在即 true」语义；err 不读（错误归并 false）",
+      "level": "E2",
+      "source": "FUNC-0xa5ee40/disassembly.asm 全量逐条 + symtab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5EE40】0XA5EE40 槽位口径核验：pclntab 相邻槽 entry 0xa5ee40 → next entry 0xa5eee0，function_master.function_size=160（=0xa0）；与反汇编排他端 0xa5eec6（body 134B）差值=对齐填充 26B，两口径差非函数体（B17 守卫口径声明项）",
+      "level": "E5",
+      "source": "readelf --debug-dump=info low_pc/high_pc（本函数与后继 0xa5eee0 的 DWARF subprogram DIE）相邻 entry 差值核验",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B18 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级",
+  "session_id": "S-20261130-010",
+  "registered_evidence_ids": [
+    "EV-P06-574"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2914",
+    "pseudocode_ghidra.c": "ART-P06-2915",
+    "analysis.md": "ART-P06-2916",
+    "metadata.json": "ART-P06-2917",
+    "evidence.json": "ART-P06-2918"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

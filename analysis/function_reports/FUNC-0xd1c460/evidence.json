@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xd1c460",
+  "batch_id": "P06-B18",
+  "entries": [
+    {
+      "claim": "log.init（entry 0xd1c460）边界一致：16 指令、排他端 0xd1c49b、body 59B；function_master.function_size=64（=0x40，pclntab 槽位含对齐填充）并存；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd1c460/disassembly.asm + pseudocode_ghidra.c",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "init 语义：runtime.makemap_small(0x412de0)@0xd1c46a → mlog 全局 0x2262390 带写屏障存储（gcWriteBarrier2@0xd1c478 + MOV [0x2262390],RAX @0xd1c48b）——即 log.New 双检锁缓存 map 的创建点；DB 入边 0，由包 inittask（app/internal/pkg/log..inittask @0x21fb000，symtab D）经 runtime 串行调用",
+      "level": "E1",
+      "source": "FUNC-0xd1c460/disassembly.asm + nm symtab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "init 并发面：runtime inittask 机制保证包初始化串行（mmux 0x2299110 为 BSS 零值 sync.Mutex，init 体无 mmux 写，推断级），无竞争、无 P10 候选；出边 3 条全 CALL_DIRECT（makemap_small/gcWriteBarrier2/morestack_noctxt）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd1c460/disassembly.asm",
+      "confidence": "B",
+      "verification_status": "PARTIAL_VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B18 registrar 汇总时回填；禁字段（session_id/artifact_ids/created_at）未含",
+  "session_id": "S-20261130-010",
+  "registered_evidence_ids": [
+    "EV-P06-593"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3009",
+    "pseudocode_ghidra.c": "ART-P06-3010",
+    "analysis.md": "ART-P06-3011",
+    "metadata.json": "ART-P06-3012",
+    "evidence.json": "ART-P06-3013"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

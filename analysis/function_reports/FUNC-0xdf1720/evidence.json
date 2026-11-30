@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xdf1720",
+  "batch_id": "P06-B18",
+  "entries": [
+    {
+      "claim": "kafka_reporter.ReportAgentTools（entry 0xdf1720）边界一致：36 指令、排他端 0xdf17b9、body 153B；function_master.function_size=160（=0xA0，pclntab 槽位含对齐填充）并存；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xdf1720/disassembly.asm + pseudocode_ghidra.c",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ReportAgentTools 的 goroutine 派生语义：newobject(24B 闭包类型 0xfd7960)@0xdf173d → F=0xdf17c0 @0xdf1750、X0={array,len,cap}=msg（[RAX+0x8/+0x10/+0x18]，含 gcWriteBarrier1 @0xdf1775）→ runtime.newproc(0x448540)@0xdf1786——go func(msg) fire-and-forget，无完成回传/背压",
+      "level": "E2",
+      "source": "FUNC-0xdf1720/disassembly.asm 0xdf172e-0xdf1786",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ReportAgentTools 入边 1 条（chat_service.(*service).Completions@0xdf5580——补全主链路完成后异步上报 agent tools 使用记录）、出边 4 条全 CALL_DIRECT（newobject/newproc/gcWriteBarrier1/morestack_noctxt）；无界 goroutine 创建（每调用一个，无并发上限）为吞吐/资源风险注记（非数据竞争）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + nm 符号回查",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "闭包按值捕获 msg 切片头与调用方共享底层数组——若 Completions 侧上送后复用该 []byte 底层数组将与 goroutine 竞争；本函数自身无竞争，调用方行为待 chat_service 批次核对",
+      "level": "E2",
+      "source": "FUNC-0xdf1720/disassembly.asm（切片头三字拷贝）",
+      "confidence": "B",
+      "verification_status": "PARTIAL_VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B18 registrar 汇总时回填；禁字段（session_id/artifact_ids/created_at）未含",
+  "session_id": "S-20261130-010",
+  "registered_evidence_ids": [
+    "EV-P06-598"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3034",
+    "pseudocode_ghidra.c": "ART-P06-3035",
+    "analysis.md": "ART-P06-3036",
+    "metadata.json": "ART-P06-3037",
+    "evidence.json": "ART-P06-3038"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

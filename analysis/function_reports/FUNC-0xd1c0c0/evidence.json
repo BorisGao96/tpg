@@ -1,0 +1,61 @@
+{
+  "function_id": "FUNC-0xd1c0c0",
+  "batch_id": "P06-B18",
+  "entries": [
+    {
+      "claim": "log.New（entry 0xd1c0c0）边界一致：152 指令、排他端 0xd1c3e7、body 807B；function_master.function_size=832（=0x340，pclntab 槽位含对齐填充）并存；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd1c0c0/disassembly.asm + pseudocode_ghidra.c",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "New 的文件名与缓存全局：fmt.Sprintf 格式串 \"log/zhinao_common_service_%s.log\"（0x1114025, 0x20=32B，ELF 直读逐字）@0xd1c146；缓存 mlog=map[string]*zap.Logger 全局 0x2262390（map 类型描述符 0xf938e0，symtab B）、锁 mmux=sync.Mutex 全局 0x2299110（LOCK CMPXCHG @0xd1c19c，失败 lockSlow @0xd1c1ae）；module==\"\" → zap.L() @0xd1c380 不缓存",
+      "level": "E1",
+      "source": "original/app ELF .rodata 直读 + nm symtab + FUNC-0xd1c0c0/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "New 的 lumberjack 旋转配置：模板 0x1b061d8（ELF 直读 96B：+0x10=128 MaxSize、+0x18=1 MaxAge、+0x20=2 MaxBackups、+0x28=1 LocalTime）duffcopy（entry 0x4746ec，6 块=96B 实测 ret@0x474740）→ [0xc8..0x128) @0xd1c254；Filename=filename 覆写 @0xd1c265；字段名/偏移自 DWARF DIE 0x114c8e（96B：Filename@0/MaxSize@16/MaxAge@24/MaxBackups@32/LocalTime@40/Compress@41）——本 fork 字段序 MaxAge 先于 MaxBackups，异于上游 lumberjack v2（E4 观察项）",
+      "level": "E5",
+      "source": "original/app .rodata/noptrdata 直读 + objdump duffcopy 实测 + readelf DWARF + FUNC-0xd1c0c0/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "New 的 Option 切片与错误闸：opts=[0xa8..0xc8) len=4（0xd1c2ec）= {funcval 0x19c0990→0xd1c4a0, WithFileRotationPConfig(0xade500)@0xd1c298 返回值, funcval 0x19c0988→0xd1c4c0, funcval 0x19c0980→0xd1c4e0}（funcval 内容 ELF .rodata 直读自证）；NewJSONLogger(0xade660)@0xd1c2f4，err!=nil → itab._type+data 转 any 后 gopanic(0x43cbc0)@0xd1c3b0；defer func4（funcval{0xd1c400,&mmux} @0xd1c1bc/0xd1c1d2）双出口执行 @0xd1c22b/0xd1c36e",
+      "level": "E2",
+      "source": "FUNC-0xd1c0c0/disassembly.asm 0xd1c18e-0xd1c3b0 + ELF funcval 直读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "P10 候选（静态竞争嫌疑，沿 ISSUE-P06-050/051/052 形态）：New 锁外首查 mapaccess2_faststr @0xd1c16f 与他 goroutine 持锁 mapassign_faststr @0xd1c329 之间无同步——Go map 并发读写非安全；调用方含请求路径（middleware.UpdateLog.func1@0xea0920、chat_service.getCompletionTraceLogData@0xe19380）并发可达。判定依据为双检锁结构+调用方并发性的静态分析，未动态复现",
+      "level": "E3",
+      "source": "FUNC-0xd1c0c0/disassembly.asm + analysis/modules/call_graph_determined.jsonl.gz 入边 3 条",
+      "confidence": "B",
+      "verification_status": "PARTIAL_VERIFIED"
+    },
+    {
+      "claim": "log.New 入边 3 条/3 调用方（chat_service.(*service).getCompletionTraceLogData@0xe19380、router/middleware.getCompletionTraceLogData@0xe592a0、router/middleware.(*middleware).UpdateLog.func1@0xea0920）、出边 14 条/12 被调方全 CALL_DIRECT",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + nm 符号回查",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B18 registrar 汇总时回填；禁字段（session_id/artifact_ids/created_at）未含",
+  "session_id": "S-20261130-010",
+  "registered_evidence_ids": [
+    "EV-P06-591"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2999",
+    "pseudocode_ghidra.c": "ART-P06-3000",
+    "analysis.md": "ART-P06-3001",
+    "metadata.json": "ART-P06-3002",
+    "evidence.json": "ART-P06-3003"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

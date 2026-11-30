@@ -1,0 +1,53 @@
+{
+  "function_id": "FUNC-0xd17620",
+  "batch_id": "P06-B18",
+  "entries": [
+    {
+      "claim": "code.map.init.0 导出与 DB v1.2 边界一致：entry 0xd17620/排他端 0xd1770e（asm 末条 JMP@0xd17709 长 5B 实算）/body 238B/56 指令；槽位 256B=0x100（pclntab entry..0xd17720 含填充 18B）；DB 分类 PROJECT_BUSINESS 而实体为编译器生成的 init 体（code.go:508 复合字面量拆出），生成性质已声明",
+      "level": "E2",
+      "source": "FUNC-0xd17620/disassembly.asm + funcs_full.tsv (export_p06_b18_c.log)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "code.map.init.0 语义：makemap(map[int]string 类型 @0xf8f2c0 直读 Size=8/Kind=0x35=Map|DirectIface, hint=0x130=304)（0xd17632/0xd17639/0xd17640）→304 次循环 mapassign_fast64（0xd176a4）：键=键数组元素 [0x1b1b408+i*8]、值=字符串头数组 {ptr=[0x1b229a0+i*16],len=[+8]}→值槽双字存储（0xd176ae len/0xd1764e ptr，写屏障分支）→写全局 app/internal/web/code.codeText @0x2262398（0xd176f7，symtab 实证 .bss；wb2×2 @0xd176c2/@0xd176e4）",
+      "level": "E2",
+      "source": "FUNC-0xd17620/disassembly.asm + pseudocode_ghidra.c + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "code.map.init.0 数据直读（E5，全量 304 项）：键数组 int64[304]@0x1b1b408（.rodata，off=VA-0x400000）304 键全互异、范围 1001..12004；字符串头数组 [304]@0x1b229a0 逐项解引用核对文案：1001→参数错误、1002→鉴权不通过、1003→服务异常、1004→余额不足、1005→访问过于频繁、12002→服务异常、12003→返回数据解析异常、12004→模型服务异常；无 200/401/500 等 HTTP 码——web 层业务响应码→中文文案映射表（P08 素材）",
+      "level": "E5",
+      "source": "original/app ELF 直读（readelf 段表+python 逐项解引用）+ FUNC-0xd17620/disassembly.asm 坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "codeText 消费面（DB references v1.2，0x2262398）213 条：WRITE 唯一（0xd176f7 本函数 init 期）；READ 212 条来自 120 个去重函数（top：0xe60be0×9、0xe8f760 middleware×7、0xdff2e0=chat_service.(*service).preReportUse（symtab 实证）×6、0xe9e800×5、0xe9f820×5）；init 单写+运行期只读→Go 只读 map 并发读安全，非 P10 候选；入边 1 条（code.init@0xd1760a）出边 5 直呼全 DETERMINED",
+      "level": "E3",
+      "source": "analysis/disassembly/db/references.jsonl.gz + analysis/modules/call_graph_determined.jsonl.gz + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "codeText 键段分组（1xxx=通用类、12xxx=模型服务类等）的业务含义为形状推断，源文件原文不可得；全表可按键/值数组坐标一键重读导出",
+      "level": "E5",
+      "source": "original/app 数据直读形状观察；业务分组语义无直接证据",
+      "verification_status": "HYPOTHESIS"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B18 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-010",
+  "registered_evidence_ids": [
+    "EV-P06-588"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2984",
+    "pseudocode_ghidra.c": "ART-P06-2985",
+    "analysis.md": "ART-P06-2986",
+    "metadata.json": "ART-P06-2987",
+    "evidence.json": "ART-P06-2988"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

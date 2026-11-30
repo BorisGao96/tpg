@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xd1c400",
+  "batch_id": "P06-B18",
+  "entries": [
+    {
+      "claim": "log.New.func4（entry 0xd1c400）边界一致：21 指令、排他端 0xd1c443、body 67B；function_master.function_size=96（=0x60，pclntab 槽位含对齐填充）并存；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd1c400/disassembly.asm + pseudocode_ghidra.c",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "func4 语义：闭包上下文 RDX，[RDX+8]=&mmux（0x2299110）→ CALL sync.(*Mutex).Unlock(0x47ef20) @0xd1c420；g._panic.argp 修正（R12=g._panic @0xd1c40e，argp==RSP+0x18 → argp=RSP @0xd1c43d）为 panic 期间 defer 执行的标准样板；funcval{code=0xd1c400, ctx=&mmux} 由 log.New @0xd1c1bc/0xd1c1d2 构造（交叉印证）",
+      "level": "E2",
+      "source": "FUNC-0xd1c400/disassembly.asm 全文 + FUNC-0xd1c0c0/disassembly.asm 0xd1c1bc-0xd1c1ea",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "func4 无 DB 入边（defer 间接引用形态：DB 入边 0）、出边 2 条全 CALL_DIRECT（sync.(*Mutex).Unlock/runtime.morestack）——仅经 log.New 的 open-coded defer 出口 0xd1c22b/0xd1c36e 执行",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz（from/to 0xd1c400 过滤）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B18 registrar 汇总时回填；禁字段（session_id/artifact_ids/created_at）未含",
+  "session_id": "S-20261130-010",
+  "registered_evidence_ids": [
+    "EV-P06-592"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3004",
+    "pseudocode_ghidra.c": "ART-P06-3005",
+    "analysis.md": "ART-P06-3006",
+    "metadata.json": "ART-P06-3007",
+    "evidence.json": "ART-P06-3008"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xa5f4a0",
+  "batch_id": "P06-B18",
+  "entries": [
+    {
+      "claim": "【0XA5F4A0】Incr.func1 边界：entry 0xa5f4a0、排他端 0xa5f60b、85 指令、body 363B；闭包（DWARF decl_line 251）；槽位 384B（=0x180）",
+      "level": "E2",
+      "source": "FUNC-0xa5f4a0/disassembly.asm + DWARF DIE <5fba63>",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5F4A0】Incr.func1 与 Del.func1 同构（Trace 闸@0xa5f4ca、CSTLayoutString@0xa5f4f2、Key@0xa5f54b、time.Since@0xa5f591、1e9 换算组@0xa5f5a9-0xa5f5ea、AppendRedis@0xa5f5f6）；唯一稳定差异：Handle=\"incr\"（LEA 0x10ea53f@0xa5f540 + len=4@0xa5f523，rodata 直读 b'incr'）——三追踪闭包串互不相同（del/incr/incrby）",
+      "level": "E2",
+      "source": "FUNC-0xa5f4a0/disassembly.asm + 与 FUNC-0xa5f120 asm 对照 + rodata 直读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5F4A0】0XA5F4A0 槽位口径核验：pclntab 相邻槽 entry 0xa5f4a0 → next entry 0xa5f620，function_master.function_size=384（=0x180）；与反汇编排他端 0xa5f60b（body 363B）差值=对齐填充 21B，两口径差非函数体（B17 守卫口径声明项）",
+      "level": "E5",
+      "source": "readelf --debug-dump=info low_pc/high_pc（本函数与后继 0xa5f620 的 DWARF subprogram DIE）相邻 entry 差值核验",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B18 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级",
+  "session_id": "S-20261130-010",
+  "registered_evidence_ids": [
+    "EV-P06-578"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2934",
+    "pseudocode_ghidra.c": "ART-P06-2935",
+    "analysis.md": "ART-P06-2936",
+    "metadata.json": "ART-P06-2937",
+    "evidence.json": "ART-P06-2938"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

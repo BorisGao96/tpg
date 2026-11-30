@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xdf1720",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/pkg/kafka_reporter.ReportAgentTools",
+  "entry_va": "0xdf1720",
+  "end_va_exclusive": "0xdf17b9",
+  "body_size_bytes": 153,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（asm 末条指令地址+字节长）；function_master.function_size=160（=0xA0，pclntab 槽位口径 entry..next entry，含对齐填充），两口径并存已声明",
+  "instruction_count": 36,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/pkg/kafka_reporter/reporter.go:29",
+  "module_id": "MOD-007",
+  "batch_id": "P06-B18",
+  "role": "agent_tools Kafka 异步上报入口（fire-and-forget）：newobject 24B 闭包{F=func1, X0=msg []byte}（写屏障捕获）→ runtime.newproc 派生 goroutine 后立即返回；唯一调用方 chat_service.(*service).Completions（0xdf5580）；无背压/无完成回传",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b18_b.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 2311,
+      "sha256": "a04f3b4d45e2f96867af77691af88b247e0941ff16f894977e6da9679a0dab35"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 1291,
+      "sha256": "e62f883b88c58ed43a45207f7beaffe8bc5dc5323892f3abb56b8107038316b1"
+    },
+    "analysis.md": {
+      "size": 3277,
+      "sha256": "ca737d7754d73f0c0be933c354e519f79064b19fc841b91e1ac8e404366577c8"
+    }
+  },
+  "session_id": "S-20261130-010",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3034",
+    "pseudocode_ghidra.c": "ART-P06-3035",
+    "analysis.md": "ART-P06-3036",
+    "metadata.json": "ART-P06-3037",
+    "evidence.json": "ART-P06-3038"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

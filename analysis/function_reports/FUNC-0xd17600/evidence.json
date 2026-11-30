@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xd17600",
+  "batch_id": "P06-B18",
+  "entries": [
+    {
+      "claim": "code.init 导出与 DB v1.2 边界一致：entry 0xd17600/排他端 0xd17618（asm 末条 JMP@0xd17616 长 2B 实算）/body 24B/9 指令；槽位 32B=0x20（pclntab entry..0xd17620 含填充 8B）；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd17600/disassembly.asm + funcs_full.tsv (export_p06_b18_c.log)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "code.init 为包 init 桩：9 条指令仅栈检查（0xd17600-0xd17604）+PUSH RBP+CALL 0xd17620（code.map.init.0，0xd1760a）+POP/RET+morestack（0x471de0@0xd17611）；无独立业务语义，实质初始化为 FUNC-0xd17620 的 codeText 表",
+      "level": "E2",
+      "source": "FUNC-0xd17600/disassembly.asm + pseudocode_ghidra.c（9 条指令全覆盖）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "code.init DB 入边 0 条、出边 2 条直呼（0xd17620/0x471de0）全 DETERMINED；入边为 0 的机制解释——runtime.doInit 经 inittask 数据结构间接调度 init 函数、不经普通 CALL——为 Go 运行时标准机制推断，未在本仓库静态/动态复核",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz；机制部分为推断",
+      "confidence": "B",
+      "verification_status": "HYPOTHESIS"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B18 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261130-010",
+  "registered_evidence_ids": [
+    "EV-P06-587"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2979",
+    "pseudocode_ghidra.c": "ART-P06-2980",
+    "analysis.md": "ART-P06-2981",
+    "metadata.json": "ART-P06-2982",
+    "evidence.json": "ART-P06-2983"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

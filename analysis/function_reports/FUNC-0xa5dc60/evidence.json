@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xa5dc60",
+  "batch_id": "P06-B18",
+  "entries": [
+    {
+      "claim": "【0XA5DC60】New 边界/导出一致：entry 0xa5dc60、排他端 0xa5ddca（末条 JMP @0xa5ddc5 长 5）、84 指令、body 362B（asm 头 body_end(excl)=0xa5ddc9 为含端值口径，弃用）；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "Ghidra 12.2 导出 + funcs_full.tsv 排他端列 + FUNC-0xa5dc60/disassembly.asm 逐条核验",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5DC60】New 装配语义：duffcopy@0xa5dcaa/0xa5dd0a（入口 0x47452c=duffcopy+0x16c=38 块=608B 全 *Config 栈拷贝）+ duffcopy@0xa5dcca/0xa5dd2a（入口 0x4746fa=+0x33a=5 块=80B RedisConfig 切取，源偏移 0x98=Redis.Read / 0xe8=Redis.Write）→ CALL redisConnect 0xa5dcd3/0xa5dd33，错误闸 TEST RBX@0xa5dce0/0xa5dd38 → newobject(0xfe6e00 描述符 cache.cacheRepo 16B/16ptrdata)@0xa5dd49 → rclient/wclient 写屏障写入@0xa5dd63 → itab 0x1b0dec8 装箱@0xa5dd87；错误路径寄存器平移 XOR EAX/MOV RDI,RCX/MOV RCX,RBX@0xa5ddaa",
+      "level": "E2",
+      "source": "FUNC-0xa5dc60/disassembly.asm + objdump duffcopy 入口块计数 + ELF 数据直读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5DC60】cache.Repo 接口方法集自 itab 0x1b0dec8 直读自证：inter=0x107a960（kind20 接口, 16B）、_type=0x10a7ce0（kind54 Ptr|DirectIface, 8B, 名 *cache.cacheRepo），fun[0..21]=22 个方法指针（Client 0xa5e200/Close 0xa5fb80/Del 0xa5eee0/Exists 0xa5ee40/Expire 0xa5ed20/ExpireAt 0xa5eda0/Get 0xa5e220/HGet 0xa5fa60/HGetAll 0xa5fb00/HSet 0xa5f9c0/Incr 0xa5f2a0/IncrBy 0xa5f620/Set 0xa5df40/SetNX 0xa5e0a0/TTL 0xa5ec20/ZAdd 0xa5e360/ZCard 0xa5e5c0/ZIncrBy 0xa5e8e0/ZRangeWithScores 0xa5ea00/ZRem 0xa5e4a0/ZRemRangeByRank 0xa5e6c0/ZScore 0xa5e7c0，与 symtab 逐项一致）",
+      "level": "E5",
+      "source": "original/app ELF 直读 itab fun 表 + readelf symtab + 类型描述符（strOff/tflag ExtraStar）交叉",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5DC60】New 入边=1：router.NewHTTPServer（FUNC-0xea4e00）CALL @0xea4f70（DB call_graph_determined 唯一直接入边）；itab 0x1b0dec8 的代码引用仅 0xa5dd87 一处（references.jsonl），接口值消费方为接口动态派发（无静态调用边）",
+      "level": "E3",
+      "source": "zcat analysis/modules/call_graph_determined.jsonl.gz + analysis/disassembly/db/references.jsonl.gz",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B18 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级",
+  "session_id": "S-20261130-010",
+  "registered_evidence_ids": [
+    "EV-P06-558"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2834",
+    "pseudocode_ghidra.c": "ART-P06-2835",
+    "analysis.md": "ART-P06-2836",
+    "metadata.json": "ART-P06-2837",
+    "evidence.json": "ART-P06-2838"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

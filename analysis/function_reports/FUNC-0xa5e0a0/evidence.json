@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xa5e0a0",
+  "batch_id": "P06-B18",
+  "entries": [
+    {
+      "claim": "【0XA5E0A0】SetNX 边界：entry 0xa5e0a0、排他端 0xa5e1ee、70 指令、body 334B；签名 func (c *cacheRepo) SetNX(key,value string,ttl time.Duration) (bool, error)（DWARF）；槽位 352B（=0x160）",
+      "level": "E2",
+      "source": "FUNC-0xa5e0a0/disassembly.asm + DWARF DIE <5fa9ab>",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5E0A0】SetNX stdout 打印异常策略：BoolCmd val@+0x48（MOVZX@0xa5e12e）/err@+0x28/+0x30；err 非零时 err.Error() 经 itab fun[0] 间接调用（0xa5e149 MOV RCX,[RBX+0x18] + 0xa5e14d CALL RCX）→convTstring→fmt.Fprintln(os.Stdout@0x2261b70, msg)@0xa5e186（itab *os.File→io.Writer @0x1af65e0；CALL 0x5006e0 symtab 证实）；错误不 Wrapf，原样返回（0xa5e19a-0xa5e19f 归还 ok=AL/err=RBX,RCX）",
+      "level": "E2",
+      "source": "FUNC-0xa5e0a0/disassembly.asm + symtab（fmt.Fprintln/os.Stdout）+ ELF itab 直读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5E0A0】SetNX 错误路径 fmt.Fprintln(os.Stdout) 为多 goroutine 下 stdout 行交错弱嫌疑（fmt 单次调用非行原子；非数据竞争，不登记 P10）；SetNX 语义消费方（互斥锁用法）待上层模块",
+      "level": "E2",
+      "source": "FUNC-0xa5e0a0/disassembly.asm 0xa5e186 调用点 + Go fmt 语义（E4）",
+      "confidence": "B",
+      "verification_status": "PARTIAL_VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B18 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级",
+  "session_id": "S-20261130-010",
+  "registered_evidence_ids": [
+    "EV-P06-561"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2849",
+    "pseudocode_ghidra.c": "ART-P06-2850",
+    "analysis.md": "ART-P06-2851",
+    "metadata.json": "ART-P06-2852",
+    "evidence.json": "ART-P06-2853"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

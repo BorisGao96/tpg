@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xa5eee0",
+  "batch_id": "P06-B18",
+  "entries": [
+    {
+      "claim": "【0XA5EEE0】Del 边界：entry 0xa5eee0、排他端 0xa5f119、104 指令、body 569B；签名 func (c *cacheRepo) Del(key string, options ...Option) bool（DWARF options=DIE 0x101d72 []Option，两个 bool ~r0 为开放编码 defer 标志的 ABI 命名；局部 opt@225 f@236）；槽位 576B（=0x240）",
+      "level": "E2",
+      "source": "FUNC-0xa5eee0/disassembly.asm + DWARF DIE <5fb7b1>",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5EEE0】Del 装配与双出口：time.Now@0xa5ef36(0x4d8300)；newobject(0xfe6d60=cache.option 16B)@0xa5ef52；56B 闭包装配 [RSP+0x70..0xa8]（F=LEA 0xa5f120@0xa5ef7a、opt、key、time——DWARF noalg.struct{F;X0 *option;X1 string;X2 time.Time} 逐字段吻合）；Option 循环间接调用 CALL RSI@0xa5effc（options[i].F(opt)）；空键短路 TEST RCX@0xa5f028→[RSP+0x36]=1（追踪闭包仍调用@0xa5f042）；正常路径 keys=[key] 切片 {ptr,len,1}@0xa5f052-0xa5f08a + CALL cmdable.Del 0x97b560@0xa5f08d + SETG [RSP+0x36]@0xa5f097（IntCmd.val>0）；两出口手动调用闭包 0xa5f042/0xa5f0ac（armed 标志 [RSP+0x37] 置位@0xa5efdf/清除@0xa5f032、0xa5f09c，只写不读）",
+      "level": "E2",
+      "source": "FUNC-0xa5eee0/disassembly.asm 逐条 + symtab + DWARF 闭包类型交叉",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5EEE0】Del 直接入边=0（接口派发 fun[2]）；Del.func1 边为 2 条 COMPUTED_CANDIDATE（DB call_edges：0xa5f042/0xa5f0ac from 0xa5eee0）——闭包间接调用非静态边",
+      "level": "E3",
+      "source": "call_graph_determined.jsonl.gz + call_edges.jsonl.gz + ELF itab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "【0XA5EEE0】Option 函数式选项契约：type Option func(*option)（DWARF typedef 0x101df4）、option{Trace *go-lego trace.Trace@0, Redis *go-lego trace.Redis@8}（DWARF @0x101c81）；注入方（Option 闭包实现）不在本批；opt.Redis 在 func1 被直接解引用，Trace 非 nil 而 Redis nil 将崩溃——契约由调用方保证（推断，待上层 Option 实现核实）",
+      "level": "E1",
+      "source": "DWARF 类型 DIE + FUNC-0xa5f120 asm 解引用路径",
+      "confidence": "B",
+      "verification_status": "PARTIAL_VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B18 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级",
+  "session_id": "S-20261130-010",
+  "registered_evidence_ids": [
+    "EV-P06-575"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2919",
+    "pseudocode_ghidra.c": "ART-P06-2920",
+    "analysis.md": "ART-P06-2921",
+    "metadata.json": "ART-P06-2922",
+    "evidence.json": "ART-P06-2923"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}

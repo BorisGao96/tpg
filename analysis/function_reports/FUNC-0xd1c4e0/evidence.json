@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xd1c4e0",
+  "batch_id": "P06-B18",
+  "entries": [
+    {
+      "claim": "New.WithDisableConsole.func3（entry 0xd1c4e0）边界一致：2 指令、排他端 0xd1c4e5、body 5B（MOV byte [RAX+0x30],0x1 @0xd1c4e0 + RET @0xd1c4e4）；function_master.function_size=32（=0x20，pclntab 槽位含对齐填充）并存；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd1c4e0/disassembly.asm + pseudocode_ghidra.c",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "func3 为无捕获静态闭包：funcval 0x19c0980（ELF .rodata 直读内容=0xd1c4e0 自证）由 log.New @0xd1c2d5 作为 opts[3] 传入 NewJSONLogger；源位双口径：function_master.source_line=139（pcfile 槽位口径，批次权威对齐字段）；DWARF decl_line=140（声明行口径），两者并存——/go/src/app/vendor/v.src.corp.qihoo.net/soweb/go-lego/pkg/logger/logger.go",
+      "level": "E1",
+      "source": "original/app .rodata 直读 + readelf DWARF",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "func3 语义「option+0x30 布尔=DisableConsole=true，日志仅写文件（配合 log.New 的 lumberjack 旋转配置）」中：字节写与相邻 0x30/0x31 两布尔布局为直接证据；字段名自闭包名 WithDisableConsole 推断",
+      "level": "E2",
+      "source": "FUNC-0xd1c4e0/disassembly.asm + FUNC-0xd1c0c0/disassembly.asm（lumberjack 配置段 0xd1c23b-0xd1c298）",
+      "confidence": "B",
+      "verification_status": "PARTIAL_VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B18 registrar 汇总时回填；禁字段（session_id/artifact_ids/created_at）未含",
+  "session_id": "S-20261130-010",
+  "registered_evidence_ids": [
+    "EV-P06-596"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3024",
+    "pseudocode_ghidra.c": "ART-P06-3025",
+    "analysis.md": "ART-P06-3026",
+    "metadata.json": "ART-P06-3027",
+    "evidence.json": "ART-P06-3028"
+  },
+  "created_at": "2026-11-30T10:43:37Z"
+}
