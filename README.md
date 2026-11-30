@@ -17,7 +17,7 @@
 
 ## 当前状态
 
-P01–P03 已完成并经三轮外部审计整改（S-20261125-003）：Go 1.21.5 / linux-amd64 / 非 PIE / CGO_ENABLED=1 / vendor 模式构建；**28,214 个函数全量索引并完成归属分类——GO_RUNTIME 1,495 / GO_STDLIB 9,754 / GENERATED 1,071 / THIRD_PARTY 15,190 / PROJECT_BUSINESS 704（40 包），UNKNOWN=0**，分类经独立验证器 11 项检查全 PASS；82 个依赖登记（72 个在二进制中有包路径命中，10 个零命中如实记录）。产物入口：`analysis/elf/p01_metadata_report.md`、`analysis/functions/p02_function_index_report.md`、`analysis/dependencies/p03_attribution_report.md`。
+P01–P03 已完成并经三轮外部审计整改（S-20261125-003）：Go 1.21.5 / linux-amd64 / 非 PIE / CGO_ENABLED=1 / vendor 模式构建；**28,214 个函数全量索引并完成归属分类——GO_RUNTIME 1,495 / GO_STDLIB 9,754 / GENERATED 1,071 / THIRD_PARTY 15,190 / PROJECT_BUSINESS 704（40 包）（2026-11-30 ISSUE-P06-054 改册后为 700，4 函数归 GO_STDLIB，见 issue_tracker），UNKNOWN=0**，分类经独立验证器 11 项检查全 PASS；82 个依赖登记（72 个在二进制中有包路径命中，10 个零命中如实记录）。产物入口：`analysis/elf/p01_metadata_report.md`、`analysis/functions/p02_function_index_report.md`、`analysis/dependencies/p03_attribution_report.md`。
 
 P04 工具评估完成并经三轮外部审计整改（第三轮 S-20261125-006，ISSUE-P04-001..014 全部关闭；call_edges 经独立验证器 VAL-P04-001 6/6 复核，身份校验 AND 强制+失败自测）：Ghidra 12.2 主反汇编工具（pclntab 边界 100% 精确检出）、GoReSym 元信息辅助、Go 官方工具链对照辅助（9 样本实测：指令字节 0 差异、直接跳转目标 1187/1187 一致）。**统一反汇编 DB v1.2 已正式冻结为 P05 输入基线（用户宣告，2026-11-25，基线提交 fd10521）**：28,394 函数对象（28,355 内存 + 39 EXTERNAL）/ 424,201 基本块 / 调用点模型 call_edges（175,754 调用点 / 175,852 边：确定边 CALL_DIRECT 162,743、候选边 CALL_COMPUTED 2,674、未解析 CALL_INDIRECT 10,435，32 个多目标调用点可由 DB 独立核实）/ 275,813 跳转边 / 1,725,629 全量交叉引用 / 2,376,227 指令；输入钉扎 + Ghidra 工程身份双重验证（Executable MD5 + .text 全量 11,179,505B 逐字节对照）见 `db/db_metadata.json`。
 

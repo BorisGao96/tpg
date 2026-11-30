@@ -16,11 +16,14 @@ Checks:
  C3 thunk records   : every determined edge whose original target is a
                       Ghidra thunk carries a thunk_chain/thunk_status, and
                       statuses are within the known set
- C4 business closure: business_call_graph node set == master business set
-                      (704); its edges are a subset of the determined artifact
+ C4 business closure: business_call_graph node set == live master business
+                      set ∪ the pinned ISSUE-P06-054 reclassification delta
+                      (delta ∩ live == ∅, live total == frozen-704 - 4);
+                      its edges are a subset of the determined artifact
  C5 module coverage : module_master business packages == master business
-                      package set; function_count sums to 704; module ids
-                      unique; module_tasks rows correspond 1:1
+                      package set; function_count sums to the same live
+                      total (700 = frozen 704 minus the pinned delta);
+                      module ids unique; module_tasks rows correspond 1:1
  C6 route evidence  : re-read the five itabs from the pinned ELF, re-resolve
                       slot methods against function_master, re-read the path
                       literals; assert the recorded effective_route
@@ -80,6 +83,20 @@ ARTIFACT_PINS = {"tracking/csv/function_classification.csv": "ART-P03-001",
 ITABS = {"Mux": 0x1AFB838, "RouterGroup": 0x1B05FF8,
          "EngineIRoutes": 0x1B09090, "RouterGroupIRoutes": 0x1B09120,
          "Middleware": 0x1B13DE8}
+
+# VAL-P05-010 (P06-B14-R1, user decision on ISSUE-P06-054, 2026-11-30): the
+# four sync/atomic.(*Pointer[net/http.response]) generic wrappers were
+# reclassified PROJECT_BUSINESS -> GO_STDLIB in both classification tables,
+# shrinking the live business set 704 -> 700. The frozen P05 business
+# artifacts (business_call_graph.json 704-node node set, ART-P05-004) keep
+# the pre-reclassification caliber, so C4/C5 compare the frozen side against
+# live ∪ RECLASS_DELTA_054. This list is the ONLY sanctioned difference -
+# any live-vs-frozen business-set difference outside it must FAIL.
+RECLASS_DELTA_054 = ("FUNC-0x7ccfa0", "FUNC-0x7cd000",
+                     "FUNC-0x7cd060", "FUNC-0x7cd0c0")
+RECLASS_DELTA_ISSUE = "ISSUE-P06-054"
+PRE_RECLASS_BUSINESS_TOTAL = 704  # frozen P05 caliber (VAL-P05-002..009 era)
+LIVE_BUSINESS_TOTAL = PRE_RECLASS_BUSINESS_TOTAL - len(RECLASS_DELTA_054)
 
 CHECKS = {}
 
@@ -300,10 +317,23 @@ def c4_business(ctx):
             master_biz.add(r["function_id"])
     g = json.load(open(OUT / "business_call_graph.json"))
     nodes = {n["function_id"] for n in g["nodes"]}
-    assert nodes == master_biz, (f"business graph nodes != master business set "
-                                 f"(graph {len(nodes)} vs master {len(master_biz)}, "
-                                 f"only-graph {len(nodes-master_biz)}, only-master "
-                                 f"{len(master_biz-nodes)})")
+    # VAL-P05-010 (ISSUE-P06-054 user-adopted reclassification): frozen graph
+    # keeps the pre-reclassification 704-node set; the live master dropped
+    # the four pinned wrappers to GO_STDLIB. Sanctioned shape:
+    # nodes == master_biz ∪ RECLASS_DELTA_054, master_biz ∩ delta == ∅.
+    delta = set(RECLASS_DELTA_054)
+    assert not (master_biz & delta), (
+        f"{len(master_biz & delta)} pinned {RECLASS_DELTA_ISSUE} delta functions "
+        f"are still PROJECT_BUSINESS in the live master")
+    assert nodes == master_biz | delta, (
+        f"business graph nodes != master business set ∪ pinned {RECLASS_DELTA_ISSUE} "
+        f"delta (graph {len(nodes)} vs master {len(master_biz)}, "
+        f"only-graph {len(nodes - master_biz - delta)}, "
+        f"only-master {len(master_biz - nodes)}, "
+        f"delta-missing {len(delta - master_biz - nodes)})")
+    assert len(master_biz) == LIVE_BUSINESS_TOTAL, (
+        f"live business set {len(master_biz)} != {LIVE_BUSINESS_TOTAL} "
+        f"(frozen {PRE_RECLASS_BUSINESS_TOTAL} - len(delta))")
     det_pairs = set()
     with gzip.open(OUT / "call_graph_determined.jsonl.gz", "rt", encoding="utf-8") as f:
         for line in f:
@@ -313,7 +343,9 @@ def c4_business(ctx):
     bad = sum(1 for e in g["edges"]
               if (e["from"], e["to"], e["at"]) not in det_pairs)
     assert bad == 0, f"{bad} business-graph edges not present in determined artifact"
-    return {"business_nodes": len(nodes), "business_edges": len(g["edges"])}
+    return {"business_nodes": len(nodes), "business_edges": len(g["edges"]),
+            "live_master_business": len(master_biz),
+            "reclass_delta": f"{RECLASS_DELTA_ISSUE} ({len(delta)} functions, pinned)"}
 
 
 @check("C5_module_coverage")
@@ -333,10 +365,17 @@ def c5_modules(ctx):
                                           f"only-master {set(master_pkgs)-set(biz)})")
     for m, n in biz.items():
         assert n == master_pkgs[m], f"{m}: module_master count {n} != master {master_pkgs[m]}"
-    assert sum(biz.values()) == sum(master_pkgs.values()) == 704, "business function total != 704"
+    # VAL-P05-010: live total must equal frozen caliber minus the pinned
+    # ISSUE-P06-054 delta (same-source constants with C4)
+    assert sum(biz.values()) == sum(master_pkgs.values()) == LIVE_BUSINESS_TOTAL, (
+        f"live business function total {sum(biz.values())}/{sum(master_pkgs.values())} "
+        f"!= {LIVE_BUSINESS_TOTAL} (frozen {PRE_RECLASS_BUSINESS_TOTAL} minus "
+        f"{len(RECLASS_DELTA_054)} pinned {RECLASS_DELTA_ISSUE} delta)")
     assert {t["module_id"] for t in tasks} == set(ids), "module_tasks ids != module_master ids"
     assert len(tasks) == len(mods), "module_tasks row count != module_master"
-    return {"modules": len(mods), "business_modules": len(biz), "functions": sum(biz.values())}
+    return {"modules": len(mods), "business_modules": len(biz),
+            "functions": sum(biz.values()),
+            "frozen_caliber": PRE_RECLASS_BUSINESS_TOTAL}
 
 
 @check("C6_route_evidence")
@@ -534,11 +573,16 @@ def self_test():
     and drop another (totals unchanged) in the unresolved set, then in the
     determined set - C2 must reject both.
     P05-005-R1: fourth negative - a mutated ART-P02-001 registry row (stale
-    function_master sha) must be rejected by C7."""
+    function_master sha) must be rejected by C7.
+    VAL-P05-010: C4/C5 delta-awareness must bite - a live business-set
+    divergence OUTSIDE the pinned ISSUE-P06-054 list (one extra row dropped
+    from the live master) is refused by both C4 and C5, and a tampered delta
+    list (one entry removed) is refused by C4; the aligned live state is the
+    positive control."""
     import shutil
     import tempfile
-    global OUT, REG
-    saved = {k: globals()[k] for k in ("OUT", "REG")}
+    global OUT, REG, MASTER
+    saved = {k: globals()[k] for k in ("OUT", "REG", "MASTER")}
     results = {}
     ok = True
     with tempfile.TemporaryDirectory() as td:
@@ -606,11 +650,74 @@ def self_test():
             except AssertionError as e:
                 results["negative_function_master_vs_art_p02_001_mismatch"] = \
                     f"PASS (rejected: {str(e)[:100]})"
+            # ---- VAL-P05-010: C4/C5 delta-awareness ----
+            # positive: the aligned live state (live business set == frozen
+            # 704-node graph minus the pinned 4) passes C4 and C5
+            shutil.copy(saved["OUT"] / "business_call_graph.json",
+                        tmp / "business_call_graph.json")
+            try:
+                c4_business({})
+                c5_modules({})
+                results["positive_c4_c5_delta_aligned"] = "PASS (accepted)"
+            except AssertionError as e:
+                results["positive_c4_c5_delta_aligned"] = \
+                    f"FAIL (rejected the aligned live state: {str(e)[:100]})"
+                ok = False
+            # negative: one MORE business row dropped from the live master
+            # (an unlisted divergence) -> C4 and C5 must refuse
+            mrows = list(csv.reader(open(saved["MASTER"], newline="", encoding="utf-8")))
+            ci = mrows[0].index("code_category")
+            flipped = 0
+            for r in mrows[1:]:
+                if r[ci] == "PROJECT_BUSINESS" and r[0] not in RECLASS_DELTA_054:
+                    r[ci] = "GO_STDLIB"
+                    flipped = 1
+                    break
+            assert flipped, "self-test needs a non-delta PROJECT_BUSINESS row"
+            mtmp = tmp / "master_extraflip.csv"
+            with open(mtmp, "w", newline="", encoding="utf-8") as f:
+                csv.writer(f, lineterminator="\n").writerows(mrows)
+            MASTER = mtmp
+            try:
+                try:
+                    c4_business({})
+                    results["negative_c4_unlisted_divergence"] = \
+                        "FAIL (validator did NOT catch the unlisted divergence - BAD)"
+                    ok = False
+                except AssertionError as e:
+                    results["negative_c4_unlisted_divergence"] = \
+                        f"PASS (rejected: {str(e)[:100]})"
+                try:
+                    c5_modules({})
+                    results["negative_c5_unlisted_divergence"] = \
+                        "FAIL (validator did NOT catch the unlisted divergence - BAD)"
+                    ok = False
+                except AssertionError as e:
+                    results["negative_c5_unlisted_divergence"] = \
+                        f"PASS (rejected: {str(e)[:100]})"
+                # negative: tampered delta list (one entry removed) -> C4 refuses
+                MASTER = saved["MASTER"]
+                _saved_delta = RECLASS_DELTA_054
+                globals()["RECLASS_DELTA_054"] = _saved_delta[:3]
+                try:
+                    c4_business({})
+                    results["negative_c4_delta_tampered"] = \
+                        "FAIL (validator did NOT catch the tampered delta - BAD)"
+                    ok = False
+                except AssertionError as e:
+                    results["negative_c4_delta_tampered"] = \
+                        f"PASS (rejected: {str(e)[:100]})"
+            finally:
+                MASTER = saved["MASTER"]
+                globals()["RECLASS_DELTA_054"] = _saved_delta
         finally:
             OUT = saved["OUT"]
             REG = saved["REG"]
     out = {"self_test": ("C2 callsite set invariants (unresolved + determined) + "
-                         "C7 function_master registry pin (P05-005-R1)"),
+                         "C7 function_master registry pin (P05-005-R1) + "
+                         "C4/C5 ISSUE-P06-054 delta-awareness (VAL-P05-010: "
+                         "aligned-live positive, unlisted-divergence negative x2, "
+                         "tampered-delta negative)"),
            "binary_id": "sha256:" + EXPECTED_BIN_SHA256,
            "scenarios": results, "overall": "PASS" if ok else "FAIL"}
     (ROOT / "analysis/modules/p05_validator_selftest.json").write_text(
@@ -625,7 +732,7 @@ def main():
     for name, fn in CHECKS.items():
         results[name] = fn(results)
         print(f"{name}: PASS {json.dumps(results[name], ensure_ascii=False)[:160]}")
-    out = {"validation_id": "VAL-P05-009",
+    out = {"validation_id": "VAL-P05-010",
            "binary_id": "sha256:" + EXPECTED_BIN_SHA256,
            "input": "frozen DB v1.2 + P05 artifacts + tracking CSVs + pinned ELF (no build intermediates)",
            "history": ("VAL-P05-002 = first validator version (7 checks, weaker C2/C6); "
@@ -683,12 +790,30 @@ def main():
                        "existing cases retained); validation record bumped "
                        "per the audit rule that check-semantics changes "
                        "require a new record (VAL-P05-008 superseded, "
-                       "retained)"),
+                       "retained); "
+                       "VAL-P05-010 = P06-B14-R1 (user decision on "
+                       "ISSUE-P06-054, 2026-11-30): the four "
+                       "sync/atomic.(*Pointer[net/http.response]) wrappers "
+                       "were reclassified PROJECT_BUSINESS -> GO_STDLIB in "
+                       "the live tables (business 704 -> 700; MOD-039 10 -> "
+                       "6), so C4/C5's frozen-vs-live comparisons necessarily "
+                       "failed on the unmodified validator (FAIL reproduced "
+                       "post-P06-B14-R1 at C4: graph 704 vs master 700); "
+                       "C4 now asserts nodes == live ∪ RECLASS_DELTA_054 with "
+                       "live ∩ delta == ∅ and live total == 700 (frozen 704 "
+                       "minus the pinned 4), C5's total assertion uses the "
+                       "same LIVE_BUSINESS_TOTAL constant; the frozen P05 "
+                       "artifacts are untouched; C1-C3/C6/C7 check semantics "
+                       "unchanged; self-test extended with the C4/C5 cases "
+                       "(aligned-live positive; unlisted-divergence negative "
+                       "on C4 and C5; tampered-delta negative on C4); "
+                       "validation record bumped per the audit rule "
+                       "(VAL-P05-009 superseded, retained)"),
            "checks_total": len(CHECKS), "checks_passed": len(CHECKS),
            "result": "PASS", "checks": results}
     (OUT / "p05_call_graph_validation.json").write_text(
         json.dumps(out, ensure_ascii=False, indent=1))
-    print(f"VAL-P05-009: {len(CHECKS)}/{len(CHECKS)} PASS")
+    print(f"VAL-P05-010: {len(CHECKS)}/{len(CHECKS)} PASS")
 
 
 if __name__ == "__main__":
@@ -698,5 +823,5 @@ if __name__ == "__main__":
         try:
             main()
         except AssertionError as e:
-            print(f"VAL-P05-009: FAIL - {e}", file=sys.stderr)
+            print(f"VAL-P05-010: FAIL - {e}", file=sys.stderr)
             sys.exit(1)
