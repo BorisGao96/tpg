@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xd314c0",
+  "batch_id": "P06-B16",
+  "entries": [
+    {
+      "claim": "边界一致：entry 0xd314c0/排他端 0xd31513（末条 0xd31511 JMP 2B），body 83B/23 指令；头部标签含端口径 0xd31512",
+      "level": "E2",
+      "source": "analysis/disassembly/db + FUNC-0xd314c0/disassembly.asm + pseudocode_ghidra.c (Ghidra 12.2 read-only export)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "幂等关闭语义：nil 防护 TEST [RAX],AL@0xd314ce；内联 Once.Do 快路径（quitOnce.done=[str+0x20]@0xd314e7，JNZ 直返@0xd314ec）→doSlow@0xd314f7（symtab 2510），funcval={F=0xd31520, 捕获 str}@0xd314d6/0xd314e2——重复 close 只执行一次 close(str.quit)",
+      "level": "E2",
+      "source": "analysis/disassembly/db + FUNC-0xd314c0/disassembly.asm + pseudocode_ghidra.c (Ghidra 12.2 read-only export)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "调用关系：入边 2（(*Server).Close@0xd30760、(*Server).RemoveStream@0xd30ce0）→多 goroutine 并发 close 场景成立，Once 为唯一防线；出边 2 全 CALL_DIRECT",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + analysis/disassembly/db/call_edges.jsonl.gz (v1.2 frozen)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id 登记由批次 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级（草案）",
+  "session_id": "S-20261130-006",
+  "registered_evidence_ids": [
+    "EV-P06-512"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2600",
+    "pseudocode_ghidra.c": "ART-P06-2601",
+    "analysis.md": "ART-P06-2602",
+    "metadata.json": "ART-P06-2603",
+    "evidence.json": "ART-P06-2604"
+  },
+  "created_at": "2026-11-30T06:29:08Z"
+}

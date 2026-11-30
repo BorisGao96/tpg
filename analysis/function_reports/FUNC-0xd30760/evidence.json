@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd30760",
+  "batch_id": "P06-B16",
+  "registered_evidence_ids": [
+    "EV-P06-498"
+  ],
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致：entry 0xd30760/排他端 0xd308b6（末条 0xd308b1 JMP rel32 +5B），body 342B/68 指令；decompile=OK",
+      "level": "E2",
+      "source": "Ghidra 12.2 read-only export + FUNC-0xd30760/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "Close 语义：s.mu.Lock()（&s.muStreams=s+0x38 @0xd30793 → CALL sync.(*RWMutex).Lock@0x480280 @0xd307a0，符号直证）→ defer Close.func1（funcval 0xd308c0 经 LEA @0xd307ab 装配，[RSP+0xb0] 存记录指针）→ mapiterinit（map 类型 0xf8c6e0，s.streams=s+0x30 @0xd307db）@0xd30807 循环体：mapaccess1_faststr@0xd30832→(*Stream).close@0xd3083a（目标 FUNC-0xd314c0）→mapdelete_faststr@0xd30860→mapiternext@0xd3086a；收尾 CALL RAX@0xd30889 运行 defer（Unlock@0x4803e0）",
+      "level": "E2",
+      "source": "FUNC-0xd30760/disassembly.asm + pseudocode_ghidra.c + ELF symtab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边 8 直呼（Lock/duffzero 内部入口 0x47438b/mapiterinit/mapaccess1_faststr/Stream.close/mapdelete_faststr/mapiternext/morestack_noctxt）+1 间接（defer funcval CALL RAX@0xd30889）；冻结 DB 入边=0，indirect_call_inventory 亦无指向本函数的未解析站点",
+      "level": "E3",
+      "source": "analysis/disassembly/db call_edges v1.2 + analysis/modules/indirect_call_inventory.json",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "Server 字段偏移机器码（streams=+0x30@0xd307db、muStreams=+0x38@0xd30793）与 DWARF Server 结构（80B，streams@48/muStreams@56）逐项吻合",
+      "level": "E5",
+      "source": "readelf --debug-dump=info（DIE @0x17346a Server 80B / @0x17364c Stream 136B） + asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id 登记由 B16 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级（草稿无 session_id/artifact_ids/created_at）",
+  "session_id": "S-20261130-006",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2530",
+    "pseudocode_ghidra.c": "ART-P06-2531",
+    "analysis.md": "ART-P06-2532",
+    "metadata.json": "ART-P06-2533",
+    "evidence.json": "ART-P06-2534"
+  },
+  "created_at": "2026-11-30T06:29:08Z"
+}

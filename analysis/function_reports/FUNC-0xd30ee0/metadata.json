@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd30ee0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/pkg/r3labs/sse.(*Server).Publish",
+  "entry_va": "0xd30ee0",
+  "end_va_exclusive": "0xd31025",
+  "body_size_bytes": 325,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（=DWARF high_pc 口径）；function_master.function_size=352B 为 pclntab 槽位口径（entry..next entry，含对齐填充）；asm 头部 body_end(excl) 标签为导出器含端值（恒比排他端小 1，P06-CAL 定性），三口径并存已声明",
+  "instruction_count": 66,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/pkg/r3labs/sse/server.go:114",
+  "module_id": "MOD-038",
+  "batch_id": "P06-B16",
+  "role": "阻塞广播主入口：getStream 查流，nil 则 fmt.Errorf(\"stream nil,id: %s\")；process(event) 可选 base64 后 select{event<-ev | <-quit} 双通道阻塞投递（20 处 chat_service 调用站点）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b16_b.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 3980,
+      "sha256": "a2c2e79592e71d222acd10bec1d2b2c86753555c52d4d8c805ee5e029ca8ac87"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 2489,
+      "sha256": "debde7c53d38f242be93c1a89f7cbcbce4e990073e46d1157011d2caa67993e3"
+    },
+    "analysis.md": {
+      "size": 4823,
+      "sha256": "8cf23ae1171c100c26c0230cce20bed1cf11257b07d41d87e09cef73bd491881"
+    }
+  },
+  "session_id": "S-20261130-006",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2565",
+    "pseudocode_ghidra.c": "ART-P06-2566",
+    "analysis.md": "ART-P06-2567",
+    "metadata.json": "ART-P06-2568",
+    "evidence.json": "ART-P06-2569"
+  },
+  "created_at": "2026-11-30T06:29:08Z"
+}

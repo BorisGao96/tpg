@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd31e80",
+  "batch_id": "P06-B16",
+  "entries": [
+    {
+      "claim": "边界一致：entry 0xd31e80/排他端 0xd31f78（末条 0xd31f73 JMP 5B），body 248B/74 指令；头部标签含端口径 0xd31f77",
+      "level": "E2",
+      "source": "analysis/disassembly/db + FUNC-0xd31e80/disassembly.asm + pseudocode_ghidra.c (Ghidra 12.2 read-only export)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "分词语义：atEOF&&len(data)==0→全零终止@0xd31ea0-0xd31ebe；containsDoubleNewline@0xd31ece→i≥0 时 advance=i+nlen（LEA R9,[RAX+RBX]@0xd31ee5）、token=data[:i]（ptr/len/cap@0xd31ee9-0xd31ef1）、err=nil；i<0 且 atEOF→返回 len(data),data,nil@0xd31f0b-0xd31f27；否则 0,nil,nil@0xd31f28——bufio.SplitFunc 契约完整实现；越界守卫 panicSliceAcap@0xd31ee0/0xd31f40（防御性不可达）",
+      "level": "E2",
+      "source": "analysis/disassembly/db + FUNC-0xd31e80/disassembly.asm + pseudocode_ghidra.c (Ghidra 12.2 read-only export)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "闭包无捕获自证：static funcval 0x19bfcd0 内容=0xd31e80 仅 8B 代码指针（ELF .rodata 直读），写入 scanner.split 由 FUNC-0xd2f200@0xd2f30a 完成；调用关系：入边 0（经 Scan 接口分发），出边 3 全 CALL_DIRECT（containsDoubleNewline@0xd2f3a0 调用点 0xd31ece）",
+      "level": "E5",
+      "source": "original/app ELF 直读（readelf symtab + .rodata/.data 字节）+ DWARF（readelf --debug-dump=info） + analysis/modules/call_graph_determined.jsonl.gz + analysis/disassembly/db/call_edges.jsonl.gz (v1.2 frozen)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "溯源：token 切分策略（双换行定界+advance=i+nlen+EOF 尾包整体返回）与 r3labs/sse 上游 NewEventStreamReader 内联 split 同形（E4 线索级，上游源码未随仓库）",
+      "level": "E4",
+      "source": "asm 特征对照 r3labs/sse",
+      "confidence": "B",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id 登记由批次 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级（草案）",
+  "session_id": "S-20261130-006",
+  "registered_evidence_ids": [
+    "EV-P06-518"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2630",
+    "pseudocode_ghidra.c": "ART-P06-2631",
+    "analysis.md": "ART-P06-2632",
+    "metadata.json": "ART-P06-2633",
+    "evidence.json": "ART-P06-2634"
+  },
+  "created_at": "2026-11-30T06:29:08Z"
+}

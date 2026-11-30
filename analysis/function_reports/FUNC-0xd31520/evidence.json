@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xd31520",
+  "batch_id": "P06-B16",
+  "entries": [
+    {
+      "claim": "边界一致：entry 0xd31520/排他端 0xd31548（末条 0xd31546 JMP 2B），body 40B/13 指令；头部标签含端口径 0xd31547",
+      "level": "E2",
+      "source": "analysis/disassembly/db + FUNC-0xd31520/disassembly.asm + pseudocode_ghidra.c (Ghidra 12.2 read-only export)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "单语句闭包：捕获 str=context+0x8@0xd3152e；quit=[str+0x18]@0xd31532（DWARF：Stream.quit@24 chan struct{}）；closechan@0xd31536——触发泵 select quit case",
+      "level": "E2",
+      "source": "analysis/disassembly/db + FUNC-0xd31520/disassembly.asm + pseudocode_ghidra.c (Ghidra 12.2 read-only export)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "调用关系：入边 0（经 doSlow 函数指针调用，funcval 栈上构造于 close@0xd314f2）；出边 2 全 CALL_DIRECT（closechan/morestack）；与泵 goroutine 之间为标准 channel close 发布",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + analysis/disassembly/db/call_edges.jsonl.gz (v1.2 frozen)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id 登记由批次 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级（草案）",
+  "session_id": "S-20261130-006",
+  "registered_evidence_ids": [
+    "EV-P06-513"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2605",
+    "pseudocode_ghidra.c": "ART-P06-2606",
+    "analysis.md": "ART-P06-2607",
+    "metadata.json": "ART-P06-2608",
+    "evidence.json": "ART-P06-2609"
+  },
+  "created_at": "2026-11-30T06:29:08Z"
+}

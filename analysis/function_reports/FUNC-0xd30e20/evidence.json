@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xd30e20",
+  "batch_id": "P06-B16",
+  "registered_evidence_ids": [
+    "EV-P06-503"
+  ],
+  "entries": [
+    {
+      "claim": "边界一致：entry 0xd30e20/排他端 0xd30e63（末条 0xd30e61 JMP rel8 +2B），body 67B/21 指令；decompile=OK",
+      "level": "E2",
+      "source": "Ghidra 12.2 read-only export + FUNC-0xd30e20/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "defer 包装器语义：捕获 mu=ctx+0x8 @0xd30e37 → CALL sync.(*RWMutex).Unlock@0x4803e0 @0xd30e40（符号直证）；panic.argp 前置码同组标准模式",
+      "level": "E2",
+      "source": "FUNC-0xd30e20/disassembly.asm + pseudocode_ghidra.c",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "唯一可达路径为 RemoveStream 的 defer funcval（@0xd30d2b LEA 直证）；DB 入边=0 属预期",
+      "level": "E3",
+      "source": "FUNC-0xd30ce0/disassembly.asm + pseudocode_ghidra.c + DB",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id 登记由 B16 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级（草稿无 session_id/artifact_ids/created_at）",
+  "session_id": "S-20261130-006",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2555",
+    "pseudocode_ghidra.c": "ART-P06-2556",
+    "analysis.md": "ART-P06-2557",
+    "metadata.json": "ART-P06-2558",
+    "evidence.json": "ART-P06-2559"
+  },
+  "created_at": "2026-11-30T06:29:08Z"
+}

@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xd317a0",
+  "batch_id": "P06-B16",
+  "entries": [
+    {
+      "claim": "边界一致：entry 0xd317a0/排他端 0xd31e12（末条 0xd31e0d JMP 5B），body 1650B/351 指令（本组最大）；头部标签含端口径 0xd31e11",
+      "level": "E2",
+      "source": "analysis/disassembly/db + FUNC-0xd317a0/disassembly.asm + pseudocode_ghidra.c (Ghidra 12.2 read-only export)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "select 四路分发：scase 数组@RSP+0xd0（quit=[str+0x18]/event=[str+0x10]/deregister=[str+0x38]/register=[str+0x30]，装配@0xd317c5-0xd3186d），selectgo@0xd31889（ncases=4, block=1）；分派 0xd31891/0xd3189b/0xd318e4/0xd31905；case0 quit 清算（遍历 close connection@0xd31a00、removed 信号+关停@0xd31a34/0xd31a60、XCHG 计数清零@0xd31a79、len 清零@0xd31a7c、RET）；case1 event 广播（AutoReplay=[str+0x74]@0xd318b5 门控 Add@0xd318c2，遍历 chansend1@0xd31dc1-0xd31df8）；case2 deregister（线性查找@0xd31aa0-0xd31ab0、未命中 idx=-1@0xd31ab0、命中则 XADD −1@0xd31ad0+关停+切片删除 growslice@0xd31bf5/typedslicecopy@0xd31c53；OnUnsubscribe=[str+0x80]@0xd31cac 无条件 go 回调 newproc@0xd31d60）；case3 register（append growslice@0xd31940+尾写@0xd3199f；AutoReplay@0xd319a4 门控 Replay@0xd319b8）",
+      "level": "E2",
+      "source": "analysis/disassembly/db + FUNC-0xd317a0/disassembly.asm + pseudocode_ghidra.c (Ghidra 12.2 read-only export)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "布局交叉：select 案发加载偏移与 Stream DWARF 136B 布局逐项吻合（event@16/quit@24/register@48/deregister@56/subscribers@64-80/Eventlog@88/AutoReplay@116/OnUnsubscribe@128）；growslice/typedslicecopy 类型字 0xf816a0=*Subscriber rtype（kind54/size8）；闭包无捕获（funcval 0x19bfcc8 仅 8B 代码指针，ELF 直读）",
+      "level": "E5",
+      "source": "original/app ELF 直读（readelf symtab + .rodata/.data 字节）+ DWARF（readelf --debug-dump=info）（DWARF DIE <17364b> + .rodata 直读）+ asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发面：subscribers/Eventlog 归泵 goroutine 独占（Add/Replay/删除全在泵，confinement 无锁）；subscriberCount 三处原子（本函数 XCHG@0xd31a79/XADD@0xd31ad0 + addSubscriber XADD@0xd31586）；慢订阅者阻塞面：connection（64 缓冲）与 removed（1 缓冲）均为裸 chansend1→消费停滞阻塞泵整条流水线（含 quit）——上游同构行为，列批次 P10 候选评审；EventLog 无裁剪路径（Clear 零调用方）随 Stream 存活单调增长（同批观察项）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + analysis/disassembly/db/call_edges.jsonl.gz (v1.2 frozen) + asm 原子指令/chan 调用坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "派生语义发现：deregister case 中订阅者未在册（idx=-1）时仍执行 go OnUnsubscribe(ID, sub)（0xd31ac0 CMP RAX,-1 JZ 0xd31cac 直达回调门）——重复/未注册退订亦通知业务层（E2 直证；业务预期未随仓库提供，登记语义确认项）；OnSubscribe/OnUnsubscribe/isAutoStream/AutoReplay 门控组合为本地派生特征（E4 线索：字段名 Eventlog/register/deregister 等与 r3labs 上游命名同源）",
+      "level": "E2",
+      "source": "analysis/disassembly/db + FUNC-0xd317a0/disassembly.asm + pseudocode_ghidra.c (Ghidra 12.2 read-only export)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id 登记由批次 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级（草案）",
+  "session_id": "S-20261130-006",
+  "registered_evidence_ids": [
+    "EV-P06-516"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2620",
+    "pseudocode_ghidra.c": "ART-P06-2621",
+    "analysis.md": "ART-P06-2622",
+    "metadata.json": "ART-P06-2623",
+    "evidence.json": "ART-P06-2624"
+  },
+  "created_at": "2026-11-30T06:29:08Z"
+}

@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd2d140",
+  "batch_id": "P06-B16",
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xd2d140/排他端 0xd2d23a，body 250B/54 指令；decompile=OK）",
+      "level": "E2",
+      "source": "Ghidra 12.2 read-only export + analysis/disassembly/db",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "SubscribeWithContext 语义：栈上构造 56B operation 闭包（code=0xd2d240=SubscribeWithContext.func1，捕获 c/ctx iface/stream/handler 四参数，槽位 0xd2d17c-0xd2d1a1）→ 按 [c+0x18]（ReconnectStrategy iface tab）判空：空则 NewExponentialBackOff @0xd2d1cc + 静态 itab 0x1afb7c0 @0xd2d1da，否则直用 c.ReconnectStrategy（tab/data [c+0x18]/[c+0x20]）→ 两分支均调 backoff.RetryNotify @0xd2c960，notify=单字 funcval [c+0x48]；nil 分支不写回 c.ReconnectStrategy（与上游 v2 持久化写法差异，asm 无 [c+0x18] 存储直证）",
+      "level": "E2",
+      "source": "FUNC-0xd2d140/disassembly.asm + pseudocode_ghidra.c",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "类型口径：backoff.BackOff=DWARF runtime.iface 2 字（0x79ee3）、backoff.Notify=subroutine_type byte_size 8（0x17299c）即 func 值 1 字，itab@0x1afb7c0=（inter 0xfbb1e0 BackOff, _type 0xfdfa60 ExponentialBackOff, hash 0x96aa90fb）ELF 直读；backoff.v1=DEP-076 v1.1.0",
+      "level": "E5",
+      "source": "readelf --debug-dump=info + original/app ELF 数据直读 + FUNC-0xd2d140/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边 2 条 CALL_DIRECT（openai_model_repo @0xd3540b、so_model_repo @0xd503b5）；出边 RetryNotify×2/NewExponentialBackOff/morestack 全 CALL_DIRECT 无间接边；本函数无 goroutine/锁/defer，ReconnectStrategy/ReconnectNotify 无锁读但装配期一次性调用、无并发写者，不登记 P10",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz v1.2 + disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B16 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级",
+  "session_id": "S-20261130-006",
+  "registered_evidence_ids": [
+    "EV-P06-481"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2445",
+    "pseudocode_ghidra.c": "ART-P06-2446",
+    "analysis.md": "ART-P06-2447",
+    "metadata.json": "ART-P06-2448",
+    "evidence.json": "ART-P06-2449"
+  },
+  "created_at": "2026-11-30T06:29:08Z"
+}

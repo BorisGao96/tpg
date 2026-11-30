@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd31f80",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/pkg/r3labs/sse.(*Client).processEvent.func1",
+  "entry_va": "0xd31f80",
+  "end_va_exclusive": "0xd31f95",
+  "body_size_bytes": 21,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（0xd31f95=末条 RET 0xd31f94+1B；==DWARF high_pc 口径）；asm 头部 body_end(excl) 标签 0xd31f94 为导出器 getMaxAddress() 含端值偏小 1（P06-CAL 定性）；function_master.function_size=32 为 pclntab 槽位口径（entry..next entry，含对齐填充），三口径并存已声明",
+  "instruction_count": 8,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/pkg/r3labs/sse/client.go:360",
+  "module_id": "MOD-038",
+  "batch_id": "P06-B16",
+  "role": "processEvent 的 FieldsFunc 拆分谓词：func(r rune) bool { return r==0x0a || r==0x0d }，按 LF/CR 把事件块切分为行",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b16_a.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 610,
+      "sha256": "0a4cb01a1e51e8bed5330735c3a81525ef077eea79dc8021caafaaf9a3b018e0"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 853,
+      "sha256": "37332157a1938b887beebf7379e9deb428d2f2d80f9af0768238514b6d0d72a9"
+    },
+    "analysis.md": {
+      "size": 1677,
+      "sha256": "8277b1a1d64466b43b3babaa4b0e06a330395aeb4f598d13647f4c0164260ec5"
+    }
+  },
+  "session_id": "S-20261130-006",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2635",
+    "pseudocode_ghidra.c": "ART-P06-2636",
+    "analysis.md": "ART-P06-2637",
+    "metadata.json": "ART-P06-2638",
+    "evidence.json": "ART-P06-2639"
+  },
+  "created_at": "2026-11-30T06:29:08Z"
+}

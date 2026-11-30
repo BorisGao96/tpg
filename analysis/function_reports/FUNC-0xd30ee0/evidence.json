@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd30ee0",
+  "batch_id": "P06-B16",
+  "registered_evidence_ids": [
+    "EV-P06-505"
+  ],
+  "entries": [
+    {
+      "claim": "边界一致：entry 0xd30ee0/排他端 0xd31025（末条 0xd31020 JMP rel32 +5B），body 325B/66 指令；decompile=OK",
+      "level": "E2",
+      "source": "Ghidra 12.2 read-only export + FUNC-0xd30ee0/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "Publish 语义：getStream@0xd30f14 → nil 分支 fmt.Errorf（格式串 VA 0x10ff5ee len 17 ELF rodata 直读=\"stream nil,id: %s\"；convTstring@0x40fd20 + any{type 0xf3a4c0,heap} 装配 @0xd30f9c-0xd30fc8；fmt.Errorf@0x4fd300 符号直证）→ process@0xd30f3a → selectgo@0x450080 @0xd30f8e：scase[0]={.c=[str+0x10] event,.elem=&ev}@0xd30f60-0xd30f6f 发送、scase[1]={.c=[str+0x18] quit,elem=0}@0xd30f53 接收，阻塞双 case；selectgo 返回后无分支处理直接 RET（RAX/RBX=(chosen,recvOK) 原样透传，E2 直证）",
+      "level": "E2",
+      "source": "FUNC-0xd30ee0/disassembly.asm + pseudocode_ghidra.c + ELF rodata/symtab 直读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边 20 站点/7 调用方全在 chat_service（processMain@0xe07040 ×10、doProcessQuestionForEvaluate@0xdf9040 ×3、doProcessQuestionForEval@0xdfc300 ×3、CompletionsEvaluate.func1/CompletionsEval.func1/doProcessWhiteAnswer/doProcessSensitiveInputReject 各 1）；出边 6 直呼无间接；抽查 processMain 站点 0xe07e87：CALL 后 XOR EAX,EAX 丢弃返回值",
+      "level": "E3",
+      "source": "analysis/disassembly/db call_edges v1.2 + analysis/modules/indirect_call_inventory.json + objdump 0xe07e87 直读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "返回值签名矛盾（机器码事实逐项核实）：DWARF 原型无 ~r0、RTTI 无返回类型，但 nil-流分支返回 error 双字、select 成功分支透传 selectgo 结果（chosen=0 时恰为 {0,0}=nil 的 ABI 巧合）；20 处调用方均不消费返回值",
+      "level": "E2",
+      "source": "FUNC-0xd30ee0/pseudocode_ghidra.c DWARF 头 + asm + DB",
+      "confidence": "B",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id 登记由 B16 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级（草稿无 session_id/artifact_ids/created_at）",
+  "session_id": "S-20261130-006",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2565",
+    "pseudocode_ghidra.c": "ART-P06-2566",
+    "analysis.md": "ART-P06-2567",
+    "metadata.json": "ART-P06-2568",
+    "evidence.json": "ART-P06-2569"
+  },
+  "created_at": "2026-11-30T06:29:08Z"
+}

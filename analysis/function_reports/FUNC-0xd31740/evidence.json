@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xd31740",
+  "batch_id": "P06-B16",
+  "entries": [
+    {
+      "claim": "边界一致：entry 0xd31740/排他端 0xd3178d（末条 0xd3178b JMP 2B），body 77B/25 指令；头部标签含端口径 0xd3178c",
+      "level": "E2",
+      "source": "analysis/disassembly/db + FUNC-0xd31740/disassembly.asm + pseudocode_ghidra.c (Ghidra 12.2 read-only export)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "蹦床语义：argp 检查/重定位@0xd3177c-0xd31787；参数装配 X0=[RDX+0x8]/X1.ptr=[RDX+0x10]/X1.len=[RDX+0x18]/X2=[RDX+0x20]@0xd31757-0xd31763；CALL RDI@0xd3176d（DB CALL_INDIRECT）——OnSubscribe(ID string, sub) 经函数值间接调用",
+      "level": "E2",
+      "source": "analysis/disassembly/db + FUNC-0xd31740/disassembly.asm + pseudocode_ghidra.c (Ghidra 12.2 read-only export)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "调用关系：入边 0（经 newproc，F 槽由 addSubscriber@0xd3168a 写入）；出边 2（CALL_INDIRECT + morestack）；被调方为业务注入函数值，二进制内静态不可知（interface/funval 动态分发固化点）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + analysis/disassembly/db/call_edges.jsonl.gz (v1.2 frozen)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id 登记由批次 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级（草案）",
+  "session_id": "S-20261130-006",
+  "registered_evidence_ids": [
+    "EV-P06-515"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2615",
+    "pseudocode_ghidra.c": "ART-P06-2616",
+    "analysis.md": "ART-P06-2617",
+    "metadata.json": "ART-P06-2618",
+    "evidence.json": "ART-P06-2619"
+  },
+  "created_at": "2026-11-30T06:29:08Z"
+}

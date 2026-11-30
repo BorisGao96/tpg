@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xd30920",
+  "batch_id": "P06-B16",
+  "registered_evidence_ids": [
+    "EV-P06-500"
+  ],
+  "entries": [
+    {
+      "claim": "边界一致：entry 0xd30920/排他端 0xd30c6c（末条 0xd30c67 JMP rel32 +5B），body 844B/166 指令；decompile=OK",
+      "level": "E2",
+      "source": "Ghidra 12.2 read-only export + FUNC-0xd30920/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "CreateStream 语义：Lock@0xd30978→defer funcval 0xd30c80@0xd30983→存在性 mapaccess1_faststr@0xd309d1（CMP [RAX],0 @0xd309d6，存在则 0xd30be1 路径返回现存流）→newobject(Stream 类型 0x10a14c0)@0xd30a71→4×makechan（chan*Subscriber 0xf3f080 @0xd30a24/0xd30a37、chan*Event 0xf3f040 缓冲=[s+0x10] BufferSize @0xd30a4d、chan struct{} 0xf3d400 @0xd30a60）→ID/AutoReplay([s+0x1b]→+0x74)/isAutoStream([s+0x1a]→+0x75)/OnSubscribe([s+0x20]→+0x78)/OnUnsubscribe([s+0x28]→+0x80)→subscribers/Eventlog 空切片（array=&runtime.zerobase@0x2298dc0）→同步 CALL (*Stream).run@0xd313e0 @0xd30b66→mapassign_faststr@0xd30b8e；写屏障全局 runtime.writeBarrier@0x22995e0 三处分支",
+      "level": "E2",
+      "source": "FUNC-0xd30920/disassembly.asm + pseudocode_ghidra.c + ELF symtab（makechan 0x40a300/newobject 0x412380/mapassign_faststr 0x417e60/zerobase 0x2298dc0 直证）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边=1（ServeHTTP FUNC-0xd2f980 @0xd2fe93）；出边 14 直呼+2 间接 defer；go 语义成立链：CreateStream→run（FUNC-0xd313e0 实测 29 指令）→newobject(funcval)+静态 funcval 0x19bfcc8（ELF 直读内容=0xd317a0=run.func1）→runtime.newproc@0x448540（符号直证）",
+      "level": "E3",
+      "source": "analysis/disassembly/db call_edges v1.2 + analysis/modules/indirect_call_inventory.json + ELF 数据直读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "Server/Stream 全字段布局机器码偏移与 DWARF 结构逐项吻合（Stream 136B：ID@0/event@16/quit@24/register@48/deregister@56/subscribers@64/Eventlog@88/AutoReplay@116/isAutoStream@117/OnSubscribe@120/OnUnsubscribe@128）",
+      "level": "E5",
+      "source": "readelf --debug-dump=info（DIE @0x17346a Server 80B / @0x17364c Stream 136B） + asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "溯源：包路径 app/pkg/r3labs/sse 为本地 vendored-fork 定位（Go BuildInfo 依赖表无 github.com/r3labs/sse，仅 github.com/gin-contrib/sse v0.1.0——另一不同包；MOD-038 登记 vendored-fork-style）；CreateStream 的 SSE 流注册族特征（幂等查重+事件缓冲通道+register/deregister+run 循环）与上游 r3labs/sse v2 概念族同构，具体版本级上游比对未做（标 B）",
+      "level": "E4",
+      "source": "goresym_app_full.json BuildInfo Deps + tracking/csv/module_master.csv MOD-038 + 语义特征",
+      "confidence": "B",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id 登记由 B16 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级（草稿无 session_id/artifact_ids/created_at）",
+  "session_id": "S-20261130-006",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2540",
+    "pseudocode_ghidra.c": "ART-P06-2541",
+    "analysis.md": "ART-P06-2542",
+    "metadata.json": "ART-P06-2543",
+    "evidence.json": "ART-P06-2544"
+  },
+  "created_at": "2026-11-30T06:29:08Z"
+}

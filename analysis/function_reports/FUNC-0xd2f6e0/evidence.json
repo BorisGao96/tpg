@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xd2f6e0",
+  "batch_id": "P06-B16",
+  "entries": [
+    {
+      "claim": "边界一致：entry 0xd2f6e0/排他端 0xd2f836（末条 0xd2f831 JMP 5B），body 342B/86 指令；头部标签含端口径 0xd2f835",
+      "level": "E2",
+      "source": "analysis/disassembly/db + FUNC-0xd2f6e0/disassembly.asm + pseudocode_ghidra.c (Ghidra 12.2 read-only export)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "核心语义：四字段空值门@0xd2f6f7-0xd2f711（ID/Data/Event/Retry len@[ev+0x20/0x38/0x50/0x68]，Comment@0x80 不参与）→ev.ID=[]byte(strconv.Itoa(len(events)))（FormatInt base10@0xd2f728、stringtoslicebyte@0xd2f735、三字组存 [ev+0x18/0x20/0x28]）→ev.timestamp=time.Now@0xd2f764（wall/ext/loc@[ev+0/8/0x10]）→append（growslice@0xd2f7b8，elem 类型 *Event rtype@0xf815e0 size8/kind54；尾写@0xd2f807）",
+      "level": "E2",
+      "source": "analysis/disassembly/db + FUNC-0xd2f6e0/disassembly.asm + pseudocode_ghidra.c (Ghidra 12.2 read-only export)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "结构布局交叉：Event（DWARF 144B）：timestamp@0、ID@24、Data@48、Event@72、Retry@96、Comment@120 全为 []uint8（类型 <0x779ae>=[]uint8 24B）——ID 为 []byte 非 string（asm 三字组存储+DWARF 双证）；EventLog=DWARF 24B 裸 slice 头（array/len/cap@0/8/16，无 mutex 字段）",
+      "level": "E5",
+      "source": "original/app ELF 直读（readelf symtab + .rodata/.data 字节）+ DWARF（readelf --debug-dump=info）（DWARF DIE <172dfc>/<1732da>）+ asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发面：无锁；调用点唯一=(*Stream).run.func1@0xd317a0（0xd318c2，AutoReplay 门控）→EventLog 由 pump goroutine 独占（confinement 代替互斥）；出边 9 条全 CALL_DIRECT",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + analysis/disassembly/db/call_edges.jsonl.gz (v1.2 frozen)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "溯源：四字段空事件门+ID=itoa(队列长度)+timestamp=time.Now 的组合与 r3labs/sse 上游 EventLog.Add 同形（E4 线索级；本地派生差异=Event 文本字段全 []byte 化）",
+      "level": "E4",
+      "source": "asm 特征对照 r3labs/sse（上游源码未随仓库，线索级）",
+      "confidence": "B",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id 登记由批次 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级（草案）",
+  "session_id": "S-20261130-006",
+  "registered_evidence_ids": [
+    "EV-P06-493"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2505",
+    "pseudocode_ghidra.c": "ART-P06-2506",
+    "analysis.md": "ART-P06-2507",
+    "metadata.json": "ART-P06-2508",
+    "evidence.json": "ART-P06-2509"
+  },
+  "created_at": "2026-11-30T06:29:08Z"
+}

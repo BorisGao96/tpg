@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd31e80",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/pkg/r3labs/sse.NewEventStreamReader.func1",
+  "entry_va": "0xd31e80",
+  "end_va_exclusive": "0xd31f78",
+  "body_size_bytes": 248,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；asm 头部 body_end(excl) 标签为含端口径（=排他端−1，导出器写 Ghidra getMaxAddress）；function_master.function_size 为 pclntab 槽位口径（entry..next entry，含对齐填充），三口径并存已声明",
+  "instruction_count": 74,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/pkg/r3labs/sse/event.go:40",
+  "module_id": "MOD-038",
+  "batch_id": "P06-B16",
+  "role": "SSE 分词闭包（scanner.split，static funcval 0x19bfcd0 无捕获）：containsDoubleNewline 定界→token=data[:i]、advance=i+nlen；EOF 尾包整体返回；双守卫（EOF+空→终止）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b16_c.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 4038,
+      "sha256": "d6b7781193583c85559decdc664fcb0333f1dc6cf0f9d92279fb9dbb0a153828"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 3005,
+      "sha256": "83336d8970f74d25ed62185d690a1dc9cfc441e8ae49fb5c8794eb7543d006a6"
+    },
+    "analysis.md": {
+      "size": 3662,
+      "sha256": "fe480782f06ede88ac4627deeac1af9b9a6001847de160585d0242b3869605ea"
+    }
+  },
+  "session_id": "S-20261130-006",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2630",
+    "pseudocode_ghidra.c": "ART-P06-2631",
+    "analysis.md": "ART-P06-2632",
+    "metadata.json": "ART-P06-2633",
+    "evidence.json": "ART-P06-2634"
+  },
+  "created_at": "2026-11-30T06:29:08Z"
+}

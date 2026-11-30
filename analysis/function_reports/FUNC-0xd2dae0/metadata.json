@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd2dae0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/pkg/r3labs/sse.(*Client).readLoop",
+  "entry_va": "0xd2dae0",
+  "end_va_exclusive": "0xd2dda6",
+  "body_size_bytes": 710,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（0xd2dda6=末条 JMP 0xd2dda1+5B；==DWARF high_pc 口径）；asm 头部 body_end(excl) 标签 0xd2dda5 为导出器 getMaxAddress() 含端值偏小 1（P06-CAL 定性）；function_master.function_size=736 为 pclntab 槽位口径（entry..next entry，含对齐填充），三口径并存已声明",
+  "instruction_count": 159,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/pkg/r3labs/sse/client.go:241",
+  "module_id": "MOD-038",
+  "batch_id": "P06-B16",
+  "role": "读循环主体（读 goroutine 内）：ReadEvent 取行→processEvent 解析→ID 驱动 LastEventID 原子存取→非空事件发 outCh；EOF 发 nil error（干净结束）、异常断开走 disconnectcb+原错误上 erChan",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b16_a.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 9172,
+      "sha256": "4ec9ac5f51d12e828909e616e0e4432029d347c1c88243d27df57ff3cb4eaf38"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 4742,
+      "sha256": "88a11427a8344fd96a945306df7a3d554df9e74b0f69d39c9baa001d4a63e981"
+    },
+    "analysis.md": {
+      "size": 7358,
+      "sha256": "e46d50f34de1219c2d712785f912f7f0b27083fefcdb4a9526526ecf91d61e8e"
+    }
+  },
+  "session_id": "S-20261130-006",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2475",
+    "pseudocode_ghidra.c": "ART-P06-2476",
+    "analysis.md": "ART-P06-2477",
+    "metadata.json": "ART-P06-2478",
+    "evidence.json": "ART-P06-2479"
+  },
+  "created_at": "2026-11-30T06:29:08Z"
+}

@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd2dae0",
+  "batch_id": "P06-B16",
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xd2dae0/排他端 0xd2dda6，body 710B/159 指令；decompile=OK）",
+      "level": "E2",
+      "source": "Ghidra 12.2 read-only export + analysis/disassembly/db",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "readLoop 语义：ReadEvent 返回 ([]uint8,error)（DWARF @0x82283a ~r0 []uint8/~r1 error；寄存器 RAX/RBX/RCX+RDI/RSI）→ 首读触发 connectedcb（[c+0x30] funcval 间接 CALL @0xd2db63，Connected 置位 [c+0x91]=1 @0xd2db52）→ processEvent(c,line) @0xd2db91 → event.ID 空/非空驱动 c.LastEventID（sync/atomic.Value @c+0x70）Load 类型断言（[]uint8 rtype@0xf293e0 ELF size=24 直读；firstStoreInProgress 哨兵 0x2298dce）/convTslice+Store @0xd2dc75/0xd2dc93 → 四 len 槽（ID@0x20/Data@0x38/Event@0x50/Retry@0x68）非零才 chansend1(outCh) @0xd2dce0；错误路径：io.EOF 全等（io.EOF 全局@0x2242e10 symtab OBJECT，errorString{s=\"EOF\"}@0x2242eb0 ELF 直读，ifaceeq @0xd2dd20）→ chansend1(erChan,&0x1af1490)，该静态 16B ELF 直读全零=发送 nil error；非 EOF → disconnectcb（[c+0x28] @0xd2dd46，Connected=0 @0xd2dd38）+ chansend1(erChan,&err) @0xd2dd52",
+      "level": "E2",
+      "source": "FUNC-0xd2dae0/disassembly.asm + pseudocode_ghidra.c + original/app ELF 数据直读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "EOF 分支发送 nil error（静态 0x1af1490 全零）而非 io.EOF 本身——上游 r3labs/sse v2 同位置发送 io.EOF，为 fork 语义差异（干净关闭以成功收尾）；func1 的 select 收到后经 RetryNotify 以 nil 返回（E2 直证 func1 返回值直通），\"成功\"解释为推断 B",
+      "level": "E4",
+      "source": "original/app ELF 数据直读（0x1af1490=16B 零）+ FUNC-0xd2d240 analysis + DEP-076 上游特征对照",
+      "confidence": "B",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发面：goroutine 内循环，与订阅方仅经两 unbuffered channel 通信；LastEventID 原子访问（Value.Load/Store）正确；c.Connected+connectedcb/disconnectcb 无锁访问但回调写入在 goroutine 启动前（时序安全，推断 B），组 a 范围 request/ServeHTTP asm 无 +0x91 访问（grep 核对），当前不登记 P10；outCh 无缓冲构成协议背压",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz v1.2 + disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B16 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级",
+  "session_id": "S-20261130-006",
+  "registered_evidence_ids": [
+    "EV-P06-487"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2475",
+    "pseudocode_ghidra.c": "ART-P06-2476",
+    "analysis.md": "ART-P06-2477",
+    "metadata.json": "ART-P06-2478",
+    "evidence.json": "ART-P06-2479"
+  },
+  "created_at": "2026-11-30T06:29:08Z"
+}

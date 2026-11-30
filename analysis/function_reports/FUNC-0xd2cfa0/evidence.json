@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xd2cfa0",
+  "batch_id": "P06-B16",
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xd2cfa0/排他端 0xd2d135，body 405B/90 指令；decompile=OK；asm 头部 body_end(excl)=0xd2d134 为导出器含端标签，排他端以末条 JMP 0xd2d130+5B 推导）",
+      "level": "E2",
+      "source": "Ghidra 12.2 read-only export + analysis/disassembly/db",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "NewClient 语义：makemap_small×2（Headers map[string]string/subscribed map[chan *Event]chan struct{}）→ newobject(Client 176B 类型@0x10af440) @0xd2cfe1 → URL 存 v+0x60/+0x68 @0xd2cfeb → newobject(net/http.Client 48B 类型@0x103e120)→v+0x58 @0xd2d020 → maxBufferSize=0x40000000 @0xd2d083 → Method=\"GET\"（0x10e9364,len 3）@0xd2d0b1 → opts 循环 funcval 间接 CALL RSI @0xd2d0d7；3 处指针写入带 gcWriteBarrier（writeBarrier 标志全局 0x22995e0）",
+      "level": "E2",
+      "source": "FUNC-0xd2cfa0/disassembly.asm + pseudocode_ghidra.c",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "Client 结构 17 字段布局（176B）自 DWARF @0x172b8b 完整恢复且与 asm 字段偏移一一对应：Retry time.Time@0/ReconnectStrategy backoff.BackOff@0x18/disconnectcb,connectedcb func(*Client)@0x28,0x30/subscribed@0x38/Headers@0x40/ReconnectNotify@0x48/ResponseValidator@0x50/Connection@0x58/URL@0x60/LastEventID@0x70/maxBufferSize@0x80/mu sync.Mutex@0x88/EncodingBase64@0x90/Connected@0x91/Body *bytes.Buffer@0x98/Method@0xa0；\"GET\" 串 ELF .rodata 直读核对（0x10e9364='GET'）；类型描述符 0x10af440/0x103e120 size 字段直读=176/48B 吻合",
+      "level": "E5",
+      "source": "readelf --debug-dump=info（DIE 0x172b8b 及成员）+ original/app ELF 数据直读 + FUNC-0xd2cfa0/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边 2 条 CALL_DIRECT（openai_model_repo FUNC-0xd340c0 @0xd34797、so_model_repo FUNC-0xd4f680 @0xd4ff60）；出边 8 CALL_DIRECT+1 间接（CALL RSI=opts option 函数），无 goroutine/锁/defer",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz v1.2",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "溯源：包路径 app/pkg/r3labs/sse 保留上游 github.com/r3labs/sse 命名（vendored-fork 落业务树）；ReconnectStrategy/ReconnectNotify 依赖 gopkg.in/cenkalti/backoff.v1（DEP-076 v1.1.0，go_buildinfo）与上游 v2 系列特征一致；本地差异 Retry time.Time 首字段+非导出 disconnectcb/connectedcb",
+      "level": "E4",
+      "source": "DWARF 类型名 + tracking/csv/dependency_master.csv DEP-076 + MOD-038 登记",
+      "confidence": "B",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B16 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级",
+  "session_id": "S-20261130-006",
+  "registered_evidence_ids": [
+    "EV-P06-480"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2440",
+    "pseudocode_ghidra.c": "ART-P06-2441",
+    "analysis.md": "ART-P06-2442",
+    "metadata.json": "ART-P06-2443",
+    "evidence.json": "ART-P06-2444"
+  },
+  "created_at": "2026-11-30T06:29:08Z"
+}

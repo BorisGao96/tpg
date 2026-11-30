@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xd2f840",
+  "batch_id": "P06-B16",
+  "entries": [
+    {
+      "claim": "边界一致：entry 0xd2f840/排他端 0xd2f882（末条 0xd2f880 JMP 2B），body 66B/18 指令；头部标签含端口径 0xd2f881",
+      "level": "E2",
+      "source": "analysis/disassembly/db + FUNC-0xd2f840/disassembly.asm + pseudocode_ghidra.c (Ghidra 12.2 read-only export)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义：events slice 头三字清零——MOVUPS [e+0x8],XMM15（len/cap）@0xd2f84a + [e]=0（ptr，写屏障守卫 0xd2f84f-0xd2f868）；无逐元素释放；无锁",
+      "level": "E2",
+      "source": "analysis/disassembly/db + FUNC-0xd2f840/disassembly.asm + pseudocode_ghidra.c (Ghidra 12.2 read-only export)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "调用关系：DB CALL_DIRECT 入边=0（Server/Stream 全部函数均不触达；EventLog 具体类型无接口分发）→本构建不可达保留方法；出边 2（gcWriteBarrier1/morestack_noctxt）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + analysis/disassembly/db/call_edges.jsonl.gz (v1.2 frozen)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id 登记由批次 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级（草案）",
+  "session_id": "S-20261130-006",
+  "registered_evidence_ids": [
+    "EV-P06-494"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2510",
+    "pseudocode_ghidra.c": "ART-P06-2511",
+    "analysis.md": "ART-P06-2512",
+    "metadata.json": "ART-P06-2513",
+    "evidence.json": "ART-P06-2514"
+  },
+  "created_at": "2026-11-30T06:29:08Z"
+}

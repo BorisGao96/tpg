@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd2f8a0",
+  "batch_id": "P06-B16",
+  "entries": [
+    {
+      "claim": "边界一致：entry 0xd2f8a0/排他端 0xd2f965（末条 0xd2f960 JMP 5B），body 197B/52 指令；头部标签含端口径 0xd2f964",
+      "level": "E2",
+      "source": "analysis/disassembly/db + FUNC-0xd2f8a0/disassembly.asm + pseudocode_ghidra.c (Ghidra 12.2 read-only export)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "核心语义：for i<len(events)（[e+8]@0xd2f8d2）→Atoi(string(events[i].ID))（ID ptr/len@[ev+0x18/0x20]@0xd2f8e4/0xd2f8e8，slicebytetostring@0xd2f8f4，Atoi@0xd2f8f9，err 返回值被忽略——0xd2f903 直接用 RAX）→s.eventid<[s+0x18]≤id 者经 chansend1 投递 s.connection@[s+0x8]（elem=&events[i]@0xd2f923）；发送前边界防御 panicIndex@0xd2f940",
+      "level": "E2",
+      "source": "analysis/disassembly/db + FUNC-0xd2f8a0/disassembly.asm + pseudocode_ghidra.c (Ghidra 12.2 read-only export)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "Subscriber 布局交叉（DWARF 40B）：quit@0(chan *Subscriber)、connection@8(chan *Event)、removed@16(chan struct{})、eventid@24(int)、URL@32(*url.URL)；与 asm 访问偏移逐项吻合；调用点唯一=run.func1@0xd319b8（register case，AutoReplay 门控）",
+      "level": "E5",
+      "source": "original/app ELF 直读（readelf symtab + .rodata/.data 字节）+ DWARF（readelf --debug-dump=info）（DWARF DIE <173377>）+ analysis/modules/call_graph_determined.jsonl.gz + analysis/disassembly/db/call_edges.jsonl.gz (v1.2 frozen)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发观察：s.connection 为 64 缓冲 chan *Event，chansend1 裸阻塞发送（无 select 包裹）→慢订阅者消费停滞将阻塞泵主循环（含 quit 处理）；与上游 r3labs 同构行为（非本派生引入），列批次 P10 候选评审",
+      "level": "E2",
+      "source": "analysis/disassembly/db + FUNC-0xd2f8a0/disassembly.asm + pseudocode_ghidra.c (Ghidra 12.2 read-only export)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id 登记由批次 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级（草案）",
+  "session_id": "S-20261130-006",
+  "registered_evidence_ids": [
+    "EV-P06-495"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2515",
+    "pseudocode_ghidra.c": "ART-P06-2516",
+    "analysis.md": "ART-P06-2517",
+    "metadata.json": "ART-P06-2518",
+    "evidence.json": "ART-P06-2519"
+  },
+  "created_at": "2026-11-30T06:29:08Z"
+}

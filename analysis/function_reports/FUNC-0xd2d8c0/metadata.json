@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd2d8c0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/pkg/r3labs/sse.(*Client).SubscribeWithContext.func1.2",
+  "entry_va": "0xd2d8c0",
+  "end_va_exclusive": "0xd2d903",
+  "body_size_bytes": 67,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（0xd2d903=末条 JMP 0xd2d901+2B；==DWARF high_pc 口径）；asm 头部 body_end(excl) 标签 0xd2d902 为导出器 getMaxAddress() 含端值偏小 1（P06-CAL 定性）；function_master.function_size=96 为 pclntab 槽位口径（entry..next entry，含对齐填充），三口径并存已声明",
+  "instruction_count": 22,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/pkg/r3labs/sse/client.go:128",
+  "module_id": "MOD-038",
+  "batch_id": "P06-B16",
+  "role": "成功路径的 defer resp.Body.Close() 闭包：读循环建立后登记，select 错误通道返回时关闭响应体断开底层连接（重连循环收尾半环）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b16_a.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 1400,
+      "sha256": "44714f29b784f50b2e33ba0f1db7b5021f7b6aba1a3435d37fab5df7b20dd1ce"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 1314,
+      "sha256": "4979e9fd863998de2e3322b8d371e8573d19a48504f20a7b9c4efdf4012eabcb"
+    },
+    "analysis.md": {
+      "size": 3090,
+      "sha256": "a8e39ab0d55e6e858293ef78e266e0eb354eab47b4369400577d82a05b653378"
+    }
+  },
+  "session_id": "S-20261130-006",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2455",
+    "pseudocode_ghidra.c": "ART-P06-2456",
+    "analysis.md": "ART-P06-2457",
+    "metadata.json": "ART-P06-2458",
+    "evidence.json": "ART-P06-2459"
+  },
+  "created_at": "2026-11-30T06:29:08Z"
+}

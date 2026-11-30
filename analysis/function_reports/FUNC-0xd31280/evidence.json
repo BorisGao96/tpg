@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd31280",
+  "batch_id": "P06-B16",
+  "registered_evidence_ids": [
+    "EV-P06-509"
+  ],
+  "entries": [
+    {
+      "claim": "边界一致：entry 0xd31280/排他端 0xd313c5（末条 0xd313c0 JMP rel32 +5B），body 325B/78 指令；decompile=OK",
+      "level": "E2",
+      "source": "Ghidra 12.2 read-only export + FUNC-0xd31280/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "process 语义：s.EncodeBase64=[s+0x18] 判定 @0xd31292（关闭直通 MOV RAX,RBX@0xd3139b 返回原指针）→ EncodedLen 双分支（StdEncoding padChar@[全局+0x140] 判 -1 @0xd312ac；有填充分支 magic -0x5555555555555555=除 3 魔数+SHL 2 @0xd312e9-0xd31308）→ makeslice@0x455600 @0xd31320 → base64.(*Encoding).Encode@0x4bb7e0 @0xd31356 → 就地回写 event.Data 三字段（ptr +0x30 写屏障 @0xd31395、len +0x38 @0xd31365、cap +0x40 @0xd31369）",
+      "level": "E2",
+      "source": "FUNC-0xd31280/disassembly.asm + pseudocode_ghidra.c + ELF symtab（makeslice 0x455600/Encode 0x4bb7e0 直证）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边=2（Publish@0xd30f3a、TryPublish@0xd31080）——仅广播链使用；数据流：返回同一 *Event 经 chan *Event 投递，订阅者与发送方共享对象（process 就地变异在无锁区执行——静态竞争嫌疑登记 P10 候选）",
+      "level": "E3",
+      "source": "analysis/disassembly/db call_edges v1.2 + analysis/modules/indirect_call_inventory.json",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "全局 encoding/base64.StdEncoding@0x2261cc8 符号直证 + EncodeBase64/BufferSize 等字段偏移与 DWARF Server 结构（80B）吻合；溯源：EncodeBase64 事件编码链路为本地派生特征候选（上游 r3labs/sse 版本级比对未做，标 B）",
+      "level": "E5",
+      "source": "original/app ELF symtab/rodata 直读（readelf -sW + python3 -I 按节表换算文件偏移） + DWARF",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id 登记由 B16 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级（草稿无 session_id/artifact_ids/created_at）",
+  "session_id": "S-20261130-006",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2585",
+    "pseudocode_ghidra.c": "ART-P06-2586",
+    "analysis.md": "ART-P06-2587",
+    "metadata.json": "ART-P06-2588",
+    "evidence.json": "ART-P06-2589"
+  },
+  "created_at": "2026-11-30T06:29:08Z"
+}

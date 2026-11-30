@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd2f980",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/pkg/r3labs/sse.(*Server).ServeHTTP",
+  "entry_va": "0xd2f980",
+  "end_va_exclusive": "0xd30645",
+  "body_size_bytes": 3269,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（0xd30645=末条 JMP 0xd30640+5B；==DWARF high_pc 口径）；asm 头部 body_end(excl) 标签 0xd30644 为导出器 getMaxAddress() 含端值偏小 1（P06-CAL 定性）；function_master.function_size=3296 为 pclntab 槽位口径（entry..next entry，含对齐填充），三口径并存已声明",
+  "instruction_count": 587,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/pkg/r3labs/sse/http.go:16",
+  "module_id": "MOD-038",
+  "batch_id": "P06-B16",
+  "role": "SSE 服务端推流入口：Flusher 校验+SSE 三头+Server.Headers→?stream= 定位/自动建流→Last-Event-ID 数字校验→addSubscriber→go func1 断开监听→推流循环（EventTTL 过滤/SplitData 拆分/data+event+retry+comment 格式写出+空行 Flush；Data/Comment 双空哨兵退出）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b16_a.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 33644,
+      "sha256": "c67bb470b36fa50bd28d2b70e31747045af9a414c1145974dd1b2ab75848f9b3"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 16512,
+      "sha256": "eb6ea37b69b9f2942360fcb98a978f81ca406f295238f6e8607d583e7e3c8ef5"
+    },
+    "analysis.md": {
+      "size": 9667,
+      "sha256": "9909c1ce0a51c9f167e7f4023c79effad91b894fc68f20aa36f9d93f47be17a7"
+    }
+  },
+  "session_id": "S-20261130-006",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2520",
+    "pseudocode_ghidra.c": "ART-P06-2521",
+    "analysis.md": "ART-P06-2522",
+    "metadata.json": "ART-P06-2523",
+    "evidence.json": "ART-P06-2524"
+  },
+  "created_at": "2026-11-30T06:29:08Z"
+}

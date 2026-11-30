@@ -3,8 +3,8 @@
  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
  "root_used": "/home/bas/Projects/tpg",
  "scope": "all artifact_registry rows vs on-disk files (repo-wide, not only C7 pins); the --json-out snapshot row is self-excluded (VAL-P06-002 semantics, ISSUE-P06-014)",
- "rows_total": 2517,
- "checked_on_disk": 2516,
+ "rows_total": 2718,
+ "checked_on_disk": 2717,
  "self_excluded": [
   {
    "artifact_id": "ART-P06-036",
@@ -16,5 +16,5 @@
  "missing": [],
  "result": "PASS",
  "origin": "VAL-P06-001 created in P06-B1-R2 (S-20261126-007) after the audit round found ART-P02-002 drift and a systematic scan additionally found ART-P04-015 drift; makes this class machine-checked repo-wide. v2 (P06-B1-R3, S-20261126-008): repo root now derived from the script's own path (was hardcoded to one machine's directory); portability verified from a pristine checkout copy at a different path and via --root (ISSUE-P06-009). v3 -> VAL-P06-002 (P06-B1-R5, S-20261126-010): snapshot row self-exclusion when --json-out is used; id bumped per the R15 audit rule for check-semantics changes (ISSUE-P06-014).",
- "executed_at": "2026-11-30T05:10:15Z"
+ "executed_at": "2026-11-30T06:29:08Z"
 }

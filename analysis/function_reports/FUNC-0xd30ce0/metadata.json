@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd30ce0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/pkg/r3labs/sse.(*Server).RemoveStream",
+  "entry_va": "0xd30ce0",
+  "end_va_exclusive": "0xd30e05",
+  "body_size_bytes": 293,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（=DWARF high_pc 口径）；function_master.function_size=320B 为 pclntab 槽位口径（entry..next entry，含对齐填充）；asm 头部 body_end(excl) 标签为导出器含端值（恒比排他端小 1，P06-CAL 定性），三口径并存已声明",
+  "instruction_count": 62,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/pkg/r3labs/sse/server.go:95",
+  "module_id": "MOD-038",
+  "batch_id": "P06-B16",
+  "role": "订阅流注销：写锁下存在性检查→(*Stream).close（幂等关闭 quit）→mapdelete 移除，不存在则静默；defer Unlock；由 ServeHTTP.func1（DELETE 处置）调用",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b16_b.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 3846,
+      "sha256": "39b27dc5938d0b0c5877531beff58ed630201914c259c4bdd5c11215b0bd0654"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 1897,
+      "sha256": "37130960d52fd63229b7323fc926644e5908f001839895627307de0269399dab"
+    },
+    "analysis.md": {
+      "size": 2174,
+      "sha256": "5d837e31c28f6407b60760d4236e6c695485769ed9bf40be250bfe1e21c9e36c"
+    }
+  },
+  "session_id": "S-20261130-006",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2550",
+    "pseudocode_ghidra.c": "ART-P06-2551",
+    "analysis.md": "ART-P06-2552",
+    "metadata.json": "ART-P06-2553",
+    "evidence.json": "ART-P06-2554"
+  },
+  "created_at": "2026-11-30T06:29:08Z"
+}

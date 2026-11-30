@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xd2f3a0",
+  "batch_id": "P06-B16",
+  "entries": [
+    {
+      "claim": "边界一致：entry 0xd2f3a0/排他端 0xd2f58a（末条 0xd2f585 JMP 5B），body 490B/124 指令；头部标签含端口径 0xd2f589",
+      "level": "E2",
+      "source": "analysis/disassembly/db + FUNC-0xd2f3a0/disassembly.asm + pseudocode_ghidra.c (Ghidra 12.2 read-only export)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "五路终止符字面量（栈立即数，坐标钉扎）：\\r\\r=word 0x0d0d@0xd2f3c4、\\n\\n=word 0x0a0a@0xd2f3e2、\\r\\n\\n=word 0x0a0d@0xd2f412+byte 0x0a@0xd2f419、\\n\\r\\n=word 0x0d0a@0xd2f44a+byte 0x0a@0xd2f451、\\r\\n\\r\\n=dword 0x0a0d0a0d@0xd2f47f；bytes.Index ×5@0xd2f3d8/0xd2f408/0xd2f440/0xd2f475/0xd2f4a6；minPos=最小非负索引折叠@0xd2f4ab-0xd2f537（含寄存器交换技巧）；nlen 判定@0xd2f537-0xd2f559（crlfcrlf→4；crlflf/lfcrlf→3；否则 2）；返回 (RAX=minPos, RBX=nlen)",
+      "level": "E2",
+      "source": "analysis/disassembly/db + FUNC-0xd2f3a0/disassembly.asm + pseudocode_ghidra.c (Ghidra 12.2 read-only export)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边结构：6 条全 CALL_DIRECT（bytes.Index ×5 + morestack_noctxt）；入边 1（分词闭包 NewEventStreamReader.func1@0xd31e80，调用点 0xd31ece）——SSE 事件边界探测被泵/客户端两侧共用（上游同形函数 containsDoubleNewline，E4 线索）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + analysis/disassembly/db/call_edges.jsonl.gz (v1.2 frozen)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id 登记由批次 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级（草案）",
+  "session_id": "S-20261130-006",
+  "registered_evidence_ids": [
+    "EV-P06-491"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2495",
+    "pseudocode_ghidra.c": "ART-P06-2496",
+    "analysis.md": "ART-P06-2497",
+    "metadata.json": "ART-P06-2498",
+    "evidence.json": "ART-P06-2499"
+  },
+  "created_at": "2026-11-30T06:29:08Z"
+}

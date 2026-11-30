@@ -1,0 +1,55 @@
+{
+  "function_id": "FUNC-0xd2f980",
+  "batch_id": "P06-B16",
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xd2f980/排他端 0xd30645，body 3269B/587 指令；decompile=OK）",
+      "level": "E2",
+      "source": "Ghidra 12.2 read-only export + analysis/disassembly/db",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ServeHTTP 语义：assertI2I2(Flusher) @0xd2f9cc 失败 http.Error(\"Streaming unsupported!\"@0x1105d88/22,500) → SSE 三头+Server.Headers 遍历 Set（串@0x10f9b9d/0x10ff5cc/0x10facc1/0x10f54a7/0x10f7a3e/0x10f7ade 全部 ELF 直读）→ Query().Get(\"stream\") @0xd2fe08/0xd2fe23 空→500 → getStream @0xd2fe64(nil 且 !AutoStream@s+0x1a→\"Stream not found!\"500；否则 CreateStream @0xd2fe93) → Last-Event-ID 头 Get+Atoi @0xd2fec0/0xd2fece 非数字→\"Last-Event-ID must be a number!\"@0x111238a/31,400 → addSubscriber @0xd2fef3 → 6 字段 funcval（F=0xd30660+r+sub+s+stream+streamID）newproc @0xd2ffb6 → 推流循环 chanrecv2(sub.connection@Subscriber+8) @0xd300ad：Data/Comment 双空哨兵跳出（@0xd3018a）→EventTTL(time.Now/Add/After) 过期丢弃→SplitData@s+0x19 时 bytes.genSplit('\\n') 逐行 data:、Data 首字节 ':' 走注释透传 \"%s\\n\"→event:/retry:/comment(\": %s\\n\")格式写出→Fprint(\"\\n\" 静态串头@0x1af1840)+flusher.Flush(itab.fun[0] CALL RDX @0xd303f8)；哨兵退出后 Fprintln(os.Stdout,\"ev data empty\"@0x10faf7f/13) @0xd3044c；推流循环无 \"id: %s\" 写出分支（全函数核对）",
+      "level": "E2",
+      "source": "FUNC-0xd2f980/disassembly.asm + pseudocode_ghidra.c",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "结构交叉：Server 80B 11 字段（Headers@0/EventTTL@8/SplitData@0x19/AutoStream@0x1a/AutoReplay@0x1b/streams@0x30/muStreams@0x38）、Subscriber 40B 5 字段（quit@0 chan *Subscriber/connection@8/removed@0x10/eventid@0x18/URL@0x20）、Event Data@0x30/Comment@0x78——DWARF @0x17346b/0x173378/0x172dfd 与 asm 偏移一致",
+      "level": "E5",
+      "source": "readelf --debug-dump=info + original/app ELF 数据直读 + FUNC-0xd2f980/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边 3 CALL_DIRECT（chat_service 三业务 SSE 端点 FUNC-0xdf6760/0xdf7a00/0xe06ec0）；出边含包内 grp_b 链路 getStream/CreateStream/addSubscriber 与 server 侧 goroutine 派生点 newproc；推流消费与发布方经 sub.connection channel 交接所有权，Server 配置字段只读约定下无静态竞争（运行期写者待 grp_b 复核）；哨兵事件以空 Data+Comment 判定而非类型区分，真实空事件可误触发 handler 退出——语义歧义点非数据竞争",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz v1.2 + disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "溯源（E4）：SSE 头组合/错误措辞（\"Streaming unsupported!\"等）与上游 github.com/r3labs/sse v2 http.go 特征一致；fork 差异：Atoi 非数字 400（上游静默）、推流循环无 id 写出、哨兵串 \"ev data empty\" 打 stdout——特征级推断 B",
+      "level": "E4",
+      "source": "ELF 字符串直读 + 上游特征对照（与 client.go 批同口径）",
+      "confidence": "B",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B16 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级",
+  "session_id": "S-20261130-006",
+  "registered_evidence_ids": [
+    "EV-P06-315",
+    "EV-P06-496"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2520",
+    "pseudocode_ghidra.c": "ART-P06-2521",
+    "analysis.md": "ART-P06-2522",
+    "metadata.json": "ART-P06-2523",
+    "evidence.json": "ART-P06-2524"
+  },
+  "created_at": "2026-11-30T06:29:08Z"
+}

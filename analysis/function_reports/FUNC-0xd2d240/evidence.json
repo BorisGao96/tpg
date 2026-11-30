@@ -1,0 +1,61 @@
+{
+  "function_id": "FUNC-0xd2d240",
+  "batch_id": "P06-B16",
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xd2d240/排他端 0xd2d8af，body 1648B/288 指令；decompile=OK）",
+      "level": "E2",
+      "source": "Ghidra 12.2 read-only export + analysis/disassembly/db",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "func1 语义（backoff operation）：c.Body=bytes.NewBuffer([]byte(stream))（newobject bytes.Buffer 类型@0x100a7e0 存 c+0x98 @0xd2d32c）→ c.request(ctx, \"\") @0xd2d350（DWARF request(c,ctx,stream string)；RDI/RSI=0 空串，request 内 stream 查询参数分支不可达）→ err.Error() 含 \"context canceled\"（串@0x10fde88 ELF 直读）包 backoff.PermanentError（newobject 类型@0xfc8120+itab@0x1af7740 @0xd2d6aa-0xd2d6ec）→ ResponseValidator funcval 判空 [c+0x50] @0xd2d37b / resp.StatusCode!=0xc8 @0xd2d389 分支：io.ReadAll+fmt.Errorf(\"could not connect to stream: %s %s\"，串@0x1116cd4/0x22 ELF 直读)+defer Body.Close（func1.1@0xd2d920）→ 成功路径 NewEventStreamReader(resp.Body,c.maxBufferSize) @0xd2d5f7 + startReadLoop @0xd2d607 + MIMEHeader.Get(resp.Header,\"infer_pod_ip\"，串@0x10f9dd1 ELF 直读) → selectgo 双 recv case @0xd2d7d7：error 通道返回（defer func1.2@0xd2d8c0 Close），事件通道写 msg.Comment（[]uint8@0x78，DWARF 0x779ae）后同步 CALL handler funcval @0xd2d752",
+      "level": "E2",
+      "source": "FUNC-0xd2d240/disassembly.asm + pseudocode_ghidra.c",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "类型/结构交叉：Event 144B 全部文本字段为 []uint8 24B 切片（timestamp time.Time@0/ID@24/Data@48/Event@72/Retry@96/Comment@120，DWARF 0x779ae=[]uint8 直证）与 asm 写 [msg+0x78..0x88] 三字吻合；resp.StatusCode@0x10/Header@0x38/Body iface@0x40,0x48 与 net/http.Response 布局及 convI2I(io.Reader 0xfa5aa0) 用法吻合；backoff.PermanentError/StopBackOff itab（0x1af7740/0x1afc4e0）ELF 直读",
+      "level": "E5",
+      "source": "readelf --debug-dump=info + original/app ELF 数据直读 + FUNC-0xd2d240/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边 24 CALL_DIRECT（request/NewEventStreamReader/startReadLoop 为包内链路）+6 间接（defer Close×2 经 func1.1/func1.2 funcval、handler funcval、ResponseValidator funcval、err.Error() itab 方法）；goroutine 派生不在本函数（无 newproc 出边），与读循环 goroutine 经 eventChan/errorChan channel 交接所有权，msg.Comment 写后同步 handler 读，channel 交接无共享写，不构成竞争",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz v1.2 + disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ResponseValidator 分支为当前二进制运行期死分支：openai/so_model_repo 两 GetResult 全函数扫描（0xd340c0-0xd361e0、0xd4f680-0xd50ba0 objdump）无 c+0x50 指针写入，opts 元素为 POST/4 header/body buffer，无 validator；且 DWARF 类型 func(*Client,*http.Response,*error) void 与调用点机器契约（RAX=c,RBX=resp,RCX 陈旧值,TEST RAX 判 error tab）不完全对齐；全仓库无写入者命题待全局复核",
+      "level": "E2",
+      "source": "objdump original/app 两函数全程 + readelf --debug-dump=info DIE 0x172e90",
+      "confidence": "B",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "溯源（E4）：err→backoff.PermanentError 包装与 \"could not connect to stream: %s %s\" 格式串与上游 github.com/r3labs/sse v2 特征一致；本地差异：stream 名作请求体、infer_pod_ip 响应头提取并写入 Event.Comment（[]uint8，上游 string）、request 带 ctx 形态——vendored-fork 本地化证据",
+      "level": "E4",
+      "source": "ELF 字符串直读 + DWARF 类型 + tracking/csv/dependency_master.csv DEP-076（cenkalti/backoff.v1 v1.1.0）",
+      "confidence": "B",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B16 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级",
+  "session_id": "S-20261130-006",
+  "registered_evidence_ids": [
+    "EV-P06-482"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2450",
+    "pseudocode_ghidra.c": "ART-P06-2451",
+    "analysis.md": "ART-P06-2452",
+    "metadata.json": "ART-P06-2453",
+    "evidence.json": "ART-P06-2454"
+  },
+  "created_at": "2026-11-30T06:29:08Z"
+}

@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd2da80",
+  "batch_id": "P06-B16",
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xd2da80/排他端 0xd2dacc，body 76B/24 指令；decompile=OK）",
+      "level": "E2",
+      "source": "Ghidra 12.2 read-only export + analysis/disassembly/db",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "trampoline 语义：从 funcval 上下文取四捕获（[RDX+8]=c/+0x10=reader/+0x18=outCh/+0x20=erChan @0xd2da97-0xd2daa3）→ CALL readLoop(0xd2dae0) @0xd2daa7 四参直传，error 返回值丢弃；goroutine 生命期=readLoop 生命期",
+      "level": "E2",
+      "source": "FUNC-0xd2da80/disassembly.asm + pseudocode_ghidra.c",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入口守卫序列（R12=[g+0x20]，CMP/MOV）在本函数的 Ghidra 类型化伪代码中直证为 g._panic.argp 栈帧重定向守卫（CURRENT_G._panic -> argp 比较与改写），为 func1.1/func1.2 同构守卫提供字段级交叉证据",
+      "level": "E2",
+      "source": "FUNC-0xd2da80/pseudocode_ghidra.c + disassembly.asm 0xd2dab9-0xd2dac6",
+      "confidence": "B",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边 0 直接（经 startReadLoop newproc funcval 启动 @0xd2d9ce）；出边 1 CALL_DIRECT（readLoop）+morestack；捕获含共享 c 指针与两 channel，帧内无其他共享可变状态，无静态竞争",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz v1.2 + disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B16 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级",
+  "session_id": "S-20261130-006",
+  "registered_evidence_ids": [
+    "EV-P06-486"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2470",
+    "pseudocode_ghidra.c": "ART-P06-2471",
+    "analysis.md": "ART-P06-2472",
+    "metadata.json": "ART-P06-2473",
+    "evidence.json": "ART-P06-2474"
+  },
+  "created_at": "2026-11-30T06:29:08Z"
+}

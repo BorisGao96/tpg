@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd317a0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/pkg/r3labs/sse.(*Stream).run.func1",
+  "entry_va": "0xd317a0",
+  "end_va_exclusive": "0xd31e12",
+  "body_size_bytes": 1650,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；asm 头部 body_end(excl) 标签为含端口径（=排他端−1，导出器写 Ghidra getMaxAddress）；function_master.function_size 为 pclntab 槽位口径（entry..next entry，含对齐填充），三口径并存已声明",
+  "instruction_count": 351,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/pkg/r3labs/sse/stream.go:51",
+  "module_id": "MOD-038",
+  "batch_id": "P06-B16",
+  "role": "事件泵主循环：select{quit 清算(全关+计数清零)/event 广播(AutoReplay 门控 EventLog.Add)/deregister 清理(计数-1+关停+切片删除+无条件 OnUnsubscribe)/register 注册(AutoReplay 门控 Replay)}；subscribers/Eventlog 归本 goroutine 独占",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b16_c.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 19769,
+      "sha256": "3c259da2fe1debf3a2af701422482b073f2eb6eb0c76a038f57f04cfedc23f33"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 10612,
+      "sha256": "6d71c160a6bc8f222508d62aaeb923750ed40484082ce0026df06f3e1eb601d1"
+    },
+    "analysis.md": {
+      "size": 9209,
+      "sha256": "afd3c22989639da28b225334faf2b5658fad04f653285e8691746f188f89de10"
+    }
+  },
+  "session_id": "S-20261130-006",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2620",
+    "pseudocode_ghidra.c": "ART-P06-2621",
+    "analysis.md": "ART-P06-2622",
+    "metadata.json": "ART-P06-2623",
+    "evidence.json": "ART-P06-2624"
+  },
+  "created_at": "2026-11-30T06:29:08Z"
+}

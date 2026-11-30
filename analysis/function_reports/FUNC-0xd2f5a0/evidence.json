@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd2f5a0",
+  "batch_id": "P06-B16",
+  "entries": [
+    {
+      "claim": "边界一致：entry 0xd2f5a0/排他端 0xd2f6cf（末条 0xd2f6ca JMP 5B），body 303B/85 指令；头部标签含端口径 0xd2f6ce",
+      "level": "E2",
+      "source": "analysis/disassembly/db + FUNC-0xd2f5a0/disassembly.asm + pseudocode_ghidra.c (Ghidra 12.2 read-only export)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "错误归一化语义：Scan@0xd2f5c0 真分支返回 token{[sc+0x20/0x28/0x30]}+nil err@0xd2f69c-0xd2f6b9；err==io.EOF（全局 0x2242e10 itab 快路径@0xd2f5e0 + ifaceeq@0xd2f5f9）或 err==context.Canceled（全局 0x2242350 + ifaceeq@0xd2f640）→返回 (nil, io.EOF)@0xd2f666/0xd2f681；其余 (nil, scanner.err)@0xd2f653-0xd2f665——context.Canceled 被吞为 io.EOF 为语义要点",
+      "level": "E2",
+      "source": "analysis/disassembly/db + FUNC-0xd2f5a0/disassembly.asm + pseudocode_ghidra.c (Ghidra 12.2 read-only export)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "全局符号钉扎：io.EOF@0x2242e10（symtab 29155，.data 16B）、context.Canceled@0x2242350（symtab 28769）；bufio.Scanner 字段偏移（err@0x60/0x68、token@0x20、scanCalled@0x78、size 128）与本地 go1.21.5/1.23.2/1.24.9 Scanner 布局一致→stdlib 未修改；另存 golang.org/x/net/context.Canceled@0x2263c90 未被本函数使用",
+      "level": "E5",
+      "source": "original/app ELF 直读（readelf symtab + .rodata/.data 字节）+ DWARF（readelf --debug-dump=info） + /root/.gvm/gos 本地源码",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边结构：4 条全 CALL_DIRECT（bufio.(*Scanner).Scan@0x5a9120、runtime.ifaceeq×2@0x408980、morestack_noctxt）；入边 1（(*Client).readLoop@0xd2dae0）→调用约束=readLoop 单 goroutine，Scanner 非并发使用成立",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + analysis/disassembly/db/call_edges.jsonl.gz (v1.2 frozen)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id 登记由批次 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级（草案）",
+  "session_id": "S-20261130-006",
+  "registered_evidence_ids": [
+    "EV-P06-492"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2500",
+    "pseudocode_ghidra.c": "ART-P06-2501",
+    "analysis.md": "ART-P06-2502",
+    "metadata.json": "ART-P06-2503",
+    "evidence.json": "ART-P06-2504"
+  },
+  "created_at": "2026-11-30T06:29:08Z"
+}

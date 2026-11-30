@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd31f80",
+  "batch_id": "P06-B16",
+  "entries": [
+    {
+      "claim": "asm 导出与 DB v1.2 边界一致（entry 0xd31f80/排他端 0xd31f95，body 21B/8 指令）；Ghidra 伪代码无 DWARF 原型头，签名 func(rune) bool 由 processEvent 装载点终证",
+      "level": "E2",
+      "source": "Ghidra 12.2 read-only export + analysis/disassembly/db",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "谓词语义：CMP EAX,0xa @0xd31f80 → 真=1；否则 CMP EAX,0xd + SETZ CL @0xd31f8c → 即 func(r rune) bool { return r=='\\n' || r=='\\r' }；叶函数无栈检查、无出边（DB 证实）",
+      "level": "E2",
+      "source": "FUNC-0xd31f80/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "引用方式：静态无捕获 funcval@0x19bfcc0 内容=0xd31f80（ELF 直读），仅经 processEvent @0xd2e60e LEA 装载、bytes.FieldsFunc 函数值间接调用；入边 0 CALL_DIRECT",
+      "level": "E3",
+      "source": "original/app ELF 数据直读 + analysis/modules/call_graph_determined.jsonl.gz v1.2",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "溯源（E4）：按 LF/CR 切行为 fork 形态（推断上游按 '\\u0000' 切、依赖 ReadEvent 预切，特征级推断 B），兼容 \\r\\n",
+      "level": "E4",
+      "source": "FUNC-0xd31f80/disassembly.asm + 上游特征对照",
+      "confidence": "B",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B16 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级",
+  "session_id": "S-20261130-006",
+  "registered_evidence_ids": [
+    "EV-P06-519"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2635",
+    "pseudocode_ghidra.c": "ART-P06-2636",
+    "analysis.md": "ART-P06-2637",
+    "metadata.json": "ART-P06-2638",
+    "evidence.json": "ART-P06-2639"
+  },
+  "created_at": "2026-11-30T06:29:08Z"
+}

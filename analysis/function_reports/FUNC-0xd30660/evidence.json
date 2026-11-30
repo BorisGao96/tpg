@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd30660",
+  "batch_id": "P06-B16",
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xd30660/排他端 0xd3074a，body 234B/59 指令；decompile=OK）",
+      "level": "E2",
+      "source": "Ghidra 12.2 read-only export + analysis/disassembly/db",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "func1 语义：r.Context().Done()（[r+0xe8/0xf0] iface，tab nil 回退 backgroundCtx itab 0x1b007b0+&zerobase 0x2298dc0；CALL itab.fun[1]@0x20=Done @0xd306cd 间接边）→ chanrecv1 阻塞 @0xd306d1 → sub.quit<-sub（chansend1 @0xd306e8，quit=chan *Subscriber DWARF @0x17340c 类型正确）→ sub.removed 非空则 <-removed @0xd306f6/0xd30700 → AutoStream([s+0x1a])&&!AutoReplay([s+0x1b])&&subscriberCount([stream+0x70] int32)==0 时 s.RemoveStream(streamID) @0xd30730（grp_b FUNC-0xd30ce0）",
+      "level": "E2",
+      "source": "FUNC-0xd30660/disassembly.asm + pseudocode_ghidra.c",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "结构交叉：Subscriber{quit chan *Subscriber@0, connection@8, removed@0x10, eventid@0x18, URL@0x20}（DWARF @0x173378 40B）、Server AutoStream@0x1a/AutoReplay@0x1b（DWARF @0x17346b）、Stream.subscriberCount@0x70（DWARF @112=0x70，int32 MOVSXD）——asm 偏移一致",
+      "level": "E5",
+      "source": "readelf --debug-dump=info + FUNC-0xd30660/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边 0 直接（ServeHTTP newproc funcval @0xd2ff97/0xd2ffb6 派生）；出边 chanrecv1×2/chansend1/RemoveStream CALL_DIRECT+1 间接（ctx.Done itab）；与推流/订阅管理纯通道协同；stream.subscriberCount 跨 goroutine 读的并发维护方式（锁/原子/裸写）待 grp_b 核实——本函数侧登记为 P10 线索（非结论）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz v1.2 + disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B16 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级",
+  "session_id": "S-20261130-006",
+  "registered_evidence_ids": [
+    "EV-P06-497"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2525",
+    "pseudocode_ghidra.c": "ART-P06-2526",
+    "analysis.md": "ART-P06-2527",
+    "metadata.json": "ART-P06-2528",
+    "evidence.json": "ART-P06-2529"
+  },
+  "created_at": "2026-11-30T06:29:08Z"
+}
