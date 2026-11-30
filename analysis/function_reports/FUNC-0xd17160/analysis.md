@@ -8,12 +8,13 @@
 | 指令数 | 180（entry 0xd17160，排他端 0xd174ab，body 843B=0x34B；asm 头部标签 body_end(excl)=0xd174aa 实为含端末字节值（导出器 getMaxAddress，P06-CAL 定性），排他端=标签+1） |
 | 槽位口径 | function_master.function_size=864（=0x360，pclntab 槽位口径 entry..next entry 0xd174c0，含对齐填充 21B），与 body 口径并存已声明 |
 | 入边 | DB 冻结调用图 58 条全 DETERMINED（54 个去重调用方，19 个包）：middleware 12（11 方）、chat_service 11（10 方）、adm_manage_api_repo 5、openai_model_repo 5（4 方）、sensitive_word_repo 5、so_model_repo 4（3 方）、freq_limit_info_repo 2、gpu_usage_api_repo 2、pot_api_repo 2、datasets_repo/llm_model_repo/openai_tokenize_repo/push_to_pingce_repo/search_result_repo/so_model_tokenize_repo/vector_model_repo/browser_result_repo/location_info_repo/crontab_service 各 1；样例坐标 adm_manage FUNC-0xd1dd20 @0xd1dd73 |
-| 出边 | 直呼 21 条：duffzero(512B)×1 / newobject×3 / duffcopy(608B)×1 / os.ReadFile×1 / zap.S×2 / zap.(*SugaredLogger).Error×2 / runtime.concatstring2×2 / github.com/pkg/errors.callers×2 / encoding/json.Unmarshal×1 / runtime.gcWriteBarrier2×2 / duffcopy(512B)×3 / morestack_noctxt.abi0×1；间接 2 条：CALL RDX（err.Error()，itab.fun[0]）×2。全部目标经 symtab 解析（见语义段） |
+| 出边 | 直呼 21 条：duffzero(512B)×1 / newobject×3（ConfigExtCnfFile 512B @0xd171a0 + errors.fundamental @0xd172a9/0xd173f7） / duffcopy(608B)×1 / os.ReadFile×1 / zap.S×2 / zap.(*SugaredLogger).Error×2 / runtime.concatstring2×2 / github.com/pkg/errors.callers×2 / encoding/json.Unmarshal×1 / runtime.gcWriteBarrier2×2 / duffcopy(512B)×3 / morestack_noctxt.abi0×1；间接 2 条：CALL RDX（err.Error()，itab.fun[0]）×2。全部目标经 symtab 解析（见语义段） |
 
 ## 语义（伪源码重建；反汇编+反编译+ELF 数据直读三方一致，E5）
 ```go
 // config.go:27
-func GetCnf() (cnf ConfigExtCnfFile, err error) {          // ~r0 于调用方帧 entry+0x2f8，duffzero 512B 实测
+func GetCnf() (ConfigExtCnfFile, error) {                   // ~r0 于调用方帧 entry+0x2f8（0xd1717d LEA），入口 0xd1718f CALL duffzero(0x4742f8) 512B 清零返回槽
+    cnf := new(ConfigExtCnfFile)                            // 0xd17198 LEA 类型描述符 @0x10ccee0（Size=512 ELF 直读）→ 0xd171a0 CALL runtime.newobject(0x412380)（分配即清零）→ 0xd171a5 cnf 指针存 [RSP+0x60]
     c := *config                                            // 0xd171aa 载入全局 *config（app/configs.config @0x2261700）
                                                             // 0xd171b1 nil 检查（TEST byte[RSI],AL 强制解引用）
                                                             // 0xd171ca duffcopy 实测 608B 整结构值拷贝到栈 RSP+0x88
@@ -24,17 +25,19 @@ func GetCnf() (cnf ConfigExtCnfFile, err error) {          // ~r0 于调用方�
         return *cnf, errors.New("read config file err" + err.Error())
         // 0xd17273 间接 CALL err.Error()；0xd17289 concatstring2(nil, 前缀 20B @0x1103c78, err.Error())
         // 0xd17298 errors.callers + 0xd172a9 newobject(errors.fundamental，Size=24 ELF 直读)——pkg/errors.New 内联（msg+stack）
+        // 0xd172eb-0xd1730a duffcopy 512B *cnf（newobject 清零后从未被写入=零值）→~r0（src=[RSP+0x60] @0xd172f3）
     }
-    if err := json.Unmarshal(data, cnf); err != nil {       // 0xd17326 iface{*ConfigExtCnfFile 类型 @0xf0cc20, src}；0xd17332 CALL json.Unmarshal
+    if err := json.Unmarshal(data, cnf); err != nil {       // 0xd17326 iface{tab=*ConfigExtCnfFile 指针类型 @0xf0cc20, data=[RSP+0x60]=cnf 指针 @0xd1732d}；0xd17332 CALL json.Unmarshal
         zap.S().Error("err:", err)                          // 0xd17353/0xd173ae（第二份内联同构日志/包装块）
         return *cnf, errors.New("read config file unmarshal err" + err.Error())
         // 前缀 30B @0x111146f（0xd173d0）
+        // 0xd17437-0xd1744e duffcopy 512B *cnf（零值）→~r0
     }
-    return *cnf, nil                                        // 0xd1748a duffcopy 512B src→~r0；0xd17493/0xd17495 XOR EAX/EAX → (值, nil)
+    return *cnf, nil                                        // 0xd1746a-0xd1748a duffcopy 512B *cnf→~r0；0xd17493/0xd17495 XOR EAX/EAX → (值, nil)
 }
 ```
-- 返回类型 `ConfigExtCnfFile`（512B，44 字段，B14 MOD-001 DWARF 恢复）经三个独立口径互证一致：duffzero 实测 512B、返回拷贝 duffcopy 实测 512B、类型描述符 @0x10ccee0 ELF 直读 Size=512（Kind=0x19 Struct）。
-- 错误路径返回**零值** `*cnf`（src 经 0xd1718f duffzero 清零后从未被写入）+ pkg/errors 包装错误（itab `_pkg_errors_fundamental__implements__error__itab` @0x1af6520）。
+- 返回类型 `ConfigExtCnfFile`（512B，44 字段，B14 MOD-001 DWARF 恢复）经三个独立口径互证一致：入口 duffzero（~r0 返回槽 @0xd1718f）实测 512B、三出口返回拷贝 duffcopy（*cnf→~r0）实测 512B、类型描述符 @0x10ccee0 ELF 直读 Size=512（Kind=0x19 Struct）。
+- 错误路径返回**零值** `*cnf`：cnf 为 0xd171a0 runtime.newobject 堆分配（分配即清零），三路出口前从未被写入，duffcopy src=[RSP+0x60]（0xd172f3/0xd1732d/0xd17472）→~r0；入口 0xd1718f duffzero 清零的是 ~r0 返回槽本身（0xd1717d LEA [RSP+0x2f8]），非 src。+ pkg/errors 包装错误（itab `_pkg_errors_fundamental__implements__error__itab` @0x1af6520）。
 - 三个字符串 ELF .rodata 直读核对（Addr 0xeab000/File off 0xaab000，off=VA−0x400000）：`read config file err`（20B @0x1103c78）、`read config file unmarshal err`（30B @0x111146f）、zap 日志参数 `"err:"`（静态 string 头 @0x1af3d80 → ptr 0x10ea9e7/len 4，ELF 直读 4B=`err:`）。
 - `zap.S().Error(args ...any)`：堆上 [2]any 数组（0xd172a2 newobject 0x1005b80）装配 {array=RSP+0x68,len=2,cap=2}，elem0={string 类型 0xf3a4c0, "err:" 头}、elem1={err._type（itab+8）, err.data}，带 runtime.writeBarrier 写屏障分支（标志 [0x22995e0]）。
 - **每次调用都重新 ReadFile+Unmarshal，无任何缓存全局**：58 个调用点（请求路径 middleware/service/repo）逐次读盘解析 ext 配置。判定为直接证据（函数内无全局写、无 sync 调用）。
