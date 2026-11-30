@@ -891,49 +891,112 @@ CORROBORATION_PREFIXES = ("跨批互证", "P05 互证", "与 B")
 # sk-) matches CRED_RE and is refused anywhere a written row is built or
 # re-verified; the "Bearer sk-…" shape mention with the ellipsis passes.
 CRED_RE = re.compile(r"sk-[A-Za-z0-9_-]{6,}")
-# (b) the B19 token-body guard: the five ISSUE-060 sites are opaque alnum
-# credential bodies (28B/32B/20B/40B) NOT sk- prefixed, so the lineage pattern
-# alone cannot see them. Shape guard: any run of 20+ alnum chars that carries
-# at least one digit and is not a 64-hex digest is credential-shaped and
-# refused in the script source and the writing-plane deliverables. Build-time
-# verified against this batch's writing plane: all 20+ alnum runs there are
-# Go identifiers (zero digit-bearing non-hex64 runs), and sha256 pins
-# (64-hex) are the only digit-bearing long runs — both excluded below.
-TOKEN_RUN_RE = re.compile(r"[A-Za-z0-9]{20,}")
-HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
-# scan scope: the script's own source + the batch writing plane
-# (analysis.md/metadata.json/evidence.json). strings_census.txt (the
-# ART-P01-008 frozen deliverable) and disassembly.asm/pseudocode_ghidra.c
-# (export originals that may carry inline §12 literals — the documented
-# pre-existing condition) are EXCLUDED by design; no content scan, no rewrite.
+# (b) the B19-R1 RECTIFIED credential-shape scanner (外审整改②,
+# S-20261130-013). The five ISSUE-060 sites are opaque credential bodies
+# (28B/32B/20B/40B) the sk- lineage pattern alone cannot see, and the B19 v1
+# shape guard excluded the export originals by design; the external review
+# required the scan scope to widen and the exclusion face to collapse.
+#   scan scope = THIS script's own source + ALL 255 batch report files
+#     (51 x analysis.md/metadata.json/evidence.json/disassembly.asm/
+#     pseudocode_ghidra.c). The ONLY excluded file is
+#     analysis/elf/strings_census.txt — the ART-P01-008 P01 frozen
+#     deliverable (ISSUE-P06-060 registered exposure plane; disposition is
+#     rotation; never rewritten here).
+#   detection = credential SHAPES:
+#     (b1) ak_ / sk_ prefixed long bodies (case-insensitive; >= 12 alnum
+#          after the prefix) — access/secret key literal forms;
+#     (b2) "dataset-" prefixed long bodies (>= 12 chars after the prefix) —
+#          the datasets_repo credential form;
+#     (b3) >= 24 char pure-alnum literals carrying at least one digit, one
+#          lowercase and one uppercase letter (the high-entropy secret
+#          shape);
+#     (b4) >= 24 char pure-alnum literals with digits and lowercase but no
+#          uppercase that are NOT pure lowercase hex (lowercase secret
+#          shape).
+#   shape exemption (documented boundary): pure lowercase-hex runs are the
+#     machine-code byte encodings of the asm exports and the sha256/git
+#     integrity pins — hundreds of structural hits if scanned, so (b4)
+#     exempts them; a lowercase-hex-encoded secret is consequently NOT
+#     visible to (b4), and the prefixed forms (b1)/(b2) remain its
+#     detection surface.
+#   allowlist = this batch's known non-credential literals (config keys /
+#     model names / endpoint paths), each entry annotated with its
+#     adjudication; production scan over the 256-file scope: ZERO hits
+#     (B19-R1 verified).
+CRED_PREFIX_RE = re.compile(r"(?i)\b(?:ak|sk)_[A-Za-z0-9]{12,}")
+CRED_DATASET_RE = re.compile(r"(?i)\bdataset-[A-Za-z0-9][A-Za-z0-9_-]{11,}")
+CRED_RUN_RE = re.compile(r"[A-Za-z0-9]{24,}")
+LOWERCASE_HEX_RE = re.compile(r"[0-9a-f]+")
+# allowlist: this batch's known non-credential literals. Exact tokens are
+# matched literally; PATTERN entries use fnmatch. Every entry carries its
+# adjudication — the config keys / model names / endpoint paths named by the
+# external review are recorded even where the current shape rules cannot fire
+# on them (separators, or no digits), so any future widening has the ruling
+# on file.
+CRED_ALLOWLIST_EXACT = {
+    # Go symbol name of the MOD-019 gpu_usage_api_repo prefix family (asm
+    # symbol column / pseudocode CALL targets in the wider report tree;
+    # carried here so future scope widening cannot false-positive on it)
+    "checkApikeyLimitForImagesV2":
+        "Go 符号名（MOD-019 gpu_usage 前缀族函数名，asm 符号列/伪代码调用目标）",
+    # Ghidra no-separator rendering of the limit ratio 4.8828125 and the
+    # strconv identifier (earlier-batch pseudocode exports; same insurance)
+    "limit48828125infinitystrconv":
+        "伪代码常量连排（限流比值 4.8828125 + strconv 标识）",
+}
+CRED_ALLOWLIST_PATTERNS = (
+    # (pattern, adjudication)
+    ("360gpt*", "模型名族（360gpt 系列，模型名非凭据）"),
+    ("gpu_usage_local_expire_second", "配置键（gpu_usage 本地缓存过期秒数）"),
+    ("intent_rag_moderation", "配置键（意图审核开关）"),
+    ("so_model_*_timeout", "配置键族（so_model 超时键）"),
+    ("browser_trim_html", "配置键（browser 结果裁剪开关）"),
+    ("adm_model_config", "配置/端点路径（adm 模型配置）"),
+    ("prompt_template_result", "配置键（结果 prompt 模板）"),
+    ("model_first_word_cost", "配置键（首字计费）"),
+)
+# endpoint paths (/apis/...) never form long pure-alnum tokens (slash
+# separated) — adjudication recorded; no pattern entry applies.
 
 
-def token_bodies(text, extra_exclude=()):
-    """Credential-shaped runs in a text (digit-bearing 20+ alnum runs that are
-    not 64-hex digests). extra_exclude whitelists known non-credential
-    constants (this script's own 40-hex git anchor). Named function so
-    --self-test exercises it."""
+def cred_shape_hits(text, extra_exclude=()):
+    """Credential-shaped literal hits in a text — the B19-R1 caliber
+    (b1)-(b4) with the allowlist applied. Named function so --self-test
+    exercises it and the R1 registrar can drive this LIVE implementation
+    against production data. extra_exclude whitelists build-time constants
+    (this script's own 40-hex git anchor)."""
+    import fnmatch
     out = []
-    for m in TOKEN_RUN_RE.finditer(text):
+    for m in CRED_PREFIX_RE.finditer(text):
+        out.append(m.group(0))
+    for m in CRED_DATASET_RE.finditer(text):
+        out.append(m.group(0))
+    for m in CRED_RUN_RE.finditer(text):
         v = m.group(0)
-        if HEX64_RE.fullmatch(v):
+        if v in extra_exclude or v in CRED_ALLOWLIST_EXACT:
             continue
-        if not any(ch.isdigit() for ch in v):
+        if any(fnmatch.fnmatch(v, p) for p, _adj in CRED_ALLOWLIST_PATTERNS):
             continue
-        if v in extra_exclude:
-            continue
-        out.append(v)
+        if any(v in h for h in out):
+            continue  # the run is the body of an already-reported prefixed hit
+        has_d = any(ch.isdigit() for ch in v)
+        has_u = any(ch.isupper() for ch in v)
+        if has_d and has_u and any(ch.islower() for ch in v):
+            out.append(v)                                    # (b3)
+        elif has_d and not has_u \
+                and not LOWERCASE_HEX_RE.fullmatch(v):
+            out.append(v)                                    # (b4)
     return out
 
 
 def scan_cred_fields(row, tag):
     """AGENTS §12 guard over one row's fields: the sk- lineage pattern and the
-    token-body shape guard both refuse."""
+    B19-R1 credential-shape guard both refuse."""
     for j, v in enumerate(row):
         if CRED_RE.search(v):
             sys.exit(f"FATAL: {tag} col {j}: credential-body pattern present "
                      "(AGENTS §12 — value must never be reproduced)")
-        tb = token_bodies(v)
+        tb = cred_shape_hits(v)
         if tb:
             sys.exit(f"FATAL: {tag} col {j}: token-shaped body present "
                      f"(len {len(tb[0])}, AGENTS §12 — value must never be "
@@ -941,26 +1004,29 @@ def scan_cred_fields(row, tag):
 
 
 def scan_writing_plane(tag):
-    """§12 guard over the script source + the 153 writing-plane deliverables.
-    Export originals (asm/pseudocode) and the frozen census are excluded by
-    design (the pre-existing condition is ISSUE-P06-060's registered scope;
-    disposition is rotation). The script's own 40-hex git anchor is
-    whitelisted (a build-time constant, not a credential)."""
+    """§12 guard (B19-R1 rectified scope): the script source + ALL 255 batch
+    report files, writing plane AND export originals. The ONLY exclusion is
+    analysis/elf/strings_census.txt — the ART-P01-008 P01 frozen deliverable
+    (registered exposure plane; disposition is rotation; never rewritten).
+    The script's own 40-hex git anchor is whitelisted (a build-time
+    constant, not a credential)."""
     _assert_no_stale_self(tag)
     files = [os.path.abspath(__file__)]
     for fid, *_r in FUNCS:
-        for n in ("analysis.md", "metadata.json", "evidence.json"):
+        for n in ("analysis.md", "metadata.json", "evidence.json",
+                  "disassembly.asm", "pseudocode_ghidra.c"):
             files.append(f"{ROOT}/analysis/function_reports/{fid}/{n}")
+    assert len(files) == 256, len(files)
     for p in files:
         text = open(p, encoding="utf-8", errors="replace").read()
         if CRED_RE.search(text):
             sys.exit(f"FATAL: {tag}: sk- credential body present in {p} "
                      "(AGENTS §12)")
-        tb = token_bodies(text, extra_exclude=(BASE_COMMIT,))
+        tb = cred_shape_hits(text, extra_exclude=(BASE_COMMIT,))
         if tb:
-            sys.exit(f"FATAL: {tag}: {len(tb)} token-shaped body(ies) in {p} "
-                     f"(first len {len(tb[0])}, AGENTS §12 — writing plane must "
-                     "carry coordinates/shapes only)")
+            sys.exit(f"FATAL: {tag}: {len(tb)} credential-shaped body(ies) "
+                     f"in {p} (first len {len(tb[0])}, AGENTS §12 — writing "
+                     "plane and exports must carry coordinates/shapes only)")
 
 
 # ------------------------------ deliverables precheck -----------------------
@@ -1766,7 +1832,7 @@ def run_self_test():
     # assembled at runtime so this source never carries a matching literal
     # (the production scan reads the script's own text).
     _synth_cred = "sk-" + "abc123DEF" + "xyz456"
-    _synth_tok = "A1b2C3" + "d4E5f6G7h8" + "J9k0L1m2n3"
+    _synth_tok = "A1b2C3" + "d4E5f6G7h8" + "J9k0L1m2Np4q6"
     _ir = build_issue_rows("2026-11-30T00:00:00Z")
     assert_issue_rows_clean(_ir)
     assert len(_ir[0][4].split(";")) == 5 and _ir[0][5] == ISSUE_060_MODULES
@@ -1810,13 +1876,48 @@ def run_self_test():
     except SystemExit as e:
         if "type/priority/severity" not in str(e):
             raise
-    # §12 guard boundary: the shape mentions pass, real bodies are caught
+    # §12 guard boundary (B19-R1 rectified scanner): the shape mentions and
+    # structural values pass, real credential bodies are caught. The
+    # synthetic §12 bodies are assembled at runtime so this source never
+    # carries a matching literal (the production scan reads the script's own
+    # text).
     assert not CRED_RE.search("以 \"Bearer sk-…\" 形态硬编码")
     assert CRED_RE.search("Bearer " + _synth_cred)
-    assert token_bodies("Go identifier getPreReportActionResult here") == [] \
-        and token_bodies("digest " + "a1" * 32) == [] \
-        and token_bodies("lowercaseconcatenatedruntimeidentifier") == []
-    assert len(token_bodies("token " + _synth_tok + " value")) == 1
+    # production-data negative: the LIVE rectified scanner over a real
+    # pseudocode export and over this script's own source must find nothing
+    assert cred_shape_hits(open(f"{ROOT}/analysis/function_reports/"
+                                "FUNC-0xd448c0/pseudocode_ghidra.c",
+                                encoding="utf-8").read()) == []
+    assert cred_shape_hits(open(os.path.abspath(__file__),
+                                encoding="utf-8").read()) == []
+    # negatives: structural shapes (camelCase identifier without digits,
+    # 64-hex digest, lowercase concatenation, allowlisted config key / model
+    # name / endpoint path mentions, redaction markers) pass
+    assert cred_shape_hits("Go identifier getPreReportActionResult here") == []
+    assert cred_shape_hits("digest " + "a1" * 32) == []
+    assert cred_shape_hits("lowercaseconcatenatedruntimeidentifier") == []
+    assert cred_shape_hits("config gpu_usage_local_expire_second and model "
+                           "360gpt-S2-V9 via /apis/adm/v1/chat with "
+                           "so_model_chat_timeout and intent_rag_moderation "
+                           "browser_trim_html adm_model_config "
+                           "prompt_template_result model_first_word_cost") == []
+    assert cred_shape_hits("marker <redacted:32B@0x1114145> kept") == []
+    # positives (B19-R1 caliber): prefixed bodies and high-entropy bodies are
+    # caught — the ak_TESTSECRET… form and a 32-char high-entropy literal
+    # named by the external review, plus the dataset- and lowercase forms
+    _synth_ak = "ak_" + "TESTSECRET" + "0123456789" + "abcdef"
+    _synth_he = "Qm8Xk2" + "Nv9Rt4Ww7" + "Yz3Bc6Ff1" + "Jj5Ll0Hd"
+    assert cred_shape_hits("token " + _synth_tok + " value") == [_synth_tok]
+    assert cred_shape_hits("body " + _synth_ak) == [_synth_ak]
+    assert cred_shape_hits("secret " + _synth_he) == [_synth_he]
+    assert cred_shape_hits("id dataset-" + "9f8e7d6c5b4a3219") == \
+        ["dataset-" + "9f8e7d6c5b4a3219"]
+    # production-data positive: a synthetic credential injected into real
+    # production bytes MUST be caught by the same live implementation
+    assert cred_shape_hits(open(f"{ROOT}/analysis/function_reports/"
+                                "FUNC-0xd448c0/pseudocode_ghidra.c",
+                                encoding="utf-8").read() + " body "
+                           + _synth_ak) == [_synth_ak]
     # stale-caliber self-scan: the shipped source is clean (positive control
     # on the scanner itself via the runtime-joined fragments)
     _assert_no_stale_self("SELFTEST")
@@ -1863,10 +1964,16 @@ def run_self_test():
           "the discipline guard (17 cols / OPEN / session / empty closure fields "
           "/ five batch function ids / three modules / type-priority-severity "
           "pins / §12 clean) and negatives refused (16-col row, sk- body, "
-          "token-shaped body, CLOSED status, drifted type); §12 boundary: the "
-          "\"Bearer sk-…\" shape mention and camelCase/64-hex/lowercase "
-          "identifier runs pass while a real sk- body and a digit-bearing "
-          "20+ alnum token are caught; stale-caliber self-scan clean "
+          "token-shaped body, CLOSED status, drifted type); §12 boundary "
+          "(B19-R1 rectified scanner): the \"Bearer sk-…\" shape mention, "
+          "camelCase/64-hex/lowercase identifier runs, allowlisted config "
+          "keys/model names/endpoint-path mentions and redaction markers "
+          "pass, while a real sk- body, an ak_TESTSECRET… prefixed body, a "
+          "32-char high-entropy literal, a dataset- prefixed id and a "
+          ">=24 mixed-case digit-bearing token are caught — zero hits on the "
+          "real FUNC-0xd448c0 pseudocode export and on this script's own "
+          "source, and a synthetic body injected into the real export is "
+          "caught; stale-caliber self-scan clean "
           "(B18-R1 unified caliber enforced at the source); "
           "verification_status vocabulary {VERIFIED*, PARTIAL_VERIFIED, "
           "HYPOTHESIS}: all three values + VERIFIED_ prefix pass, bare "
@@ -2014,10 +2121,12 @@ def run_check_deliverables():
     print("PROBLEMS: none among delivered files")
     try:
         scan_writing_plane("check-deliverables")
-        print("§12 SCAN PASS: no credential body / token-shaped run in the "
-              "script source or the 153 writing-plane files (census + asm/"
-              "pseudocode export originals excluded by design — ISSUE-P06-060 "
-              "pre-existing condition, disposition rotation)")
+        print("§12 SCAN PASS (B19-R1 rectified scope): no credential body / "
+              "credential-shaped literal in the script source or the 255 "
+              "batch report files (writing plane + asm/pseudocode exports); "
+              "the only excluded file is the P01 frozen strings census "
+              "(ART-P01-008 — ISSUE-P06-060 registered exposure plane, "
+              "disposition rotation)")
     except SystemExit as e:
         print(f"§12 SCAN FAIL: {e}")
         sys.exit(1)

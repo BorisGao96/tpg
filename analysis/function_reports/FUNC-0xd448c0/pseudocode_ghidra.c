@@ -303,9 +303,9 @@ multireturn___app_internal_web_repository_api_repo_search_result_repo_search_res
   puVar7[2] = 1;
   *puVar7 = local_d8;
   accessKey.len = 0x14;
-  accessKey.str = (uint8 *)"ak_e2u6wKH7Pj82U9Hke";
+  accessKey.str = (uint8 *)"<redacted:20B@0x1103de0>";   /* AGENTS s.12 redacted, value ELF-verifiable */
   secret.len = 0x28;
-  secret.str = (uint8 *)"sk_mWrcuWyjaJqWIZn405JGBK1sqOGy46Jj8NbWI";
+  secret.str = (uint8 *)"<redacted:40B@0x111fe07>";   /* AGENTS s.12 redacted, value ELF-verifiable */
   requestUri.len = 0x1a;
   requestUri.str = (uint8 *)"/apis/qss/l1eng/aisearcher";
   headerDate.len = local_180;

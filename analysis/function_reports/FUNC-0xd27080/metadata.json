@@ -26,8 +26,8 @@
       "sha256": "a1cd6c2683e9ac56d1df133d383846f00a7a1c0f1440d10a2687f1e47efe60bf"
     },
     "pseudocode_ghidra.c": {
-      "size": 21754,
-      "sha256": "8285f76abae4b7b4d8258f6a5c19cfb2a3e3b5f76d818ebc3c48828b1dfbb676"
+      "size": 21730,
+      "sha256": "735d51ea95748f82513196b60a73712fb68ee8774e831d1994de038463e72dca"
     },
     "analysis.md": {
       "size": 13784,
