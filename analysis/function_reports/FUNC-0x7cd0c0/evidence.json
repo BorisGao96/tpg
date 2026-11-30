@@ -1,0 +1,27 @@
+{
+  "function_id": "FUNC-0x7cd0c0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "generated": "2026-11-30T01:42:00Z",
+  "batch_id": "P06-B14",
+  "claims": [
+    {
+      "claim": "同组口径：stdlib 泛型实例（归类勘误同）；体=MOV RAX,[RAX]; RET（叶函数，原子读=对齐普通读）；go1.21.5 closeNotify 经 curReq.Load()（E4），本独立副本零调用点",
+      "grade": "E1",
+      "source": "objdump 原始字节 + pclntab/DWARF + go1.21.5 交叉",
+      "verification": "VERIFIED"
+    }
+  ],
+  "callsite_self_check": "CALL 0（叶函数，无调用无 morestack）",
+  "session_id": "S-20261130-002",
+  "registered_evidence_ids": [
+    "EV-P06-375"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1910",
+    "pseudocode_ghidra.c": "ART-P06-1911",
+    "analysis.md": "ART-P06-1912",
+    "metadata.json": "ART-P06-1913",
+    "evidence.json": "ART-P06-1914"
+  },
+  "created_at": "2026-11-30T02:55:49Z"
+}

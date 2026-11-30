@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0x8c0640",
+  "session_id": "S-20261130-002",
+  "batch_id": "P06-B14",
+  "registered_evidence_ids": [
+    "EV-P06-376"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1915",
+    "pseudocode_ghidra.c": "ART-P06-1916",
+    "analysis.md": "ART-P06-1917",
+    "metadata.json": "ART-P06-1918",
+    "evidence.json": "ART-P06-1919"
+  },
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0x8c0640/排他端 0x8c084a，body 522B/121 指令；decompile=OK）",
+      "level": "E2",
+      "source": "Ghidra 12.2 read-only export + analysis/disassembly/db",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "Init 语义：flag.CommandLine.String(\"configfile\",\"/var/cmconfig/configs.toml\",56B 用途说明)+String(\"configtype\",\"toml\",67B 用途说明)（0x8c0680/0x8c06ba，字符串 VA+长度逐项核对）→ Parse(os.Args[1:])（len<1 经 panicSliceB）→ 非空标志内联 SetConfigFile(v+0x60)/SetConfigType(v+0x70)（0x8c0707-0x8c0779）→ ReadInConfig/Unmarshal/checkConfigValidation 任一 err 经 itab._type+data 转 any 后 gopanic（0x8c0813/0x8c0820/0x8c0829）→ WatchConfig @0x8c07d2 → 静态 funcval 0x19bf308 内联存 viper.onConfigChange v+0x188（0x8c07f9）",
+      "level": "E2",
+      "source": "FUNC-0x8c0640/disassembly.asm + pseudocode_ghidra.c",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "funcval 0x19bf308 内容=0x8c08c0=Init.func1 入口（ELF rodata 直接读出自证）；viper 单例全局 v=github.com/spf13/viper.v @0x2261ae8；config 全局=app/configs.config @0x2261700（symtab 28765），Unmarshal rawVal=iface{*configs.Config 类型 @0xf0caa0, data=config}",
+      "level": "E5",
+      "source": "original/app ELF 数据段直读 + readelf symtab + Ghidra DWARF 类型",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "唯一直接调用方 main.main@0xea972c（DB CALL_DIRECT 入边=1）；出边 15 条全 CALL_DIRECT（2×flag.String/flag.Parse/ReadInConfig/Unmarshal/checkConfigValidation/WatchConfig/gopanic×3/panicSliceB/writeBarrier×3/morestack）",
+      "level": "E3",
+      "source": "analysis/disassembly/db call_edges v1.2",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "configs.Config 结构（608B）9 字段布局与 mapstructure 标签自 DWARF 完整恢复：MySQL@0{read/write/base→addr,user,pass,name; maxOpenConn,maxIdleConn,connMaxLifeTime}/Redis@152{read,write:RedisConfig{addr,pass,db,maxRetries,poolSize,minIdleConns,dialTimeout}}/JWT@312{secret,expireDuration}/Prometheus@336{appname,watchPath,buckets,metricsPath}/Sentry@424{dsn}/ApiConfig@440{robot_api,ip_address_api}/Trans@472{api,businessCode,merchantId,useAccount}/ConfigExt@552{cnf_file,img_cnf_file}/ReversProxy@584([]ReverseConfig{name,endpoint,hosts,maps})；original/tpg_common_service.json 的 32 个顶层键与 ConfigExt 指向的 ConfigExtCnfFile(512B,44 字段) 逐键对应，与 Config 顶层键零交集 → tpg_common_service.json 为 ext 配置文件而非 viper 主配置",
+      "level": "E5",
+      "source": "readelf --debug-dump=info（app/configs.Config @0x10189a 等全量 DIE）+ original/tpg_common_service.json（47712B）结构对照",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-30T02:55:49Z",
+  "note": "evidence_id/artifact_id 登记由 B14 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级"
+}

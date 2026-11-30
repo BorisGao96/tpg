@@ -1,0 +1,51 @@
+{
+  "function_id": "FUNC-0xea9700",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "generated": "2026-11-30T01:42:00Z",
+  "batch_id": "P06-B14",
+  "claims": [
+    {
+      "claim": "main.main 深度 1 全部 23 条 P05 确定边与本 asm 逐地址 1:1 吻合（configs.Init/convTstring×2/Sprintf/NewJSONLogger/NewHTTPServer/newobject×4/convI2I/wb×6/newproc/NewHook/gopanic×2/morestack）",
+      "grade": "E5",
+      "source": "asm 0xea972c-0xea9c18 vs entry_trace.json startup_tree.edges",
+      "verification": "VERIFIED"
+    },
+    {
+      "claim": "初始化顺序 configs.Init→env.active.Value(接口 slot2, 推断)→Sprintf(\"%s[%s]\",\"tpg_common_service\",env)→NewJSONLogger([4]Option{WithField(domain),WithTimeLayout(2006-01-02 15:04:05),WithInfoLevel,WithSentry})→defer func9→NewHTTPServer",
+      "grade": "E5",
+      "source": "asm 0xea972c-0xea9988 + 字符串 ELF 实读（0x1100765/18, 0x10eff5c/6, 0x10eff62/6, 0x1101b39/19）+ function_master 闭包名",
+      "verification": "VERIFIED"
+    },
+    {
+      "claim": "构造 &http.Server{Addr: \":8001\", Handler: convI2I(srv.Mux→http.Handler)}（类型 0x10ba800=*http.Server、0xfa3220=*http.Handler rtype 直读）并 go main.main.func1(httpSrv, logger)",
+      "grade": "E2",
+      "source": "asm 0xea99a2-0xea9a56 + rtype 名解码",
+      "verification": "VERIFIED"
+    },
+    {
+      "claim": "关闭钩子注册 [3]func(){func2,func3,func4} 经 shutdown.NewHook→Hook 接口 slot0 调用（=(*hook).Close，推断：0xea9660 为唯一 func 切片参数方法；调用阻塞至信号）",
+      "grade": "E3",
+      "source": "asm 0xea9a60-0xea9bc0 + DWARF hook{ctx}8B + 具体方法集枚举",
+      "verification": "PARTIAL_VERIFIED"
+    },
+    {
+      "claim": "修正 1 项 P05 注释：NewHTTPServer.func1 为 crontab Redis 同步而非服务运行 goroutine；服务运行=main.main.func1 ListenAndServe :8001",
+      "grade": "E5",
+      "source": "FUNC-0xea5420 asm + 本函数 newproc 实参闭包类型",
+      "verification": "VERIFIED"
+    }
+  ],
+  "callsite_self_check": "CALL 27：直呼 24 + 间接 3（env slot2/hook slot0/deferred func9，接口分发与 defer，非 rel32）",
+  "session_id": "S-20261130-002",
+  "registered_evidence_ids": [
+    "EV-P06-386"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1965",
+    "pseudocode_ghidra.c": "ART-P06-1966",
+    "analysis.md": "ART-P06-1967",
+    "metadata.json": "ART-P06-1968",
+    "evidence.json": "ART-P06-1969"
+  },
+  "created_at": "2026-11-30T02:55:49Z"
+}

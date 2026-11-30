@@ -1,0 +1,57 @@
+{
+  "function_id": "FUNC-0xea4e00",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "generated": "2026-11-30T01:42:00Z",
+  "batch_id": "P06-B14",
+  "claims": [
+    {
+      "claim": "签名 NewHTTPServer(logger *zap.Logger) (*router.Server, error)；arg1 为 *zap.Logger（zap.Fatal 接收器 0xad2440 直证 + func1 闭包类型 *struct{F;X0 *zap.Logger;X1 *router.resource}）",
+      "grade": "E2",
+      "source": "asm 0xea9988 调用点寄存器 + newobject 类型 0x1001800 rtype 名解码",
+      "verification": "VERIFIED"
+    },
+    {
+      "claim": "nil-logger → (nil, pkg/errors.New(\"logger required\"))：errors.callers 栈注入 + *errors.fundamental(0x1005b80) + itab 0x1af6520=(*errors.fundamental, error)",
+      "grade": "E2",
+      "source": "asm 0xea4e25-0xea4e85 + rtype/itab ELF 直读（ART-P06-094 解码基）",
+      "verification": "VERIFIED"
+    },
+    {
+      "claim": "装配 sse.Server(ChanSize 1024, 双 map)→resource+0x48；cache.New()（读全局 app/configs.config，实参寄存器被忽略）→cache.Repo→resource+0x28/0x30；err→logger.Fatal(\"new cache err\", error 字段)",
+      "grade": "E2",
+      "source": "asm 0xea4ec6-0xea50da + objdump cache.New 前导 + 字符串 0x10fabd7/13 实读",
+      "verification": "VERIFIED"
+    },
+    {
+      "claim": "gin-core.New(logger, [2]Option{WithDisablePProf.func2 funcval 0x19bf310→0xea58a0, WithPrometheusOptions.func3 0xea5520 捕获 PrometheusOpts})；err→gopanic；Mux→resource+0x00/0x08（0xea52e1/0xea5302 与 P05 step2 同址）",
+      "grade": "E5",
+      "source": "asm + P05 route_registration_evidence.json step2 + DWARF noalg.struct{F;X0 PrometheusOpts}",
+      "verification": "VERIFIED"
+    },
+    {
+      "claim": "middleware.New(logger, cache.Repo)→resource+0x38/0x40（0xea5323/0xea5340 与 P05 step3 同址）；go func1(newproc 0xea5393, router.go:88，P05 step4 同址)；setWebRouter(resource)（router.go:99）",
+      "grade": "E5",
+      "source": "asm 0xea5319/0xea5344-0xea53a0 + P05 step3/4",
+      "verification": "VERIFIED"
+    },
+    {
+      "claim": "返回 *router.Server(0x1007ba0, 48B) 仅写 Mux(+0x00/0x08)；Db(+0x10)/Cache(+0x20) 不赋值保持 nil（DWARF 成员 Mux@0/Db@16=db.Repo/Cache@32=cache.Repo）",
+      "grade": "E2",
+      "source": "asm 0xea53a5-0xea53e6 + DWARF DIE 1aabf5",
+      "verification": "VERIFIED"
+    }
+  ],
+  "callsite_self_check": "CALL 32 全直呼（rel32 与 asm 一致）：newobject×3、makemap_small×2、cache.New、gin-core.New、middleware.New、newproc、setWebRouter、zap.Fatal、gopanic、errors.callers、gcWriteBarrier 族×8、morestack；无间接调用",
+  "session_id": "S-20261130-002",
+  "registered_evidence_ids": [
+    "EV-P06-382"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1945",
+    "pseudocode_ghidra.c": "ART-P06-1946",
+    "analysis.md": "ART-P06-1947",
+    "metadata.json": "ART-P06-1948",
+    "evidence.json": "ART-P06-1949"
+  },
+  "created_at": "2026-11-30T02:55:49Z"
+}

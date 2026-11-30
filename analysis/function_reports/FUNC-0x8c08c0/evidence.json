@@ -1,0 +1,33 @@
+{
+  "function_id": "FUNC-0x8c08c0",
+  "session_id": "S-20261130-002",
+  "batch_id": "P06-B14",
+  "registered_evidence_ids": [
+    "EV-P06-378"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1925",
+    "pseudocode_ghidra.c": "ART-P06-1926",
+    "analysis.md": "ART-P06-1927",
+    "metadata.json": "ART-P06-1928",
+    "evidence.json": "ART-P06-1929"
+  },
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0x8c08c0/排他端 0x8c090d，body 77B/22 指令；decompile=OK）",
+      "level": "E2",
+      "source": "Ghidra 12.2 read-only export + analysis/disassembly/db",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "闭包身份与语义：静态 funcval @0x19bf308 指向 0x8c08c0（ELF rodata 直读自证，无捕获上下文字）；体= viper.v.Unmarshal(config)（0x8c08ea）+ err!=nil 转 any 后 gopanic（0x8c0900）；DWARF 原型 func(e fsnotify.Event)；被 Init 内联存入 viper.onConfigChange（v+0x188）作为 WatchConfig 热重载回调；DB 0 直接调用边（funcval 装配实证）",
+      "level": "E5",
+      "source": "disassembly.asm + ELF rodata 直读 + DWARF 原型 + DB call_edges",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-30T02:55:49Z",
+  "note": "evidence_id/artifact_id 登记由 B14 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级"
+}

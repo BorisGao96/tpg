@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0x962940",
+  "session_id": "S-20261130-002",
+  "batch_id": "P06-B14",
+  "registered_evidence_ids": [
+    "EV-P06-380"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1935",
+    "pseudocode_ghidra.c": "ART-P06-1936",
+    "analysis.md": "ART-P06-1937",
+    "metadata.json": "ART-P06-1938",
+    "evidence.json": "ART-P06-1939"
+  },
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0x962940/排他端 0x962976，body 54B/15 指令；decompile=OK）",
+      "level": "E2",
+      "source": "Ghidra 12.2 read-only export + analysis/disassembly/db",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "注册语义：swag.Register(SwaggerInfo.InfoInstanceName, SwaggerInfo)（0x962964）；instanceName 实参=Spec+104 字段读（getter 内联），iface{tab=swag.Spec implements swag.Swagger itab, data=SwaggerInfo}",
+      "level": "E2",
+      "source": "FUNC-0x962940/disassembly.asm + pseudocode_ghidra.c",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "SwaggerInfo 全局 @0x2241760（symtab 28767）→ 静态字面量 @0x22542c0，swag.Spec(168B) 字段逐项解码：Version=\"1.0\"/Host=\"api.360.cn\"/BasePath=\"/v1\"/Schemes=[]（len 0）/Title=\"API 接口文档\"(16B)/Description=402B（apikey 认证说明：Authorization Bearer，申请页 ai.360.cn/platform/keys）/InfoInstanceName=\"swagger\"/SwaggerTemplate=215490B（swagger 2.0 模板）/LeftDelim=\"{{\"；DB 入边 0（Go 包 init 链调用）",
+      "level": "E5",
+      "source": "ELF .data 直读 + swag.Spec DWARF 布局(@0xf75c6) + 字符串逐项核对 + DB call_edges",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "created_at": "2026-11-30T02:55:49Z",
+  "note": "evidence_id/artifact_id 登记由 B14 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级"
+}

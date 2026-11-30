@@ -1,0 +1,51 @@
+{
+  "function_id": "FUNC-0xea55c0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "generated": "2026-11-30T01:42:00Z",
+  "batch_id": "P06-B14",
+  "claims": [
+    {
+      "claim": "全量路由表恰 1 条：POST /v1/chat/completions。唯一 Group 调用 0xea57f1（\"v1\" ptr 0x10e8dff/2 ELF 实读），唯一 POST 调用 0xea5861（\"/chat/completions\" ptr 0x10ff27a/17 ELF 实读）；153/153 指令归属完毕，无其他注册调用",
+      "grade": "E5",
+      "source": "asm 全量 + objdump .rodata 字面量实读 + itab 槽位（Mux slot0/RouterGroup slot7）与 P05 route_registration_evidence.json step6/7 同 ptr/len/槽位互证",
+      "verification": "VERIFIED"
+    },
+    {
+      "claim": "中间件链 [InitParam(slot27/+0xf0), Whitelist(slot75/+0x270), FreqLimit(slot1/+0x20), ModelRedirect(slot30/+0x108), ParamValidate(slot32/+0x118)]，装入 [5]core.HandlerFunc(0xf4c900) 作 Group 处理器——与 P05 step5 五偏移逐项一致",
+      "grade": "E5",
+      "source": "asm 0xea56bc-0xea5747 五次 itab 偏移加载 + P05 step5",
+      "verification": "VERIFIED"
+    },
+    {
+      "claim": "svc=chat_service.New(cache.Repo, *sse.Server)（0xea5604→FUNC-0xdf4ca0，B13 报告 DB 唯一入边互证；参数与 B13 DWARF 原型逐位吻合）",
+      "grade": "E5",
+      "source": "asm 寄存器映射 + B13 FUNC-0xdf4ca0 报告",
+      "verification": "VERIFIED"
+    },
+    {
+      "claim": "控制器闭包=chat_handler.(*handler).Completions(svc)（0xea5806→FUNC-0xea3880，B1 MOD-013；newobject [1]core.HandlerFunc 0xf4c8a0 包装，P05 step8 互证）",
+      "grade": "E5",
+      "source": "asm 0xea5806-0xea5839 + P05 step8",
+      "verification": "VERIFIED"
+    },
+    {
+      "claim": "中间件 getter 5 项与 P05 完全一致：无遗漏、无新增（新增枚举=空）",
+      "grade": "E5",
+      "source": "asm 五 itab 偏移 vs P05 step5 五偏移逐项对照",
+      "verification": "VERIFIED"
+    }
+  ],
+  "callsite_self_check": "CALL 18：直呼 11（chat_service.New/Completions/newobject×2/wb×5/morestack）+ 间接 7（getter×5/Group/POST，CALL RDX/R9 接口分发，非 rel32）；全部 itab 引用经 P05 已证槽位/ART-P06-094 解码基",
+  "session_id": "S-20261130-002",
+  "registered_evidence_ids": [
+    "EV-P06-385"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1960",
+    "pseudocode_ghidra.c": "ART-P06-1961",
+    "analysis.md": "ART-P06-1962",
+    "metadata.json": "ART-P06-1963",
+    "evidence.json": "ART-P06-1964"
+  },
+  "created_at": "2026-11-30T02:55:49Z"
+}

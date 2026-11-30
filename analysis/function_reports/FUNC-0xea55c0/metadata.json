@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xea55c0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/router.setWebRouter",
+  "entry_va": "0xea55c0",
+  "end_va_exclusive": "0xea5885",
+  "body_size_bytes": 709,
+  "size_caliber_note": "body_size_bytes/end_va_exclusive 按 asm 末条指令排他端计算（objdump 复核；Ghidra 导出头 body_end 恒 -1 字节，头标签未采信）；function_master.function_size=736 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明",
+  "instruction_count": 153,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "router_web.go:7",
+  "module_id": "MOD-010",
+  "batch_id": "P06-B14",
+  "session_id": "S-20261130-002",
+  "role": "全量路由注册：chat_service.New(cache.Repo, sse.Server) → 5 中间件 getter → mux.Group(\"v1\", 链) → handler.Completions(svc) → rg.POST(\"/chat/completions\", h)。静态仅此 1 条路由",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-1960",
+    "pseudocode_ghidra.c": "ART-P06-1961",
+    "analysis.md": "ART-P06-1962",
+    "metadata.json": "ART-P06-1963",
+    "evidence.json": "ART-P06-1964"
+  },
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b14_a.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 9116,
+      "sha256": "ced5ae3e196c58b5571c5385784f48477ea50b63df435e0503c58d1f2e7fa7f2"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 4477,
+      "sha256": "cd0f23541f90be5998246d5c31353d376ab498d3782ad1773d045ded91fd0900"
+    },
+    "analysis.md": {
+      "size": 3940,
+      "sha256": "6d3bae15ed7a5a8ab64d7cfcb9eb23dd270fa0235103d6919ad64397df8c7838"
+    }
+  },
+  "created_at": "2026-11-30T02:55:49Z"
+}
