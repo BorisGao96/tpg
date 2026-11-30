@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd3c860",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/repository/api_repo/openai_model_repo.(*repo).UploadFile",
+  "entry_va": "0xd3c860",
+  "end_va_exclusive": "0xd3d89f",
+  "body_size_bytes": 4159,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明；asm 头部 body_end(excl) 标签含端 getMaxAddress 恒小 1，禁用（P06-CAL）",
+  "instruction_count": 730,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/web/repository/api_repo/openai_model_repo/repo_result.go:598",
+  "module_id": "MOD-022",
+  "batch_id": "P06-B17",
+  "role": "multipart 文件上传直连 https://api.moonshot.cn/v1/files（不经端点池）：WriteField(purpose,file-extract)+CreateFormFile(file,Base(Filename))+io.CopyBuffer → NewRequestWithContext POST → Authorization 硬编码 Bearer sk-…（ELF 0x112fa40/0x3a，报告脱敏）→ client.Do；200 读全量 body 返回，非 200 errors.New code 10773；返回码 0/10769..10773；两个 open-coded defer（func1@633 非200/func2@642 200）res.Body.Close；purpose 参数未消费",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b17_c.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 42631,
+      "sha256": "ba45416366d5d99c4afff605c656bd2b57b38cf5e3c8d214a3635f78c1a0e859"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 23636,
+      "sha256": "e3a371d67d496b131122c6017993a91265ad86581f0cf99d55962f71528169c2"
+    },
+    "analysis.md": {
+      "size": 10207,
+      "sha256": "0d9a04d5b79dc2bc75236f4559a7e1d26d5e5e74a07645f05009f597fcadc776"
+    }
+  },
+  "session_id": "S-20261130-008",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2741",
+    "pseudocode_ghidra.c": "ART-P06-2742",
+    "analysis.md": "ART-P06-2743",
+    "metadata.json": "ART-P06-2744",
+    "evidence.json": "ART-P06-2745"
+  },
+  "created_at": "2026-11-30T08:17:08Z"
+}

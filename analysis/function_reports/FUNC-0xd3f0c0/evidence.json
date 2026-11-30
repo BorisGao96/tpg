@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xd3f0c0",
+  "batch_id": "P06-B17",
+  "entries": [
+    {
+      "claim": "边界：entry 0xd3f0c0/排他端 0xd3f103，body 67B/22 指令，decompile=OK；asm 头部标签恒小 1 禁用（P06-CAL）",
+      "level": "E2",
+      "source": "Ghidra 12.2 导出 + funcs_full.tsv end 列",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义：RetrieveFile 非 200 分支 deferred 闭包 defer func(){res.Body.Close()}（repo_result.go:708）；父函数（组 d）asm：CMP StatusCode 0xc8 JZ 0xd3ec71（200 走 func2），非 200 段 MOV RDX,[RAX+0x40]/MOV RCX,[RAX+0x48]（Response.Body@0x40/0x48）→ funcval LEA 0xd3f0c0@0xd3e8ed，defer 记录 [RSP+0x158]，deferBits [RSP+0x47]=1@0xd3e91c",
+      "level": "E2",
+      "source": "FUNC-0xd3d900 同目录 asm + FUNC-0xd3e520/disassembly.asm（跨组只读核对）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "RetrieveFile.func1 调用边：入 0 CALL_DIRECT（仅父函数 RetrieveFile funcval 数据引用：装配点 @0xd3e8ed LEA RSI,[0xd3f0c0]，非 200 分支 defer 记录，捕获 res.Body@Response+0x40/0x48）；出 1 CALL_DIRECT（runtime.morestack@0xd3f0eb）+ 1 间接（res.Body.Close()，itab fun[0]=+0x18）",
+      "level": "E3",
+      "source": "analysis/disassembly/db call_graph_determined.jsonl.gz",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B17 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级（草稿态，不含回填类登记字段）",
+  "session_id": "S-20261130-008",
+  "registered_evidence_ids": [
+    "EV-P06-548"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2781",
+    "pseudocode_ghidra.c": "ART-P06-2782",
+    "analysis.md": "ART-P06-2783",
+    "metadata.json": "ART-P06-2784",
+    "evidence.json": "ART-P06-2785"
+  },
+  "created_at": "2026-11-30T08:17:08Z"
+}

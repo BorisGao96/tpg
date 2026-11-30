@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd361e0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/repository/api_repo/openai_model_repo.(*repo).GetResult.func1",
+  "entry_va": "0xd361e0",
+  "end_va_exclusive": "0xd36b4f",
+  "body_size_bytes": 2415,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（funcs_full.tsv end 列）；asm 头部 \"body_end(excl)\" 标签为导出器 getMaxAddress 含端值口径恒小 1（P06-CAL 定性，不采用）；function_master.function_size=2432 为 pclntab 槽位口径（entry..next entry，含对齐填充），三口径并存已声明",
+  "instruction_count": 440,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/web/repository/api_repo/openai_model_repo/repo_result.go:189",
+  "module_id": "MOD-022",
+  "batch_id": "P06-B17",
+  "role": "SSE 逐事件处理器闭包（13 字捕获 ctx：once/replySig/isFirst/c/sTime/modelType/apikeyShort/modelWordMaxIntervalCost/replyChan）：[DONE] 哨兵（msg.Data==\"[DONE]\"）→once.Do(func1.1)+首 done 错误日志；OpenaiResponse Unmarshal→Usage 三 token Set；空 Choices→once.Do(func1.2)；首字 \"First Res\"/后续 \"Every Res\" LatencyLog+最大片间隔维护；FinishReason==\"content_filter\"→third_risk Set；Id 改写 requestId|resp.Id 后 message 事件推 replyChan+once.Do(func1.3)",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b17_a.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 25845,
+      "sha256": "9ea05bdfe821c81dbc2fa2c73da965e9e4271e5eedb1927660ec1fae50c28971"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 13036,
+      "sha256": "99602b338e9709dd8dcddb922e4aae04665a25d30e2794418dd43fe730aad44f"
+    },
+    "analysis.md": {
+      "size": 9684,
+      "sha256": "e4da1333e90e2fe78514b9e8272a7d9e7f644b7b743fe9956b8e4e4178f50841"
+    }
+  },
+  "session_id": "S-20261130-008",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2666",
+    "pseudocode_ghidra.c": "ART-P06-2667",
+    "analysis.md": "ART-P06-2668",
+    "metadata.json": "ART-P06-2669",
+    "evidence.json": "ART-P06-2670"
+  },
+  "created_at": "2026-11-30T08:17:08Z"
+}

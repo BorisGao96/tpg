@@ -1,0 +1,61 @@
+{
+  "function_id": "FUNC-0xd340c0",
+  "batch_id": "P06-B17",
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xd340c0/排他端 0xd361ca，body 8362B/1450 指令；asm 头部标签 0xd361c9 含端偏小 1；DWARF 局部名链 once:123/api:128/saasApikey:134/useAscendSafetyReplyModel:135/saasKey:138/client:151/isFirst:171/sTime:172/apikeyShort:174/modelWordMaxIntervalCost:175/timeout:178/ctx,cancel:187）",
+      "level": "E2",
+      "source": "Ghidra 12.2 export + readelf --debug-dump=info DIE @0x82720a",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "SSE 装配：sse.NewClient(api, opts 6 项) @0xd34797——opts=[静态 funcval 0x19c1268(func2), &[0x568](func3 Content-Type/application/json), &[0x540](func4 Authorization=Bearer+ApiKeyString), &[0x518](func5 360GPT-Organization=FormatInt(RealOrgIdInt)), &[0x4f0](func6 u-request-id=RequestIdString), &[0x498](func7 Body=bytes.NewBuffer(modelParam))] @0xd346dd-0xd34794；Connection=&http.Client{Transport: modelTransport 全局@0x2262b38} @0xd347ab-0xd347f9；ReconnectStrategy=backoff.StopBackOff（itab 0x1afc4e0+data 0x2298dc0）@0xd35019-0xd35041；Zhinaoextra-（12B@0x10fa755）头透传剥前缀取 v[0] @0xd34d82-0xd34ea6；Saas responsibility 覆盖 Authorization @0xd34f05-0xd34f40",
+      "level": "E2",
+      "source": "FUNC-0xd340c0/disassembly.asm + pseudocode_ghidra.c + MOD-038 FUNC-0xd2cfa0（Client 布局 Headers@0x40/Body@0x98/Method@0xa0/Connection@0x58）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "订阅与终态：timeout=cfg.ConstCfg[\"openai_model_stream_timeout\"](27B@0x110d680, map[string]int 0xf8c440) 缺省 600（0x258）→ ×0x3b9aca00 ns WithTimeout(0x53ea60) @0xd3526d-0xd352ab；SubscribeWithContext(client, ctx, string(modelParam), func1 13 字闭包) @0xd3540b；返回后 Set model_cost(10B@0x10f820e)/model_interval_cost(19B@0x1102765) @0xd3546b-0xd354e3；终态 Event{end,ok}（字节 0x656e64/0x6b6f 内联）chansend1(replyChan) @0xd355af；err==nil→cancel+return{nil,0} @0xd360d1",
+      "level": "E2",
+      "source": "FUNC-0xd340c0/disassembly.asm + ELF 字符串直读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "错误分类与码：errors.fundamental（callers 0xa58220+newobject 0x1005b80，itab 0x1af6520）+ 返回码立即数 10100(0x2794)/10101(0x2795)/10102(0x2796)/10104(0x2798)/10105(0x2799)；429(StatusText 0x1ad)→\"%s gpu busy\"(11B@0x10f9367)→10101；400(0x190)→剥 \"could not connect to stream: %s \"(32B@0x1114885) 前缀→Unmarshal 失败 10102/Code==\"content_filter\"(14B 立即数 0x5f746e65746e6f63|0x746c696f|0x7265)→Set third_risk(true 静态 0x2212ac8=.noptrdata 0x01)+10104/Message!=\"\"→10105/其余 10100；日志串头 0x1af5540/5570/5580/5590 ELF 直读（\"request openai api route not found :\"/\"unmarshal openai stream response err\"/\"...is error message \"/\"request openai err:\"）",
+      "level": "E5",
+      "source": "FUNC-0xd340c0 asm + original/app .rodata/.noptrdata 直读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "接口分发形态：DB CALL_DIRECT 入边=0；导出接口 openai_model_repo.Repo 的 itab @0x1b06ae8 直读（inter=*Repo@0x1021ac0 名称串 ELF 直读、type=*repo@0x1076700、GetResult=fun[3]@+0x30）；调用方 callsite 属接口消费方批次（MOD-033），未在本组钉扎",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz (frozen v1.2) + original/app itab/name 直读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "Saas responsibility 请求体改写：modelType==\"360gpt-turbo-32k-responsibility\"(31B@0x1112a14) 且 useAscendSafetyReplyModel（cfg=GetCnf() 512B ConfigExtCnfFile 值拷贝，字段 SaasApikey@0x1a0/UseAscendSafetyReplyModel@0x1b1，DWARF 成员名）→ Unmarshal→Model=\"responsibility\"(14B@0x10fc691)→Marshal；scene 选择（openai_model/so_model）传 getDomain 后为死值（见 FUNC-0xd33f40 证据）",
+      "level": "E5",
+      "source": "FUNC-0xd340c0 asm + DWARF ConfigExtCnfFile 成员 + ELF 字符串直读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B17 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级；禁字段（session_id/artifact_ids/created_at）未含",
+  "session_id": "S-20261130-008",
+  "registered_evidence_ids": [
+    "EV-P06-524"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2661",
+    "pseudocode_ghidra.c": "ART-P06-2662",
+    "analysis.md": "ART-P06-2663",
+    "metadata.json": "ART-P06-2664",
+    "evidence.json": "ART-P06-2665"
+  },
+  "created_at": "2026-11-30T08:17:08Z"
+}

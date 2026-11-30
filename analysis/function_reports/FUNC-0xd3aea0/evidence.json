@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xd3aea0",
+  "batch_id": "P06-B17",
+  "entries": [
+    {
+      "claim": "边界：entry 0xd3aea0/排他端 0xd3bb87（末条 JMP 0xd3aea0@0xd3bb82+5B），body 3303B/560 指令，decompile=OK；asm 头部 body_end(excl) 0xd3bb86 恒小 1 禁用（P06-CAL）",
+      "level": "E2",
+      "source": "Ghidra 12.2 导出 + funcs_full.tsv end 列",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义：Marshal(EmbeddingsBertParam{Model,Input})（0xd3afa7 convT 类型 0xff5900→0xd3afb6）→ POST getDomain(c,\"openai_model\"@0x10fa73d/0xc,model)+\"/v1/embeddings\"@0x10fc69f/0xe（concatstring2 0xd3b20f）→ beego req（0xd3b310；Content-Type application/json@0x10fe188；Authorization Bearer+getFreeEndpoint.~r2 0xd3b40f/0xd3b460；ConnectTimeout/ReadWriteTimeout=5e9ns）→ Bytes 0xd3b6e2 → Unmarshal OpenaiEmbeddingsResponse（类型 0xf20ba0@0xd3b8c8）；错误路径 pkg/errors Wrap（串 0x1120217/0x28、0x110a977/0x19）+ fundamental errors.New（0x112023f/0x28）；返回码 0x27df@0xd3b136/0x27e0@0xd3b8a0/0x27e1@0xd3ba76（10207/10208/10209）",
+      "level": "E2",
+      "source": "disassembly.asm + pseudocode_ghidra.c（FUNC-同目录）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "常量直读：'request openai embeddings api '(30B)@0x1af5640-0x1af5670 串头 {ptr,len} 解引用逐一核对；'unmarshal openai embeddings response err res:'(45B)；Prometheus module 'openai_embeddings'(17B)@0x11001c0",
+      "level": "E5",
+      "source": "original/app ELF .rodata 直读（readelf -S VA→File off 换算）+ symtab + DWARF",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "调用边：入 0 条 CALL_DIRECT（接口派发）；出 53 条全 CALL_DIRECT（Marshal/Unmarshal/Bytes/Body/log 族/getFreeEndpoint/getDomain/PromptTokensInt 等）",
+      "level": "E3",
+      "source": "analysis/disassembly/db call_graph_determined.jsonl.gz",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "接口归属+结构：itab @0x1b06ae8{inter=0x1021ac0=*openai_model_repo.Repo(9 方法), _type=0x1076700=*repo}，fun[1]=0xd3aea0（fun[]@0x1b06b00）；EmbeddingsBertParam 32B{Model@0,Input iface@16}、OpenaiEmbeddingsResponse 72B{Data@0,Model@24,Object@40,Usage@56{PromptTokens,TotalTokens}}（DWARF @0x1722ab/@0x176e55）",
+      "level": "E5",
+      "source": "ELF 数据段直读（itab/类型描述符）+ readelf --debug-dump=info",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B17 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级（草稿态，不含回填类登记字段）",
+  "session_id": "S-20261130-008",
+  "registered_evidence_ids": [
+    "EV-P06-538"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2731",
+    "pseudocode_ghidra.c": "ART-P06-2732",
+    "analysis.md": "ART-P06-2733",
+    "metadata.json": "ART-P06-2734",
+    "evidence.json": "ART-P06-2735"
+  },
+  "created_at": "2026-11-30T08:17:08Z"
+}

@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd33ae0",
+  "batch_id": "P06-B17",
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xd33ae0/排他端 0xd33b9a，body 186B/39 指令；decompile=OK；asm 头部标签 0xd33b99 含端口径偏小 1，P06-CAL 定性不采用）",
+      "level": "E2",
+      "source": "Ghidra 12.2 read-only export + analysis/disassembly/db",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义：http.DefaultTransport（全局 @0x22426d0，ELF .data 直读 itab=0x1af7200/data=0x2255720）.(*Transport) 断言（目标类型描述符 0x1af7200@0xd33af9，失败 panicdottypeI @0xd33b8a）→ Clone(0x7bbaa0) → newobject(tls.Config 0x10c5320) 后 [t+0xa0]=1（InsecureSkipVerify）@0xd33b25 → [t+0x80]=funcval 0x19c1270（DialContext=hostsFirstDialContext）@0xd33b5e-0xd33b6c",
+      "level": "E2",
+      "source": "FUNC-0xd33ae0/disassembly.asm + pseudocode_ghidra.c",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "funcval 0x19c1268 内容=0xd40960（func2）、0x19c1270 内容=0xd33ba0（hostsFirstDialContext），ELF .rodata 直接读出自证",
+      "level": "E1",
+      "source": "original/app .rodata 直读（0xaab000 file off）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "唯一直接调用方 init@0xd4092a（DB CALL_DIRECT 入边=1）；结果存全局 modelTransport @0x2262b38（init 写 @0xd4094b / GetResult 读 @0xd347b0 双向互证）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz (frozen v1.2) + FUNC-0xd40920/FUNC-0xd340c0 asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B17 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级；禁字段（session_id/artifact_ids/created_at）未含",
+  "session_id": "S-20261130-008",
+  "registered_evidence_ids": [
+    "EV-P06-520"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2641",
+    "pseudocode_ghidra.c": "ART-P06-2642",
+    "analysis.md": "ART-P06-2643",
+    "metadata.json": "ART-P06-2644",
+    "evidence.json": "ART-P06-2645"
+  },
+  "created_at": "2026-11-30T08:17:08Z"
+}

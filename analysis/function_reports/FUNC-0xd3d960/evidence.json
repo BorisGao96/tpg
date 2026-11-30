@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xd3d960",
+  "batch_id": "P06-B17",
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xd3d960/排他端 0xd3e457，body 2807B/482 指令；decompile=OK）；symtab st_value 0xd3d960 + st_size 2807 = 0xd3e457 与 asm 排他端精确一致（ELF symtab 直读交叉）",
+      "level": "E2",
+      "source": "Ghidra 12.2 read-only export + analysis/disassembly/db + readelf -sW symtab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ListFiles 语义：log.NewLogger → zap Info(label 0x1af5720→\"get moonshot list files params : \" 33B, convTstring(url)) → new(http.Client) → NewRequestWithContext(context.Background() itab 0x1b007b0/zerobase 0x2298dc0, \"GET\" @0x10e9364, \"https://api.moonshot.cn/v1/files\" @0x11148a5 32B, nil body) → Header[CanonicalMIMEHeaderKey(\"Authorization\")@0x10fabe4] append 静态 Bearer 字面量 58B @0x112fa40（\"Bearer sk-\"+51 字符，报告脱敏）→ Client.do → StatusCode==0xc8 分支：200 路径 io.ReadAll(convI2I io.Reader) 后 body 原样返回 (body,nil,0)；非 200 路径 StatusText+string(body) 3 参 Error 日志 + errors.New fundamental \"file list request list interface code not 200 \" 46B → (nil,err,0x2a38)；错误码 0x2a36/0x2a37/0x2a38 @0xd3db8a/0xd3e3a1/0xd3de4c 等",
+      "level": "E2",
+      "source": "FUNC-0xd3d960/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ELF 数据直读与反汇编常量逐一相符：URL 0x11148a5(32B)、\"GET\" 0x10e9364(3B)、Authorization 值 0x112fa40(58B)、错误文案 0x112a0bd(50B)/0x1129481(49B)/0x11215a4(41B)/0x1126c9a(46B)、日志 label 串头 0x1af5720/30/40/50/60 各 {ptr,len} 解引用内容核对（python3 -I 以 .rodata Addr 0xeab000/File off 0xaab000 换算）",
+      "level": "E5",
+      "source": "original/app ELF .rodata 直读 + asm LEA/MOV 立即数比对",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边 47 条全 DETERMINED CALL_DIRECT（log.NewLogger/convTstring×7/zap Info/newobject×7/NewRequestWithContext/gcWriteBarrier2×7/log.Error×5/errors.Wrap×4/CanonicalMIMEHeaderKey/mapassign_faststr/growslice/gcWriteBarrier1×2/Client.do/convI2I×2/io.ReadAll×2/StatusText/slicebytetostring/errors.callers/morestack_noctxt）；入边=0：分发经接口 openai_model_repo.Repo itab @0x1b06ae8（inter=0x1021ac0，_type=*repo 0x1076700 hash decb3a88），fun[5]=0xd3d960，fun[] 十槽字母序含 DeleteFile/GetEmbeddingResult/GetImagesGenerationsResult/GetResult/GetResultNotStream/ListFiles/RetrieveFile/RetrieveFileContent/UploadFile/runtime.unreachableMethod（第10方法名 \"i\" 未导出，imethod 数组 @0x1021b20 ELF 解码）",
+      "level": "E3",
+      "source": "analysis/disassembly/db call_edges v1.2 + itab/imethod ELF 直读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "open-coded defer 结构：deferBits @RSP+0x47（0xd3d996 置 0，func1 装配置 bit0 @0xd3dd1f，func2 装配置 bit1 @0xd3e0bf），funcval{code,Body.tab,Body.data} 栈装配（func1@RSP+0x148 @0xd3dcf0-0xd3dd07、func2@RSP+0x130 @0xd3e071-0xd3e0b7），每条返回路径手工调用（RDX=funcval，CALL [RDX]）后清 deferBits；闭包体 22 指令调 itab.fun[0]=Close（io.ReadCloser 方法字母序 fun[0]=Close）",
+      "level": "E2",
+      "source": "FUNC-0xd3d960/disassembly.asm + FUNC-0xd3e4c0/FUNC-0xd3e460 disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B17 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级；Authorization 具体值因含真实凭据按 AGENTS §12 不落任何文件，复核方式已在 analysis.md 注明 ELF 直读坐标",
+  "session_id": "S-20261130-008",
+  "registered_evidence_ids": [
+    "EV-P06-543"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2756",
+    "pseudocode_ghidra.c": "ART-P06-2757",
+    "analysis.md": "ART-P06-2758",
+    "metadata.json": "ART-P06-2759",
+    "evidence.json": "ART-P06-2760"
+  },
+  "created_at": "2026-11-30T08:17:08Z"
+}

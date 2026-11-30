@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd3fd20",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/repository/api_repo/openai_model_repo.(*repo).RetrieveFileContent",
+  "entry_va": "0xd3fd20",
+  "end_va_exclusive": "0xd40857",
+  "body_size_bytes": 2871,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（=symtab st_value+st_size=0xd40857，两口径精确一致）；function_master.function_size=2880 为 pclntab 槽位口径（entry..next entry 0xd40860，含对齐填充），三口径并存已声明",
+  "instruction_count": 490,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/web/repository/api_repo/openai_model_repo/repo_result.go:764",
+  "module_id": "MOD-022",
+  "batch_id": "P06-B17",
+  "role": "Moonshot 文件内容下载仓储方法：GET https://api.moonshot.cn/v1/files/{fileId}/content（concatstring3 拼接，/content 为函数内字面量），Authorization=编译期静态 Bearer token（58B @0x112fa40 共用），文件流经 io.ReadAll 原样返回 json.RawMessage 容器（无大小上限/校验）；错误码 0x2a3f(new req)/0x2a40(do req)/0x2a41(读体或非200)/0=成功；原源码遗留：非 200 分支 ReadAll 错误 wrap 复用 RetrieveFile 的 49B 串（@0x11294b2，不含 content）；defer 闭包 func1 :782（FUNC-0xd408c0）/func2 :791（FUNC-0xd40860）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b17_d.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 28856,
+      "sha256": "67a2b0fbc0d14d642cf0a2fbc3fc3c8934924e51d0a26eca24e9073b86ef74cb"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 16323,
+      "sha256": "32b1b2b2369ea6aceef579225556541320a62d9ae72df6d7c559feb72a9da66c"
+    },
+    "analysis.md": {
+      "size": 6539,
+      "sha256": "45933ee17b187538d201672074e134d9506cc26f4a0ffaecd8f8b3ed5c4a7e2d"
+    }
+  },
+  "session_id": "S-20261130-008",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2801",
+    "pseudocode_ghidra.c": "ART-P06-2802",
+    "analysis.md": "ART-P06-2803",
+    "metadata.json": "ART-P06-2804",
+    "evidence.json": "ART-P06-2805"
+  },
+  "created_at": "2026-11-30T08:17:08Z"
+}

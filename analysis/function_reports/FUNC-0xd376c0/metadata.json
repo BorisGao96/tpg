@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd376c0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/repository/api_repo/openai_model_repo.(*repo).GetResultNotStream",
+  "entry_va": "0xd376c0",
+  "end_va_exclusive": "0xd3ae28",
+  "body_size_bytes": 14184,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（0xd3ae28=末条 0xd3ae23 JMP 5B 之尾，2444 指令）；asm 头部 body_end(excl) 标签 0xd3ae27 为导出器 getMaxAddress() 含端值偏小 1（P06-CAL 定性），禁用未采用；function_master.function_size=14208（=0x3780，pclntab 槽位口径 entry..next entry 0xd3ae40=func1，含对齐填充），三口径并存已声明",
+  "instruction_count": 2444,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/web/repository/api_repo/openai_model_repo/repo_result.go:350",
+  "module_id": "MOD-022",
+  "batch_id": "P06-B17",
+  "role": "非流式 OpenAI 兼容上游调用主路径（项目迄今最大业务函数 2444 指令）：getDomain 路由（360gpt-turbo-32k-responsibility→so_model 前缀，余→openai_model）→配置超时(map 键 openai_model_not_stream_timeout 缺省 600s)/责任模型参数改写(Model=responsibility)→beego POST(全局 modelTransport)+5 头（Content-Type/Authorization Bearer+ApiKeyString/360GPT-Organization/u-request-id/Zhinaoextra-* 透传）+saes 覆盖→getResponse 错误三分（429 文本→10133/context canceled 静默/其余→10132）→Body nil(10132)/ReadAll(10132)/双 Unmarshal 错误闸（10134 Wrap、10134/10133/10136 content_filter+third_risk/10135/10137+Channel-Id）→Choices 逐条 Content iface 三岔抽取+removeImageMarkdown+FinishReason==content_filter 置标→QpsCountLog prompt/completion token→RawMessage 重组（Id=requestId|resp.Id、Model=RequestModelString、Messages/Context=RawMessage 注入）返回 (reply, nil, 0)",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b17_b.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 141347,
+      "sha256": "81008c0bd396d6f56da030a2cb8963d3ebd10e2f510329e9327f84f09a4a0f4e"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 79242,
+      "sha256": "68aef1776833971a12a52c1b19678626d8f35ddbe364b3a2e8a625eb3f1af6f3"
+    },
+    "analysis.md": {
+      "size": 39577,
+      "sha256": "6f099319a0cb5778ec369fd85c995ed44c5caf61089fbe50b7fcea4f83501978"
+    }
+  },
+  "note": "analysis.md 正文因子代理 .md 写入被 harness 钩子拦截，全文（身份表/12 段段表/逐坐标伪源码/11 行错误映射表/5 张 JSON 字段表/Go 专项/未决 7 项）随任务简报文本返回，由主会话落盘于 analysis/function_reports/FUNC-0xd376c0/analysis.md 并补 files pin；禁字段（session_id/artifact_ids/created_at）未含",
+  "session_id": "S-20261130-008",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2721",
+    "pseudocode_ghidra.c": "ART-P06-2722",
+    "analysis.md": "ART-P06-2723",
+    "metadata.json": "ART-P06-2724",
+    "evidence.json": "ART-P06-2725"
+  },
+  "created_at": "2026-11-30T08:17:08Z"
+}

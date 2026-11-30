@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd33ba0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/repository/api_repo/openai_model_repo.hostsFirstDialContext",
+  "entry_va": "0xd33ba0",
+  "end_va_exclusive": "0xd33d71",
+  "body_size_bytes": 465,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（funcs_full.tsv end 列）；asm 头部 \"body_end(excl)\" 标签为导出器 getMaxAddress 含端值口径恒小 1（P06-CAL 定性，不采用）；function_master.function_size=480 为 pclntab 槽位口径（entry..next entry，含对齐填充），三口径并存已声明",
+  "instruction_count": 93,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/web/repository/api_repo/openai_model_repo/repo_result.go:62",
+  "module_id": "MOD-022",
+  "batch_id": "P06-B17",
+  "role": "/etc/hosts 优先拨号（modelTransport.DialContext）：SplitHostPort 失败直拨 defaultDialer；lookupLocalHosts 命中则改写 ip+\":\"+port / \"[ip]:\"+port 后 DialContext",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b17_a.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 5596,
+      "sha256": "e3536f6e642cbb7c850b3c5e543b7ca161ae9dc4685e7c9c2e5d44433701b300"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 3322,
+      "sha256": "a0ad5a74aa8f329187c9a7a6e59c88e55371fc0bb268d8ee6d9533bef5cc397e"
+    },
+    "analysis.md": {
+      "size": 3505,
+      "sha256": "6401f69f689e55ed314e422ca59418fc8714f1a761081c22b061a2f99f1d1a94"
+    }
+  },
+  "session_id": "S-20261130-008",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2646",
+    "pseudocode_ghidra.c": "ART-P06-2647",
+    "analysis.md": "ART-P06-2648",
+    "metadata.json": "ART-P06-2649",
+    "evidence.json": "ART-P06-2650"
+  },
+  "created_at": "2026-11-30T08:17:08Z"
+}

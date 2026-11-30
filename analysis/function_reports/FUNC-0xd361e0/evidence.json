@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xd361e0",
+  "batch_id": "P06-B17",
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xd361e0/排他端 0xd36b4f，body 2399B/440 指令；asm 头部标签 0xd36b4e 含端偏小 1；DWARF decl repo_result.go:189）",
+      "level": "E2",
+      "source": "Ghidra 12.2 read-only export",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "闭包上下文 13 字布局与 GetResult 装配点逐一吻合（0xd352d8-0xd353bf）：+0x08 once/newobject sync.Once@0xd34160、+0x10 replySig([RSP+0xca8])、+0x18 &isFirst([RSP+0x206]=1@0xd3504c)、+0x20/+0x28 c、+0x30 &sTime(time.Now@0xd35054)、+0x38/+0x40 modelType、+0x48/+0x50 apikeyShort(0xd1ad60@0xd350a0)、+0x58 &modelWordMaxIntervalCost([RSP+0x260]=0)、+0x60 replyChan([RSP+0xc60])——捕获变量名与 DWARF 局部链一致",
+      "level": "E5",
+      "source": "FUNC-0xd361e0 asm 闭包读取（[RDX+0x8..0x60]）+ FUNC-0xd340c0 asm 装配 + DWARF",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义：msg.Data(+0x30/+0x38)==\"[DONE]\"（立即数 0x4e4f445b/0x5d45 @0xd36289-0xd362ac）→once.Do(0x47f080)+isFirst 时 log.Error(\"request openai err first done\" 串头 0x1af55a0 29B)；OpenaiResponse(160B，DWARF Choices@0/Created@24/Id@32/Model@48/Usage@80) Unmarshal→Usage 三 token>0 各 Set（prompt_tokens/completion_tokens/total_tokens 键 ELF 直读）；空 Choices→once.Do 后返回；首字 \"First Res\"(0x10f7058)/后续 \"Every Res\"(0x10f7061) LatencyLog(0xcf9c60)+*sTime=time.Now+isFirst=false；FinishReason==\"content_filter\"→Set third_risk；Id=concatstring3(reqId,\"|\"@0x1aede20,resp.Id)；QpsCountLog(\"Token Usage\"@0x10f9351 模板内嵌 0x1b01ed0, 1.0 常量@0x1af0e78)；重建{Choices,Created,Id=新Id,Model=RequestModelString} Marshal 后 Event{\"message\"（0x7373656d/0x65676173 内联）,json} chansend1(replyChan)+once.Do(func1.3)",
+      "level": "E2",
+      "source": "FUNC-0xd361e0/disassembly.asm + pseudocode_ghidra.c + ELF 直读 + DWARF OpenaiResponse 成员",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "DB CALL_DIRECT 入边=0：经 funcval 引用（GetResult @0xd352f8 LEA 装闭包 +0 槽）→ SubscribeWithContext handler 形参 → SubscribeWithContext.func1 select 循环 CALL RCX @0xd2d752 同步调用（MOD-038 FUNC-0xd2d240 报告）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz (frozen v1.2) + MOD-038 FUNC-0xd2d240/FUNC-0xd2d980 报告",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "并发定性：handler 与 GetResult 同 goroutine 同步执行（select 循环内 CALL，无 go 前缀；读循环 goroutine 仅经 eventChan/errorChan 通信，goroutine 创建建立 happens-before）→ 捕获变量（isFirst/sTime/modelWordMaxIntervalCost/once）编译行为下无未同步跨 goroutine 访问，不登记 P10 候选",
+      "level": "E3",
+      "source": "MOD-038 FUNC-0xd2d240/FUNC-0xd2d980/FUNC-0xd2d8c0 报告交叉",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B17 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级；禁字段（session_id/artifact_ids/created_at）未含",
+  "session_id": "S-20261130-008",
+  "registered_evidence_ids": [
+    "EV-P06-525"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2666",
+    "pseudocode_ghidra.c": "ART-P06-2667",
+    "analysis.md": "ART-P06-2668",
+    "metadata.json": "ART-P06-2669",
+    "evidence.json": "ART-P06-2670"
+  },
+  "created_at": "2026-11-30T08:17:08Z"
+}

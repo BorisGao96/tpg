@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xd3f120",
+  "batch_id": "P06-B17",
+  "entries": [
+    {
+      "claim": "边界一致：entry 0xd3f120/排他端 0xd3fc57（body 2871B/493 指令）；symtab st_value+st_size=0xd3fc57 一致；decompile=OK",
+      "level": "E2",
+      "source": "Ghidra 12.2 export + readelf symtab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "DeleteFile 语义：concatstring2(base 0x11163d9, fileId) @0xd3f198 → Info(label @0x1af57c0→\"get moonshot file delete params : \" 34B) @0xd3f238 → NewRequestWithContext(background, \"DELETE\" @0x10f24e8 6B, url, nil) @0xd3f280 → Authorization 静态 Bearer 58B @0x112fa40 @0xd3f488 → Client.do @0xd3f4a4 → 200/非 200 分支各装配 defer 闭包（func1 FUNC-0xd3fcc0 @0xd3f4ed、func2 FUNC-0xd3fc60 @0xd3f890）；ReadAll 原样返回；错误码 0x2a3c@0xd3f37f/0x2a3d@0xd3fba1/0x2a3e@0xd3f64a 等/0",
+      "level": "E2",
+      "source": "FUNC-0xd3f120/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "原源码 copy-paste 遗留（ELF 直读证实）：do-request 错误日志 label 为 \"file delete request retrieve interface do request error \" 56B @0x112e8d1（retrieve 族，@0xd3faf1 LEA @0x1af57e0），同函数 wrap 文案为 delete 族 53B @0x112c2ce——非逆向歧义，重建须按现二进制如实恢复",
+      "level": "E5",
+      "source": "original/app ELF .rodata 直读 + asm LEA/长度立即数",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ELF 直读核对：\"DELETE\" 0x10f24e8(6B)、错误文案 0x112d1b6(54B)/0x112c2ce(53B)/0x1125b99(45B)/0x112a121(50B)、label 串头 0x1af57c0-0x1af5800 内容相符",
+      "level": "E5",
+      "source": "original/app ELF .rodata 直读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边 48 条全 DETERMINED（含 concatstring2 @0xd3f198）；入边=0：itab @0x1b06ae8 fun[0]=0xd3f120（fun[] 字母序首槽）接口分发",
+      "level": "E3",
+      "source": "analysis/disassembly/db call_edges v1.2 + itab 直读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B17 registrar 汇总时回填",
+  "session_id": "S-20261130-008",
+  "registered_evidence_ids": [
+    "EV-P06-549"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2786",
+    "pseudocode_ghidra.c": "ART-P06-2787",
+    "analysis.md": "ART-P06-2788",
+    "metadata.json": "ART-P06-2789",
+    "evidence.json": "ART-P06-2790"
+  },
+  "created_at": "2026-11-30T08:17:08Z"
+}

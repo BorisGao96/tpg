@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd340c0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/repository/api_repo/openai_model_repo.(*repo).GetResult",
+  "entry_va": "0xd340c0",
+  "end_va_exclusive": "0xd361ca",
+  "body_size_bytes": 8458,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（funcs_full.tsv end 列）；asm 头部 \"body_end(excl)\" 标签为导出器 getMaxAddress 含端值口径恒小 1（P06-CAL 定性，不采用）；function_master.function_size=8480 为 pclntab 槽位口径（entry..next entry，含对齐填充），三口径并存已声明",
+  "instruction_count": 1450,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/web/repository/api_repo/openai_model_repo/repo_result.go:122",
+  "module_id": "MOD-022",
+  "batch_id": "P06-B17",
+  "role": "OpenAI 流式对话仓储主入口（Repo 接口 fun[3]@+0x30 分发，itab@0x1b06ae8）：getDomain 路由（空→10100）→ dst_url/real_model Set → Saas responsibility 请求体 Model 改写 → sse.NewClient(api, 6 个 opts 闭包)+Connection=modelTransport → Zhinaoextra-* 头透传+Saas Authorization 覆盖 → StopBackOff → openai_model_stream_timeout(缺省 600s) WithTimeout → SubscribeWithContext(func1, body=string(modelParam)) → model_cost/model_interval_cost Set → end/ok 终态事件 → 429→10101/400+content_filter→10104/400+Message→10105/400 其他→10102/其余→10100，六返回点显式 cancel",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b17_a.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 83752,
+      "sha256": "e41ad6b65062a4d09c17d67348d428664d18891aed3eb6b8f0088a6ec43b01c0"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 44131,
+      "sha256": "820c274ea929ac4aa6163ed6173b1643c59ed3e732199c563deaf710a4bdda6b"
+    },
+    "analysis.md": {
+      "size": 16812,
+      "sha256": "0871cb70129e20628ace894a06df5ca53160f69f065d105cdaeae1df0eeea13c"
+    }
+  },
+  "session_id": "S-20261130-008",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2661",
+    "pseudocode_ghidra.c": "ART-P06-2662",
+    "analysis.md": "ART-P06-2663",
+    "metadata.json": "ART-P06-2664",
+    "evidence.json": "ART-P06-2665"
+  },
+  "created_at": "2026-11-30T08:17:08Z"
+}

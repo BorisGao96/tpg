@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd3bba0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/repository/api_repo/openai_model_repo.(*repo).GetImagesGenerationsResult",
+  "entry_va": "0xd3bba0",
+  "end_va_exclusive": "0xd3c859",
+  "body_size_bytes": 3257,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明；asm 头部 body_end(excl) 标签含端 getMaxAddress 恒小 1，禁用（P06-CAL）",
+  "instruction_count": 536,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/web/repository/api_repo/openai_model_repo/repo_result.go:561",
+  "module_id": "MOD-022",
+  "batch_id": "P06-B17",
+  "role": "OpenAI images/generations 端点仓储：POST getDomain(c,\"openai_model\",modelType)+\"/v1/images/generations\"（body=modelParam RawMessage 原样透传，Bearer+getFreeEndpoint 键，SetTransport 包级 modelTransport@0x2262b38）→ res RawMessage 直接返回不解析；超时 ConstCfg[\"openai_model_images_generations_timeout\"] 默认 600s + WithTimeout/cancel 三路径；429 文本专判→10701 否则 10702；Repo itab fun[2]",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b17_c.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 31508,
+      "sha256": "140beef799d2090c1865663c907250c37f8554ea669158803c911c461f965111"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 18622,
+      "sha256": "ec4e228d3a6b2cd10441576800b75d515529f186915155df541e0d034cfcab0d"
+    },
+    "analysis.md": {
+      "size": 8497,
+      "sha256": "512d11c2e6fd8cab2072a0106e3b4ca7da983c4c1920998365d53f8cc3ba9f65"
+    }
+  },
+  "session_id": "S-20261130-008",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2736",
+    "pseudocode_ghidra.c": "ART-P06-2737",
+    "analysis.md": "ART-P06-2738",
+    "metadata.json": "ART-P06-2739",
+    "evidence.json": "ART-P06-2740"
+  },
+  "created_at": "2026-11-30T08:17:08Z"
+}

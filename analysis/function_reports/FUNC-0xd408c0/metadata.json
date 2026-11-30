@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd408c0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/repository/api_repo/openai_model_repo.(*repo).RetrieveFileContent.func1",
+  "entry_va": "0xd408c0",
+  "end_va_exclusive": "0xd40903",
+  "body_size_bytes": 67,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（=symtab st_size 口径一致）；function_master.function_size=96 为 pclntab 槽位口径（entry..next entry 0xd409c0，含对齐填充），三口径并存已声明",
+  "instruction_count": 22,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/web/repository/api_repo/openai_model_repo/repo_result.go:782",
+  "module_id": "MOD-022",
+  "batch_id": "P06-B17",
+  "role": "RetrieveFileContent 非 200 分支 defer 闭包（repo_result.go:782 字面量）：捕获 res.Body(itab,data)，调 io.ReadCloser.fun[0]=Close；由父函数 open-coded defer 手工调用（funcval@RSP+0x158，指针[RSP+0x198]），无日志无返回值；序言含 g._panic.argp open-coded defer 记账",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b17_d.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 1467,
+      "sha256": "fef5fa9117c415f5d5e092d8a8cd14017a82282ab7343d106353117eab27fde0"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 1513,
+      "sha256": "c7395937a57dae57ed735941d974468720da9a9ad6ce7814ddb691dd17526a88"
+    },
+    "analysis.md": {
+      "size": 1711,
+      "sha256": "7acbffa5d21ebbf5874006a923dd9fb668b97726cf17af0eb97be7192ed9f70e"
+    }
+  },
+  "session_id": "S-20261130-008",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2811",
+    "pseudocode_ghidra.c": "ART-P06-2812",
+    "analysis.md": "ART-P06-2813",
+    "metadata.json": "ART-P06-2814",
+    "evidence.json": "ART-P06-2815"
+  },
+  "created_at": "2026-11-30T08:17:08Z"
+}

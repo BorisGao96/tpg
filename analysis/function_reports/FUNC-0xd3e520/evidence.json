@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd3e520",
+  "batch_id": "P06-B17",
+  "entries": [
+    {
+      "claim": "边界一致：entry 0xd3e520/排他端 0xd3f057（body 2871B/493 指令）；symtab st_value+st_size=0xd3f057 一致；decompile=OK",
+      "level": "E2",
+      "source": "Ghidra 12.2 export + readelf symtab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "RetrieveFile 语义：concatstring2(\"https://api.moonshot.cn/v1/files/\" 33B @0x11163d9, fileId) @0xd3e598 → Info(label @0x1af5770→\"get moonshot file retrieve params : \" 36B, url) @0xd3e638 → NewRequestWithContext(context.Background(), \"GET\" @0x10e9364, url, nil) @0xd3e680 → Authorization append 静态 Bearer 58B @0x112fa40（@0xd3e888 LEA，与 ListFiles/DeleteFile/RetrieveFileContent 共用）→ Client.do @0xd3e8a4 → 200 分支 func2=FUNC-0xd3f060（组 c）装配 @0xd3ec90、非 200 分支 func1=FUNC-0xd3f0c0（组 c）装配 @0xd3e8ed；ReadAll 原样返回；错误码 0x2a39（new @0xd3e77f / do @0xd3efa1 共用）/0x2a3b（读体+非200）/0；0x2a3a 跳号未用",
+      "level": "E2",
+      "source": "FUNC-0xd3e520/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ELF 直读核对：base URL 0x11163d9(33B)、错误文案 0x112fab4(58B)/0x112f100(57B)/0x11294b2(49B)/0x112d180(54B)、label 串头 0x1af5770/80/90/a0/b0 内容（含 0x111a930 36B retrieve label）全部相符",
+      "level": "E5",
+      "source": "original/app ELF .rodata 直读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "出边 48 条全 DETERMINED（较 ListFiles 增 concatstring2 @0xd3e598）；入边=0：itab @0x1b06ae8 fun[6]=0xd3e520 接口分发；fileId 未转义直接拼路径（出边无 url.PathEscape 类调用）",
+      "level": "E3",
+      "source": "analysis/disassembly/db call_edges v1.2 + itab 直读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B17 registrar 汇总时回填；RetrieveFile.func1/func2 属组 c，按地址交叉引用不重复交付",
+  "session_id": "S-20261130-008",
+  "registered_evidence_ids": [
+    "EV-P06-546"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2771",
+    "pseudocode_ghidra.c": "ART-P06-2772",
+    "analysis.md": "ART-P06-2773",
+    "metadata.json": "ART-P06-2774",
+    "evidence.json": "ART-P06-2775"
+  },
+  "created_at": "2026-11-30T08:17:08Z"
+}

@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd36c80",
+  "batch_id": "P06-B17",
+  "entries": [
+    {
+      "claim": "asm 导出边界一致（entry 0xd36c80/排他端 0xd36cff，33 指令/body 127B；asm 头部标签 0xd36cfe 含端偏小 1）",
+      "level": "E2",
+      "source": "Ghidra 12.2 read-only export",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义：c.Headers[\"u-request-id\"] = intid.RequestIdString(c)（key 12B@0x10fa749）——mapassign_faststr(0xf8c260)/字段存储带写屏障；GetResult @0xd34657 LEA RCX,[0xd36c80]，ctx@[RSP+0x4f0..0x510] @0xd3463c-0xd34689 → opts[4] @0xd34757",
+      "level": "E2",
+      "source": "FUNC-0xd36c80/disassembly.asm + FUNC-0xd340c0/disassembly.asm + MOD-038 FUNC-0xd2cfa0（Client 布局）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "字符串捕获 ELF 直读核对（c.Headers[\"u-request-id\"] = intid.RequestIdString(c) 中常量逐字节吻合）；执行点=sse.NewClient 选项循环 CALL RSI @0xd2d0d7（MOD-038），构造期同步",
+      "level": "E1",
+      "source": "original/app .rodata 直读 + MOD-038 FUNC-0xd2cfa0 报告",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "decl_file 与归属包分叉钉扎：DWARF decl_file=/go/src/app/pkg/r3labs/sse/client.go:37，而符号/包路径=openai_model_repo（pclntab 前缀）；命名 GetResult.ClientRequestHeader.func6 为编译器对被内联 sse 工厂函数返回闭包的改名（推断 B）；DB CALL_DIRECT 入边=0（仅 funcval 引用）",
+      "level": "E1",
+      "source": "Ghidra DWARF（pseudocode 头 Golang source 行）+ pclntab 符号 + analysis/modules/call_graph_determined.jsonl.gz (frozen v1.2)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B17 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级；禁字段（session_id/artifact_ids/created_at）未含",
+  "session_id": "S-20261130-008",
+  "registered_evidence_ids": [
+    "EV-P06-530"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2691",
+    "pseudocode_ghidra.c": "ART-P06-2692",
+    "analysis.md": "ART-P06-2693",
+    "metadata.json": "ART-P06-2694",
+    "evidence.json": "ART-P06-2695"
+  },
+  "created_at": "2026-11-30T08:17:08Z"
+}

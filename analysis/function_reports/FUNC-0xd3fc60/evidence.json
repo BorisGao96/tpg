@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xd3fc60",
+  "batch_id": "P06-B17",
+  "entries": [
+    {
+      "claim": "边界一致：entry 0xd3fc60/排他端 0xd3fca3（body 67B/22 指令）；symtab st_value+st_size=0xd3fca3 一致；decompile=OK",
+      "level": "E2",
+      "source": "Ghidra 12.2 export + readelf symtab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "闭包语义同族同构：RCX=[RDX+8]=Body.tab → [itab+0x18]=fun[0]=Close、RAX=[RDX+0x10]=Body.data → CALL RCX（0xd3fcd7 块，见本函数 asm 0xd3fcd7-0xd3fce3）；序言含 g._panic.argp 记账",
+      "level": "E2",
+      "source": "FUNC-0xd3fc60/disassembly.asm + pseudocode_ghidra.c",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "唯一引用方 DeleteFile（FUNC-0xd3f120）：LEA RSI,[0xd3fc60] @0xd3f890 → funcval@RSP+0x148，指针 [RSP+0x190] @0xd3f8b7，deferBits bit1；调用 @0xd3f9fa/0xd3fa6d；出边仅 runtime.morestack @0xd3fc8b",
+      "level": "E3",
+      "source": "FUNC-0xd3f120/disassembly.asm + call_edges v1.2",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B17 registrar 汇总时回填",
+  "session_id": "S-20261130-008",
+  "registered_evidence_ids": [
+    "EV-P06-550"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2791",
+    "pseudocode_ghidra.c": "ART-P06-2792",
+    "analysis.md": "ART-P06-2793",
+    "metadata.json": "ART-P06-2794",
+    "evidence.json": "ART-P06-2795"
+  },
+  "created_at": "2026-11-30T08:17:08Z"
+}

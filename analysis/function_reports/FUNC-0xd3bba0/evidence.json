@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xd3bba0",
+  "batch_id": "P06-B17",
+  "entries": [
+    {
+      "claim": "边界：entry 0xd3bba0/排他端 0xd3c859，body 3257B/536 指令，decompile=OK；asm 头部标签恒小 1 禁用（P06-CAL）",
+      "level": "E2",
+      "source": "Ghidra 12.2 导出 + funcs_full.tsv end 列",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义：POST getDomain(c,\"openai_model\",modelType)+\"/v1/images/generations\"@0x1106a56/0x16；body=modelParam 原样（convTslice 0xd3bf65）；SetTransport(modelTransport)（MOV [0x2262b38]@0xd3bf85 + 静态 itab 0x1af7200→setting.Transport{tab+0x58,data+0x60}）；超时 ConstCfg[\"openai_model_images_generations_timeout\"@0x111f043/0x27] 默认 600（0x258@0xd3bebe/0xd3bef1）秒→WithTimeout 0xd3bf0b；429 专判 StatusText(0x1ad)@0xd3c380+strings.Index@0xd3c3a0；返回码 0x29cd@0xd3c591(10701,gpu busy)/0x29ce@0xd3c6eb(10702)；res 原样 RawMessage 返回不 Unmarshal；cancel() 三路径 CALL 钉扎 0xd3c429/0xd3c5b0/0xd3c600",
+      "level": "E2",
+      "source": "disassembly.asm + pseudocode_ghidra.c（FUNC-同目录）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "常量直读：'get openai images generations params:'(37B)/'request openai images generations api '(38B)/'get openai images generations error:'(36B)/'get openai images generations error'(35B Wrap)/'%s gpu busy'(11B)；Prometheus module 'openai_images_generations'(25B)@0x110a990；modelTransport=symtab 31437 @0x2262b38(.bss 8B)",
+      "level": "E5",
+      "source": "original/app ELF .rodata 直读（readelf -S VA→File off 换算）+ symtab + DWARF",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "调用边：入 0（接口派发）；出 58 条全 CALL_DIRECT（含 GetCnf/WithTimeout/StatusText/strings.Index/Sprintf/getFreeEndpoint/getDomain）",
+      "level": "E3",
+      "source": "analysis/disassembly/db call_graph_determined.jsonl.gz",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "配置结构：config.GetCnf()=func GetCnf() (configs.ConfigExtCnfFile, error)（DWARF @0x81155d）；超时键读 ConfigExtCnfFile.ConstCfg map[string]int @248（DWARF @0x16bb79→typedef @0x9a0ba）",
+      "level": "E5",
+      "source": "readelf --debug-dump=info",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B17 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级（草稿态，不含回填类登记字段）",
+  "session_id": "S-20261130-008",
+  "registered_evidence_ids": [
+    "EV-P06-539"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2736",
+    "pseudocode_ghidra.c": "ART-P06-2737",
+    "analysis.md": "ART-P06-2738",
+    "metadata.json": "ART-P06-2739",
+    "evidence.json": "ART-P06-2740"
+  },
+  "created_at": "2026-11-30T08:17:08Z"
+}

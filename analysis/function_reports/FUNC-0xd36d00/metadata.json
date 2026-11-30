@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd36d00",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/repository/api_repo/openai_model_repo.(*repo).GetResult.ClientRequestHeader.func5",
+  "entry_va": "0xd36d00",
+  "end_va_exclusive": "0xd36d7f",
+  "body_size_bytes": 127,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（funcs_full.tsv end 列）；asm 头部 \"body_end(excl)\" 标签为导出器 getMaxAddress 含端值口径恒小 1（P06-CAL 定性，不采用）；function_master.function_size=128 为 pclntab 槽位口径（entry..next entry，含对齐填充），三口径并存已声明",
+  "instruction_count": 33,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/pkg/r3labs/sse/client.go:37",
+  "module_id": "MOD-022",
+  "batch_id": "P06-B17",
+  "role": "sse.NewClient 选项闭包（ClientRequestHeader 工厂内联实例，decl_file 分叉）：c.Headers[\"360GPT-Organization\"] = strconv.FormatInt(intid.RealOrgIdInt(c),10)（key 19B@0x110200c）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b17_a.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 2207,
+      "sha256": "495db618644205813348a6d89b52da5955fbe9498eb18dc796b4923147ca878e"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 1804,
+      "sha256": "f8ea17e12010a0edecafc2902552ccea49c4662d33a7e2acde788379cc6a7d57"
+    },
+    "analysis.md": {
+      "size": 3499,
+      "sha256": "9743b1bae12e35fb05a876beae8304b81aaed1e79b3c4410279167d40e18a38c"
+    }
+  },
+  "session_id": "S-20261130-008",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2696",
+    "pseudocode_ghidra.c": "ART-P06-2697",
+    "analysis.md": "ART-P06-2698",
+    "metadata.json": "ART-P06-2699",
+    "evidence.json": "ART-P06-2700"
+  },
+  "created_at": "2026-11-30T08:17:08Z"
+}

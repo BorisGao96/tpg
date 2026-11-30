@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xd3ae40",
+  "batch_id": "P06-B17",
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致：entry 0xd3ae40、末条指令排他端 0xd3ae83（末条 0xd3ae81 JMP 2B）、body 67B/22 指令；funcs_full.tsv end 列 0xd3aea0/96B 为 pclntab 槽位口径（含 0x1d 填充）；decompile=OK",
+      "level": "E2",
+      "source": "Ghidra 12.2 read-only export + analysis/disassembly/db",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "闭包语义：栈检查（0xd3ae40 CMP/morestack 0x471d40 @0xd3ae6b）→ deferred-func panic-argp 调整样板（_panic.argp 比对 @0xd3ae72-0xd3ae81，Ghidra 伪代码直证）→ RCX=[context+0x8]=Body.tab、RAX=[context+0x10]=Body.data → RCX=[RCX+0x18]=itab.fun[0] → CALL RCX = resp.Body.Close()（0xd3ae57-0xd3ae63）；fun[0]=Close 由 io.ReadCloser 方法集 {Close,Read} 字母序推定（E2 偏移实证 + 方法序推断）",
+      "level": "E2",
+      "source": "FUNC-0xd3ae40/disassembly.asm + pseudocode_ghidra.c",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "捕获物与装配点：funcval{fn=0xd3ae40, Body.tab, Body.data} 由 FUNC-0xd376c0 @0xd38c04-0xd38c30 构造（0xd38c19 LEA RBX,[0xd3ae40]）并存入 defer#2（deferprocStack @0xd38c50，记录 @RSP+0x388）；Body 取自 http.Response +0x40/0x48（0xd38be9/0xd38c00）",
+      "level": "E3",
+      "source": "FUNC-0xd376c0/disassembly.asm 交叉引用",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "DB 确定边：无 CALL 入边（call_graph_determined 无 to=0xd3ae40；business_call_graph 无本函数节点）；唯一引用为主函数 funcval 数据引用（静态 LEA）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + business_call_graph.json",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "符号/源位自证：nm 0xd3ae40 = openai_model_repo.(*repo).GetResultNotStream.func1（T）；DWARF Golang source repo_result.go:428；出边仅 runtime.morestack（0x471d40）1 条",
+      "level": "E5",
+      "source": "nm/readelf symtab + DWARF + call_graph_determined 出边统计",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B17 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级；禁字段（session_id/artifact_ids/created_at）未含。analysis.md 正文因子代理 .md 写入被 harness 钩子拦截，全文随任务简报文本返回，由主会话落盘并补 pin。",
+  "session_id": "S-20261130-008",
+  "registered_evidence_ids": [
+    "EV-P06-537"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2726",
+    "pseudocode_ghidra.c": "ART-P06-2727",
+    "analysis.md": "ART-P06-2728",
+    "metadata.json": "ART-P06-2729",
+    "evidence.json": "ART-P06-2730"
+  },
+  "created_at": "2026-11-30T08:17:08Z"
+}

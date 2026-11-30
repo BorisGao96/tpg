@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xd3c860",
+  "batch_id": "P06-B17",
+  "entries": [
+    {
+      "claim": "边界：entry 0xd3c860/排他端 0xd3d89f，body 4159B/730 指令，decompile=OK；asm 头部标签恒小 1 禁用（P06-CAL）",
+      "level": "E2",
+      "source": "Ghidra 12.2 导出 + funcs_full.tsv end 列",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义：multipart.NewWriter(bytes.Buffer)（randomBoundary 0xd3c97a）→ WriteField(\"purpose\"@0x10f468a,\"file-extract\"@0x10fa761) 0xd3ca19 → CreateFormFile(\"file\"@0x10e9eeb, filepath.Base(Filename)) 0xd3ca4c → io.CopyBuffer(part2,fileInfo,nil) 0xd3ca98 → writer.Close 0xd3cbe6 → NewRequestWithContext(POST,\"https://api.moonshot.cn/v1/files\"@0x11148a5/0x20,payload) 0xd3cd79 → Authorization 硬编码值 0x112fa40/0x3a（Bearer sk-…，报告脱敏）@0xd3cf88 → FormDataContentType 0xd3cfa0 → client.Do 0xd3d097；200→io.ReadAll 返回 body；非 200→errors.New 'file retrieve request upload interface code not 200 '(52B)；返回码 0x2a31..0x2a35 钉扎 0xd3cb9a/0xd3ccea/0xd3ce7a/0xd3d801/0xd3d420+0xd3d62c",
+      "level": "E2",
+      "source": "disassembly.asm + pseudocode_ghidra.c（FUNC-同目录）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "defer 构造：两处 deferprocStack(0x43b860)@0xd3d115/0xd3d4f2，fn 分别 0xd3d900(func1@633,非200)/0xd3d8a0(func2@642,200)，捕获 res.Body iface（伪代码 local_38+pvStack_30 / local_50+pvStack_48）；deferprocStack EAX!=0 panic 重返回路径 asm 显式检查",
+      "level": "E2",
+      "source": "disassembly.asm + pseudocode_ghidra.c（FUNC-同目录）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "常量直读：三相近串 0x1af56e0(55B)/0x1af56f0(54B)/0x1af5700(56B) 与 'file retrieve request upload interface code not 200 '(52B) 逐条核对；URL 'https://api.moonshot.cn/v1/files'(32B)；凭据形状 'Bearer sk-…' 58B（坐标 0x112fa40，值脱敏）",
+      "level": "E5",
+      "source": "original/app ELF .rodata 直读（readelf -S VA→File off 换算）+ symtab + DWARF",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "调用边：入 0（接口派发，Repo itab fun[8]=0xd3c860@0x1b06b40）；出 86 条全 CALL_DIRECT（全组最多）",
+      "level": "E3",
+      "source": "analysis/disassembly/db call_graph_determined.jsonl.gz",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B17 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级（草稿态，不含回填类登记字段）",
+  "session_id": "S-20261130-008",
+  "registered_evidence_ids": [
+    "EV-P06-540"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2741",
+    "pseudocode_ghidra.c": "ART-P06-2742",
+    "analysis.md": "ART-P06-2743",
+    "metadata.json": "ART-P06-2744",
+    "evidence.json": "ART-P06-2745"
+  },
+  "created_at": "2026-11-30T08:17:08Z"
+}

@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xd33d80",
+  "batch_id": "P06-B17",
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xd33d80/排他端 0xd33f3d，body 189B/113 指令；asm 头部标签 0xd33f3c 含端偏小 1）",
+      "level": "E2",
+      "source": "Ghidra 12.2 read-only export + analysis/disassembly/db",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义：os.ReadFile(\"/etc/hosts\" 10B@0x10f7fb6) err→空串；genSplit(\"\\n\"@0x1aed8f8,sepSave=0,n=-1) 逐行 TrimSpace，空行/首字节'#'跳过，strings.Index(\"#\")截断（越界 panicSliceAlen 守卫 @0xd33e6a-0xd33f19），Fields 后对 fields[1:]（上界 len-1 @0xd33e9e）EqualFold(host) 命中返回 fields[0]",
+      "level": "E2",
+      "source": "FUNC-0xd33d80/disassembly.asm + pseudocode_ghidra.c",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "DB CALL_DIRECT 入边=1（hostsFirstDialContext@0xd33c00 唯一调用方）；出边 9 条 CALL_DIRECT（ReadFile/slicebytetostring/genSplit/TrimSpace/Index/Fields/EqualFold/panicSliceAlen/morestack）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz (frozen v1.2) + asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B17 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级；禁字段（session_id/artifact_ids/created_at）未含",
+  "session_id": "S-20261130-008",
+  "registered_evidence_ids": [
+    "EV-P06-522"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2651",
+    "pseudocode_ghidra.c": "ART-P06-2652",
+    "analysis.md": "ART-P06-2653",
+    "metadata.json": "ART-P06-2654",
+    "evidence.json": "ART-P06-2655"
+  },
+  "created_at": "2026-11-30T08:17:08Z"
+}

@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd36d00",
+  "batch_id": "P06-B17",
+  "entries": [
+    {
+      "claim": "asm 导出边界一致（entry 0xd36d00/排他端 0xd36d7f，33 指令/body 127B；asm 头部标签 0xd36d7e 含端偏小 1）",
+      "level": "E2",
+      "source": "Ghidra 12.2 read-only export",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义：c.Headers[\"360GPT-Organization\"] = strconv.FormatInt(intid.RealOrgIdInt(c),10)（key 19B@0x110200c）——mapassign_faststr(0xf8c260)/字段存储带写屏障；GetResult @0xd345ed LEA RCX,[0xd36d00]，ctx@[RSP+0x518..0x538] @0xd345d2-0xd3462f → opts[3] @0xd34747",
+      "level": "E2",
+      "source": "FUNC-0xd36d00/disassembly.asm + FUNC-0xd340c0/disassembly.asm + MOD-038 FUNC-0xd2cfa0（Client 布局）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "字符串捕获 ELF 直读核对（c.Headers[\"360GPT-Organization\"] = strconv.FormatInt(intid.RealOrgIdInt(c),10) 中常量逐字节吻合）；执行点=sse.NewClient 选项循环 CALL RSI @0xd2d0d7（MOD-038），构造期同步",
+      "level": "E1",
+      "source": "original/app .rodata 直读 + MOD-038 FUNC-0xd2cfa0 报告",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "decl_file 与归属包分叉钉扎：DWARF decl_file=/go/src/app/pkg/r3labs/sse/client.go:37，而符号/包路径=openai_model_repo（pclntab 前缀）；命名 GetResult.ClientRequestHeader.func5 为编译器对被内联 sse 工厂函数返回闭包的改名（推断 B）；DB CALL_DIRECT 入边=0（仅 funcval 引用）",
+      "level": "E1",
+      "source": "Ghidra DWARF（pseudocode 头 Golang source 行）+ pclntab 符号 + analysis/modules/call_graph_determined.jsonl.gz (frozen v1.2)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B17 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级；禁字段（session_id/artifact_ids/created_at）未含",
+  "session_id": "S-20261130-008",
+  "registered_evidence_ids": [
+    "EV-P06-531"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2696",
+    "pseudocode_ghidra.c": "ART-P06-2697",
+    "analysis.md": "ART-P06-2698",
+    "metadata.json": "ART-P06-2699",
+    "evidence.json": "ART-P06-2700"
+  },
+  "created_at": "2026-11-30T08:17:08Z"
+}

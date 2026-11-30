@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd33ba0",
+  "batch_id": "P06-B17",
+  "entries": [
+    {
+      "claim": "asm/decompile 导出与 DB v1.2 边界一致（entry 0xd33ba0/排他端 0xd33d71，body 465B/93 指令；asm 头部标签 0xd33d70 含端偏小 1）",
+      "level": "E2",
+      "source": "Ghidra 12.2 read-only export + analysis/disassembly/db",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义：net.SplitHostPort(0x571620) err!=nil → defaultDialer.DialContext（全局 @0x2242168，CALL 0x55e240 @0xd33d20）直通；命中 lookupLocalHosts(0xd33d80 @0xd33c00) 非空时 IndexByteString(':')<0 → concatstring3(ip,\":\"(0x1aedc30),port) @0xd33ca9，否则 concatstring4(\"[\",\"ip\",\"(0x10e8e3f 2B)]:\",port) @0xd33c80，末次 DialContext @0xd33ce0",
+      "level": "E2",
+      "source": "FUNC-0xd33ba0/disassembly.asm + pseudocode_ghidra.c + ELF 字符串直读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "字符串常量 ELF 直读核对：\":\"@0x1aedc30、 \"[\"@0x1aedc68、\"]:\"@0x10e8e3f 逐字节吻合",
+      "level": "E1",
+      "source": "original/app .rodata 直读",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "DB CALL_DIRECT 入边=0：经静态 funcval 0x19c1270（内容=0xd33ba0）被 glob..func1 装入 Transport.DialContext（FUNC-0xd33ae0 @0xd33b6c），net/http 拨号路径间接调用；出边 8 条 CALL_DIRECT（SplitHostPort/lookupLocalHosts/IndexByteString/concatstring3/concatstring4/DialContext×2/morestack）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz (frozen v1.2) + funcval 直读 + asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B17 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级；禁字段（session_id/artifact_ids/created_at）未含",
+  "session_id": "S-20261130-008",
+  "registered_evidence_ids": [
+    "EV-P06-521"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2646",
+    "pseudocode_ghidra.c": "ART-P06-2647",
+    "analysis.md": "ART-P06-2648",
+    "metadata.json": "ART-P06-2649",
+    "evidence.json": "ART-P06-2650"
+  },
+  "created_at": "2026-11-30T08:17:08Z"
+}

@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd3f120",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/repository/api_repo/openai_model_repo.(*repo).DeleteFile",
+  "entry_va": "0xd3f120",
+  "end_va_exclusive": "0xd3fc57",
+  "body_size_bytes": 2871,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（=symtab st_value+st_size=0xd3fc57，两口径精确一致）；function_master.function_size=2880 为 pclntab 槽位口径（entry..next entry 0xd3fc60，含对齐填充），三口径并存已声明",
+  "instruction_count": 493,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/web/repository/api_repo/openai_model_repo/repo_result.go:727",
+  "module_id": "MOD-022",
+  "batch_id": "P06-B17",
+  "role": "Moonshot 文件删除仓储方法：DELETE https://api.moonshot.cn/v1/files/{fileId}，Authorization=编译期静态 Bearer token（58B @0x112fa40 共用），响应体原样返回 json.RawMessage；错误码 0x2a3c(new req)/0x2a3d(do req)/0x2a3e(读体或非200)/0=成功；原源码遗留：do-request 错误日志 label 文案为 retrieve 族（@0x112e8d1，ELF 直读证实），wrap 文案为 delete 族；defer 闭包 func1 :745（FUNC-0xd3fcc0）/func2 :754（FUNC-0xd3fc60）关闭 res.Body",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b17_d.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 28977,
+      "sha256": "3a7a7bfccba1992730eb3b7dec1c01edfd7288d778bc0614b48d8e0c3cbbb06c"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 16151,
+      "sha256": "6b4f89be0bb4a9944e34227d162d9412d28c425f2aa28ae5cb325063988ee785"
+    },
+    "analysis.md": {
+      "size": 5976,
+      "sha256": "9362f5b404e764ab10bf7bced89eea0e17ed930265cecafde8c26c5364b6fab3"
+    }
+  },
+  "session_id": "S-20261130-008",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2786",
+    "pseudocode_ghidra.c": "ART-P06-2787",
+    "analysis.md": "ART-P06-2788",
+    "metadata.json": "ART-P06-2789",
+    "evidence.json": "ART-P06-2790"
+  },
+  "created_at": "2026-11-30T08:17:08Z"
+}

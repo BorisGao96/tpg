@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xd3e460",
+  "batch_id": "P06-B17",
+  "entries": [
+    {
+      "claim": "边界一致：entry 0xd3e460/排他端 0xd3e4a3（body 67B/22 指令）；symtab st_value+st_size=0xd3e4a3 与 asm 排他端一致；decompile=OK（闭包签名 [params_missing, closure]）",
+      "level": "E2",
+      "source": "Ghidra 12.2 export + readelf symtab",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "闭包语义：funcval{code@+0, Body.tab@+8, Body.data@+10}（RDX 上下文）→ RCX=[RDX+8]=Body.tab、RAX=[RDX+0x10]=Body.data → RCX=[itab+0x18]=io.ReadCloser.fun[0]=Close → CALL RCX（0xd3e477-0xd3e483）；序言含 g._panic.argp 记账（0xd3e46e-0xd3e4a1，Ghidra 伪代码字段名 argp）",
+      "level": "E2",
+      "source": "FUNC-0xd3e460/disassembly.asm + pseudocode_ghidra.c",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "唯一引用方为父函数 ListFiles（FUNC-0xd3d960）：LEA RSI,[0xd3e460] @0xd3e090 → funcval 栈槽 RSP+0x130，指针 [RSP+0x180] @0xd3e0b7，deferBits bit1 @0xd3e0bf；手工调用 @0xd3e202/0xd3e275；出边仅 runtime.morestack @0xd3e48b（DB 1 条 DETERMINED）",
+      "level": "E3",
+      "source": "FUNC-0xd3d960/disassembly.asm + call_edges v1.2",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B17 registrar 汇总时回填",
+  "session_id": "S-20261130-008",
+  "registered_evidence_ids": [
+    "EV-P06-544"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2761",
+    "pseudocode_ghidra.c": "ART-P06-2762",
+    "analysis.md": "ART-P06-2763",
+    "metadata.json": "ART-P06-2764",
+    "evidence.json": "ART-P06-2765"
+  },
+  "created_at": "2026-11-30T08:17:08Z"
+}

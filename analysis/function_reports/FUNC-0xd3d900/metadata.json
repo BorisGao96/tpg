@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd3d900",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/repository/api_repo/openai_model_repo.(*repo).UploadFile.func1",
+  "entry_va": "0xd3d900",
+  "end_va_exclusive": "0xd3d943",
+  "body_size_bytes": 67,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算；function_master.function_size 为 pclntab 槽位口径（entry..next entry，含对齐填充），两者并存已声明；asm 头部 body_end(excl) 标签含端 getMaxAddress 恒小 1，禁用（P06-CAL）",
+  "instruction_count": 22,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/web/repository/api_repo/openai_model_repo/repo_result.go:633",
+  "module_id": "MOD-022",
+  "batch_id": "P06-B17",
+  "role": "UploadFile 非 200 分支 deferred 闭包：defer func(){ res.Body.Close() }()（捕获 io.ReadCloser iface，itab+0x18 单方法间接调用）；父函数 funcval 引用 @0xd3d0de，deferprocStack @0xd3d115；含编译器 panic.argp 修正序言",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b17_c.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 1458,
+      "sha256": "df4ffd4db91d91c1d38204048d78c297f4ee043fa07da0cd86d83456763cda19"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 1477,
+      "sha256": "e8c3ed363d41c639c268184231bb353812b6284a65161fbc32a682300f27142d"
+    },
+    "analysis.md": {
+      "size": 2752,
+      "sha256": "601dc628e19fcc93ec0c13edcc3e7b8f470d9e118bef0de99c78f692a6223989"
+    }
+  },
+  "session_id": "S-20261130-008",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2751",
+    "pseudocode_ghidra.c": "ART-P06-2752",
+    "analysis.md": "ART-P06-2753",
+    "metadata.json": "ART-P06-2754",
+    "evidence.json": "ART-P06-2755"
+  },
+  "created_at": "2026-11-30T08:17:08Z"
+}

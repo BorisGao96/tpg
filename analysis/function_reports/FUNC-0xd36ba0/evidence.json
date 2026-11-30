@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xd36ba0",
+  "batch_id": "P06-B17",
+  "entries": [
+    {
+      "claim": "asm 导出边界一致（entry 0xd36ba0/排他端 0xd36bc9，13 指令/body 41B；asm 头部标签 0xd36bc8 含端偏小 1）",
+      "level": "E2",
+      "source": "Ghidra 12.2 read-only export",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义：chansend1(0x40a4e0 @0xd36bb7)，chan=[RDX+0x8]=replySig，elem=&[RSP+0x10]；闭包 ctx 由 func1 @0xd3647a-0xd36489 装配 @[RSP+0xf8] → once.Do @0xd364ac",
+      "level": "E2",
+      "source": "FUNC-0xd36ba0/disassembly.asm + FUNC-0xd361e0 asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "与 func1.1/func1.3 逐指令同构，decl repo_result.go:213（空 Choices 分支）；共享 sync.Once 保证单次信号",
+      "level": "E3",
+      "source": "三闭包 asm 对照 + funcs_full.tsv",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id 登记由 B17 registrar 汇总时回填；本文件按 AGENTS §10 记录 claim/来源/等级；禁字段（session_id/artifact_ids/created_at）未含",
+  "session_id": "S-20261130-008",
+  "registered_evidence_ids": [
+    "EV-P06-527"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-2676",
+    "pseudocode_ghidra.c": "ART-P06-2677",
+    "analysis.md": "ART-P06-2678",
+    "metadata.json": "ART-P06-2679",
+    "evidence.json": "ART-P06-2680"
+  },
+  "created_at": "2026-11-30T08:17:08Z"
+}
