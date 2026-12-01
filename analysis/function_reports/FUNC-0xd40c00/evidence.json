@@ -3,7 +3,7 @@
   "batch_id": "P06-B20",
   "entries": [
     {
-      "claim": "边界一致：entry 0xd40c00/排他端 0xd41752/body 2898B/500 指令；槽位 2912B（两口径并存已声明，P06-CAL 定性）；DWARF repo_result.go:46 + RTTI func (*repo) GetResult(core.Context, string, json.RawMessage, string, string) (int, error, int)；decompile=OK",
+      "claim": "边界一致：entry 0xd40c00/排他端 0xd41752/body 2898B/500 指令；槽位 2912B（两口径并存已声明，P06-CAL 定性）；DWARF repo_result.go:46 + RTTI func (*repo) GetResult(core.Context, string, json.RawMessage, string, string) (int, error, int)；槽位 2912B（function_master 口径，含对齐填充 14B）；decompile=OK",
       "level": "E1",
       "source": "symtab + DWARF + 组表 grp_d.tsv",
       "confidence": "A",

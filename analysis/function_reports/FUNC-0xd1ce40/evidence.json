@@ -3,7 +3,7 @@
   "batch_id": "P06-B20",
   "entries": [
     {
-      "claim": "边界一致：entry 0xd1ce40/排他端 0xd1ceff/body 191B/48 指令；DWARF result.go:28 + RTTI func (KeyInfoData) BehaviorAuditEnabled() bool；decompile=OK",
+      "claim": "边界一致：entry 0xd1ce40/排他端 0xd1ceff/body 191B/48 指令；槽位 192B（function_master 口径，含对齐填充 1B）；DWARF result.go:28 + RTTI func (KeyInfoData) BehaviorAuditEnabled() bool；decompile=OK",
       "level": "E1",
       "source": "symtab + DWARF + 组表 grp_d.tsv",
       "confidence": "A",

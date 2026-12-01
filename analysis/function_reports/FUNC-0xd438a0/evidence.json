@@ -3,7 +3,7 @@
   "batch_id": "P06-B20",
   "entries": [
     {
-      "claim": "边界一致：entry 0xd438a0/排他端 0xd44226/body 2438B/468 指令；DWARF repo_result.go:55 + RTTI func (*repo) SendMessage(...) error；decompile=OK",
+      "claim": "边界一致：entry 0xd438a0/排他端 0xd44226/body 2438B/468 指令；槽位 2464B（function_master 口径，含对齐填充 26B）；DWARF repo_result.go:55 + RTTI func (*repo) SendMessage(...) error；decompile=OK",
       "level": "E1",
       "source": "symtab + DWARF + 组表 grp_d.tsv",
       "confidence": "A",
