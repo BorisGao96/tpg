@@ -20,10 +20,18 @@ This script performs EXACTLY that state sync and nothing else:
     key only; the notes field gains an APPENDED English R3 paragraph — the
     historical paragraphs are never rewritten);
   - checkpoint: last_completed_task_id "P06-B20-R3" -> "P07-B21" (that key
-    only; last_session_id STAYS S-20261201-009 and status/current_phase STAY
-    P07_IN_PROGRESS — the main session already set them, zero-touch
-    asserted); notes gain an appended Chinese R3 paragraph;
-    last_checkpoint_time = the R3 anchor (the R-round convention);
+    only); notes gain an appended Chinese R3 paragraph;
+    last_checkpoint_time = the R3 anchor (the R-round convention).
+    R4 CORRECTION (P07-B21-R4/S-20261201-011 外审整改): the R3 briefing
+    mislabeled last_session_id as a zero-touch key ("STAYS
+    S-20261201-009") — the MAIN SESSION'S BRIEFING ERROR (its sweep
+    predated the S-20261201-010 row), NOT an execution defect; R4 advances
+    the pointer to S-20261201-011 and this carrier (upgraded to v2 in
+    place, registration logic/scanner/template texts untouched) now
+    enforces the PERMANENT session-pointer assertion
+    (checkpoint.last_session_id == session_history tail session_id) with
+    unit-level + TIER 2f end-to-end negative drills and its state pins
+    maintained to the R4 terminal state;
   - the MOD-003 mapping JSON: the "go_mod_gap" key is rewritten IN PLACE (at
     the same key position) to "go_mod_resolution" = the RESOLVED statement
     (DEP-082 already in the go.mod require list) and "staging_note" moves to
@@ -72,7 +80,9 @@ hard-fails before any round proceeds.
 
 Discipline (b20_r/b21_r lineage, proportionate): ONE-SHOT guard over the
 record classes + preconditions (checkpoint at the post-R2 state:
-status=P07_IN_PROGRESS, last_session_id=S-20261201-009,
+status=P07_IN_PROGRESS, last_session_id == the session_history tail row
+(the R4 correction of the R3 briefing's S-009 pin — see the R4 CORRECTION
+above; the desynced pre-R4 state had S-009 against the S-010 tail),
 last_checkpoint_time=the R2 anchor 2026-12-01T04:45:10Z, current_phase
 P07_IN_PROGRESS, current_batch_id=P07-B21, last_completed_task_id=
 P06-B20-R3 (the sync target), the R1+R2 notes markers present, WITHOUT an
@@ -108,10 +118,24 @@ positives/negatives with zero hits on the real scope and runtime-assembled
 bodies caught) / --test-no-post-envelope-exit; all record timestamps == the
 R3 anchor (argv[1], date -u).
 
+R4 MAINTENANCE (P07-B21-R4/S-20261201-011 外审整改 — the follow-up review
+found the session-pointer desync the R3 briefing's zero-touch mislabel
+allowed): this carrier was upgraded to v2 IN PLACE (registration logic,
+the §12 scanner and the record-builder template texts untouched) — the
+docstring/precondition S-009 designations retracted (see the R4 CORRECTION
+above), the PERMANENT session-pointer assertion added to run_verify and to
+the production precondition, a 会话指针同步-单元级 negative added to
+--self-test, the new --test-verify-scan mode (TIER 2f 会话指针同步-端到端),
+and the terminal-state pins maintained to the R4 state (036 v66,
+FINAL_ROWS 3914, registry tail ART-P07-0018, SH 92 rows, VAL-P06-002 v66
+follow). The pre-R4 plane (including the INTENTIONAL pointer desync)
+remains reachable through the R4 registrar's exact-reversal drill, not
+through this carrier's R3-specific reversal.
+
 Usage: p07_b21_r3_register.py <ANCHOR_ISO8601Z> [--root DIR]
 Test modes: --self-test | --verify | --check-deliverables |
-            --test-no-post-envelope-exit | --test-refusal | --test-rollback |
-            --inject-final-gate (test-only)
+            --test-verify-scan | --test-no-post-envelope-exit |
+            --test-refusal | --test-rollback | --inject-final-gate (test-only)
 """
 import csv, hashlib, json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -144,22 +168,30 @@ R2_SCRIPT = "automation/scripts/p07_b21_r2_register.py"
 R2_SELF_ART = "ART-P07-0016"
 SELF_ART = "ART-P07-0017"
 SCRIPT_REL = "automation/scripts/p07_b21_r3_register.py"
+R4_SCRIPT = "automation/scripts/p07_b21_r4_register.py"
+R4_SELF_ART = "ART-P07-0018"
+R4_SESSION = "S-20261201-011"        # the R4 round's session row id (the tail)
+R4_CARRIER_SUFFIX = ("；v2（P07-B21-R4/S-20261201-011 外审整改）：last_session_id "
+                     "零触碰误标修正+会话指针恒久断言+负测（单元/端到端）；状态钉扎"
+                     "维护至 R4 终态；sha/size 随写入重算")
+MF_R4_PREFIX = " P07-B21-R4 (S-20261201-011"
 
 SESSION = "S-20261201-010"           # this R3 round's session row id
+R3_ANCHOR = "2026-12-01T06:41:01Z"   # the R3 production anchor (036 v65)
 R2_ANCHOR = "2026-12-01T04:45:10Z"   # the R2 production anchor (pre-R3 base)
 R2_SESSION = "S-20261201-009"        # the main session's R2 round id
 SNAP_VER_PREV = "64"
-SNAP_VER_NEW = "65"
+SNAP_VER_NEW = "66"  # maintained to the R4 terminal state (was 65 at R3 prod)
 REG_ROWS_PRE = 3912
 REG_TAIL_PREV = R2_SELF_ART
-FINAL_ROWS = 3913  # 3912 + this script's self row
+FINAL_ROWS = 3914  # maintained to the R4 terminal state (was 3913 at R3 prod)
 BT_ROWS_PRE = 21
 PT_ROWS_PRE = 107
 IT_ROWS_PRE = 103
 EVREG_ROWS_PRE = 788
 EV_TAIL_PREV = "EV-P06-752"
 SH_ROWS_PRE = 90
-SH_ROWS_FINAL = 91
+SH_ROWS_FINAL = 92  # maintained to the R4 terminal state (was 91 at R3 prod)
 SNAP_ROW = "ART-P06-036"
 FP_ROW_ART = "ART-P02-002"
 FP_VER = "26"  # function_progress NOT modified by R3 — v26 stays
@@ -171,9 +203,13 @@ SM9_SESSION_V1 = "S-20261201-008"
 SNAP65_DESC = ("VAL-P06-002 验证记录（v65：P07-B21-R3 外审状态同步后最终文件集重生成，"
                "行数=提交树登记行数，与 036 登记严格同步；生成经 p06_txn.snapshot_gate "
                "全字段校验；语义沿革见 035 v3 描述与 ISSUE-P06-014）")
+SNAP66_DESC = ("VAL-P06-002 验证记录（v66：P07-B21-R4 外审整改后最终文件集重生成，"
+               "行数=提交树登记行数，与 036 登记严格同步；生成经 p06_txn.snapshot_gate "
+               "全字段校验；语义沿革见 035 v3 描述与 ISSUE-P06-014）")
 VAL002 = "VAL-P06-002"
 VR_KEEP_TS = "2026-11-30T04:35:34Z"
 VAL002_FOLLOW_R3 = "；executed_at 跟随 v65 快照（P07-B21-R3）"
+VAL002_FOLLOW_R4 = "；executed_at 跟随 v66 快照（P07-B21-R4）"
 SH_ERRATUM_MARK = "【R1 补录勘误"
 BINARY_ID = "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd"
 
@@ -349,12 +385,14 @@ def scan_cred_fields(row, tag):
 
 
 def scan_writing_plane(tag):
-    """AGENTS sec.12 guard: THIS script + the B21/R1/R2 carriers + all 13
-    reconstruction deliverables = 17 files."""
+    """AGENTS sec.12 guard: THIS script + the B21/R1/R2 carriers + the R4
+    registrar + all 13 reconstruction deliverables = 18 files (the R4
+    registrar added to the maintained scope)."""
     files = [os.path.abspath(__file__), f"{ROOT}/{B21_SCRIPT}",
-             f"{ROOT}/{R1_SCRIPT}", f"{ROOT}/{R2_SCRIPT}"] \
+             f"{ROOT}/{R1_SCRIPT}", f"{ROOT}/{R2_SCRIPT}",
+             f"{ROOT}/{R4_SCRIPT}"] \
         + [f"{ROOT}/{p}" for p in DELIVERABLES]
-    assert len(files) == 17, len(files)
+    assert len(files) == 18, len(files)
     for p in files:
         text = open(p, encoding="utf-8", errors="replace").read()
         if CRED_RE.search(text):
@@ -372,6 +410,21 @@ def scan_new_record_texts(*texts):
         if CRED_RE.search(t) or cred_shape_hits(t):
             sys.exit("FATAL: new record text fails the §12 credential scan "
                      f"(head {t[:80]!r})")
+
+
+def session_pointer_mismatch(ck_last, sh_tail_id):
+    """The PERMANENT session-pointer assertion (会话指针同步; the R4
+    rectification), factored so --self-test can exercise it at the unit
+    level and run_verify / TIER 2f enforce it end-to-end: the checkpoint's
+    last_session_id must ALWAYS equal the session_history tail row's
+    session_id — the R3 briefing's zero-touch mislabel let them drift
+    (S-009 against the S-010 tail); any such drift must be a hard failure
+    naming BOTH sides."""
+    if ck_last != sh_tail_id:
+        return (f"SESSION-POINTER ASSERTION FAIL (会话指针同步): "
+                f"checkpoint.last_session_id={ck_last!r} != "
+                f"session_history tail session_id={sh_tail_id!r}")
+    return None
 
 
 # ------------------------------ record builders ------------------------------
@@ -415,9 +468,12 @@ def build_cache_map(obj):
 
 def build_ck(c, T):
     """The checkpoint sync (pure function): last_completed_task_id advances,
-    the R3 paragraph is APPENDED, last_checkpoint_time = the R3 anchor; every
-    other key (last_session_id/status/current_phase included) untouched.
-    Refuses on any pre-state drift."""
+    the R3 paragraph is APPENDED, last_checkpoint_time = the R3 anchor; the
+    builder itself touches no other key. R4 CORRECTION: last_session_id is
+    NOT a zero-touch key (the R3 briefing mislabel — the main session's
+    briefing error, not an execution defect); it is governed by the
+    permanent session-pointer assertion and advanced to S-20261201-011 by
+    the R4 round. Refuses on any pre-state drift."""
     if c.get("last_completed_task_id") != CK_COMPLETED_PRE:
         sys.exit(f"PRE-WRITE REFUSAL: checkpoint last_completed_task_id "
                  f"{c.get('last_completed_task_id')!r} != "
@@ -507,7 +563,8 @@ def _overlay_test_tree(td):
         dst = os.path.join(td, rel)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         open(dst, "wb").write(blob)
-    for rel in OVERLAY_TRACKING + [B21_SCRIPT, R1_SCRIPT, R2_SCRIPT] + DELIVERABLES:
+    for rel in OVERLAY_TRACKING + [B21_SCRIPT, R1_SCRIPT, R2_SCRIPT,
+                                   R4_SCRIPT] + DELIVERABLES:
         src = os.path.join(ROOT, rel)
         if not os.path.exists(src):
             sys.exit(f"ROLLBACK-TEST FAIL: overlay source missing: {rel}")
@@ -521,6 +578,13 @@ def _overlay_test_tree(td):
                 or str(len(blob)) != live[aid][8]:
             sys.exit(f"ROLLBACK-TEST FAIL: carrier bytes drifted from {aid} "
                      f"(reg==disk): {path}")
+    _r4row = live.get(R4_SELF_ART)
+    if _r4row is not None:
+        blob = open(os.path.join(ROOT, R4_SCRIPT), "rb").read()
+        if hashlib.sha256(blob).hexdigest() != _r4row[9] \
+                or str(len(blob)) != _r4row[8]:
+            sys.exit(f"ROLLBACK-TEST FAIL: R4 registrar bytes drifted from "
+                     f"{R4_SELF_ART} (reg==disk): {R4_SCRIPT}")
     blob = open(os.path.abspath(__file__), "rb").read()
     row = live.get(SELF_ART)
     if row is not None and (hashlib.sha256(blob).hexdigest() != row[9]
@@ -980,7 +1044,8 @@ def run_self_test():
     assert _ck2["notes"].startswith("前文") and CK_R3_PREFIX in _ck2["notes"]
     assert _ck2["last_checkpoint_time"] == _t
     assert _ck2["status"] == "P07_IN_PROGRESS" \
-        and _ck2["last_session_id"] == R2_SESSION  # zero-touch keys
+        and _ck2["last_session_id"] == R2_SESSION  # builder untouched (the
+    # key is governed by the R4 session-pointer assertion, not zero-touch)
     _suffix = _ck2["notes"][len("前文"):]
     assert _suffix == CK_R3_NOTE.replace("{T}", _t)
     for mutate, tag in (
@@ -1031,6 +1096,27 @@ def run_self_test():
     except SystemExit as e:
         if "PRE-WRITE REFUSAL" not in str(e):
             raise
+    # 会话指针同步-单元级: the permanent session-pointer assertion (the R4
+    # rectification), exercised on an isolated fixture tree — a checkpoint
+    # carrying the STALE R3-briefing value against the S-011 tail row is
+    # detected with both sides named; the synced pair passes
+    _tdst = tempfile.mkdtemp(prefix="p07b21r3sppoint-")
+    try:
+        open(os.path.join(_tdst, "sh.csv"), "w", encoding="utf-8").write(
+            "session_id,session_date\n" + R4_SESSION + ",2026-12-01\n")
+        open(os.path.join(_tdst, "ck.json"), "w", encoding="utf-8").write(
+            json.dumps({"last_session_id": R2_SESSION}))  # the stale value
+        _tail_id = list(csv.reader(open(os.path.join(_tdst, "sh.csv"),
+                                        newline="", encoding="utf-8")))[-1][0]
+        _ck_stale = json.load(open(os.path.join(_tdst, "ck.json"),
+                                   encoding="utf-8"))["last_session_id"]
+        _msg = session_pointer_mismatch(_ck_stale, _tail_id)
+        assert _msg and "SESSION-POINTER ASSERTION FAIL" in _msg \
+            and "会话指针同步" in _msg and repr(R2_SESSION) in _msg \
+            and repr(R4_SESSION) in _msg, _msg
+        assert session_pointer_mismatch(R4_SESSION, _tail_id) is None
+    finally:
+        shutil.rmtree(_tdst, ignore_errors=True)
     # SM9 description suffix round-trip
     _d = SM9_DESC_V1 + SM9_V2_SUFFIX
     assert _d.endswith(SM9_V2_SUFFIX) and _d[:-len(SM9_V2_SUFFIX)] == SM9_DESC_V1
@@ -1044,9 +1130,9 @@ def run_self_test():
     assert cred_shape_hits("token " + _synth_tok + " value") == [_synth_tok]
     _synth_ak = "ak_" + "TESTSECRET" + "0123456789" + "abcdef"
     assert cred_shape_hits("body " + _synth_ak) == [_synth_ak]
-    # production-data checks: zero hits on the real 17-file scope; a synthetic
+    # production-data checks: zero hits on the real 18-file scope; a synthetic
     # body injected into real text is caught
-    for rel in [B21_SCRIPT, R1_SCRIPT, R2_SCRIPT] + DELIVERABLES:
+    for rel in [B21_SCRIPT, R1_SCRIPT, R2_SCRIPT, R4_SCRIPT] + DELIVERABLES:
         assert cred_shape_hits(open(f"{ROOT}/{rel}", encoding="utf-8").read()) == [], rel
     assert cred_shape_hits(open(os.path.abspath(__file__), encoding="utf-8").read(),
                            extra_exclude=(B21.BASE_COMMIT,)) == []
@@ -1067,8 +1153,10 @@ def run_self_test():
           "their markers/rows and refuse duplicates; the SM9 description "
           "suffix round-trips; sec.12 boundary: shape mentions pass while "
           "sk-/ak_/high-entropy bodies are caught — zero hits across the real "
-          "17-file scope and a synthetic body injected into real text is "
-          "caught")
+          "18-file scope and a synthetic body injected into real text is "
+          "caught; 会话指针同步-单元级: the permanent session-pointer "
+          "assertion detects the stale S-009 checkpoint against the S-011 "
+          "tail fixture (both sides named) and accepts the synced pair")
     return
 
 
@@ -1083,24 +1171,33 @@ def run_verify():
     if findings:
         sys.exit("VERIFY FAIL: reconstruction carrier findings:\n"
                  + "\n".join(f"  {x}" for x in findings[:20]))
-    print(f"§12 SCAN (VERIFY): scope = this script + the B21/R1/R2 carriers + "
-          f"{len(DELIVERABLES)} reconstruction deliverables = "
-          f"{4 + len(DELIVERABLES)} files")
+    print(f"§12 SCAN (VERIFY): scope = this script + the B21/R1/R2 carriers "
+          f"+ the R4 registrar + {len(DELIVERABLES)} reconstruction "
+          f"deliverables = {5 + len(DELIVERABLES)} files")
     scan_writing_plane("VERIFY")
     print(f"§12 SCAN (VERIFY) PASS: 0 credential body / credential-shaped "
-          f"literal across the {4 + len(DELIVERABLES)}-file scope")
-    # registry plane at the R3 terminal state
-    if len(ar) - 1 != FINAL_ROWS or ar[-1][0] != SELF_ART:
-        sys.exit(f"VERIFY FAIL: registry not at the R3 terminal state "
-                 f"(rows={len(ar) - 1}, tail={ar[-1][0]}; expected "
-                 f"{FINAL_ROWS} / {SELF_ART})")
+          f"literal across the {5 + len(DELIVERABLES)}-file scope")
+    # registry plane at the R4-maintained terminal state
+    if len(ar) - 1 != FINAL_ROWS or ar[-1][0] != R4_SELF_ART:
+        sys.exit(f"VERIFY FAIL: registry not at the R4-maintained terminal "
+                 f"state (rows={len(ar) - 1}, tail={ar[-1][0]}; expected "
+                 f"{FINAL_ROWS} / {R4_SELF_ART})")
     self_row = byid.get(SELF_ART)
     blob = open(os.path.abspath(__file__), "rb").read()
-    if self_row[10] != "1" or self_row[12] != SESSION \
+    if self_row[10] != "2" or self_row[12] != R4_SESSION \
+            or not self_row[13].endswith(R4_CARRIER_SUFFIX) \
             or self_row[9] != hashlib.sha256(blob).hexdigest() \
             or self_row[8] != str(len(blob)):
-        sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v1 {SESSION} "
-                 "reg==disk state")
+        sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v2 {R4_SESSION} "
+                 "reg==disk state (the R4 carrier upgrade)")
+    r18 = byid.get(R4_SELF_ART)
+    b18 = open(f"{ROOT}/{R4_SCRIPT}", "rb").read()
+    if r18 is None or r18[10] != "1" or r18[12] != R4_SESSION \
+            or r18[6] != R4_SCRIPT \
+            or r18[9] != hashlib.sha256(b18).hexdigest() \
+            or r18[8] != str(len(b18)):
+        sys.exit(f"VERIFY FAIL: {R4_SELF_ART} not at the v1 {R4_SESSION} "
+                 "reg==disk state (the R4-maintained registry tail)")
     for aid, path in ((B21_SELF_ART, B21_SCRIPT), (R1_SELF_ART, R1_SCRIPT),
                       (R2_SELF_ART, R2_SCRIPT)):
         crow = byid.get(aid)
@@ -1120,12 +1217,11 @@ def run_verify():
                  "JSON (v2==盘面 mismatch)")
     snap_path = f"{ROOT}/{SNAP}"
     r36 = byid.get(SNAP_ROW)
-    if r36 is None or r36[10] != SNAP_VER_NEW or r36[13] != SNAP65_DESC:
+    if r36 is None or r36[10] != SNAP_VER_NEW or r36[13] != SNAP66_DESC:
         sys.exit(f"VERIFY FAIL: 036 version/desc {r36 and r36[10]} != "
-                 f"{SNAP_VER_NEW} (the R3 terminal state)")
-    if r36[12] != SESSION or r36[11] != s9[11]:
-        sys.exit(f"VERIFY FAIL: 036 row session/created_at drifted "
-                 f"({r36[12]!r}/{r36[11]!r})")
+                 f"{SNAP_VER_NEW} (the R4-maintained terminal state)")
+    if r36[12] != R4_SESSION:
+        sys.exit(f"VERIFY FAIL: 036 row session drifted ({r36[12]!r})")
     if r36[8] != str(os.path.getsize(snap_path)) or r36[9] != sha256(snap_path):
         sys.exit("VERIFY FAIL: 036 row does not pin the on-disk snapshot")
     snap = json.load(open(snap_path, encoding="utf-8"))
@@ -1137,9 +1233,9 @@ def run_verify():
     anchor = r36[11]
     if snap.get("executed_at") != anchor:
         sys.exit("VERIFY FAIL: snapshot executed_at != 036 created_at")
-    if s9[11] != anchor or s9[12] != SESSION:
+    if s9[11] != R3_ANCHOR or s9[12] != SESSION:
         sys.exit(f"VERIFY FAIL: {SM9} v2 created_at/session drifted "
-                 f"({s9[11]!r}/{s9[12]!r})")
+                 f"({s9[11]!r}/{s9[12]!r}; R4 does not touch the SM9 row)")
     fp_path = f"{ROOT}/{FP}"
     fp_row = byid.get(FP_ROW_ART)
     if fp_row is None or fp_row[10] != FP_VER:
@@ -1162,8 +1258,9 @@ def run_verify():
     if mf.get("status") != MF_STATUS_NEW:
         sys.exit(f"VERIFY FAIL: manifest status {mf.get('status')!r} != "
                  f"{MF_STATUS_NEW!r} (sync point 1)")
-    if MF_R3_PREFIX not in mf.get("notes", ""):
-        sys.exit("VERIFY FAIL: manifest R3 paragraph missing (sync point 1)")
+    if MF_R3_PREFIX not in mf.get("notes", "") \
+            or MF_R4_PREFIX not in mf.get("notes", ""):
+        sys.exit("VERIFY FAIL: manifest R3/R4 paragraph missing (sync point 1)")
     if mf.get("binary_id") != BINARY_ID:
         sys.exit("VERIFY FAIL: binary_id drift")
     ck = json.load(open(f"{ROOT}/{CK}"))
@@ -1171,18 +1268,17 @@ def run_verify():
         sys.exit(f"VERIFY FAIL: checkpoint last_completed_task_id "
                  f"{ck.get('last_completed_task_id')!r} != "
                  f"{CK_COMPLETED_NEW!r} (sync point 2)")
-    if ck.get("last_session_id") != R2_SESSION \
-            or ck.get("status") != "P07_IN_PROGRESS" \
+    if ck.get("status") != "P07_IN_PROGRESS" \
             or ck.get("current_phase") != "P07_IN_PROGRESS" \
             or ck.get("current_batch_id") != BATCH:
-        sys.exit("VERIFY FAIL: checkpoint zero-touch keys drifted "
-                 "(last_session_id/status/current_phase must stay as the main "
-                 "session set them)")
+        sys.exit("VERIFY FAIL: checkpoint status/current_phase/"
+                 "current_batch_id drifted")
     if ck.get("last_checkpoint_time") != anchor \
             or "P07-B21-R3" not in ck.get("notes", "") \
+            or "P07-B21-R4" not in ck.get("notes", "") \
             or "P07-B21-R2" not in ck.get("notes", "") \
             or ck.get("next_session_plan") != B21.CK_NEXT_PLAN:
-        sys.exit("VERIFY FAIL: checkpoint not at the R3 post state")
+        sys.exit("VERIFY FAIL: checkpoint not at the R4-maintained post state")
     cm = json.load(open(cmp_path, encoding="utf-8"))
     if GAP_KEY_PRE in cm:
         sys.exit("VERIFY FAIL: go_mod_gap residue present (sync point 3)")
@@ -1230,6 +1326,30 @@ def run_verify():
         sys.exit(f"VERIFY FAIL: {R2_SESSION} session rows {len(s9r)} != 1")
     if len(s10) != 1 or s10[0][4] != "P07-B21-R3":
         sys.exit(f"VERIFY FAIL: the {SESSION} session row missing/drifted")
+    s11 = [x for x in sh[1:] if x and x[0] == R4_SESSION]
+    if len(s11) != 1 or s11[0][4] != "P07-B21-R4" or sh[-1][0] != R4_SESSION:
+        sys.exit(f"VERIFY FAIL: the {R4_SESSION} session row missing/drifted "
+                 "(the R4-maintained tail)")
+    # B20/B21 会话行钉扎按实表: the lineage rows pinned per the actual table —
+    # five P06-B20 rounds (S-20261201-002..006) and five P07-B21 rounds
+    # (007..011), contiguous and in table order
+    _bb = [x for x in sh[1:] if x and ("P06-B20" in x[4] or "P07-B21" in x[4])]
+    if len(_bb) != 10 or [x[0] for x in _bb] != [
+            "S-20261201-002", "S-20261201-003", "S-20261201-004",
+            "S-20261201-005", "S-20261201-006", "S-20261201-007",
+            "S-20261201-008", "S-20261201-009", "S-20261201-010",
+            R4_SESSION]:
+        sys.exit("VERIFY FAIL: the B20/B21 lineage session rows drifted from "
+                 "the actual table (S-20261201-002..011 expected)")
+    # PERMANENT SESSION-POINTER ASSERTION (会话指针同步; the R4 rectification):
+    # checkpoint.last_session_id must ALWAYS equal the session_history tail
+    # row's session_id — the R3 briefing's zero-touch mislabel let them
+    # drift (S-009 against the S-010 tail); any such drift is a hard verify
+    # failure naming both sides (unit level: 会话指针同步-单元级 in
+    # --self-test; end-to-end: TIER 2f in --test-verify-scan)
+    _sp = session_pointer_mismatch(ck.get("last_session_id"), sh[-1][0])
+    if _sp:
+        sys.exit(f"VERIFY FAIL: {_sp}")
     # coupled VR state
     vr = read_csv(f"{ROOT}/{VR}")
     assert_cols(vr, 16, "validation_results(verify)")
@@ -1243,6 +1363,7 @@ def run_verify():
     _v2 = [x for x in vr[1:] if x and x[0] == VAL002]
     if len(_v2) != 1 or _v2[0][14] != anchor \
             or VAL002_FOLLOW_R3 not in _v2[0][15] \
+            or VAL002_FOLLOW_R4 not in _v2[0][15] \
             or R2.VAL002_FOLLOW_R2 not in _v2[0][15]:
         sys.exit(f"VERIFY FAIL: {VAL002} not at the coupled v{SNAP_VER_NEW} "
                  "follow state")
@@ -1280,30 +1401,31 @@ def run_verify():
                        capture_output=True, text=True)
     if g.returncode != 0:
         sys.exit(f"VERIFY FAIL: bare validator rc={g.returncode}: {g.stdout[-300:]}")
-    print(f"R3 VERIFY PASS: the three external-review de-syncs closed — manifest "
-          f"status {MF_STATUS_NEW} (sync point 1), checkpoint "
-          f"last_completed_task_id {CK_COMPLETED_NEW} with last_session/status/"
-          f"current_phase untouched (sync point 2), mapping JSON "
+    print(f"R3 VERIFY PASS (maintained to the R4 terminal state): the R3 "
+          f"records intact — manifest status {MF_STATUS_NEW} (sync point 1, "
+          f"R3+R4 paragraphs appended), checkpoint last_completed_task_id "
+          f"{CK_COMPLETED_NEW} (sync point 2) with the session pointer "
+          f"asserted EQUAL to the session_history tail (the permanent "
+          f"会话指针同步 assertion — the R4 rectification of the R3 "
+          f"briefing's zero-touch mislabel), mapping JSON "
           f"{GAP_KEY_PRE}→{RES_KEY_NEW}=RESOLVED + staging_note delivered-tense "
           f"with zero go_mod_gap residue and composition untouched (sync point "
-          f"3) with {SM9} re-pinned at v2 (v2==盘面); registry {FINAL_ROWS} rows "
-          f"tail {SELF_ART} (v1, reg==disk) with {B21_SELF_ART}/{R1_SELF_ART}/"
-          f"{R2_SELF_ART} still pinning the carrier bytes and ART-P07-0001..0013 "
-          f"still pinning their untouched deliverables; {SNAP_ROW} v"
+          f"3) with {SM9} at v2 (v2==盘面, the R3 anchor); registry {FINAL_ROWS} "
+          f"rows tail {R4_SELF_ART} (v1, reg==disk) with {SELF_ART} at v2 "
+          f"pinning this carrier's executed bytes and {B21_SELF_ART}/"
+          f"{R1_SELF_ART}/{R2_SELF_ART} still pinning theirs; {SNAP_ROW} v"
           f"{SNAP_VER_NEW} pinning the on-disk snapshot ({FINAL_ROWS} rows PASS "
           f"0 drift); {FP_ROW_ART} v{FP_VER} still pinning function_progress "
-          f"(untouched); VAL-P06-002 following v{SNAP_VER_NEW} with the v64+v65 "
-          f"markers, VAL-P03-002 untouched, VAL-P05-010 at its single PASS 7/7 "
-          f"state; batch_tasks at the R2-corrected state (zero-touch), "
-          f"project_tasks/issue_tracker/evidence_registry untouched, "
-          f"session_history {SH_ROWS_FINAL} rows with the S-008 erratum + "
-          f"{R2_SESSION} + {SESSION}; function_progress 36 R06 + module_tasks "
-          f"six rows at the B21 state (untouched); checkpoint at the ruled "
-          f"state (status P07_IN_PROGRESS, last_session {R2_SESSION}) with the "
-          f"R3 note; manifest notes carry the appended English R3 paragraph "
-          f"(history zero-rewritten); the B21 delivered-plane findings empty "
+          f"(untouched); VAL-P06-002 following v{SNAP_VER_NEW} with the "
+          f"v64+v65+v66 markers, VAL-P03-002 untouched, VAL-P05-010 at its "
+          f"single PASS 7/7 state; batch_tasks at the R2-corrected state "
+          f"(zero-touch), project_tasks/issue_tracker/evidence_registry "
+          f"untouched, session_history {SH_ROWS_FINAL} rows with the S-008 "
+          f"erratum + {R2_SESSION} + {SESSION} + {R4_SESSION}; "
+          f"function_progress 36 R06 + module_tasks six rows at the B21 "
+          f"state (untouched); the B21 delivered-plane findings empty "
           f"(importlib-driven carrier checks); §12 scan clean over the "
-          f"{4 + len(DELIVERABLES)}-file scope; bare validator 0 drift against "
+          f"{5 + len(DELIVERABLES)}-file scope; bare validator 0 drift against "
           f"{ROOT}")
 
 
@@ -1312,6 +1434,63 @@ def run_check_deliverables():
     precedent) — the same 13 delivered files, composition, gofmt, go.mod and
     the carrier-scoped §12 scan."""
     B21.run_check_deliverables()
+
+
+def run_test_verify_scan():
+    """TIER 2f end-to-end (会话指针同步-端到端 — the second level of the
+    两级标注纪律; the unit level lives in --self-test as
+    会话指针同步-单元级): the FULL --verify CLI driven as a SUBPROCESS
+    against isolated clones of the live plane. Positive control: the clean
+    clone verifies rc==0. Injection: the clone's checkpoint
+    last_session_id set to the stale R3-briefing value (S-20261201-009)
+    must make --verify fail rc!=0 via the permanent session-pointer
+    assertion naming BOTH sides (the checkpoint value and the
+    session_history tail). Designed to run at the R4-maintained terminal
+    state (pre-R4-production the positive control reports the documented
+    state-advance failure)."""
+    td_pos = tempfile.mkdtemp(prefix="p07b21r3scanpos-")
+    td_neg = tempfile.mkdtemp(prefix="p07b21r3scanneg-")
+    try:
+        # (a) positive control: clean clone -> --verify rc==0
+        _overlay_test_tree(td_pos)
+        rp = subprocess.run([sys.executable, "-I",
+                             os.path.join(td_pos, SCRIPT_REL),
+                             "--root", td_pos, "--verify"],
+                            capture_output=True, text=True, cwd=td_pos)
+        _vp = rp.stdout + rp.stderr
+        assert rp.returncode == 0 and "R3 VERIFY PASS" in _vp, \
+            (f"VERIFY-SCAN FAIL: positive control rc={rp.returncode}: "
+             f"{_vp[-600:]}")
+        # (b) TIER 2f: the stale pointer injected into the clone
+        _overlay_test_tree(td_neg)
+        _ckp = os.path.join(td_neg, CK)
+        _ck = json.load(open(_ckp, encoding="utf-8"))
+        _ck["last_session_id"] = R2_SESSION  # the stale R3-briefing value
+        open(_ckp, "w", encoding="utf-8").write(
+            json.dumps(_ck, ensure_ascii=False, indent=2) + "\n")
+        r = subprocess.run([sys.executable, "-I",
+                            os.path.join(td_neg, SCRIPT_REL),
+                            "--root", td_neg, "--verify"],
+                           capture_output=True, text=True, cwd=td_neg)
+        _v = r.stdout + r.stderr
+        assert r.returncode != 0, \
+            f"VERIFY-SCAN FAIL: stale-pointer injection exited 0: {_v[-400:]}"
+        assert "SESSION-POINTER ASSERTION FAIL" in _v and "会话指针同步" in _v, \
+            f"VERIFY-SCAN FAIL: assertion report missing: {_v[-600:]}"
+        assert repr(R2_SESSION) in _v and repr(R4_SESSION) in _v, \
+            (f"VERIFY-SCAN FAIL: both sides not named (checkpoint "
+             f"{R2_SESSION!r} vs tail {R4_SESSION!r}): {_v[-600:]}")
+        print("VERIFY-SCAN PASS (TIER 2f 会话指针同步-端到端): the clean "
+              "clone's full --verify subprocess returned rc==0 (R3 VERIFY "
+              "PASS at the R4-maintained terminal state); the clone with "
+              "checkpoint.last_session_id tampered to the stale "
+              f"{R2_SESSION} value was REJECTED rc!=0 by the permanent "
+              "session-pointer assertion naming both sides (checkpoint "
+              f"{R2_SESSION!r} vs session_history tail {R4_SESSION!r}); "
+              "unit level: 会话指针同步-单元级 in --self-test")
+    finally:
+        shutil.rmtree(td_pos, ignore_errors=True)
+        shutil.rmtree(td_neg, ignore_errors=True)
 
 
 # ----------------------------------- main -----------------------------------
@@ -1346,6 +1525,9 @@ def main():
         return
     if "--check-deliverables" in args:
         run_check_deliverables()
+        return
+    if "--test-verify-scan" in args:
+        run_test_verify_scan()
         return
 
     positional = [a for a in args if not a.startswith("--")]
@@ -1400,14 +1582,18 @@ def main():
                  + "; ".join(_hits) + "; refusing to re-run")
 
     # ---- preconditions: continue exactly from the post-R2 state ----
+    # (R4 CORRECTION: last_session_id is no longer pinned to S-009 — the R3
+    # briefing mislabel; it must equal the session_history tail, the same
+    # permanent session-pointer assertion run_verify enforces)
     if _ck0.get("status") != "P07_IN_PROGRESS" \
-            or _ck0.get("last_session_id") != R2_SESSION \
+            or _ck0.get("last_session_id") != _sh0[-1][0] \
             or _ck0.get("current_phase") != "P07_IN_PROGRESS" \
             or _ck0.get("current_batch_id") != BATCH \
             or _ck0.get("last_checkpoint_time") != R2_ANCHOR:
         sys.exit(f"PRECONDITION REFUSAL: checkpoint not at the post-R2 state "
                  f"(status={_ck0.get('status')}, "
                  f"last_session_id={_ck0.get('last_session_id')}, "
+                 f"sh_tail={_sh0[-1][0]}, "
                  f"last_checkpoint_time={_ck0.get('last_checkpoint_time')})")
     if "P07-B21-R1（S-20261201-008 同会话补录" not in _ck0.get("notes", "") \
             or "P07-B21-R2" not in _ck0.get("notes", "") \
