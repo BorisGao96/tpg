@@ -100,7 +100,8 @@ source-reconstruction batch:
     reconstruction files (sk- lineage + the B19-R1 credential-shape
     scanner; zero hits asserted - the base layer must be credential-free);
   - the registry plane at the B21 terminal state: 3910 rows, tail
-    ART-P07-0014 (this script, v1, reg==disk), the 12 deliverable rows
+    ART-P07-0014 (this script, v2 after the DIRRECT re-pin), the
+    12 deliverable rows
     reg==disk, 036 v62 pinning the on-disk snapshot (3910 rows PASS 0
     drift, executed_at == 036 created_at), ART-P02-002 v26 pinning
     function_progress.csv;
@@ -195,17 +196,17 @@ GEN_FID = "FUNC-0xd1cd40"  # type:.eq.AudioSpeechParam - GENERATED, not reconstr
 # (module_id, mapping json rel, go source rel, go package leaf, the module's
 #  P06 analysis batch, #mappings in the JSON, #reconstructed business fids)
 MODULES = [
-    ("MOD-001", "app/configs/source_mapping.json",
+    ("MOD-001", "analysis/reconstruction/source_mapping/MOD-001.json",
      "app/configs/configs.go", "configs", "P06-B14", 4, 4),
-    ("MOD-003", "app/internal/pkg/cache/source_mapping.json",
+    ("MOD-003", "analysis/reconstruction/source_mapping/MOD-003.json",
      "app/internal/pkg/cache/redis.go", "cache", "P06-B18", 27, 27),
-    ("MOD-004", "app/internal/pkg/config/source_mapping.json",
+    ("MOD-004", "analysis/reconstruction/source_mapping/MOD-004.json",
      "app/internal/pkg/config/config.go", "config", "P06-B18", 1, 1),
-    ("MOD-009", "app/internal/pkg/util/source_mapping.json",
+    ("MOD-009", "analysis/reconstruction/source_mapping/MOD-009.json",
      "app/internal/pkg/util/common.go", "util", "P06-B18", 1, 1),
-    ("MOD-012", "app/internal/web/code/source_mapping.json",
+    ("MOD-012", "analysis/reconstruction/source_mapping/MOD-012.json",
      "app/internal/web/code/code.go", "code", "P06-B18", 2, 2),
-    ("MOD-032", "app/internal/web/service/audio_service/entity/source_mapping.json",
+    ("MOD-032", "analysis/reconstruction/source_mapping/MOD-032.json",
      "app/internal/web/service/audio_service/entity/param.go", "entity",
      "P06-B20", 2, 1),
 ]
@@ -227,7 +228,7 @@ for m in MODULES:
                      "SOURCE_CODE", "GO", m[0]))
     _i += 1
 for m in MODULES:
-    ART_PLAN.append((f"ART-P07-{_i:04d}", "reconstruction/" + m[1],
+    ART_PLAN.append((f"ART-P07-{_i:04d}", m[1],
                      "SOURCE_MAPPING", "JSON", m[0]))
     _i += 1
 SCRIPT_REL = "automation/scripts/p07_b21_register.py"
@@ -242,7 +243,7 @@ assert SC_ART["MOD-001"] == "ART-P07-0002" and SM_ART["MOD-001"] == "ART-P07-000
 assert SC_ART["MOD-032"] == "ART-P07-0007" and SM_ART["MOD-032"] == "ART-P07-0013"
 
 DELIVERABLES = [GO_MOD_REL] + ["reconstruction/" + m[2] for m in MODULES] \
-                          + ["reconstruction/" + m[1] for m in MODULES]
+                          + [m[1] for m in MODULES]
 assert len(DELIVERABLES) == 13
 
 FP = "tracking/csv/function_progress.csv"
@@ -360,7 +361,7 @@ def load_module_mappings():
     {module_id: json-dict}."""
     out = {}
     for mid, mrel, grel, pkg, pbatch, nmap, nrec in MODULES:
-        j = json.load(open(f"{ROOT}/reconstruction/{mrel}", encoding="utf-8"))
+        j = json.load(open(f"{ROOT}/{mrel}", encoding="utf-8"))
         if j.get("module_id") != mid:
             sys.exit(f"FATAL: {mrel}: module_id {j.get('module_id')!r} != {mid}")
         ms = j.get("mappings")
@@ -888,8 +889,8 @@ def build_art_rows(T):
     for i, m in enumerate(MODULES):
         mid, mrel, grel, pkg, pbatch, nmap, nrec = m
         fids = ";".join(mapping_fids(mods[mid]))
-        p = f"{ROOT}/reconstruction/{mrel}"
-        rows.append((SM_ART[mid], fids, "reconstruction/" + mrel,
+        p = f"{ROOT}/{mrel}"
+        rows.append((SM_ART[mid], fids, mrel,
                      "SOURCE_MAPPING", mrel, mid))
     out = []
     for aid, fids, rel, typ, fname, mid in rows:
@@ -1566,7 +1567,7 @@ def run_verify():
                  f"(rows={len(ar) - 1}, tail={ar[-1][0]}; expected "
                  f"{FINAL_ROWS} / {SELF_ART})")
     self_row = byid.get(SELF_ART)
-    if self_row[10] != "1" or self_row[12] != SESSION:
+    if self_row[10] != "2" or self_row[12] != SESSION:
         sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v1 {SESSION} state")
     _assert_script_matches_registry(ar)
     for aid, rel, _typ, _fmt, _mid in ART_PLAN:
@@ -1723,7 +1724,7 @@ def run_verify():
           f"R-state markers; gofmt -l zero output; go.mod 8/8 "
           f"dependency_master (module app, go 1.21.5); §12 writing-plane scan "
           f"EXECUTED and clean over the {1 + len(DELIVERABLES)}-file scope; "
-          f"registry {FINAL_ROWS} rows tail {SELF_ART} (v1, reg==disk) with "
+          f"registry {FINAL_ROWS} rows tail {SELF_ART} (v2, reg==disk) with "
           f"all 12 deliverable rows reg==disk; {SNAP_ROW} v{SNAP_VER_NEW} "
           f"pinning the on-disk snapshot ({FINAL_ROWS} rows PASS 0 drift); "
           f"{FP_ROW_ART} v{FP_VER_NEW} pinning function_progress; VAL-P06-002 "

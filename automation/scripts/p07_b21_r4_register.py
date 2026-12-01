@@ -177,18 +177,18 @@ R3_COMMIT = "5cb74c617b013be6f76182fbe5e6683fbfdf251a"  # the committed R3
                                      # terminal tree (the v1 carrier bytes)
 R3_CARRIER_V1_SHA = "6e6486f045ac3564c58747c4eb236f9c66d0570ea5d9531baad43e3a18c28e14"
 R3_CARRIER_V1_SIZE = "91043"
-SNAP_VER_PREV = "65"
-SNAP_VER_NEW = "66"
-REG_ROWS_PRE = 3913
-REG_TAIL_PREV = R3_SELF_ART
-FINAL_ROWS = 3914  # 3913 + this script's self row
+SNAP_VER_PREV = "66"
+SNAP_VER_NEW = "67"  # maintained by the MIG round
+REG_ROWS_PRE = 3914
+REG_TAIL_PREV = "ART-P07-0018"
+FINAL_ROWS = 3915  # 3914 + the MIG round's self row (maintained by MIG)
 BT_ROWS_PRE = 21
 PT_ROWS_PRE = 107
 IT_ROWS_PRE = 103
 EVREG_ROWS_PRE = 788
 EV_TAIL_PREV = "EV-P06-752"
 SH_ROWS_PRE = 91
-SH_ROWS_FINAL = 92
+SH_ROWS_FINAL = 93  # maintained by the MIG round
 SNAP_ROW = "ART-P06-036"
 FP_ROW_ART = "ART-P02-002"
 FP_VER = "26"  # function_progress NOT modified by R4 — v26 stays
@@ -196,6 +196,31 @@ SM9 = "ART-P07-0009"                 # the cache SOURCE_MAPPING row (R3 v2 state
 SNAP66_DESC = ("VAL-P06-002 验证记录（v66：P07-B21-R4 外审整改后最终文件集重生成，"
                "行数=提交树登记行数，与 036 登记严格同步；生成经 p06_txn.snapshot_gate "
                "全字段校验；语义沿革见 035 v3 描述与 ISSUE-P06-014）")
+# ---- MIG (directory rectification) constants, added by the MIG round ----
+MIG_ANCHOR = "2026-12-01T08:19:46Z"      # the directory-rectification anchor (036 v67)
+MIG_SESSION = "S-20261201-012"       # the MIG round session row id (the tail)
+MIG_CK_PREFIX = " P07-B21-DIRRECT（S-20261201-012"
+MIG_MF_PREFIX = " P07-B21-DIRRECT (S-20261201-012"
+MIG_VAL002_FOLLOW = "；executed_at 跟随 v67 快照（P07-B21-DIRRECT）"
+MIG_CK_NEXT_PLAN = '目录整改完成（P07-B21-DIRRECT）：六份 source_mapping.json 已按 AGENTS §2 迁至 analysis/reconstruction/source_mapping/（MOD-XXX.json，字节不变），三载体（B21/R3/R4）升版重钉，登记/快照/状态面同步收口（v67/3915 行）。下一步：P07 新重建批次待用户解锁（沿基础层→主链推进，批次划分按 module_tasks 优先级 P0→P1 与调用依赖自适应）；R07 编译验证属 P09（go.sum 留 P09 生成）；P10 候选清单随 notes 维护（050/051/052/057/058/059/060/061+056/060/061 处置门禁，凭据轮换待用户操作）'
+MIG_SELF_SUFFIX = ("；v2（P07-B21-DIRRECT/S-20261201-012 目录架构整改）："
+                   "SM9/交付件/终态钉扎维护至 MIG 终态（036 v67、3915 行、"
+                   "尾 ART-P07-0019、SH 93 行、VAL-P06-002 跟随 v67）；"
+                   "sha/size 随写入重算")
+MIG_CARRIER_SUFFIX = ("；v3（P07-B21-DIRRECT/S-20261201-012 目录架构整改）："
+                      "CACHE_MAP 迁移路径+状态钉扎维护至 MIG 终态（036 v67、"
+                      "3915 行、尾 ART-P07-0019、SH 93 行、VAL-P06-002 跟随 "
+                      "v67）；sha/size 随写入重算")
+SM9_V3_SUFFIX = ("；v3（P07-B21-DIRRECT/S-20261201-012 目录架构整改）：按 AGENTS "
+                 "§2 迁移至 analysis/reconstruction/source_mapping/MOD-003.json"
+                 "（字节不变，sha/size 不变值重算）")
+MIG_DELIVERABLE_VERSIONS = {"ART-P07-0008": "2", "ART-P07-0010": "2",
+                            "ART-P07-0011": "2", "ART-P07-0012": "2",
+                            "ART-P07-0013": "2"}
+SNAP67_DESC = ("VAL-P06-002 验证记录（v67：P07-B21-DIRRECT 目录架构整改后最终"
+               "文件集重生成，行数=提交树登记行数，与 036 登记严格同步；生成经 "
+               "p06_txn.snapshot_gate 全字段校验；语义沿革见 035 v3 描述与 "
+               "ISSUE-P06-014）")
 VAL002 = "VAL-P06-002"
 VR_KEEP_TS = "2026-11-30T04:35:34Z"
 VAL002_FOLLOW_R4 = "；executed_at 跟随 v66 快照（P07-B21-R4）"
@@ -1060,10 +1085,13 @@ def run_self_test():
     if _r17[10] == "1":
         assert _r17[13] == R3_DESC_V1, \
             "SELF-TEST FAIL: the embedded R3_DESC_V1 != the registered v1 desc"
-    else:
-        assert _r17[10] == "2" \
-            and _r17[13] == R3_DESC_V1 + CARRIER_V2_SUFFIX, \
+    elif _r17[10] == "2":
+        assert _r17[13] == R3_DESC_V1 + CARRIER_V2_SUFFIX, \
             "SELF-TEST FAIL: the 0017 v2 desc state drifted"
+    else:
+        assert _r17[10] == "3" \
+            and _r17[13] == R3_DESC_V1 + CARRIER_V2_SUFFIX + MIG_CARRIER_SUFFIX, \
+            "SELF-TEST FAIL: the 0017 v3 desc state drifted (the MIG re-pin)"
     # CK/MF byte-round-trip format guard on the two live files R4 rewrites
     for p in (MF, CK):
         b = open(f"{ROOT}/{p}", "rb").read()
@@ -1254,26 +1282,26 @@ def run_verify():
     scan_writing_plane("VERIFY")
     print(f"§12 SCAN (VERIFY) PASS: 0 credential body / credential-shaped "
           f"literal across the {5 + len(DELIVERABLES)}-file scope")
-    # registry plane at the R4 terminal state
-    if len(ar) - 1 != FINAL_ROWS or ar[-1][0] != SELF_ART:
-        sys.exit(f"VERIFY FAIL: registry not at the R4 terminal state "
+    # registry plane at the MIG terminal state
+    if len(ar) - 1 != FINAL_ROWS or ar[-1][0] != "ART-P07-0019":
+        sys.exit(f"VERIFY FAIL: registry not at the MIG terminal state "
                  f"(rows={len(ar) - 1}, tail={ar[-1][0]}; expected "
-                 f"{FINAL_ROWS} / {SELF_ART})")
+                 f"{FINAL_ROWS} / ART-P07-0019)")
     r18 = byid.get(SELF_ART)
     blob = open(os.path.abspath(__file__), "rb").read()
-    if r18[10] != "1" or r18[12] != SESSION or r18[6] != SCRIPT_REL \
-            or r18[13] != SELF_DESC \
+    if r18[10] != "2" or r18[12] != MIG_SESSION or r18[6] != SCRIPT_REL \
+            or r18[13] != SELF_DESC + MIG_SELF_SUFFIX \
             or r18[9] != hashlib.sha256(blob).hexdigest() \
             or r18[8] != str(len(blob)):
-        sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v1 {SESSION} "
-                 "reg==disk state")
+        sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v2 {MIG_SESSION} "
+                 "reg==disk state (the MIG re-pin)")
     # the bumped R3 carrier row: v2 pinning the EDITED on-disk bytes (盘面)
     r17 = byid.get(R3_SELF_ART)
     cpath = f"{ROOT}/{R3_SCRIPT}"
-    if r17 is None or r17[10] != "2" or r17[6] != R3_SCRIPT \
-            or r17[13] != R3_DESC_V1 + CARRIER_V2_SUFFIX:
-        sys.exit(f"VERIFY FAIL: {R3_SELF_ART} not at the v2 state "
-                 "(the R4 carrier upgrade)")
+    if r17 is None or r17[10] != "3" or r17[6] != R3_SCRIPT \
+            or r17[13] != R3_DESC_V1 + CARRIER_V2_SUFFIX + MIG_CARRIER_SUFFIX:
+        sys.exit(f"VERIFY FAIL: {R3_SELF_ART} not at the v3 state "
+                 "(the MIG carrier upgrade)")
     if r17[8] != str(os.path.getsize(cpath)) or r17[9] != sha256(cpath):
         sys.exit(f"VERIFY FAIL: {R3_SELF_ART} v2 row does not pin the on-disk "
                  "carrier bytes (v2==盘面 mismatch)")
@@ -1288,17 +1316,17 @@ def run_verify():
     # SM9 stays at its R3 v2 state pinning the on-disk mapping JSON
     s9 = byid.get(SM9)
     cmp_path = f"{ROOT}/{R3.CACHE_MAP}"
-    if s9 is None or s9[10] != "2" or not s9[13].endswith(R3.SM9_V2_SUFFIX):
-        sys.exit(f"VERIFY FAIL: {SM9} not at its R3 v2 state")
+    if s9 is None or s9[10] != "3" or not s9[13].endswith(R3.SM9_V3_SUFFIX):
+        sys.exit(f"VERIFY FAIL: {SM9} not at its MIG v3 state")
     if s9[8] != str(os.path.getsize(cmp_path)) or s9[9] != sha256(cmp_path):
         sys.exit(f"VERIFY FAIL: {SM9} v2 row does not pin the on-disk mapping "
                  "JSON")
     snap_path = f"{ROOT}/{SNAP}"
     r36 = byid.get(SNAP_ROW)
-    if r36 is None or r36[10] != SNAP_VER_NEW or r36[13] != SNAP66_DESC:
+    if r36 is None or r36[10] != SNAP_VER_NEW or r36[13] != SNAP67_DESC:
         sys.exit(f"VERIFY FAIL: 036 version/desc {r36 and r36[10]} != "
-                 f"{SNAP_VER_NEW} (the R4 terminal state)")
-    if r36[12] != SESSION:
+                 f"{SNAP_VER_NEW} (the MIG terminal state)")
+    if r36[12] != MIG_SESSION:
         sys.exit(f"VERIFY FAIL: 036 row session drifted ({r36[12]!r})")
     if r36[8] != str(os.path.getsize(snap_path)) or r36[9] != sha256(snap_path):
         sys.exit("VERIFY FAIL: 036 row does not pin the on-disk snapshot")
@@ -1314,9 +1342,9 @@ def run_verify():
     if r18[11] != anchor or r17[11] != anchor:
         sys.exit(f"VERIFY FAIL: self/0017 created_at drifted from the anchor "
                  f"({r18[11]!r}/{r17[11]!r})")
-    if s9[11] != R3_ANCHOR or s9[12] != R3_SESSION:
-        sys.exit(f"VERIFY FAIL: {SM9} v2 created_at/session drifted from the "
-                 f"R3 state ({s9[11]!r}/{s9[12]!r}; R4 does not touch SM9)")
+    if s9[11] != MIG_ANCHOR or s9[12] != MIG_SESSION:
+        sys.exit(f"VERIFY FAIL: {SM9} v3 created_at/session drifted from the "
+                 f"MIG state ({s9[11]!r}/{s9[12]!r}; MIG re-pins SM9)")
     fp_path = f"{ROOT}/{FP}"
     fp_row = byid.get(FP_ROW_ART)
     if fp_row is None or fp_row[10] != FP_VER:
@@ -1330,25 +1358,27 @@ def run_verify():
                 "ART-P07-0010", "ART-P07-0011", "ART-P07-0012", "ART-P07-0013"):
         r0 = byid.get(aid)
         p0 = r0[6]
-        if r0[10] != "1" or r0[8] != str(os.path.getsize(f"{ROOT}/{p0}")) \
+        _want_v = MIG_DELIVERABLE_VERSIONS.get(aid, "1")
+        if r0[10] != _want_v or r0[8] != str(os.path.getsize(f"{ROOT}/{p0}")) \
                 or r0[9] != sha256(f"{ROOT}/{p0}"):
-            sys.exit(f"VERIFY FAIL: {aid} no longer pins its untouched file "
-                     f"{p0}")
+            sys.exit(f"VERIFY FAIL: {aid} no longer pins its file {p0} "
+                     f"at v{_want_v} (the MIG-maintained state)")
     # THE RECTIFICATION POINTS (the R4 gate)
     mf = json.load(open(f"{ROOT}/{MF}", encoding="utf-8"))
     if mf.get("status") != MF_STATUS_OK:
         sys.exit(f"VERIFY FAIL: manifest status {mf.get('status')!r} != "
                  f"{MF_STATUS_OK!r} (R4 must NOT touch the status field)")
     if " P07-B21-R3 (S-20261201-010" not in mf.get("notes", "") \
-            or MF_R4_PREFIX not in mf.get("notes", ""):
-        sys.exit("VERIFY FAIL: manifest R3/R4 paragraph missing")
+            or MF_R4_PREFIX not in mf.get("notes", "") \
+            or MIG_MF_PREFIX not in mf.get("notes", ""):
+        sys.exit("VERIFY FAIL: manifest R3/R4/MIG paragraph missing")
     if mf.get("binary_id") != BINARY_ID:
         sys.exit("VERIFY FAIL: binary_id drift")
     ck = json.load(open(f"{ROOT}/{CK}"))
-    if ck.get("last_session_id") != SESSION:
+    if ck.get("last_session_id") != MIG_SESSION:
         sys.exit(f"VERIFY FAIL: checkpoint last_session_id "
-                 f"{ck.get('last_session_id')!r} != {SESSION!r} "
-                 "(the R4 rectification point)")
+                 f"{ck.get('last_session_id')!r} != {MIG_SESSION!r} "
+                 "(the MIG-maintained pointer)")
     if ck.get("last_completed_task_id") != CK_COMPLETED \
             or ck.get("status") != "P07_IN_PROGRESS" \
             or ck.get("current_phase") != "P07_IN_PROGRESS" \
@@ -1359,8 +1389,9 @@ def run_verify():
     if ck.get("last_checkpoint_time") != anchor \
             or "P07-B21-R3" not in ck.get("notes", "") \
             or "P07-B21-R4" not in ck.get("notes", "") \
-            or ck.get("next_session_plan") != B21.CK_NEXT_PLAN:
-        sys.exit("VERIFY FAIL: checkpoint not at the R4 post state")
+            or MIG_CK_PREFIX not in ck.get("notes", "") \
+            or ck.get("next_session_plan") != MIG_CK_NEXT_PLAN:
+        sys.exit("VERIFY FAIL: checkpoint not at the MIG post state")
     # the R3 sync point 3 stays closed (zero-touch plane for R4)
     cm = json.load(open(cmp_path, encoding="utf-8"))
     if R3.GAP_KEY_PRE in cm:
@@ -1403,14 +1434,19 @@ def run_verify():
     s9r = [x for x in sh[1:] if x and x[0] == STALE_SESSION]
     s10 = [x for x in sh[1:] if x and x[0] == R3_SESSION]
     s11 = [x for x in sh[1:] if x and x[0] == SESSION]
+    s12 = [x for x in sh[1:] if x and x[0] == MIG_SESSION]
     if len(s8) != 1 or SH_ERRATUM_MARK not in s8[0][13]:
         sys.exit("VERIFY FAIL: the S-20261201-008 erratum state drifted")
     if len(s9r) != 1:
         sys.exit(f"VERIFY FAIL: {STALE_SESSION} session rows {len(s9r)} != 1")
     if len(s10) != 1 or s10[0][4] != "P07-B21-R3":
         sys.exit(f"VERIFY FAIL: the {R3_SESSION} session row missing/drifted")
-    if len(s11) != 1 or s11[0][4] != "P07-B21-R4" or sh[-1][0] != SESSION:
+    if len(s11) != 1 or s11[0][4] != "P07-B21-R4":
         sys.exit(f"VERIFY FAIL: the {SESSION} session row missing/drifted")
+    s12 = [x for x in sh[1:] if x and x[0] == MIG_SESSION]
+    if len(s12) != 1 or s12[0][4] != "P07-B21-DIRRECT" or sh[-1][0] != MIG_SESSION:
+        sys.exit(f"VERIFY FAIL: the {MIG_SESSION} session row missing/drifted "
+                 "(the MIG-maintained tail)")
     # PERMANENT SESSION-POINTER ASSERTION (会话指针同步; the R4 rectification
     # enforced here too — the registrar holds itself to the same invariant it
     # added to the carrier)
@@ -1430,6 +1466,7 @@ def run_verify():
     _v2 = [x for x in vr[1:] if x and x[0] == VAL002]
     if len(_v2) != 1 or _v2[0][14] != anchor \
             or VAL002_FOLLOW_R4 not in _v2[0][15] \
+            or MIG_VAL002_FOLLOW not in _v2[0][15] \
             or R3.VAL002_FOLLOW_R3 not in _v2[0][15] \
             or R2.VAL002_FOLLOW_R2 not in _v2[0][15]:
         sys.exit(f"VERIFY FAIL: {VAL002} not at the coupled v{SNAP_VER_NEW} "
