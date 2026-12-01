@@ -3,8 +3,8 @@
   "produced_by": "P07-B21 R-A",
   "package": "app/internal/pkg/cache",
   "source_file": "app/internal/pkg/cache/redis.go",
-  "staging_note": "written to /tmp/tpg_b21/stage_ra/ (repo Write hooked); target = reconstruction/app/internal/pkg/cache/",
-  "go_mod_gap": "imports v.src.corp.qihoo.net/soweb/go-lego v1.12.38 (DEP-082, pkg/trace + pkg/time_parse) — NOT yet in reconstruction/go.mod require list; flagged to team-lead",
+  "staging_note": "delivered via /tmp staging (Write hook); placed at target path, ART-pinned at P07-B21 production",
+  "go_mod_resolution": "RESOLVED (P07-B21 prep): DEP-082 v.src.corp.qihoo.net/soweb/go-lego v1.12.38 added to reconstruction/go.mod require（登记面由本 R3 随动重钉）",
   "mappings": [
     {
       "function_id": "FUNC-0xa5dc60",
