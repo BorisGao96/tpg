@@ -96,11 +96,19 @@ schema-derived confidence, no-default) carries over. R2 remediation
 writing-plane scan — scan_writing_plane("VERIFY") immediately after
 verify_all, the scope file count and the result line printed explicitly, any
 hit a non-zero exit (the pre-R2 text claimed a clean §12 scan that was never
-executed) — and its state pins advance to the R2 terminal registry state
-(036 v56 / 3391 rows / tail ART-P06-3313), so the post-state read-only
-verification is genuinely green and re-runnable after the R2 registration;
---test-verify-scan is the synthetic-credential negative drill (isolated
-tree; the real tree is never written).
+executed). R3 remediation (外审整改④负向测试端到端化, S-20261201-001): the
+state pins advance to the R3 terminal registry state (036 v57 / 3392 rows /
+tail ART-P06-3314) so the post-state read-only verification stays genuinely
+green and re-runnable, and --test-verify-scan becomes an explicitly TWO-TIER
+drill (isolated trees; the real tree is never written): tier 1 SCAN-FUNCTION
+TEST (扫描函数测试 — the R2 in-process scan_writing_plane detection, kept as
+the unit-level tier) and tier 2 FULL --VERIFY TEST (完整 --verify 测试 — the
+R3 re-review finding: the R2 single-tier shape proved only that the scan
+function detects the body, not that the --verify execution path rejects the
+file; tier 2 launches the injected FULL isolated tree's own script as a
+SUBPROCESS with --verify, asserts a non-zero exit naming the injected file,
+and re-runs the de-injected same-clone --verify as the end-to-end positive
+control).
 
 --check-deliverables (read-only): per function, the five report files,
 no backfill fields on metadata/evidence (session_id absent or null — a
@@ -1619,23 +1627,24 @@ def run_test_rollback(T):
         rv = subprocess.run([sys.executable, "-I", os.path.join(td, SCRIPT_REL),
                              "--root", td, "--verify"],
                             capture_output=True, text=True, cwd=td)
-        # 外审整改④-B (R2): run_verify pins the R2 TERMINAL state (036 v56 /
-        # 3391 rows / tail ART-P06-3313). This drill simulates the B19
-        # transaction only, so the tree legitimately ends at the B19 post-state
-        # (036 v54 / 3389 / 3311) and the in-tree --verify reports exactly that
-        # state advance as its FIRST failing assertion (the R1-documented
-        # consequence of the state moving forward, now pinning forward).
-        # Reaching it proves everything executed BEFORE the 036-version pin —
-        # L1+L2 over 51 functions, the NEW §12 writing-plane scan, the
-        # stale-caliber plane — passed in-tree; the FULL in-tree post-state
-        # --verify (the B15-R1 lesson) is exercised at the R2 terminal state by
-        # the R2 registrar's own rollback drill (whose --verify gates the
-        # carrier's full --verify surface).
+        # 外审整改④-B (R2, advanced to the R3 terminal pins by the R3 round):
+        # run_verify pins the R3 TERMINAL state (036 v57 / 3392 rows / tail
+        # ART-P06-3314). This drill simulates the B19 transaction only, so the
+        # tree legitimately ends at the B19 post-state (036 v54 / 3389 / 3311)
+        # and the in-tree --verify reports exactly that state advance as its
+        # FIRST failing assertion (the R1-documented consequence of the state
+        # moving forward, now pinning forward). Reaching it proves everything
+        # executed BEFORE the 036-version pin — L1+L2 over 51 functions, the
+        # §12 writing-plane scan, the stale-caliber plane — passed in-tree;
+        # the FULL in-tree post-state --verify (the B15-R1 lesson) is
+        # exercised at the R3 terminal state by the R3 registrar's own
+        # rollback drill (whose --verify gates the carrier's full --verify
+        # surface).
         assert rv.returncode != 0, \
             "ROLLBACK-TEST FAIL: in-tree --verify unexpectedly passed at the " \
-            "B19 post-state (the R2 pins should fail it structurally)"
+            "B19 post-state (the R3 pins should fail it structurally)"
         _vout = rv.stdout + rv.stderr
-        assert "VERIFY FAIL: 036 version 54 != 56" in _vout, \
+        assert "VERIFY FAIL: 036 version 54 != 57" in _vout, \
             ("ROLLBACK-TEST FAIL: in-tree --verify failed ELSEWHERE than the "
              f"documented state advance (a real transform gap): {_vout[-600:]}")
         if prod_ran:
@@ -1682,7 +1691,7 @@ def run_test_rollback(T):
                 "ROLLBACK-TEST FAIL: determinism-tree in-tree --verify " \
                 "unexpectedly passed at the B19 post-state"
             _voutb = rvb.stdout + rvb.stderr
-            assert "VERIFY FAIL: 036 version 54 != 56" in _voutb, \
+            assert "VERIFY FAIL: 036 version 54 != 57" in _voutb, \
                 ("ROLLBACK-TEST FAIL: determinism-tree in-tree --verify failed "
                  f"ELSEWHERE than the documented state advance: {_voutb[-600:]}")
             for rel in REPORT_FILES + TOUCHED:
@@ -1721,11 +1730,11 @@ def run_test_rollback(T):
         if prod_ran:
             print("ROLLBACK-TEST PASS: injected final-gate failure rolled back every TOUCHED "
                   "file byte-identically and preserved row counts; clean retry succeeded "
-                  "with the in-tree --verify reaching exactly the documented R2-pin state "
+                  "with the in-tree --verify reaching exactly the documented R3-pin state "
                   "advance (all checks before the 036-version pin — L1+L2 over 51 "
                   "functions, the §12 writing-plane scan, the stale-caliber plane — passed "
-                  "in-tree; the full post-state --verify runs at the R2 terminal state in "
-                  "the R2 registrar's rollback drill); changeset byte-equal to the "
+                  "in-tree; the full post-state --verify runs at the R3 terminal state in "
+                  "the R3 registrar's rollback drill); changeset byte-equal to the "
                   "production tree (root_used/path normalization only); third run refused by "
                   "the one-shot guard")
         else:
@@ -1733,10 +1742,10 @@ def run_test_rollback(T):
                   "rolled back every TOUCHED file byte-identically and preserved row counts; "
                   "clean runs succeeded in two independent drill trees with byte-identical "
                   "changesets and the in-tree --verify reaching exactly the documented "
-                  "R2-pin state advance in BOTH trees (all checks before the 036-version "
+                  "R3-pin state advance in BOTH trees (all checks before the 036-version "
                   "pin — L1+L2, §12 scan, stale plane — passed; the full post-state --verify "
-                  "runs at the R2 terminal state in the R2 registrar's rollback drill; "
-                  "determinism proxy — production-tree equality deferred until the R2 "
+                  "runs at the R3 terminal state in the R3 registrar's rollback drill; "
+                  "determinism proxy — production-tree equality deferred until the R3 "
                   "registration; both trees built from one disk snapshot so parallel group "
                   "edits cannot split them; root/path normalization only); third run refused "
                   "by the one-shot guard")
@@ -2029,20 +2038,21 @@ def run_self_test():
     return
 
 
-# R2 terminal-state pins (外审整改④-B, S-20261130-014): run_verify is a
-# post-state read-only verification that self-describes as re-runnable, so
-# its state pins must point at the CURRENTLY registered terminal state, not
-# at the B19 build-time write targets. The build-time constants above
-# (SNAP_VER_NEW / FINAL_ROWS and the art_id-derived carrier id) stay
-# untouched — they are the production write path's targets of the
-# already-executed one-shot B19 run.
-R2_SESSION = "S-20261130-014"
-R2_CARRIER_ROW = "ART-P06-3311"   # upgraded v2 -> v3 by the R2 registrar
-R2_SNAP_VER = "56"                # 036 version after the B19-R2 registration
-R2_FINAL_ROWS = 3391              # 3389 (B19) + 3312 (R1 self) + 3313 (R2 self)
-R2_REG_TAIL = "ART-P06-3313"
-assert R2_FINAL_ROWS == FINAL_ROWS + 2
-assert R2_SNAP_VER != SNAP_VER_NEW and R2_REG_TAIL != art_id(len(FUNCS), 0)
+# R3 terminal-state pins (外审整改④负向测试端到端化, S-20261201-001): run_verify
+# is a post-state read-only verification that self-describes as re-runnable,
+# so its state pins must point at the CURRENTLY registered terminal state,
+# not at earlier rounds' terminal states. The R2-era pins (036 v56 / 3391 /
+# tail 3313) were the B19-R2 round's values and are advanced here per the R2
+# maintenance convention. The build-time constants above (SNAP_VER_NEW /
+# FINAL_ROWS and the art_id-derived carrier id) stay untouched — they are the
+# production write path's targets of the already-executed one-shot B19 run.
+R3_SESSION = "S-20261201-001"
+R3_CARRIER_ROW = "ART-P06-3311"   # upgraded v3 -> v4 by the R3 registrar
+R3_SNAP_VER = "57"                # 036 version after the B19-R3 registration
+R3_FINAL_ROWS = 3392              # 3389 (B19) + 3312 (R1) + 3313 (R2) + 3314 (R3 self)
+R3_REG_TAIL = "ART-P06-3314"
+assert R3_FINAL_ROWS == FINAL_ROWS + 3
+assert R3_SNAP_VER != SNAP_VER_NEW and R3_REG_TAIL != art_id(len(FUNCS), 0)
 
 
 def run_verify():
@@ -2060,10 +2070,10 @@ def run_verify():
         is a non-zero exit;
       - _check_stale_plane(): the stale-caliber scan over the four B19-worded
         record files;
-      - the registry plane at the R2 terminal state: 3391 rows, tail
-        ART-P06-3313, carrier row ART-P06-3311 at v3 (R2 session stamps,
-        reg==disk against the executed bytes), 036 v56 pinning the on-disk
-        snapshot (3391 rows PASS 0 drift, executed_at == 036 created_at),
+      - the registry plane at the R3 terminal state: 3392 rows, tail
+        ART-P06-3314, carrier row ART-P06-3311 at v4 (R3 session stamps,
+        reg==disk against the executed bytes), 036 v57 pinning the on-disk
+        snapshot (3392 rows PASS 0 drift, executed_at == 036 created_at),
         ART-P02-002 v24 pinning function_progress.csv (untouched by R2);
       - the coupled VR state (VAL-P06-002 executed_at == the 036 anchor with
         the follow markers, VAL-P03-002 at the single 2026-11-30T04:35:34Z
@@ -2087,13 +2097,13 @@ def run_verify():
     _check_stale_plane("VERIFY")
     r36 = byid.get("ART-P06-036")
     snap_path = f"{ROOT}/{SNAP}"
-    if r36 is None or r36[10] != R2_SNAP_VER:
-        sys.exit(f"VERIFY FAIL: 036 version {r36 and r36[10]} != {R2_SNAP_VER} "
-                 "(the R2 terminal state)")
+    if r36 is None or r36[10] != R3_SNAP_VER:
+        sys.exit(f"VERIFY FAIL: 036 version {r36 and r36[10]} != {R3_SNAP_VER} "
+                 "(the R3 terminal state)")
     if r36[8] != str(os.path.getsize(snap_path)) or r36[9] != sha256(snap_path):
         sys.exit("VERIFY FAIL: 036 row does not pin the on-disk snapshot")
     snap = json.load(open(snap_path, encoding="utf-8"))
-    if snap.get("rows_total") != R2_FINAL_ROWS or snap.get("result") != "PASS" \
+    if snap.get("rows_total") != R3_FINAL_ROWS or snap.get("result") != "PASS" \
             or snap.get("drift") != [] or snap.get("missing") != []:
         sys.exit(f"VERIFY FAIL: snapshot state "
                  f"({snap.get('rows_total')}/{snap.get('result')}/"
@@ -2115,19 +2125,19 @@ def run_verify():
                  f"{VR_KEEP_TS} PASS state")
     _v2 = [r for r in vr[1:] if r and r[0] == VAL002]
     if len(_v2) != 1 or _v2[0][14] != anchor or VAL002_FOLLOW not in _v2[0][15]:
-        sys.exit(f"VERIFY FAIL: {VAL002} not at the coupled v{R2_SNAP_VER} follow state")
+        sys.exit(f"VERIFY FAIL: {VAL002} not at the coupled v{R3_SNAP_VER} follow state")
     itrows = read_csv(f"{ROOT}/{IT}")
     assert_cols(itrows, 17, "issue_tracker(verify)")
     verify_issue_rows(itrows)
     shr = [r for r in read_csv(f"{ROOT}/{SH}")[1:] if r and r[0] == SESSION]
     if len(shr) != 1:
         sys.exit(f"VERIFY FAIL: {SESSION} session_history rows {len(shr)} != 1")
-    r3311 = byid.get(R2_CARRIER_ROW)
-    if r3311 is None or r3311[10] != "3" or r3311[12] != R2_SESSION:
-        sys.exit(f"VERIFY FAIL: {R2_CARRIER_ROW} not at the v3 {R2_SESSION} "
-                 "state (the R2 terminal registration)")
-    if len(ar) - 1 != R2_FINAL_ROWS or ar[-1][0] != R2_REG_TAIL:
-        sys.exit(f"VERIFY FAIL: registry not at the R2 terminal state "
+    r3311 = byid.get(R3_CARRIER_ROW)
+    if r3311 is None or r3311[10] != "4" or r3311[12] != R3_SESSION:
+        sys.exit(f"VERIFY FAIL: {R3_CARRIER_ROW} not at the v4 {R3_SESSION} "
+                 "state (the R3 terminal registration)")
+    if len(ar) - 1 != R3_FINAL_ROWS or ar[-1][0] != R3_REG_TAIL:
+        sys.exit(f"VERIFY FAIL: registry not at the R3 terminal state "
                  f"(rows={len(ar) - 1}, tail={ar[-1][0]})")
     _assert_script_matches_registry(ar)
     g = subprocess.run([sys.executable, "-I",
@@ -2156,11 +2166,11 @@ def run_verify():
           f"ART-P01-008); issues 050/051/052/055/056/057/058/059/060 present "
           f"OPEN exactly once, 056 carrying the B18-appended P10 gate constraint "
           f"and 060 matching the registered STATIC_CREDENTIAL_SITES shape with "
-          f"its row fields §12-scanned; registry {R2_FINAL_ROWS} rows tail "
-          f"{R2_REG_TAIL} with {R2_CARRIER_ROW} at v3 ({R2_SESSION}, "
-          f"reg==disk); 036 v{R2_SNAP_VER} pinning the on-disk snapshot "
-          f"({R2_FINAL_ROWS} rows PASS 0 drift); ART-P02-002 v24 pinning "
-          f"function_progress; VAL-P06-002 following v{R2_SNAP_VER} with the "
+          f"its row fields §12-scanned; registry {R3_FINAL_ROWS} rows tail "
+          f"{R3_REG_TAIL} with {R3_CARRIER_ROW} at v4 ({R3_SESSION}, "
+          f"reg==disk); 036 v{R3_SNAP_VER} pinning the on-disk snapshot "
+          f"({R3_FINAL_ROWS} rows PASS 0 drift); ART-P02-002 v24 pinning "
+          f"function_progress; VAL-P06-002 following v{R3_SNAP_VER} with the "
           f"follow markers, VAL-P03-002 untouched; {SESSION} session row "
           f"present; stale-caliber scan clean over the four B19-worded record "
           f"files; bare validator 0 drift against {ROOT}")
@@ -2235,19 +2245,97 @@ def run_check_deliverables():
         print("CHECK-DELIVERABLES PASS: all deliverables present and schema-clean")
 
 
+def _overlay_full_verify_tree(td):
+    """FULL --VERIFY drill tree (R3 tier 2): a RUNNABLE full tree at the real
+    tree's CURRENT registered state — git archive of the current HEAD (the
+    committed file plane) + the real tree's CURRENT tracking/validation plane
+    (registry csv / 036 snapshot json / VR / SH / IT / CK / MF) + every
+    registry-pinned file at its real-tree current bytes (this covers the
+    edited carrier, the R-round registrar scripts and the 255 delivered
+    reports; committed-and-unchanged files are identical no-ops). The REAL
+    tree is NEVER written. A real file that has unexpectedly drifted keeps
+    its real bytes in the clone, so the clone's bare validator reports
+    exactly what the real tree would."""
+    _h = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT,
+                        capture_output=True, text=True)
+    head = _h.stdout.strip()
+    if _h.returncode != 0 or len(head) != 40:
+        sys.exit(f"VERIFY-SCAN FAIL: git rev-parse HEAD failed: {_h.stderr[-200:]}")
+    subprocess.run(["git", "archive", head], cwd=ROOT, check=True,
+                   stdout=open(os.path.join(td, "base.tar"), "wb"))
+    subprocess.run(["tar", "-xf", os.path.join(td, "base.tar"), "-C", td], check=True)
+    os.remove(os.path.join(td, "base.tar"))
+    for rel in (REG, SNAP, VR, SH, IT, CK, MF):
+        dst = os.path.join(td, rel)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copyfile(os.path.join(ROOT, rel), dst)
+    for row in read_csv(os.path.join(ROOT, REG))[1:]:
+        rel = row[6]
+        src = os.path.join(ROOT, rel)
+        if not os.path.exists(src):
+            continue  # a missing registered file stays missing in the clone —
+            # the clone's bare validator reports it exactly like the real tree
+        blob = open(src, "rb").read()
+        dst = os.path.join(td, rel)
+        if not os.path.exists(dst) or open(dst, "rb").read() != blob:
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            open(dst, "wb").write(blob)
+
+
 def run_test_verify_scan():
-    """外审整改④-② negative drill (new in R2). Isolated tree — the real tree
-    is NEVER written: the 255 batch report files are copied into a temp tree
-    and a runtime-assembled synthetic credential body (the ak_TEST…/32-char
-    high-entropy form named by the external review) is injected into ONE
-    deliverable that is NOT one of the three §12-sanitized pseudocode exports
-    (FUNC-0xd1dd20/analysis.md). The --verify scan path (scan_writing_plane —
-    the exact statement remediation ④-A adds to run_verify) must DETECT the
-    injected body and REJECT (non-zero exit naming the file); the same scan
-    section over the REAL tree must find ZERO hits."""
+    """外审整改④-② negative drill — an explicitly TWO-TIER drill (R3; the R3
+    re-review of R2 raised finding ④: the single-tier shape called an
+    in-process scan_writing_plane probe and reported it as a --verify-path
+    test, proving only that the SCAN FUNCTION detects the body, not that the
+    --verify EXECUTION PATH rejects the file). The real tree is NEVER written
+    in either tier; the output labels the two tiers separately.
+      TIER 1 — SCAN-FUNCTION TEST (扫描函数测试, unit level, kept from R2):
+      the isolated 255-report tree; a runtime-assembled synthetic credential
+      body (the ak_TEST…/32-char high-entropy form named by the external
+      review) injected into ONE deliverable OUTSIDE the three §12-sanitized
+      pseudocode exports (FUNC-0xd1dd20/analysis.md) is DETECTED by an
+      in-process scan_writing_plane("VERIFY-NEG") call (non-zero exit naming
+      the file); the SAME scan section over the REAL tree keeps ZERO hits
+      across the 256-file scope.
+      TIER 2 — FULL --VERIFY TEST (完整 --verify 测试, end-to-end, new in R3):
+      a runnable FULL isolated tree at the real tree's current registered
+      state (_overlay_full_verify_tree); the CLONE'S OWN script is launched
+      as a SUBPROCESS with --verify in three shapes (the real CLI path:
+      verify_all -> scan_writing_plane -> registry pins -> bare validator):
+      (2a) the same synthetic body injected into the clone's copy of the
+      SAME deliverable OUTSIDE the three §12-sanitized pseudocode exports
+      (FUNC-0xd1dd20/analysis.md) — --verify must EXIT NON-ZERO naming the
+      injected file, and the output names the layer that caught it (the
+      metadata file-pin plane inside verify_all fires before the §12 scan —
+      defense in depth; never misattributed, the R2 finding ④ lesson);
+      (2b) the body carried ONLY in the clone script's own source (a
+      scan-scope file no earlier check reads, in a trailing comment so the
+      module still parses) — only the §12 writing-plane scan can catch this,
+      so a non-zero exit naming the script proves the SCAN LAYER itself
+      detects and rejects inside the real --verify execution path;
+      (2c) the SAME clone DE-INJECTED (both files restored to their
+      delivered bytes) and --verify run again as the end-to-end positive
+      control. Post-R3-registration the clone sits at the R3 terminal state
+      and the control asserts rc == 0 (full VERIFY PASS); pre-registration
+      (the real tree still at the R2 terminal registered state) the control
+      asserts the run_test_rollback-precedent documented state advance — the
+      clone's --verify fails EXACTLY at the R3-pin 036-version check, proving
+      every check BEFORE the pin (verify_all L1+L2, the §12 writing-plane
+      scan, the stale-caliber plane) executed clean in the clone — and the
+      output says so explicitly."""
     stage = _build_report_stage()
     assert len(stage) == 255, len(stage)
-    td = tempfile.mkdtemp(prefix="p06b19verifyscan-")
+    victim = "analysis/function_reports/FUNC-0xd1dd20/analysis.md"
+    assert victim in stage
+    assert not victim.endswith("pseudocode_ghidra.c") \
+        and victim.split("/")[2] not in ("FUNC-0xd26100", "FUNC-0xd27080",
+                                         "FUNC-0xd448c0"), \
+        "the injection target must be OUTSIDE the three sanitized pseudocode exports"
+    _ak = "ak_" + "TESTSECRET" + "0123456789" + "abcdef"  # runtime-assembled
+    _inj = ("\ninfra " + _ak + "\n").encode("utf-8")
+
+    # ---- TIER 1: SCAN-FUNCTION TEST (扫描函数测试) — in-process, unit level ----
+    td = tempfile.mkdtemp(prefix="p06b19verifyscan-t1-")
     global ROOT
     saved_root = ROOT
     try:
@@ -2255,15 +2343,8 @@ def run_test_verify_scan():
             dst = os.path.join(td, rel)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             open(dst, "wb").write(blob)
-        victim = "analysis/function_reports/FUNC-0xd1dd20/analysis.md"
-        assert victim in stage
-        assert not victim.endswith("pseudocode_ghidra.c") \
-            and victim.split("/")[2] not in ("FUNC-0xd26100", "FUNC-0xd27080",
-                                             "FUNC-0xd448c0"), \
-            "the injection target must be OUTSIDE the three sanitized pseudocode exports"
-        _ak = "ak_" + "TESTSECRET" + "0123456789" + "abcdef"  # runtime-assembled
         with open(os.path.join(td, victim), "ab") as f:
-            f.write(("\ninfra " + _ak + "\n").encode("utf-8"))
+            f.write(_inj)
         ROOT = td
         try:
             try:
@@ -2277,14 +2358,137 @@ def run_test_verify_scan():
                     raise
         finally:
             ROOT = saved_root
-        # the same --verify scan section over the REAL tree: zero hits
+        # the same scan section over the REAL tree: zero hits
         scan_writing_plane("VERIFY-POS")
-        print("VERIFY-SCAN PASS: the --verify scan path (scan_writing_plane) "
-              "DETECTED and REJECTED the runtime-assembled synthetic credential "
-              "injected into " + victim + " in the isolated tree (non-zero exit "
-              "naming the file; the real tree and the three sanitized pseudocode "
-              "exports were never written), and the SAME scan section over the "
-              "real tree found ZERO hits across the 256-file scope")
+        print("[TIER 1 | SCAN-FUNCTION TEST (扫描函数测试)] PASS: the in-process "
+              "scan_writing_plane call DETECTED and REJECTED the runtime-assembled "
+              "synthetic credential injected into " + victim + " in the isolated "
+              "tree (non-zero exit naming the file) — UNIT-LEVEL proof that the "
+              "SCAN FUNCTION catches the body; the SAME scan section over the real "
+              "tree found ZERO hits across the 256-file scope (the real tree and "
+              "the three sanitized pseudocode exports were never written)")
+    finally:
+        shutil.rmtree(td, ignore_errors=True)
+
+    # ---- TIER 2: FULL --VERIFY TEST (完整 --verify 测试) — subprocess end-to-end ----
+    # Two negative injection shapes, then the positive control, all in ONE clone:
+    #   (2a) the prescribed DELIVERABLE injection (FUNC-0xd1dd20/analysis.md):
+    #   the --verify path must reject the poisoned deliverable with rc != 0
+    #   naming it. The catching layer is reported as observed: the metadata
+    #   file-pin plane inside verify_all fires BEFORE the §12 scan (defense in
+    #   depth) — the rejection is the point, and the layer is labeled, never
+    #   misattributed (the R2 finding ④ lesson).
+    #   (2b) the §12-SCAN-SPECIFIC injection into the clone's own script
+    #   source (a scan-scope file NO earlier check reads; the body is carried
+    #   in a trailing comment line so the module still parses): only the §12
+    #   writing-plane scan can catch this one, so a non-zero exit naming the
+    #   script proves the SCAN LAYER itself detects and rejects inside the
+    #   real --verify execution path.
+    #   (2c) both files restored (de-injected) — the SAME clone's --verify is
+    #   the end-to-end positive control.
+    reg_rows = read_csv(os.path.join(ROOT, REG))
+    _r36 = {r[0]: r for r in reg_rows[1:]}.get("ART-P06-036")
+    post_r3 = (_r36 is not None and _r36[10] == R3_SNAP_VER
+               and reg_rows[-1][0] == R3_REG_TAIL
+               and len(reg_rows) - 1 == R3_FINAL_ROWS)
+    td = tempfile.mkdtemp(prefix="p06b19verifyscan-t2-")
+    try:
+        _overlay_full_verify_tree(td)
+        vpath = os.path.join(td, victim)
+        vclean = open(vpath, "rb").read()
+        spath = os.path.join(td, SCRIPT_REL)
+        sclean = open(spath, "rb").read()
+
+        def clone_verify():
+            return subprocess.run([sys.executable, "-I", spath,
+                                   "--verify", "--root", td],
+                                  capture_output=True, text=True, cwd=td)
+
+        # (2a) deliverable injection -> the --verify path must reject it
+        with open(vpath, "ab") as f:
+            f.write(_inj)
+        rn = clone_verify()
+        _nout = rn.stdout + rn.stderr
+        assert rn.returncode != 0, \
+            ("VERIFY-SCAN FAIL: the injected clone's --verify exited 0 — the FULL "
+             "--verify path did NOT reject the poisoned deliverable: " + _nout[-400:])
+        assert "FUNC-0xd1dd20" in _nout and "analysis.md" in _nout, \
+            ("VERIFY-SCAN FAIL: the injected clone's --verify failed WITHOUT "
+             "naming the injected deliverable: " + _nout[-400:])
+        if "credential-shaped body" in _nout:
+            _layer2a = ("the §12 writing-plane scan (credential-shaped body named)")
+        elif "pin does not match" in _nout:
+            _layer2a = ("the metadata file-pin plane inside verify_all, which "
+                        "fires BEFORE the §12 scan — defense in depth; the "
+                        "scan-layer rejection of a credential body is proven "
+                        "separately by shape (2b)")
+        else:
+            _layer2a = "an earlier --verify plane (see the recorded output)"
+        print("[TIER 2a | FULL --VERIFY TEST (完整 --verify 测试), deliverable "
+              "injection] PASS: the injected clone's own script, launched as a "
+              "SUBPROCESS with --verify, EXITED NON-ZERO naming " + victim
+              + " — the rejecting layer was " + _layer2a)
+        open(vpath, "wb").write(vclean)  # de-inject (2a)
+        # (2b) §12-scan-specific injection: the body in a trailing comment of
+        # the clone's script source — only the §12 scan can catch this
+        with open(spath, "a", encoding="utf-8") as f:
+            f.write("\n# infra " + _ak + "\n")
+        rs = clone_verify()
+        _sout = rs.stdout + rs.stderr
+        assert rs.returncode != 0, \
+            ("VERIFY-SCAN FAIL: the script-injected clone's --verify exited 0 — "
+             "the §12 writing-plane scan did NOT reject the credential body: "
+             + _sout[-400:])
+        assert "credential-shaped body" in _sout \
+            and "p06_b19_register.py" in _sout, \
+            ("VERIFY-SCAN FAIL: the script-injected clone's --verify failed "
+             "elsewhere than the §12 scan (must name the script file): "
+             + _sout[-400:])
+        print("[TIER 2b | FULL --VERIFY TEST (完整 --verify 测试), §12-scan-layer "
+              "injection] PASS: with the synthetic body carried ONLY in the "
+              "clone script's own source (a scan-scope file no earlier check "
+              "reads), the SUBPROCESS --verify EXITED NON-ZERO with the "
+              "credential-shaped body named at the script path — the §12 scan "
+              "layer itself detects and rejects inside the real --verify "
+              "execution path")
+        open(spath, "wb").write(sclean)  # de-inject (2b)
+        # (2c) the de-injected SAME clone: end-to-end positive control
+        rp = clone_verify()
+        if post_r3:
+            _pout = rp.stdout + rp.stderr
+            assert rp.returncode == 0, \
+                ("VERIFY-SCAN FAIL: the de-injected clone's --verify did not pass "
+                 "at the R3 terminal state (the end-to-end positive control): "
+                 + _pout[-500:])
+            _ctrl = ("rc==0 full VERIFY PASS — the end-to-end positive control "
+                     "(post-R3-registration: the clone sits at the R3 terminal "
+                     "registered state)")
+        else:
+            _pout = rp.stdout + rp.stderr
+            assert rp.returncode != 0 \
+                and "VERIFY FAIL: 036 version 56 != 57" in _pout, \
+                ("VERIFY-SCAN FAIL (pre-production): the de-injected clone's "
+                 "--verify failed elsewhere than the documented R3-pin state "
+                 "advance (a real transform gap): " + _pout[-500:])
+            _ctrl = ("PRE-PRODUCTION MODE: the real tree is still at the R2 "
+                     "terminal registered state, so the control fails EXACTLY at "
+                     "the documented R3-pin state advance — proving every check "
+                     "before the pin (verify_all L1+L2, the §12 writing-plane "
+                     "scan, the stale-caliber plane) executed clean in the clone; "
+                     "the strict rc==0 end-to-end positive control runs "
+                     "post-R3-registration")
+        print("[TIER 2c | FULL --VERIFY TEST (完整 --verify 测试), positive "
+              "control] PASS: the de-injected SAME clone's --verify control: "
+              + _ctrl)
+        print("VERIFY-SCAN PASS: the two-tier drill is green — TIER 1 "
+              "SCAN-FUNCTION TEST (in-process detection, unit level) + the "
+              "real-tree 256-file zero-hit check + TIER 2 FULL --VERIFY TEST "
+              "(subprocess end-to-end: deliverable injection rejected non-zero "
+              "naming the file [2a], §12-scan-layer script-source injection "
+              "rejected non-zero with the body named [2b], de-injected "
+              "same-clone control " + ("rc==0" if post_r3 else "at the "
+                                       "documented state advance "
+                                       "(pre-production)") + " [2c])")
     finally:
         shutil.rmtree(td, ignore_errors=True)
 
