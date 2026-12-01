@@ -3,7 +3,7 @@
   "batch_id": "P06-B20",
   "entries": [
     {
-      "claim": "边界一致：entry 0xea2da0/排他端 0xea37c6/body 2598B/465 指令；DWARF service_sync_redis_freqlimit_info.go:69；decompile=OK",
+      "claim": "边界一致：entry 0xea2da0/排他端 0xea37c5/body 2597B/465 指令；DWARF service_sync_redis_freqlimit_info.go:69；decompile=OK",
       "level": "E1",
       "source": "symtab + DWARF + 组表 grp_d.tsv",
       "confidence": "A",

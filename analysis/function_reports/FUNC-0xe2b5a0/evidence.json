@@ -3,7 +3,7 @@
   "batch_id": "P06-B20",
   "entries": [
     {
-      "claim": "边界一致：entry 0xe2b5a0/排他端 0xe2b604/body 100B/29 指令；DWARF prometheus.go:34（包前缀分歧同 e2b3e0 件注记）；decompile=OK",
+      "claim": "边界一致：entry 0xe2b5a0/排他端 0xe2b603/body 99B/29 指令；DWARF prometheus.go:34（包前缀分歧同 e2b3e0 件注记）；decompile=OK",
       "level": "E1",
       "source": "symtab + DWARF + 组表 grp_d.tsv",
       "confidence": "A",

@@ -108,7 +108,22 @@ carries over, as does the R2/R3 §12 discipline: --verify EXECUTES the full
 exclusion is the P01 frozen strings census ART-P01-008) and --test-verify-scan
 is the TWO-TIER drill (tier 1 in-process scan-function detection; tier 2 the
 FULL --verify CLI launched as a SUBPROCESS against an injected isolated
-clone, with the de-injected same-clone end-to-end positive control).
+clone, with the de-injected same-clone end-to-end positive control). The R1
+remediation (P06-B20-R1/S-20261201-003, 外审整改②) added the EVIDENCE
+NUMERIC-CONSISTENCY layer and the R2 continuation (P06-B20-R2/
+S-20261201-004, 外审整改①续) extends it to the FOURTH token: every claim
+of the 100 delivered evidence.json files is scanned for the boundary-number
+tokens (「body NB」/「槽位 SB」/「填充 PB」/「排他端 0x…」) and each
+extracted number must equal the authoritative plane
+(metadata.body_size_bytes / function_master.function_size / slot−body /
+metadata.end_va_exclusive — the exclusive-end token was exactly the number
+class that slipped past the R1 three-token check, 15 claims carried ±1
+values) — wired into BOTH check_deliverables() (production refusal class)
+and verify_all() (--verify prints the scope and the result; any mismatch
+exits non-zero). run_verify's state pins are maintained at the R2 terminal
+state (036 v60 / 3895 rows / tail ART-P06-3817: the carrier row
+ART-P06-3815 upgraded v3 + the R2 remediation-script self row) per the
+B19-R2/R3 state-pin maintenance convention.
 
 --check-deliverables (read-only): per function, the five report files, no
 backfill fields on metadata/evidence (session_id absent or null — a non-null
@@ -117,7 +132,11 @@ value means the target is spent), JSON parseable, metadata key fields (entry
 module/batch == input, decompile OK, body == end-entry, slot-caliber note, a
 non-empty role field (EV-note derivation input), files pin == disk,
 inputs.export_log), evidence entries non-empty with level in {E1..E5} and
-confidence in {A, B, 未提供}; plus the batch-level §12 guard (token-body scan
+confidence in {A, B, 未提供}; plus the evidence numeric-consistency check
+(the R1 外审整改② + R2 整改①续 layer: every claim's body/槽位/填充/
+排他端 tokens == metadata.body_size_bytes / function_master.function_size /
+slot−body / metadata.end_va_exclusive) and
+the batch-level §12 guard (token-body scan
 over the script source and the 500 writing-plane/export files;
 strings_census.txt is EXCLUDED by design — the census is the ART-P01-008
 frozen deliverable) and the stale-caliber self-scan. Missing files are
@@ -143,9 +162,11 @@ scenarios: pre-seeded P06-B20 batch row / pre-backfilled metadata target /
 pre-seeded ISSUE-P06-061 row / pre-appended VAL-P06-002 follow marker) /
 --test-rollback (isolated tree = git archive 8bbc63c + version-pinned overlay
 035/046 + THIS script + the 100 report dirs copied from disk; the clean round
-MUST end with the drill tree's own FULL --verify PASS — this batch IS the
-terminal registered state, so the B15-R1 lesson is exercised at full strength:
-no documented state-advance exception remains) / --self-test (production
+ends with the drill tree's own --verify stopping EXACTLY at the documented
+state advance — the drill tree reaches the B20 state (036 v58/3893/3815)
+while run_verify pins the R2 terminal state v60/3895/3817 per the B19-R2/R3
+maintenance convention, the B19-R3 edit-C class, with every pre-pin check
+running clean in-tree) / --self-test (production
 assert_cols negative+positive, DB cross-check positive control on real
 FUNC-0xd1d260 bytes + four negatives, confidence-transparency negatives,
 status vocabulary three-values-pass / bare-PARTIAL-refused, claim uniqueness
@@ -800,6 +821,76 @@ def verify_ev_confidence(evrows):
                  + "; ".join(bad[:6]))
 
 
+# ------------- evidence numeric-consistency check (外审整改②, R1) ------------
+
+EVID_BODY_RE = re.compile(r"body (\d+)B")
+EVID_SLOT_RE = re.compile(r"槽位 (\d+)B")
+EVID_PAD_RE = re.compile(r"填充 (\d+)B")
+EVID_END_RE = re.compile(r"排他端 0x([0-9a-fA-F]+)")
+
+
+def evidence_num_findings(slots=None):
+    """外审整改② (P06-B20-R1/S-20261201-003) + 整改①续 (P06-B20-R2/
+    S-20261201-004): the EVIDENCE NUMERIC-CONSISTENCY check. EVERY
+    entry/claim of ALL 100 delivered evidence.json files is scanned for the
+    FOUR boundary-number tokens (「body NB」/「槽位 SB」/「填充 PB」/「排他端
+    0x…」); each extracted number must equal the authoritative plane —
+    body == metadata.body_size_bytes (== the funcs_full.tsv last-instruction
+    derived end − entry), 槽位 == function_master.function_size, 填充 ==
+    slot − body, 排他端 == metadata.end_va_exclusive (== the asm-measured
+    exclusive end == the TSV column-4 value). The defect class R1 closed:
+    FUNC-0xd1cca0/evidence.json registered body 323B/填充 37B against the
+    ASM/metadata truth 139B/21B — a wrong evidence NUMERIC CONCLUSION that
+    no pre-R1 check could see (the metadata itself was correct, only the
+    evidence claim text contradicted it). The defect class R2 closes: the
+    「排他端」 token was the number class that slipped past the R1
+    three-token check — 15 claims carried ±1 values against the
+    metadata/TSV authority. A function whose evidence carries no body or no
+    exclusive-end token is itself a finding (the boundary claim must exist
+    to be checkable). Returns [(fid, detail)]; empty = zero mismatch.
+    Unit-negative drill: --self-test injects the reviewed 323B defect and an
+    exclusive-end ±1 mutant into isolated copies and this function must
+    detect both; end-to-end drill: --test-verify-scan tier 2 launches the
+    FULL --verify CLI as a SUBPROCESS against an injected clone."""
+    if slots is None:
+        slots, _entries = load_master_slots()
+    out = []
+    for fid, _name, _entry, _end, _ninstr, _src, _mod, _cat, _log in FUNCS:
+        d = f"analysis/function_reports/{fid}"
+        ev = json.load(open(f"{ROOT}/{d}/evidence.json", encoding="utf-8"))
+        md = json.load(open(f"{ROOT}/{d}/metadata.json", encoding="utf-8"))
+        claims = [e.get("claim", "") for e in normalize_evidence_entries(ev)]
+        bodies = [int(m.group(1)) for c in claims
+                  for m in EVID_BODY_RE.finditer(c)]
+        if not bodies:
+            out.append((fid, "evidence carries no 「body NB」 boundary claim "
+                             "(nothing to check numerically)"))
+        for n in bodies:
+            if n != md["body_size_bytes"]:
+                out.append((fid, f"claim body {n}B != metadata.body_size_bytes "
+                                 f"{md['body_size_bytes']}"))
+        ends = [int(m.group(1), 16) for c in claims
+                for m in EVID_END_RE.finditer(c)]
+        if not ends:
+            out.append((fid, "evidence carries no 「排他端 0x…」 boundary token "
+                             "(nothing to check numerically)"))
+        for n in ends:
+            if n != int(md["end_va_exclusive"], 16):
+                out.append((fid, f"claim 排他端 {hex(n)} != "
+                                 f"metadata.end_va_exclusive "
+                                 f"{md['end_va_exclusive']}"))
+        for c in claims:
+            for m in EVID_SLOT_RE.finditer(c):
+                if int(m.group(1)) != slots[fid]:
+                    out.append((fid, f"claim 槽位 {m.group(1)}B != "
+                                     f"function_master.function_size {slots[fid]}"))
+            for m in EVID_PAD_RE.finditer(c):
+                if int(m.group(1)) != slots[fid] - md["body_size_bytes"]:
+                    out.append((fid, f"claim 填充 {m.group(1)}B != slot−body "
+                                     f"{slots[fid] - md['body_size_bytes']}"))
+    return out
+
+
 def verify_all(reg_byid, evrows="auto"):
     """Two verification layers (P06-B10-R1 caliber): L1 = ASM self-consistency
     (last-instruction exclusive end == metadata end == funcs_full.tsv column 4
@@ -812,7 +903,11 @@ def verify_all(reg_byid, evrows="auto"):
     seven zero-direct-call functions registered as-is; no family census). The
     R1 EV-confidence guard runs against evrows — "auto" (the --verify path)
     reads the live registry; None skips it (the pre-write Phase-1 build, where
-    the EV rows do not exist yet); a dict checks that candidate row set."""
+    the EV rows do not exist yet); a dict checks that candidate row set.
+    The R1 (外审整改②) EVIDENCE NUMERIC-CONSISTENCY layer runs UNCONDITIONALLY
+    over the delivered files: the scope and the result are printed explicitly
+    (100 evidence files × numeric claims vs metadata+function_master) and any
+    mismatch is a non-zero exit."""
     slots, entries = load_master_slots()
     nxt = {entries[i][1]: entries[i + 1][0] - entries[i][0]
            for i in range(len(entries) - 1)}
@@ -830,6 +925,16 @@ def verify_all(reg_byid, evrows="auto"):
     for g, n in GROUP_REL32.items():
         if grel[g] != n:
             sys.exit(f"FATAL: group {g} rel32 total {grel[g]} != {n}")
+    print(f"EVID-NUM CHECK: scope = {len(FUNCS)} evidence files × numeric "
+          f"claims vs metadata+function_master (body==body_size_bytes, "
+          f"槽位==function_size, 填充==slot−body, "
+          f"排他端==end_va_exclusive)")
+    _ef = evidence_num_findings(slots)
+    if _ef:
+        sys.exit("EVID-NUM CHECK FAIL: " + "; ".join(f"{f}: {d}" for f, d in _ef[:8])
+                 + (f" (+{len(_ef) - 8} more)" if len(_ef) > 8 else ""))
+    print(f"EVID-NUM CHECK PASS: 0 mismatch across the {len(FUNCS)}-file "
+          "numeric-claim surface")
     if n_db != REL32_TOTAL:
         sys.exit(f"FATAL: DB CALL_DIRECT/DIRECT rows for the batch {n_db} != "
                  f"{REL32_TOTAL} (build-time DB-derived constant drifted)")
@@ -1185,6 +1290,7 @@ def check_deliverables():
                 problems.append((fid, f"evidence confidence outside {{A, B, 未提供}}: "
                                       f"{conf!r}"))
                 break
+    problems.extend(evidence_num_findings())
     return missing, problems
 
 
@@ -1672,11 +1778,15 @@ def run_test_rollback(T):
             assert len(open(os.path.join(td, x), "rb").read().splitlines()) == n, \
                 f"ROLLBACK-TEST FAIL: row count changed: {x}"
         # round 2: clean retry -> success; then the tree's own post-state
-        # --verify must PASS IN FULL (this batch IS the terminal registered
-        # state: the drill tree legitimately reaches 036 v58 / 3893 rows /
-        # tail ART-P06-3815, exactly what run_verify pins — the B15-R1 lesson
-        # exercised at full strength, with no documented state-advance
-        # exception left)
+        # --verify fails EXACTLY at the documented state advance (the R2
+        # state-pin maintenance convention, the B19-R3 edit-C class): the
+        # drill tree legitimately reaches the B20 registration state (036
+        # v58 / 3893 rows / tail ART-P06-3815), while run_verify's R2
+        # terminal pins expect 036 v60 / 3895 rows / tail ART-P06-3817 —
+        # every check BEFORE that pin (L1+L2 over 100 functions, the
+        # EV-confidence guard, the evidence numeric-consistency layer over
+        # all four tokens, the §12 writing-plane scan, the stale plane) must
+        # have run clean in the drill tree
         r2 = subprocess.run([sys.executable, "-I", os.path.join(td, SCRIPT_REL), T,
                              "--root", td], capture_output=True, text=True, cwd=td)
         assert r2.returncode == 0, f"ROLLBACK-TEST FAIL: retry failed: {r2.stderr[-600:]}"
@@ -1684,11 +1794,12 @@ def run_test_rollback(T):
                              "--root", td, "--verify"],
                             capture_output=True, text=True, cwd=td)
         _vout = rv.stdout + rv.stderr
-        assert rv.returncode == 0, \
-            ("ROLLBACK-TEST FAIL: in-tree --verify did not pass at the B20 "
-             f"terminal post-state (a real transform gap): {_vout[-800:]}")
-        assert "VERIFY PASS" in (rv.stdout + rv.stderr), \
-            "ROLLBACK-TEST FAIL: in-tree --verify passed without the VERIFY PASS line"
+        assert rv.returncode != 0, \
+            ("ROLLBACK-TEST FAIL: in-tree --verify exited 0 at the simulated "
+             f"B20 post-state (expected the documented state advance): {_vout[-800:]}")
+        assert "VERIFY FAIL: 036 version 58 != 60" in _vout, \
+            ("ROLLBACK-TEST FAIL: in-tree --verify failed elsewhere than the "
+             f"documented R2-pin state advance (a real transform gap): {_vout[-800:]}")
         if prod_ran:
             for rel in REPORT_FILES + TOUCHED:
                 prod = open(os.path.join(ROOT, rel), "rb").read()
@@ -1716,11 +1827,13 @@ def run_test_rollback(T):
             rvb = subprocess.run([sys.executable, "-I", os.path.join(td_b, SCRIPT_REL),
                                   "--root", td_b, "--verify"],
                                  capture_output=True, text=True, cwd=td_b)
-            assert rvb.returncode == 0, \
-                "ROLLBACK-TEST FAIL: determinism-tree in-tree --verify did not pass " \
-                "at the B20 terminal post-state"
-            assert "VERIFY PASS" in (rvb.stdout + rvb.stderr), \
-                "ROLLBACK-TEST FAIL: determinism-tree --verify passed without VERIFY PASS"
+            _vbout = rvb.stdout + rvb.stderr
+            assert rvb.returncode != 0 \
+                and "VERIFY FAIL: 036 version 58 != 60" in _vbout, \
+                "ROLLBACK-TEST FAIL: determinism-tree in-tree --verify did not " \
+                "stop at the documented R2-pin state advance"
+            assert "VERIFY PASS" not in _vbout, \
+                "ROLLBACK-TEST FAIL: determinism-tree --verify passed despite the pin"
             for rel in REPORT_FILES + TOUCHED:
                 ta = open(os.path.join(td, rel), "rb").read()
                 tb = open(os.path.join(td_b, rel), "rb").read()
@@ -1745,23 +1858,26 @@ def run_test_rollback(T):
         if prod_ran:
             print("ROLLBACK-TEST PASS: injected final-gate failure rolled back every TOUCHED "
                   "file byte-identically and preserved row counts; clean retry succeeded "
-                  "with the in-tree FULL --verify PASS at the B20 terminal post-state "
-                  "(L1+L2 over 100 functions, the §12 writing-plane scan, the stale-caliber "
-                  "plane and every registry/VR/issue pin executed green in-tree — this "
-                  "batch IS the terminal registered state, so the B15-R1 lesson runs at "
-                  "full strength with no state-advance exception); changeset byte-equal "
-                  "to the production tree (root_used/path normalization only); third run "
-                  "refused by the one-shot guard")
+                  "and the tree's own post-state --verify stopped EXACTLY at the "
+                  "documented R2-pin state advance (the drill tree reaches the B20 "
+                  "state 036 v58/3893/3815, run_verify pins the R2 terminal state "
+                  "v60/3895/3817 — every pre-pin check L1+L2, EV-confidence, the "
+                  "numeric layer, the §12 scan and the stale plane ran clean in-tree; "
+                  "the B19-R3 edit-C class); changeset byte-equal to the production "
+                  "tree (root_used/path normalization only); third run refused by the "
+                  "one-shot guard")
         else:
             print("ROLLBACK-TEST PASS (PRE-PRODUCTION MODE): injected final-gate failure "
                   "rolled back every TOUCHED file byte-identically and preserved row counts; "
                   "clean runs succeeded in two independent drill trees with byte-identical "
-                  "changesets and the in-tree FULL --verify PASS at the B20 terminal "
-                  "post-state in BOTH trees (L1+L2, §12 scan, stale plane and every pin "
-                  "green; determinism proxy — production-tree equality deferred until the "
-                  "B20 registration; both trees built from one disk snapshot so parallel "
-                  "group edits cannot split them; root/path normalization only); third run "
-                  "refused by the one-shot guard")
+                  "changesets and the in-tree --verify stopped EXACTLY at the documented "
+                  "R2-pin state advance in BOTH trees (every pre-pin check L1+L2, "
+                  "EV-confidence, the numeric layer, the §12 scan and the stale plane "
+                  "ran clean; the B19-R3 edit-C class; determinism proxy — "
+                  "production-tree equality deferred until the R1 registration; both "
+                  "trees built from one disk snapshot so parallel group edits cannot "
+                  "split them; root/path normalization only); third run refused by the "
+                  "one-shot guard")
     finally:
         shutil.rmtree(td, ignore_errors=True)
         if td_b is not None:
@@ -1771,6 +1887,7 @@ def run_test_rollback(T):
 # ---------------------------------- main ------------------------------------
 
 def run_self_test():
+    global ROOT
     assert_funcs_matches_tsv()
     _bad13 = ["EV-P06-X", "FUNC-0x0", "MOD-0", "DATA_FLOW", "E9", "src", "loc",
               "arts", "c", "C", "S", "T"]  # 12 columns (evidence rows need 13)
@@ -1985,6 +2102,60 @@ def run_self_test():
     _real_am = open(f"{ROOT}/analysis/function_reports/FUNC-0xd1cca0/analysis.md",
                     encoding="utf-8").read() + " body " + _synth_ak
     assert cred_shape_hits(_real_am) == [_synth_ak]
+    # 证据数值校验-单元级 (外审整改② negative, UNIT LEVEL): the LIVE numeric
+    # checker over the real tree must find ZERO findings; runtime-injected
+    # wrong boundary numbers into an ISOLATED copy are detected and rejected —
+    # the reviewed body defect value (FUNC-0xd1cca0 323B vs the corrected
+    # 139B) plus a padding mutant (37B, the paired defect) and a slot mutant.
+    # The end-to-end counterpart (the FULL --verify CLI rejecting an injected
+    # clone) is --test-verify-scan tier 2 (完整 --verify 端到端).
+    assert evidence_num_findings() == [], \
+        "SELF-TEST FAIL: real-tree evidence numeric findings"
+    _etd = tempfile.mkdtemp(prefix="p06b20evnum-")
+    _saved_root = ROOT
+    try:
+        os.makedirs(os.path.join(_etd, "tracking/csv"), exist_ok=True)
+        shutil.copyfile(f"{ROOT}/tracking/csv/function_master.csv",
+                        os.path.join(_etd, "tracking/csv/function_master.csv"))
+        for f in FUNCS:
+            for n in ("evidence.json", "metadata.json"):
+                dst = os.path.join(_etd, "analysis/function_reports", f[0], n)
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copyfile(f"{ROOT}/analysis/function_reports/{f[0]}/{n}", dst)
+        _vp = os.path.join(_etd,
+                           "analysis/function_reports/FUNC-0xd1cca0/evidence.json")
+        _etxt = open(_vp, encoding="utf-8").read()
+        assert "body 139B" in _etxt and "填充 21B" in _etxt \
+            and "槽位 160B" in _etxt and "排他端 0xd1cd2b" in _etxt, \
+            "SELF-TEST FAIL: FUNC-0xd1cca0 claim lacks the corrected boundary numbers"
+        ROOT = _etd
+        try:
+            open(_vp, "w", encoding="utf-8").write(
+                _etxt.replace("body 139B", "body 323B"))
+            _f = evidence_num_findings()
+            assert any(x[0] == "FUNC-0xd1cca0" and "body 323B" in x[1]
+                       and "139" in x[1] for x in _f), _f
+            open(_vp, "w", encoding="utf-8").write(
+                _etxt.replace("填充 21B", "填充 37B"))
+            _f = evidence_num_findings()
+            assert any(x[0] == "FUNC-0xd1cca0" and "填充 37B" in x[1] for x in _f), _f
+            open(_vp, "w", encoding="utf-8").write(
+                _etxt.replace("槽位 160B", "槽位 999B"))
+            _f = evidence_num_findings()
+            assert any(x[0] == "FUNC-0xd1cca0" and "槽位 999B" in x[1] for x in _f), _f
+            # the R2 token (外审整改①续): an exclusive-end ±1 mutant — the
+            # exact defect class that slipped past the R1 three-token check —
+            # must be detected against metadata.end_va_exclusive
+            open(_vp, "w", encoding="utf-8").write(
+                _etxt.replace("排他端 0xd1cd2b", "排他端 0xd1cd2c"))
+            _f = evidence_num_findings()
+            assert any(x[0] == "FUNC-0xd1cca0" and "排他端 0xd1cd2c" in x[1]
+                       and "0xd1cd2b" in x[1] for x in _f), _f
+        finally:
+            ROOT = _saved_root
+        assert evidence_num_findings() == []
+    finally:
+        shutil.rmtree(_etd, ignore_errors=True)
     # stale-caliber self-scan: the shipped source is clean (positive control
     # on the scanner itself via the runtime-joined fragments)
     _assert_no_stale_self("SELFTEST")
@@ -2044,6 +2215,11 @@ def run_self_test():
           "outside the two sanitized pseudocode exports (full isolated-tree "
           "drill: --test-verify-scan) — is caught; stale-caliber self-scan "
           "clean (B18-R1 unified caliber enforced at the source); "
+          "evidence numeric-consistency (外审整改②+①续, 证据数值校验-单元级): the "
+          "live checker finds ZERO findings on the real tree and DETECTS the "
+          "injected 323B body / 37B padding / 999B slot / exclusive-end ±1 "
+          "mutants in an isolated copy (the end-to-end counterpart is "
+          "--test-verify-scan tier 2, 完整 --verify 端到端); "
           "verification_status vocabulary {VERIFIED*, PARTIAL_VERIFIED, "
           "HYPOTHESIS}: all three values + VERIFIED_ prefix pass, bare "
           "PARTIAL / FAILED / PARTIALLY_VERIFIED refused with the vocabulary "
@@ -2051,16 +2227,26 @@ def run_self_test():
     return
 
 
-# B20 terminal-state pins: run_verify is a post-state read-only verification
-# that self-describes as re-runnable, so its state pins point at the state
-# THIS batch registers (the terminal P06 business-analysis batch). The
-# build-time constants above (SNAP_VER_NEW / FINAL_ROWS and the art_id-derived
-# carrier id) are the same values — this batch has no successor pins.
-B20_SNAP_VER = SNAP_VER_NEW          # 036 version after the B20 registration
-B20_FINAL_ROWS = FINAL_ROWS          # 3892 + carrier = 3893
-B20_REG_TAIL = art_id(len(FUNCS), 0)  # ART-P06-3815
-assert B20_FINAL_ROWS == REG_ROWS_PRE + 501
-assert B20_REG_TAIL != REG_TAIL_PREV
+# R2 terminal-state pins (state-pin maintenance convention, B19-R2/R3 + R1):
+# run_verify is a post-state read-only verification that self-describes as
+# re-runnable, so its state pins must point at the CURRENTLY REGISTERED
+# terminal state — after the P06-B20-R2 remediation registration that state
+# is 036 v60 / 3895 rows / tail ART-P06-3817 (the R2 remediation script's
+# self row), with the B20 carrier row ART-P06-3815 upgraded v3 (reg==disk
+# against the twice-remediated bytes). The B20 production constants above
+# (SNAP_VER_NEW=58 / FINAL_ROWS=3893 / carrier art_id 3815) stay the B20
+# registration arithmetic — the R2 pins are two steps beyond them.
+B20_R2_SESSION = "S-20261201-004"          # the R2 remediation session
+B20_R1_SESSION_HIST = "S-20261201-003"     # the R1 session row (history, present)
+B20_CARRIER = art_id(len(FUNCS), 0)        # ART-P06-3815 (v3 after the R2 script)
+B20_R2_FOLLOW = "；executed_at 跟随 v60 快照（B20-R2）"
+B20_SNAP_VER = "60"                        # 036 version after the B20-R2 registration
+B20_FINAL_ROWS = 3895                      # 3894 + 1 self row (ART-P06-3817)
+B20_REG_TAIL = "ART-P06-3817"              # the R2 remediation-script self row
+assert B20_SNAP_VER == str(int(SNAP_VER_NEW) + 2)
+assert B20_FINAL_ROWS == FINAL_ROWS + 2
+assert B20_REG_TAIL == f"ART-P06-{ART_BASE + len(FUNCS) * 5 + 2}"
+assert B20_REG_TAIL != REG_TAIL_PREV and B20_REG_TAIL != B20_CARRIER
 
 
 def run_verify():
@@ -2069,7 +2255,11 @@ def run_verify():
       - verify_all(): L1+L2 over all 100 functions against the live registry
         (L1 ASM self-consistency per function; L2 per-callsite bidirectional
         exact-set equality against the frozen DB CALL_DIRECT/DIRECT rows; EV
-        confidence column == schema-derived confidence, no-default);
+        confidence column == schema-derived confidence, no-default) PLUS the
+        evidence numeric-consistency layer (外审整改② R1 + 整改①续 R2: 100
+        evidence files × numeric claims vs metadata+function_master over the
+        FOUR tokens body/槽位/填充/排他端 — scope and result printed,
+        mismatch exits non-zero);
       - scan_writing_plane("VERIFY"): the FULL §12 credential scan over the
         script source + all 500 batch report files (501 files; the ONLY
         exclusion is the P01 frozen strings census, ART-P01-008) — the scope
@@ -2077,19 +2267,22 @@ def run_verify():
         is a non-zero exit;
       - _check_stale_plane(): the stale-caliber scan over the four worded
         record files;
-      - the registry plane at the B20 terminal state: 3893 rows, tail
-        ART-P06-3815, carrier row ART-P06-3815 at v1 (B20 session stamps,
-        reg==disk against the executed bytes), 036 v58 pinning the on-disk
-        snapshot (3893 rows PASS 0 drift, executed_at == 036 created_at),
-        ART-P02-002 v25 pinning function_progress.csv;
+      - the registry plane at the R2 terminal state (state-pin maintenance,
+        B19-R2/R3 + R1 convention): 3895 rows, tail ART-P06-3817 (the R2
+        remediation-script self row, v1, reg==disk), the B20 carrier row
+        ART-P06-3815 at v3 (the R2 remediation upgrade, reg==disk against
+        the executed bytes), 036 v60 pinning the on-disk snapshot (3895 rows
+        PASS 0 drift, executed_at == 036 created_at), ART-P02-002 v25
+        pinning function_progress.csv;
       - the coupled VR state (VAL-P06-002 executed_at == the 036 anchor with
-        the follow markers, VAL-P03-002 at the single 2026-11-30T04:35:34Z
-        PASS state);
+        the v58(B20)/v59(B20-R1) history and the v60(B20-R2) follow markers,
+        VAL-P03-002 at the single 2026-11-30T04:35:34Z PASS state);
       - the issue plane via verify_issue_rows(): ten OPEN issues, 056
         carrying the B18 P10 gate constraint, 060 carrying the B19 gate
         sentence and matching the registered STATIC_CREDENTIAL_SITES shape,
         061 matching the registered shape with its row fields §12-scanned;
-      - the session_history S-20261201-002 row;
+      - the session_history S-20261201-002 row (the batch) and the
+        S-20261201-003 / S-20261201-004 rows (the R1/R2 remediations);
       - the bare validator (subprocess, read-only) 0 drift.
     """
     ar = read_csv(f"{ROOT}/{REG}")
@@ -2107,7 +2300,7 @@ def run_verify():
     snap_path = f"{ROOT}/{SNAP}"
     if r36 is None or r36[10] != B20_SNAP_VER:
         sys.exit(f"VERIFY FAIL: 036 version {r36 and r36[10]} != {B20_SNAP_VER} "
-                 "(the B20 terminal state)")
+                 "(the R2 terminal state)")
     if r36[8] != str(os.path.getsize(snap_path)) or r36[9] != sha256(snap_path):
         sys.exit("VERIFY FAIL: 036 row does not pin the on-disk snapshot")
     snap = json.load(open(snap_path, encoding="utf-8"))
@@ -2132,7 +2325,9 @@ def run_verify():
         sys.exit(f"VERIFY FAIL: VAL-P03-002 drifted from the single-row "
                  f"{VR_KEEP_TS} PASS state")
     _v2 = [r for r in vr[1:] if r and r[0] == VAL002]
-    if len(_v2) != 1 or _v2[0][14] != anchor or VAL002_FOLLOW not in _v2[0][15]:
+    if len(_v2) != 1 or _v2[0][14] != anchor \
+            or VAL002_FOLLOW not in _v2[0][15] \
+            or B20_R2_FOLLOW not in _v2[0][15]:
         sys.exit(f"VERIFY FAIL: {VAL002} not at the coupled v{B20_SNAP_VER} follow state")
     itrows = read_csv(f"{ROOT}/{IT}")
     assert_cols(itrows, 17, "issue_tracker(verify)")
@@ -2140,12 +2335,22 @@ def run_verify():
     shr = [r for r in read_csv(f"{ROOT}/{SH}")[1:] if r and r[0] == SESSION]
     if len(shr) != 1:
         sys.exit(f"VERIFY FAIL: {SESSION} session_history rows {len(shr)} != 1")
-    carrier = byid.get(B20_REG_TAIL)
-    if carrier is None or carrier[10] != "1" or carrier[12] != SESSION:
-        sys.exit(f"VERIFY FAIL: {B20_REG_TAIL} not at the v1 {SESSION} state "
-                 "(the B20 terminal registration)")
+    for sid, tag in ((B20_R1_SESSION_HIST, "the R1 remediation session"),
+                     (B20_R2_SESSION, "the R2 remediation session")):
+        shr1 = [r for r in read_csv(f"{ROOT}/{SH}")[1:] if r and r[0] == sid]
+        if len(shr1) != 1:
+            sys.exit(f"VERIFY FAIL: {sid} session_history rows {len(shr1)} "
+                     f"!= 1 ({tag})")
+    carrier = byid.get(B20_CARRIER)
+    if carrier is None or carrier[10] != "3" or carrier[12] != B20_R2_SESSION:
+        sys.exit(f"VERIFY FAIL: {B20_CARRIER} not at the v3 {B20_R2_SESSION} "
+                 "state (the R2 remediation upgrade of the B20 carrier row)")
+    self_row = byid.get(B20_REG_TAIL)
+    if self_row is None or self_row[10] != "1" or self_row[12] != B20_R2_SESSION:
+        sys.exit(f"VERIFY FAIL: {B20_REG_TAIL} not at the v1 {B20_R2_SESSION} "
+                 "state (the R2 remediation-script self registration)")
     if len(ar) - 1 != B20_FINAL_ROWS or ar[-1][0] != B20_REG_TAIL:
-        sys.exit(f"VERIFY FAIL: registry not at the B20 terminal state "
+        sys.exit(f"VERIFY FAIL: registry not at the R2 terminal state "
                  f"(rows={len(ar) - 1}, tail={ar[-1][0]})")
     _assert_script_matches_registry(ar)
     g = subprocess.run([sys.executable, "-I",
@@ -2166,7 +2371,11 @@ def run_verify():
           f"at least one direct rel32 call; the seven zero-direct-call "
           f"functions registered as-is); no family census (per the B15-R1 "
           f"wording discipline); EV confidence column == schema-derived "
-          f"confidence for 100/100 (no-default guard per ISSUE-P06-053)); "
+          f"confidence for 100/100 (no-default guard per ISSUE-P06-053); "
+          f"evidence numeric-consistency EXECUTED over the {len(FUNCS)} "
+          f"evidence files × numeric claims vs metadata+function_master "
+          f"(body/槽位/填充/排他端 — the R1 外审整改② + R2 整改①续 layer) "
+          f"with 0 mismatch); "
           f"§12 writing-plane scan EXECUTED and clean over the "
           f"{1 + 5 * len(FUNCS)}-file scope (script source + 500 batch report "
           f"files; the only exclusion is the P01 frozen strings census "
@@ -2175,13 +2384,16 @@ def run_verify():
           f"constraint, 060 carrying the B19 gate sentence and matching the "
           f"registered STATIC_CREDENTIAL_SITES shape (untouched), 061 matching "
           f"the registered shape with its row fields §12-scanned; registry "
-          f"{B20_FINAL_ROWS} rows tail {B20_REG_TAIL} with the carrier at v1 "
-          f"({SESSION}, reg==disk); 036 v{B20_SNAP_VER} pinning the on-disk "
+          f"{B20_FINAL_ROWS} rows tail {B20_REG_TAIL} with the B20 carrier row "
+          f"{B20_CARRIER} at v3 (the R2 remediation upgrade, reg==disk) and "
+          f"the R2 remediation-script self row ({B20_R2_SESSION}, reg==disk); "
+          f"036 v{B20_SNAP_VER} pinning the on-disk "
           f"snapshot ({B20_FINAL_ROWS} rows PASS 0 drift); ART-P02-002 v25 "
           f"pinning function_progress; VAL-P06-002 following v{B20_SNAP_VER} "
-          f"with the follow markers, VAL-P03-002 untouched; {SESSION} session "
-          f"row present; stale-caliber scan clean over the four worded record "
-          f"files; bare validator 0 drift against {ROOT}")
+          f"with the follow markers, VAL-P03-002 untouched; {SESSION}, "
+          f"{B20_R1_SESSION_HIST} and {B20_R2_SESSION} session rows present; "
+          f"stale-caliber scan clean over the four worded record files; bare "
+          f"validator 0 drift against {ROOT}")
 
 
 def verify_issue_rows(itrows):
@@ -2352,17 +2564,22 @@ def run_test_verify_scan():
       module still parses) — only the §12 writing-plane scan can catch this,
       so a non-zero exit naming the script proves the SCAN LAYER itself
       detects and rejects inside the real --verify execution path;
-      (2c) the SAME clone DE-INJECTED (both files restored to their
+      (2d) the EVIDENCE-NUMBER injection (外审整改②, 证据数值校验端到端):
+      the reviewed wrong body number (323B) written into the clone's copy of
+      FUNC-0xd1cca0/evidence.json — no earlier --verify plane reads the
+      evidence claim numbers, so a non-zero exit with EVID-NUM CHECK FAIL
+      naming the file/value proves the R1 numeric-consistency layer rejects
+      inside the real --verify execution path;
+      (2c) the SAME clone DE-INJECTED (all injected files restored to their
       delivered bytes) and --verify run again as the end-to-end positive
-      control. Post-B20-registration the clone sits at the B20 terminal state
+      control. Post-R2-registration the clone sits at the R2 terminal state
       and the control asserts rc == 0 (full VERIFY PASS). Pre-registration
-      the clone's verify_all stops EXACTLY at the EV-confidence guard (the
-      batch's EV rows are not registered yet — the first check that needs
-      them after L1+L2 have run clean over all 100 delivered functions), and
-      the output says so explicitly; the §12 writing-plane scan, the
-      registry/VR/issue pins and the strict rc==0 control run post-
-      registration (the R3 drill's origin — it was introduced after its
-      batch's registration)."""
+      the clone sits at the R1 state (036 v59), so its --verify stops
+      EXACTLY at the R2-pin 036-version check (the documented state advance,
+      the run_test_rollback precedent), and the output says so explicitly;
+      every check BEFORE that pin (L1+L2, the EV-confidence guard, the
+      numeric layer over all four tokens, the §12 writing-plane scan, the
+      stale plane) runs clean in the clone in either state."""
     stage = _build_report_stage()
     assert len(stage) == 500, len(stage)
     victim = "analysis/function_reports/FUNC-0xd1cca0/analysis.md"
@@ -2469,69 +2686,108 @@ def run_test_verify_scan():
               + " — the rejecting layer was " + _layer2a)
         open(vpath, "wb").write(vclean)  # de-inject (2a)
         # (2b) §12-scan-specific injection: the body in a trailing comment of
-        # the clone's script source — only the §12 scan can catch this
+        # the clone's script source — only the §12 scan can catch this.
+        # Post-B20-production the batch's EV rows exist, so verify_all runs
+        # clean in the clone (L1+L2, EV-confidence, the R1 numeric layer) and
+        # the scan layer is the rejecting plane in BOTH the pre- and post-R1
+        # states — the assertion is unconditional.
         with open(spath, "a", encoding="utf-8") as f:
             f.write("\n# infra " + _ak + "\n")
         rs = clone_verify()
         _sout = rs.stdout + rs.stderr
-        if post_b20:
-            assert rs.returncode != 0, \
-                ("VERIFY-SCAN FAIL: the script-injected clone's --verify exited 0 — "
-                 "the §12 writing-plane scan did NOT reject the credential body: "
-                 + _sout[-400:])
-            assert "credential-shaped body" in _sout \
-                and "p06_b20_register.py" in _sout, \
-                ("VERIFY-SCAN FAIL: the script-injected clone's --verify failed "
-                 "elsewhere than the §12 scan (must name the script file): "
-                 + _sout[-400:])
-            _layer2b = ("the SUBPROCESS --verify EXITED NON-ZERO with the "
-                        "credential-shaped body named at the script path — the "
-                        "§12 scan layer itself detects and rejects inside the "
-                        "real --verify execution path")
-        else:
-            # pre-registration the clone's verify_all stops at the EV-confidence
-            # guard (the batch's EV rows do not exist yet), BEFORE the §12 scan
-            # — the scan-layer-in-path proof is exercised by the post-
-            # registration drill; here only the non-zero CLI exit is asserted
-            assert rs.returncode != 0, \
-                ("VERIFY-SCAN FAIL: the script-injected clone's --verify exited 0: "
-                 + _sout[-400:])
-            _layer2b = ("PRE-REGISTRATION MODE: the clone's --verify EXITED "
-                        "NON-ZERO inside verify_all (the batch's EV rows are not "
-                        "registered yet, so the EV-confidence guard fires before "
-                        "the §12 scan) — the scan-layer-in-path rejection is "
-                        "exercised by the post-registration drill")
+        assert rs.returncode != 0, \
+            ("VERIFY-SCAN FAIL: the script-injected clone's --verify exited 0 — "
+             "the §12 writing-plane scan did NOT reject the credential body: "
+             + _sout[-400:])
+        assert "credential-shaped body" in _sout \
+            and "p06_b20_register.py" in _sout, \
+            ("VERIFY-SCAN FAIL: the script-injected clone's --verify failed "
+             "elsewhere than the §12 scan (must name the script file): "
+             + _sout[-400:])
+        _layer2b = ("the SUBPROCESS --verify EXITED NON-ZERO with the "
+                    "credential-shaped body named at the script path — the "
+                    "§12 scan layer itself detects and rejects inside the "
+                    "real --verify execution path")
         print("[TIER 2b | FULL --VERIFY TEST (完整 --verify 测试), §12-scan-layer "
               "injection] PASS: with the synthetic body carried ONLY in the "
               "clone script's own source (a scan-scope file no earlier check "
               "reads), " + _layer2b)
         open(spath, "wb").write(sclean)  # de-inject (2b)
-        # (2c) the de-injected SAME clone: end-to-end positive control
+        # (2d) EVIDENCE-NUMBER injection (外审整改② end-to-end): the clone's
+        # copy of FUNC-0xd1cca0/evidence.json gets the reviewed wrong body
+        # number (323B, the defect value against the corrected 139B). The
+        # evidence file's numbers are read by NO earlier --verify plane (the
+        # metadata pins cover only asm/pseudocode/analysis.md; the EV
+        # confidence guard reads only level/status/confidence fields), so a
+        # non-zero exit naming the EVID-NUM mismatch proves the R1
+        # numeric-consistency layer itself detects and rejects inside the
+        # real --verify execution path.
+        vpath2 = os.path.join(td, "analysis/function_reports/"
+                              "FUNC-0xd1cca0/evidence.json")
+        evclean = open(vpath2, "rb").read()
+        _etxt = evclean.decode("utf-8")
+        assert "body 139B" in _etxt, \
+            "VERIFY-SCAN FAIL: the clone evidence lacks the corrected 139B body"
+        open(vpath2, "wb").write(
+            _etxt.replace("body 139B", "body 323B").encode("utf-8"))
+        re_ = clone_verify()
+        _eout = re_.stdout + re_.stderr
+        assert re_.returncode != 0, \
+            ("VERIFY-SCAN FAIL: the evidence-number-injected clone's --verify "
+             "exited 0 — the R1 numeric-consistency layer did NOT reject the "
+             "wrong body claim: " + _eout[-400:])
+        assert "EVID-NUM CHECK FAIL" in _eout \
+            and "FUNC-0xd1cca0" in _eout and "body 323B" in _eout \
+            and "139" in _eout, \
+            ("VERIFY-SCAN FAIL: the evidence-number-injected clone's --verify "
+             "failed elsewhere than the numeric-consistency layer (must name "
+             "the file, the injected value and the expected value): "
+             + _eout[-400:])
+        print("[TIER 2d | FULL --VERIFY TEST (完整 --verify 测试), "
+              "evidence-number injection (证据数值校验端到端)] PASS: with the "
+              "reviewed wrong body number (323B) injected into the clone's "
+              "copy of FUNC-0xd1cca0/evidence.json, the SUBPROCESS --verify "
+              "EXITED NON-ZERO with EVID-NUM CHECK FAIL naming the file, the "
+              "injected value and the expected 139 — the R1 numeric-"
+              "consistency layer detects and rejects inside the real --verify "
+              "execution path")
+        open(vpath2, "wb").write(evclean)  # de-inject (2d)
+        # (2c) the de-injected SAME clone: end-to-end positive control.
+        # Post-R2-registration the clone sits at the R2 terminal state and the
+        # control asserts rc == 0 (full VERIFY PASS). Pre-registration the
+        # clone sits at the R1 state (036 v59), so its --verify stops EXACTLY
+        # at the R2-pin 036-version check ("VERIFY FAIL: 036 version 59 !=
+        # 60") — the documented state advance (the run_test_rollback
+        # precedent), with every check BEFORE it (L1+L2, EV-confidence, the
+        # numeric layer over all four tokens, the §12 scan, the stale plane)
+        # executed clean in the clone.
         rp = clone_verify()
         _pout = rp.stdout + rp.stderr
         if post_b20:
             assert rp.returncode == 0, \
                 ("VERIFY-SCAN FAIL: the de-injected clone's --verify did not pass "
-                 "at the B20 terminal state (the end-to-end positive control): "
+                 "at the R2 terminal state (the end-to-end positive control): "
                  + _pout[-500:])
             _ctrl = ("rc==0 full VERIFY PASS — the end-to-end positive control "
-                     "(post-B20-registration: the clone sits at the B20 terminal "
+                     "(post-R2-registration: the clone sits at the R2 terminal "
                      "registered state)")
         else:
             assert rp.returncode != 0 \
-                and "EV row EV-P06-653 missing" in _pout, \
-                ("VERIFY-SCAN FAIL (pre-production): the de-injected clone's "
-                 "--verify failed elsewhere than the documented EV-confidence-"
-                 "guard state (a real transform gap): " + _pout[-500:])
-            _ctrl = ("PRE-PRODUCTION MODE: the real tree is still pre-B20 "
-                     "registration, so the clone's verify_all stops EXACTLY at "
-                     "the EV-confidence guard (the batch's EV rows are not "
-                     "registered yet) — proving every check BEFORE it (L1 "
-                     "per-function ASM self-consistency and the L2 per-callsite "
-                     "DB cross-check over all 100 delivered functions) executed "
-                     "clean in the clone; the §12 writing-plane scan, the "
-                     "registry/VR/issue pins and the strict rc==0 end-to-end "
-                     "positive control run post-B20-registration")
+                and "VERIFY FAIL: 036 version 59 != 60" in _pout, \
+                ("VERIFY-SCAN FAIL (pre-registration): the de-injected clone's "
+                 "--verify failed elsewhere than the documented R2-pin state "
+                 "advance (a real transform gap): " + _pout[-500:])
+            _ctrl = ("PRE-REGISTRATION MODE: the real tree is still pre-R2 "
+                     "registration, so the clone's --verify stops EXACTLY at "
+                     "the R2-pin 036-version check (documented state advance) "
+                     "— proving every check BEFORE it (L1 per-function ASM "
+                     "self-consistency, the L2 per-callsite DB cross-check, "
+                     "the EV-confidence guard and the evidence "
+                     "numeric-consistency layer over all four tokens for all "
+                     "100 delivered functions, then the §12 writing-plane "
+                     "scan and the stale plane) executed clean in the clone; "
+                     "the strict rc==0 end-to-end positive control runs "
+                     "post-R2-registration")
         print("[TIER 2c | FULL --VERIFY TEST (完整 --verify 测试), positive "
               "control] PASS: the de-injected SAME clone's --verify control: "
               + _ctrl)
@@ -2540,10 +2796,12 @@ def run_test_verify_scan():
               "real-tree 501-file zero-hit check + TIER 2 FULL --VERIFY TEST "
               "(subprocess end-to-end: deliverable injection rejected non-zero "
               "naming the file [2a], §12-scan-layer script-source injection "
-              "rejected non-zero with the body named [2b], de-injected "
-              "same-clone control " + ("rc==0" if post_b20 else "at the "
+              "rejected non-zero with the body named [2b], evidence-number "
+              "injection rejected non-zero by the R1 numeric-consistency "
+              "layer with EVID-NUM CHECK FAIL naming file/value [2d], "
+              "de-injected same-clone control " + ("rc==0" if post_b20 else "at the "
                                        "documented state advance "
-                                       "(pre-production)") + " [2c])")
+                                       "(pre-registration)") + " [2c])")
     finally:
         shutil.rmtree(td, ignore_errors=True)
 

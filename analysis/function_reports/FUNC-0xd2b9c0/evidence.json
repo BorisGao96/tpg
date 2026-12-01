@@ -3,7 +3,7 @@
   "batch_id": "P06-B20",
   "entries": [
     {
-      "claim": "边界一致：entry 0xd2b9c0/排他端 0xd2c0d3/body 1803B/318 指令；DWARF repo_result.go:32 + RTTI func (*repo) GetResult(core.Context, json.RawMessage, bool) (json.RawMessage, error, int)；decompile=OK",
+      "claim": "边界一致：entry 0xd2b9c0/排他端 0xd2c0d2/body 1810B/318 指令；DWARF repo_result.go:32 + RTTI func (*repo) GetResult(core.Context, json.RawMessage, bool) (json.RawMessage, error, int)；decompile=OK",
       "level": "E1",
       "source": "symtab + DWARF + 组表 grp_d.tsv",
       "confidence": "A",

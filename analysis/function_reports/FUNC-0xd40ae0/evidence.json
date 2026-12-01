@@ -3,7 +3,7 @@
   "batch_id": "P06-B20",
   "entries": [
     {
-      "claim": "边界一致：entry 0xd40ae0/排他端 0xd40bea/body 266B/52 指令；槽位 288B=entry..0xd40c00 含填充 22B；DWARF repo_result.go:35；decompile=OK",
+      "claim": "边界一致：entry 0xd40ae0/排他端 0xd40be9/body 265B/52 指令；槽位 288B=entry..0xd40c00 含填充 23B；DWARF repo_result.go:35；decompile=OK",
       "level": "E1",
       "source": "symtab + DWARF + 组表 grp_d.tsv",
       "confidence": "A",

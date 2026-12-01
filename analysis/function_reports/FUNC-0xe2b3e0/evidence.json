@@ -3,7 +3,7 @@
   "batch_id": "P06-B20",
   "entries": [
     {
-      "claim": "边界一致：entry 0xe2b3e0/排他端 0xe2b586/body 422B/90 指令；DWARF prometheus.go:25（注：MOD-037 组表 3 函数实际均在 httplib_filter 包——组表 dwarf 前缀 moderations_service 与符号/DWARF 不符，按事实登记为 /go/src/app/internal/pkg/httplib_filter/，分歧已列终报）；decompile=OK",
+      "claim": "边界一致：entry 0xe2b3e0/排他端 0xe2b585/body 421B/90 指令；DWARF prometheus.go:25（注：MOD-037 组表 3 函数实际均在 httplib_filter 包——组表 dwarf 前缀 moderations_service 与符号/DWARF 不符，按事实登记为 /go/src/app/internal/pkg/httplib_filter/，分歧已列终报）；decompile=OK",
       "level": "E1",
       "source": "symtab + DWARF + 组表 grp_d.tsv",
       "confidence": "A",

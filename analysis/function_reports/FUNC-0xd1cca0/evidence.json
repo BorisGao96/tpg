@@ -3,7 +3,7 @@
   "batch_id": "P06-B20",
   "entries": [
     {
-      "claim": "init 边界一致：entry 0xd1cca0/排他端 0xd1cd2b/body 323B/32 指令；槽位 160B=entry..0xd1cd40 含填充 37B；DWARF source param.go:13；decompile=OK (Ghidra 12.2)",
+      "claim": "init 边界一致：entry 0xd1cca0/排他端 0xd1cd2b/body 139B/32 指令；槽位 160B=entry..0xd1cd40 含填充 21B；DWARF source param.go:13；decompile=OK (Ghidra 12.2)",
       "level": "E1",
       "source": "symtab + DWARF + 组表 grp_d.tsv (export_p06_b20_d.log)",
       "confidence": "A",
