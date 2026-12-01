@@ -92,10 +92,10 @@ BINARY_ID = "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0
 MF_STATUS_OK = "P07_IN_PROGRESS"
 
 SNAP_VER_PREV = "67"
-SNAP_VER_NEW = "69"
+SNAP_VER_NEW = "70"
 REG_ROWS_PRE = 3915
 REG_TAIL_PREV = DIRRECT_SELF_ART
-FINAL_ROWS = 3917      # 3916 + the R2 round's self row (maintained by R2)
+FINAL_ROWS = 3918      # 3917 + the R3 round's self row (maintained by R3)
 IT_ROWS_PRE = 103
 EVREG_ROWS_PRE = 788
 EV_TAIL_PREV = "EV-P06-752"
@@ -236,6 +236,18 @@ R1_SELF2_SUFFIX = ("；v2（P07-B21-DIRRECT-R1/S-20261201-013 回滚演练整改
 # ---- R2 (drill-verify-execution rectification) constants, added by the R2 round ----
 DIRRECT_R2_SESSION = "S-20261201-014"   # the DIRRECT-lineage R2 round session id (the tail)
 R2_VAL002_FOLLOW = '；executed_at 跟随 v69 快照（P07-B21-DIRRECT-R2）'
+# ---- R3 (carrier-drill-branch rectification) constants, added by the R3 round ----
+DIRRECT_R3_SESSION = "S-20261201-015"   # the DIRRECT-lineage R3 round session id (the tail)
+R3_VAL002_FOLLOW = '；executed_at 跟随 v70 快照（P07-B21-DIRRECT-R3）'
+SNAP70_DESC = 'VAL-P06-002 验证记录（v70：P07-B21-DIRRECT-R3 载体演练态分支整改后最终文件集重生成，行数=提交树登记行数，与 036 登记严格同步；生成经 p06_txn.snapshot_gate 全字段校验；语义沿革见 035 v3 描述与 ISSUE-P06-014）'
+R3_CARRIER6_SUFFIX = '；v6（P07-B21-DIRRECT-R3/S-20261201-015 载体演练态分支整改）：run_verify 新增 MIG 演练态分支（env MIG_DRILL_FINAL_ROWS 门控，活树引脚逐字不动），演练树门禁由隐式巧合改为显式 env 契约；活树引脚维护至 R3 终态；sha/size 随写入重算'
+R4_CARRIER5_SUFFIX = '；v5（P07-B21-DIRRECT-R3/S-20261201-015 载体演练态分支整改）：run_verify 新增 MIG 演练态分支（env 门控，活树引脚逐字不动）+活树引脚维护至 R3 终态；sha/size 随写入重算'
+DIRRECT_V4_SUFFIX = '；v4（P07-B21-DIRRECT-R3/S-20261201-015 载体演练态分支整改）：--test-rollback 第三轮注释如实化（演练 env 驱动 R3/R4 载体自身演练分支；演练树载体字节=pre-MIG 归档经 clean round 补丁至 MIG-era 形态）；sha/size 随写入重算'
+R2REG_V2_SUFFIX = '；v2（P07-B21-DIRRECT-R3/S-20261201-015 载体演练态分支整改）：终态钉扎维护至 R3 终态；sha/size 随写入重算'
+R3_CK_NEXT_PLAN = '载体演练态分支整改完成（P07-B21-DIRRECT-R3）：R3/R4 载体 run_verify 新增 MIG 演练态分支（env 门控，活树引脚逐字不动），DIRRECT 演练第三轮注释如实化。下一步：P07 新重建批次待用户解锁（沿基础层→主链推进，批次划分按 module_tasks 优先级 P0→P1 与调用依赖自适应）；R07 编译验证属 P09（go.sum 留 P09 生成）；P10 候选清单随 notes 维护（050/051/052/057/058/059/060/061+056/060/061 处置门禁，凭据轮换待用户操作）'
+CK_R3_PREFIX = ' P07-B21-DIRRECT-R3（S-20261201-015'
+MF_R3_PREFIX = ' P07-B21-DIRRECT-R3 (S-20261201-015'
+R1REG_V4_SUFFIX = '；v4（P07-B21-DIRRECT-R3/S-20261201-015 载体演练态分支整改）：终态钉扎维护至 R3 终态；sha/size 随写入重算'
 SNAP69_DESC = 'VAL-P06-002 验证记录（v69：P07-B21-DIRRECT-R2 回滚演练真跑整改后最终文件集重生成，行数=提交树登记行数，与 036 登记严格同步；生成经 p06_txn.snapshot_gate 全字段校验；语义沿革见 035 v3 描述与 ISSUE-P06-014）'
 DIRRECT_V3_SUFFIX = '；v3（P07-B21-DIRRECT-R2/S-20261201-014 回滚演练真跑整改）：run_verify 新增 MIG 终态演练分支（env 门控，活树引脚逐字不动）+--test-rollback 第三轮真实执行并断言演练树 --verify 通过+refusal 演练旧路径读取/MOD-001.json 误删两缺陷修复（字节保存/恢复替代 os.remove，快照覆盖六份正典 JSON）+活树引脚维护至 R2 终态；sha/size 随写入重算'
 R2_CARRIER5_SUFFIX = '；v5（P07-B21-DIRRECT-R2/S-20261201-014 回滚演练真跑整改）：终态钉扎维护至 R2 终态（036 v69、3917 行、尾 ART-P07-0021、SH 95 行、VAL-P06-002 跟随 v69、0017 v5/0018 v4/0019 v3/0020 v3）；sha/size 随写入重算'
@@ -1234,22 +1246,23 @@ def run_verify():
     ar = read_csv(f"{ROOT}/{REG}")
     assert_cols(ar, 16, "artifact_registry(verify)")
     byid = {r[0]: r for r in ar[1:]}
-    if len(ar) - 1 != FINAL_ROWS or ar[-1][0] != "ART-P07-0021":
-        sys.exit(f"VERIFY FAIL: registry not at the R2 terminal state "
+    if len(ar) - 1 != FINAL_ROWS or ar[-1][0] != "ART-P07-0022":
+        sys.exit(f"VERIFY FAIL: registry not at the R3 terminal state "
                  f"(rows={len(ar) - 1}, tail={ar[-1][0]}; expected "
-                 f"{FINAL_ROWS} / ART-P07-0021)")
+                 f"{FINAL_ROWS} / ART-P07-0022)")
     self_row = byid[SELF_ART]
     blob = open(os.path.abspath(__file__), "rb").read()
-    if self_row[10] != "3" or self_row[12] != DIRRECT_R2_SESSION \
+    if self_row[10] != "4" or self_row[12] != DIRRECT_R3_SESSION \
             or self_row[6] != SCRIPT_REL \
-            or not self_row[13].endswith(R1_SELF2_SUFFIX + R1REG_V3_SUFFIX) \
+            or not self_row[13].endswith(R1_SELF2_SUFFIX + R1REG_V3_SUFFIX
+                                         + R1REG_V4_SUFFIX) \
             or self_row[9] != hashlib.sha256(blob).hexdigest() \
             or self_row[8] != str(len(blob)):
-        sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v3 {DIRRECT_R2_SESSION} "
-                 "reg==disk state (the R2 re-pin)")
-    for aid, path, want_v in ((DIRRECT_SELF_ART, DIRRECT_SCRIPT, "3"),
-                              (R3_SELF_ART, R3_SCRIPT, "5"),
-                              (R4_SELF_ART, R4_SCRIPT, "4")):
+        sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v4 {DIRRECT_R3_SESSION} "
+                 "reg==disk state (the R3 re-pin)")
+    for aid, path, want_v in ((DIRRECT_SELF_ART, DIRRECT_SCRIPT, "4"),
+                              (R3_SELF_ART, R3_SCRIPT, "6"),
+                              (R4_SELF_ART, R4_SCRIPT, "5")):
         r = byid.get(aid)
         b = open(f"{ROOT}/{path}", "rb").read()
         if r is None or r[10] != want_v or r[6] != path \
@@ -1259,7 +1272,7 @@ def run_verify():
                      "post-R1 state")
     r36 = byid.get(SNAP_ROW)
     snap_path = f"{ROOT}/{SNAP}"
-    if r36 is None or r36[10] != SNAP_VER_NEW or r36[13] != SNAP69_DESC:
+    if r36 is None or r36[10] != SNAP_VER_NEW or r36[13] != SNAP70_DESC:
         sys.exit(f"VERIFY FAIL: 036 not at v{SNAP_VER_NEW}")
     if r36[8] != str(os.path.getsize(snap_path)) \
             or r36[9] != sha256(snap_path):
@@ -1270,22 +1283,22 @@ def run_verify():
         sys.exit("VERIFY FAIL: snapshot state drifted")
     ck = json.load(open(f"{ROOT}/{CK}"))
     sh = read_csv(f"{ROOT}/{SH}")
-    if ck.get("last_session_id") != DIRRECT_R2_SESSION or sh[-1][0] != DIRRECT_R2_SESSION:
+    if ck.get("last_session_id") != DIRRECT_R3_SESSION or sh[-1][0] != DIRRECT_R3_SESSION:
         sys.exit("VERIFY FAIL: checkpoint pointer / session tail drifted")
-    if ck.get("next_session_plan") != R2_CK_NEXT_PLAN:
+    if ck.get("next_session_plan") != R3_CK_NEXT_PLAN:
         sys.exit("VERIFY FAIL: checkpoint next_session_plan drifted")
     if ck.get("last_checkpoint_time") != r36[11]:
         sys.exit("VERIFY FAIL: checkpoint time != 036 created_at")
     mf = json.load(open(f"{ROOT}/{MF}"))
     if mf.get("status") != MF_STATUS_OK \
             or MF_R1_PREFIX not in mf.get("notes", "") \
-            or MF_R2_PREFIX not in mf.get("notes", ""):
+            or MF_R2_PREFIX not in mf.get("notes", "")             or MF_R3_PREFIX not in mf.get("notes", ""):
         sys.exit("VERIFY FAIL: manifest status/R1 paragraph drifted")
     vr = read_csv(f"{ROOT}/{VR}")
     _v2 = [x for x in vr[1:] if x and x[0] == VAL002]
     if len(_v2) != 1 or _v2[0][14] != r36[11] \
-            or not _v2[0][15].endswith(R2_VAL002_FOLLOW):
-        sys.exit("VERIFY FAIL: VAL-P06-002 not at the coupled v68 follow state")
+            or not _v2[0][15].endswith(R3_VAL002_FOLLOW):
+        sys.exit("VERIFY FAIL: VAL-P06-002 not at the coupled v70 follow state")
     it = read_csv(f"{ROOT}/{IT}")
     if len(it) - 1 != IT_ROWS_PRE or it[-1][0] != "ISSUE-P06-061" \
             or it[-1][8] != "OPEN" or it[-1][14] != it[-1][15]:
@@ -1304,7 +1317,7 @@ def run_verify():
     if g.returncode != 0:
         sys.exit(f"VERIFY FAIL: bare validator rc={g.returncode}: "
                  f"{g.stdout[-300:]}")
-    print(f"R1 VERIFY PASS (maintained to the R2 terminal state): the "
+    print(f"R1 VERIFY PASS (maintained to the R3 terminal state): the "
           f"rollback-drill rectification records intact — the DIRRECT carrier "
           f"{DIRRECT_SELF_ART} v3 (reg==disk); "
           f"the R3/R4 carriers at v5/v4 (reg==disk, 盘面重算); registry "
@@ -1392,9 +1405,9 @@ def run_self_test():
             if "PATCHER REFUSAL" not in str(e):
                 raise
     d_src = open(f"{ROOT}/{DIRRECT_SCRIPT}", encoding="utf-8").read()
-    assert 'SNAP_VER_NEW = "69"' in d_src
+    assert 'SNAP_VER_NEW = "70"' in d_src
     assert 'DIRRECT_R2_SESSION = "S-20261201-014"' in d_src
-    assert d_src.count("ART-P07-0021") >= 2
+    assert d_src.count("ART-P07-0022") >= 2
     try:
         build_dirrect_v2(d_src)
         sys.exit("SELF-TEST FAIL: dirrect patcher accepted its spent output")
