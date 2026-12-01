@@ -28,52 +28,107 @@
 - 函数批次：adaptive；依据复杂度、调用/数据依赖、模块关系和实测耗时动态划分，不采用固定批量。
 - 最终交付：完整分析项目目录、证据链、进度数据、重建 Go 工程、验证记录和可复现说明。目标是语义/行为等价，不承诺恢复作者逐字原始源码。
 
-## 2. 目录结构（根目录快速导航）
+## 2. 全局目录结构与职责边界
 
-目录是工程规范的一部分。未经证据确认，不预设业务包名或业务模块实现结构。
+目录结构是强制工程规范，不只是导航。目录职责按“原始输入、逆向分析、源码重建、验证、自动化、进度追踪”分离。未经证据确认，不预设业务包名或业务模块实现结构。
 
 ```text
 tpg/
 ├── AGENTS.md                    # 唯一权威工作规范；所有智能体先读
 ├── README.md                    # 项目入口，只链接/概述 AGENTS.md
-├── .gitignore                   # 忽略原始二进制、凭据和本地产物
-├── config/
-│   ├── project_manifest.json    # 项目身份、原始资产 SHA256、规范版本、状态
-│   ├── project_config.json      # 工程级机器可读配置
-│   └── environment.example.json # 工具链/环境版本模板
-├── original/                    # 原始 app/config；只读、精确哈希、访问受控
-├── analysis/
+├── .gitignore                   # 忽略本地产物及禁止提交的敏感文件
+├── config/                      # 项目级机器可读配置、Manifest、环境模板
+├── original/                    # 原始 app/config 等输入；只读
+├── analysis/                    # 逆向分析事实、证据及中间产物
 │   ├── elf/                     # ELF、BuildInfo、sections、symbols、PCLN、DWARF
-│   ├── functions/               # 全量函数索引、源码映射、分类、函数进度
+│   ├── functions/               # 全量函数索引、二进制源码位置线索、函数分类
 │   ├── dependencies/            # Go modules/第三方版本识别与函数匹配
-│   ├── disassembly/             # 全量统一反汇编数据库、模块导出、关键函数导出
-│   ├── function_reports/        # 关键函数的独立分析包
-│   └── modules/                 # 模块边界、调用链、数据流和架构分析
-├── reconstruction/              # 独立 Go 源码重建工程；随证据逐步形成
-├── validation/
-│   ├── compile/                 # 编译日志和环境
-│   ├── unit/                    # 单元测试
-│   ├── integration/             # 集成测试
-│   ├── dynamic/                 # 隔离动态验证
-│   └── behavior/                # 原程序/重建程序行为对照
-├── automation/
-│   ├── scripts/                 # 自动化入口
-│   ├── parsers/                 # 元信息/工具输出解析
-│   ├── exporters/               # 统一格式导出
-│   └── validators/              # 数据一致性/完整性检查
-├── tracking/
-│   ├── csv/                     # 任务、函数、依赖、证据、产物、问题等表
-│   └── session/                 # 跨会话 checkpoint
-└── reports/                     # 架构、逆向、重建、安全、最终验收报告
+│   ├── disassembly/             # 全量统一反汇编数据库及导出
+│   ├── function_reports/        # 关键函数独立分析包
+│   ├── modules/                 # 模块边界、调用链、数据流和架构分析
+│   └── reconstruction/          # 源码重建所需的分析资料（不是 Go 源码工程）
+│       └── source_mapping/      # 原始函数与重建源码/符号/状态/证据的映射
+├── reconstruction/              # 独立 Go 源码重建工程
+│   ├── go.mod
+│   ├── go.sum
+│   └── app/                     # 按证据恢复的 Go 包和源码
+├── validation/                  # 编译、测试、集成及隔离动态验证产物
+│   ├── compile/
+│   ├── unit/
+│   ├── integration/
+│   ├── dynamic/
+│   └── behavior/
+├── automation/                  # 自动化脚本、解析器、导出器和验证器
+│   ├── scripts/
+│   ├── parsers/
+│   ├── exporters/
+│   └── validators/
+├── tracking/                    # 任务、进度、证据、产物、问题和会话记录
+│   ├── csv/
+│   └── session/
+└── reports/                     # 汇总性架构、逆向、重建、安全及验收报告
 ```
 
-### 2.1 目录使用规则
+### 2.1 根目录及一级目录职责
 
-- `original/` 只放原始输入，禁止修改；处理副本应另存。原始资产默认不提交，除非用户明确批准且仓库访问策略适当。
-- `analysis/` 存分析事实和中间产物；`reconstruction/` 存重建代码。两者必须分离。
+- `original/`：只保存原始输入。禁止修改、覆盖或把分析输出写入此目录；工具处理应使用只读原件或校验过的副本。
+- `analysis/`：保存逆向分析事实、证据、反汇编/伪代码、函数报告、映射索引及分析中间产物。这里的文件用于解释“原程序是什么、重建依据是什么”。
+- `reconstruction/`：保存独立 Go 源码重建工程。这里的文件用于实现“重建程序是什么、如何构建和测试”。
+- `validation/`：保存编译、测试、集成、隔离动态验证及行为对照的结果。不得把验证报告混入 Go 源码包。
+- `automation/`：保存可复用的自动化脚本、解析器、导出器和验证器。脚本不得依赖已经废弃的目录布局。
+- `tracking/`：保存任务进度、函数状态、模块/批次状态、证据/产物/问题登记和会话续接状态。
+- `config/`：保存项目级配置、Manifest 和环境模板。某个配置若属于重建程序运行时真实需要的输入，应按其实际用途放在 Go 工程内，而不是仅因扩展名为 JSON 就放在此处。
+- `reports/`：保存跨模块或阶段的汇总报告；函数级原始分析仍归入 `analysis/function_reports/`。
+
+### 2.2 analysis 与 reconstruction 的强制边界
+
+两者必须按职责分离，不得因为同一模块、同一函数或脚本读取方便而混放。
+
+**归入 `analysis/` 的内容：**
+
+- ASM、反编译伪代码、Ghidra/IDA 导出及分析数据库。
+- 函数语义报告、模块分析、调用图、控制流/数据流和逆向证据。
+- 函数分类、二进制地址/源码位置线索及逆向过程产生的索引。
+- Source Mapping、函数到重建源码的对应关系、证据关联、重建状态快照等分析元数据。
+- 仅供逆向分析、审计或重建追踪使用的 JSON/YAML/CSV 等机器可读文件。
+
+**归入 `reconstruction/` 的内容：**
+
+- Go 源码、Go 测试代码、`go.mod`、`go.sum`。
+- 构建 Go 工程实际需要的生成代码、构建辅助文件。
+- 重建程序运行时实际读取的配置、模板、静态资源和数据文件。
+- Go 测试实际需要的 fixture/testdata。
+
+不得仅凭文件扩展名判断归属。JSON、YAML、CSV、文本或二进制资源，只要确实是重建 Go 程序的运行时输入、`go:embed` 资源或测试 fixture，可以留在 `reconstruction/`；但必须能指出具体消费代码或测试用途。仅供逆向人员、登记脚本或验证器读取的分析元数据不得放入 Go 工程。
+
+### 2.3 Source Mapping 规范
+
+本项目中的 Source Mapping 专指“原始二进制函数与重建源码之间的映射”，统一存放于：
+
+`analysis/reconstruction/source_mapping/`
+
+建议按模块 ID 命名，例如 `MOD-001.json`。映射记录应能追踪：
+
+`原始 function_id → 重建源码文件 → Go 符号 → 重建状态 → 证据/未决差异`
+
+具体字段以现行映射 schema 和对应验证器为准；不得因目录迁移擅自改变函数身份、映射关系、证据等级、重建状态或未决结论。
+
+必须区分以下两类“源码映射”，不得混称或混放：
+
+- 二进制函数到原始 Go 源文件/行号的线索（PCLN/DWARF 等提取结果）：属于函数索引资料，放在 `analysis/functions/`。
+- 原始函数到重建 Go 源码文件/符号/状态/证据的 Source Mapping：放在 `analysis/reconstruction/source_mapping/`。
+
+Source Mapping 是逆向分析/重建追踪元数据，不是 Go 工程的运行时依赖。除非未来有明确、经记录的架构决策证明运行时确实需要，否则禁止复制到 `reconstruction/`。
+
+### 2.4 目录变更、例外与自动化约束
+
+- 新增文件前必须先按其实际用途确定归属；不得以“同模块放一起”“脚本路径方便”作为突破目录边界的理由。
+- 任何目录例外必须说明用途、消费方、为何不能放入标准目录、影响范围及撤销条件，并记录在本文件或经本文件授权的机器可读规则中。
+- 目录迁移必须同步更新脚本/验证器、Manifest、产物登记、引用路径、文件大小与 SHA256；保留历史 Session/Checkpoint 和旧产物记录，不得改写历史事实。
+- 自动化验证器必须检查目录边界、Source Mapping 路径、引用可解析性及登记哈希；应有负向测试证明把分析元数据放入 `reconstruction/` 会被拒绝。
 - 统一数据库保存全量函数/指令/基本块/交叉引用；关键函数再单独导出，避免只有工具私有工程而无法复查。
 - 工具工程（Ghidra/IDA 等）可保存，但不得作为唯一数据源；尽量另存可读、可校验的通用导出。
-- 每个产物必须登记相对路径、格式、大小、SHA256、版本、创建时间、来源任务及关联对象。
+- 每个正式产物必须登记相对路径、格式、大小、SHA256、版本、创建时间、来源任务及关联对象。
 - CSV 空表只放表头；字段定义在本文件和 `docs/csv_data_dictionary.md`，CSV 不混入说明文字。
 - 不要把临时伪代码、反编译器猜测或未验证代码放进最终源码目录冒充恢复结果。
 
@@ -88,7 +143,7 @@ tpg/
 | P04 | 工具评估/统一反汇编 | 代表样本评估主辅工具，导出全量反汇编 | tool_evaluation、版本配置、统一数据库 | 工具选择有可比较的测试依据 |
 | P05 | 模块/调用链恢复 | 结合路由、配置、入口、调用/数据流 | module_master、调用图、数据关系 | 主要入口和模块边界可解释 |
 | P06 | 函数批次语义分析 | 按自适应批次分析重要业务函数 | asm、伪代码、analysis.md、evidence | 批次完成或阻塞原因明确 |
-| P07 | Go 源码重建 | 恢复函数、类型、接口、包结构、初始化逻辑 | 源码、source_mapping、重建进度 | 模块可集成或剩余缺口明确 |
+| P07 | Go 源码重建 | 恢复函数、类型、接口、包结构、初始化逻辑 | Go 源码（reconstruction/）、Source Mapping（analysis/reconstruction/source_mapping/）、重建进度（tracking/） | 模块可集成或剩余缺口明确 |
 | P08 | 配置/API 映射 | 配置项、路由、中间件、请求/响应 | config_dictionary、config_code_mapping、routes | 关键配置/API 可追踪至函数 |
 | P09 | 模块集成/编译 | 模块逐步集成，处理类型/接口/依赖 | 可构建工程、编译记录 | 在记录环境下编译结果明确 |
 | P10 | 隔离动态验证 | 使用模拟服务、合成数据进行验证 | 动态日志、测试结果、行为差异 | 测试可复现且无生产依赖 |
@@ -216,7 +271,7 @@ P05 与 P08 可交叉推进；P06 与 P07 按模块/批次循环；满足条件�
 
 ## 11. 产物与命名规范
 
-- 每个离线产物必须登记到 `tracking/csv/artifact_registry.csv`，包含 artifact_id、路径、类型、格式、大小、SHA256、版本、创建时间、关联任务/批次/函数/模块、验证状态。
+- 每个离线产物必须登记到 `tracking/csv/artifact_registry.csv`，包含 artifact_id、路径、类型、格式、大小、SHA256、版本、创建时间、关联任务/批次/函数/模块、验证状态。登记路径必须符合第 2 节目录职责；Source Mapping 的正式路径为 `analysis/reconstruction/source_mapping/`，不得登记为 `reconstruction/` 下的 Go 工程文件。
 - 证据登记到 `evidence_registry.csv`；问题/冲突/阻塞登记到 `issue_tracker.csv`。
 - 重要函数报告建议目录：`analysis/function_reports/FUNC-<id>/`，至少包含 metadata.json、disassembly.asm、pseudocode（若有）、analysis.md、evidence.json。
 - 函数 ID、批次 ID、模块 ID、任务 ID、证据 ID、产物 ID、问题 ID、会话 ID 必须稳定且唯一；同一对象跨会话不得随意换 ID。
