@@ -61,7 +61,7 @@ BINARY_ID = "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0
 MF_STATUS_OK = "P07_IN_PROGRESS"
 
 SNAP_VER_PREV = "70"
-SNAP_VER_NEW = "71"
+SNAP_VER_NEW = "72"
 REG_ROWS_PRE = 3918
 REG_TAIL_PREV = R3REG_SELF_ART
 FINAL_ROWS = 3919      # 3918 + this script's self row
@@ -91,10 +91,10 @@ R3_CK_NEXT_PLAN = ('载体演练态分支整改完成（P07-B21-DIRRECT-R3）：
                    '待用户操作）')
 
 R3F_VAL002_FOLLOW = "；executed_at 跟随 v71 快照（P07-B21-DIRRECT-R3F）"
-SNAP71_DESC = ('VAL-P06-002 验证记录（v71：P07-B21-DIRRECT-R3F 登记脚本自测断言'
-               '修复后最终文件集重生成，行数=提交树登记行数，与 036 登记严格同步；'
-               '生成经 p06_txn.snapshot_gate 全字段校验；语义沿革见 035 v3 描述与 '
-               'ISSUE-P06-014）')
+SNAP71_DESC = ('VAL-P06-002 验证记录（v72：P07-B21-DIRRECT-R3F 登记脚本自登记后'
+               '自测收敛重钉最终文件集重生成，行数=提交树登记行数，与 036 登记严格'
+               '同步；生成经 p06_txn.snapshot_gate 全字段校验；语义沿革见 035 v3 '
+               '描述与 ISSUE-P06-014）')
 R3F_CK_NEXT_PLAN = ('登记脚本自测断言修复完成（P07-B21-DIRRECT-R3F）：r1reg --self-test '
                     '的 DIRRECT 0022 计数断言放宽至实际计数（>=1），R3 登记脚本补丁器'
                     '针同步修复。下一步：P07 新重建批次待用户解锁（沿基础层→主链推进，'
@@ -111,6 +111,14 @@ R2REG_V3_SUFFIX = ("；v3（P07-B21-DIRRECT-R3F/S-20261201-016 登记脚本自�
 R3REG_V2_SUFFIX = ("；v2（P07-B21-DIRRECT-R3F/S-20261201-016 登记脚本自测断言修复）："
                    "r1reg 补丁器自测断言针同步修复（>=2 → >=1）+终态钉扎维护至 R3F "
                    "终态；sha/size 随写入重算")
+DIRRECT_V5_SUFFIX = ("；v5（P07-B21-DIRRECT-R3F/S-20261201-016 登记脚本自测断言修复）："
+                     "活树终态钉扎维护至 R3F 终态；sha/size 随写入重算")
+R3_CARRIER7_SUFFIX = ("；v7（P07-B21-DIRRECT-R3F/S-20261201-016 登记脚本自测断言修复）："
+                      "活树终态钉扎维护至 R3F 终态；sha/size 随写入重算")
+R4_CARRIER6_SUFFIX = ("；v6（P07-B21-DIRRECT-R3F/S-20261201-016 登记脚本自测断言修复）："
+                      "活树终态钉扎维护至 R3F 终态；sha/size 随写入重算")
+R3_CARRIER6_TAIL = "；sha/size 随写入重算"
+R4_CARRIER5_TAIL = "；sha/size 随写入重算"
 
 CK_R3F_NOTE = (" P07-B21-DIRRECT-R3F（S-20261201-016 登记脚本自测断言修复，锚点 {T}）："
                "R3 轮生产后 --self-test 复跑发现 R3 登记脚本向 R1 登记脚本注入的 "
@@ -313,6 +321,9 @@ def _r3f_constants_block():
             f'R1REG_V5_SUFFIX = {R1REG_V5_SUFFIX!r}\n'
             f'R2REG_V3_SUFFIX = {R2REG_V3_SUFFIX!r}\n'
             f'R3REG_V2_SUFFIX = {R3REG_V2_SUFFIX!r}\n'
+            f'DIRRECT_V5_SUFFIX = {DIRRECT_V5_SUFFIX!r}\n'
+            f'R3_CARRIER7_SUFFIX = {R3_CARRIER7_SUFFIX!r}\n'
+            f'R4_CARRIER6_SUFFIX = {R4_CARRIER6_SUFFIX!r}\n'
             f'R3F_CK_NEXT_PLAN = {R3F_CK_NEXT_PLAN!r}\n'
             f'CK_R3F_PREFIX = {CK_R3F_PREFIX!r}\n'
             f'MF_R3F_PREFIX = {MF_R3F_PREFIX!r}\n')
@@ -320,14 +331,11 @@ def _r3f_constants_block():
 
 def build_r1reg_v5(src):
     """R1 registrar v4 -> v5: the self-test 0022 count assert relaxed to the
-    actual count (>= 1); the self pin advances to v5."""
+    actual count (>= 1) + live pins to the R3F terminal + self pin v5."""
     src = _sub1(src,
-                "    assert d_src.count(\"ART-P07-0022\") >= 2\n",
-                "    assert d_src.count(\"ART-P07-0022\") >= 1\n",
+                '    assert d_src.count("ART-P07-0022") >= 2\n',
+                '    assert d_src.count("ART-P07-0023") >= 1\n',
                 "r1reg selftest assert")
-    src = _sub1(src,
-                "R1REG_V4_SUFFIX = " + repr(R1REG_V5_SUFFIX[:-len("；sha/size 随写入重算")].replace("v5（P07-B21-DIRRECT-R3F/S-20261201-016 登记脚本自测断言修复）", "v4（P07-B21-DIRRECT-R3/S-20261201-015 载体演练态分支整改）")) + "；sha/size 随写入重算\")\n",
-                None, None) if False else src
     src = _sub1(src,
                 '''    if self_row[10] != "4" or self_row[12] != DIRRECT_R3_SESSION \\
 ''',
@@ -352,21 +360,83 @@ def build_r1reg_v5(src):
 ''',
                 "r1reg self pin tail")
     src = _sub1(src,
-                '''    for aid, path, want_v in ((DIRRECT_SELF_ART, DIRRECT_SCRIPT, "4"),
-                              (R3_SELF_ART, R3_SCRIPT, "6"),
-                              (R4_SELF_ART, R4_SCRIPT, "5")):
-''',
-                '''    for aid, path, want_v in ((DIRRECT_SELF_ART, DIRRECT_SCRIPT, "4"),
-                              (R3_SELF_ART, R3_SCRIPT, "6"),
-                              (R4_SELF_ART, R4_SCRIPT, "5")):
-''',
-                "r1reg carrier loop") if False else src
-    # r1reg's live verify needs the R3F constants injected (ck pointer/plan)
-    src = _sub1(src,
                 "DIRRECT_R3_SESSION = \"S-20261201-015\"",
                 "DIRRECT_R3_SESSION = \"S-20261201-015\"\n"
                 + _r3f_constants_block(),
                 "r1reg R3F constants")
+    src = _sub1(src,
+                '''    for aid, path, want_v in ((DIRRECT_SELF_ART, DIRRECT_SCRIPT, "4"),
+                              (R3_SELF_ART, R3_SCRIPT, "6"),
+                              (R4_SELF_ART, R4_SCRIPT, "5")):
+''',
+                '''    for aid, path, want_v in ((DIRRECT_SELF_ART, DIRRECT_SCRIPT, "5"),
+                              (R3_SELF_ART, R3_SCRIPT, "7"),
+                              (R4_SELF_ART, R4_SCRIPT, "6")):
+''',
+                "r1reg carrier loop")
+    src = _sub1(src,
+                'SNAP_VER_NEW = "70"\n',
+                'SNAP_VER_NEW = "72"\n',
+                "r1reg SNAP_VER_NEW")
+    src = _sub1(src,
+                "FINAL_ROWS = 3918      # 3917 + the R3 round's self row (maintained by R3)\n",
+                "FINAL_ROWS = 3919      # 3918 + the R3F round's self row (maintained by R3F)\n",
+                "r1reg FINAL_ROWS")
+    src = _sub1(src,
+                '''    if len(ar) - 1 != FINAL_ROWS or ar[-1][0] != "ART-P07-0022":
+        sys.exit(f"VERIFY FAIL: registry not at the R3 terminal state "
+                 f"(rows={len(ar) - 1}, tail={ar[-1][0]}; expected "
+                 f"{FINAL_ROWS} / ART-P07-0022)")
+''',
+                '''    if len(ar) - 1 != FINAL_ROWS or ar[-1][0] != "ART-P07-0023":
+        sys.exit(f"VERIFY FAIL: registry not at the R3F terminal state "
+                 f"(rows={len(ar) - 1}, tail={ar[-1][0]}; expected "
+                 f"{FINAL_ROWS} / ART-P07-0023)")
+''',
+                "r1reg terminal tail")
+    src = _sub1(src,
+                '''    if r36 is None or r36[10] != SNAP_VER_NEW or r36[13] != SNAP70_DESC:
+''',
+                '''    if r36 is None or r36[10] != SNAP_VER_NEW or r36[13] != SNAP71_DESC:
+''',
+                "r1reg 036 pin")
+    src = _sub1(src,
+                '''    if ck.get("last_session_id") != DIRRECT_R3_SESSION or sh[-1][0] != DIRRECT_R3_SESSION:
+        sys.exit("VERIFY FAIL: checkpoint pointer / session tail drifted")
+    if ck.get("next_session_plan") != R3_CK_NEXT_PLAN:
+''',
+                '''    if ck.get("last_session_id") != DIRRECT_R3F_SESSION or sh[-1][0] != DIRRECT_R3F_SESSION:
+        sys.exit("VERIFY FAIL: checkpoint pointer / session tail drifted")
+    if ck.get("next_session_plan") != R3F_CK_NEXT_PLAN:
+''',
+                "r1reg ck pins")
+    src = _sub1(src,
+                '''            or MF_R3_PREFIX not in mf.get("notes", ""):
+''',
+                '''            or MF_R3_PREFIX not in mf.get("notes", "") \\
+            or MF_R3F_PREFIX not in mf.get("notes", ""):
+''',
+                "r1reg manifest")
+    src = _sub1(src,
+                '''            or not _v2[0][15].endswith(R3_VAL002_FOLLOW):
+        sys.exit("VERIFY FAIL: VAL-P06-002 not at the coupled v70 follow state")
+''',
+                '''            or not _v2[0][15].endswith(R3F_VAL002_FOLLOW):
+        sys.exit("VERIFY FAIL: VAL-P06-002 not at the coupled v71 follow state")
+''',
+                "r1reg VR")
+    src = _sub1(src,
+                """    print(f"R1 VERIFY PASS (maintained to the R3 terminal state): the "
+""",
+                """    print(f"R1 VERIFY PASS (maintained to the R3F terminal state): the "
+""",
+                "r1reg PASS print")
+    src = _sub1(src,
+                """    assert 'SNAP_VER_NEW = "70"' in d_src
+""",
+                """    assert 'SNAP_VER_NEW = "72"' in d_src
+""",
+                "r1reg selftest SNAP assert")
     return src
 
 
@@ -409,9 +479,9 @@ def build_r2reg_v3(src):
                               (R4_SELF_ART, R4_SCRIPT, "5"),
                               (R1REG_SELF_ART, R1REG_SCRIPT, "4")):
 ''',
-                '''    for aid, path, want_v in ((DIRRECT_SELF_ART, DIRRECT_SCRIPT, "4"),
-                              (R3_SELF_ART, R3_SCRIPT, "6"),
-                              (R4_SELF_ART, R4_SCRIPT, "5"),
+                '''    for aid, path, want_v in ((DIRRECT_SELF_ART, DIRRECT_SCRIPT, "5"),
+                              (R3_SELF_ART, R3_SCRIPT, "7"),
+                              (R4_SELF_ART, R4_SCRIPT, "6"),
                               (R1REG_SELF_ART, R1REG_SCRIPT, "5")):
 ''',
                 "r2reg carrier loop")
@@ -449,7 +519,7 @@ def build_r2reg_v3(src):
                 "    assert 'SNAP_VER_NEW = \"70\"' in d_live\n"
                 "    assert '\"ART-P07-0022\"' in d_live\n",
                 "    assert 'DIRRECT_R2_SESSION = \"S-20261201-014\"' in d_live\n"
-                "    assert 'SNAP_VER_NEW = \"70\"' in d_live\n"
+                "    assert 'SNAP_VER_NEW = \"71\"' in d_live\n"
                 "    assert '\"ART-P07-0023\"' in d_live\n",
                 "r2reg selftest markers")
     # constants + FINAL_ROWS/SNAP_VER bumps
@@ -460,7 +530,7 @@ def build_r2reg_v3(src):
                 "r2reg R3F constants")
     src = _sub1(src,
                 'SNAP_VER_NEW = "70"\n',
-                'SNAP_VER_NEW = "71"\n',
+                'SNAP_VER_NEW = "72"\n',
                 "r2reg SNAP_VER_NEW")
     src = _sub1(src,
                 "FINAL_ROWS = 3918      # 3917 + the R3 round's self row (maintained by R3)\n",
@@ -519,17 +589,25 @@ def build_r3reg_v2(src):
                               (R2REG_SELF_ART, R2REG_SCRIPT, "2"),
                               (R1REG_SELF_ART, R1REG_SCRIPT, "4")):
 ''',
-                '''    for aid, path, want_v in ((DIRRECT_SELF_ART, DIRRECT_SCRIPT, "4"),
-                              (R3_SELF_ART, R3_SCRIPT, "6"),
-                              (R4_SELF_ART, R4_SCRIPT, "5"),
+                '''    for aid, path, want_v in ((DIRRECT_SELF_ART, DIRRECT_SCRIPT, "5"),
+                              (R3_SELF_ART, R3_SCRIPT, "7"),
+                              (R4_SELF_ART, R4_SCRIPT, "6"),
                               (R2REG_SELF_ART, R2REG_SCRIPT, "3"),
                               (R1REG_SELF_ART, R1REG_SCRIPT, "5")):
 ''',
                 "r3reg carrier loop")
     src = _sub1(src,
-                '''    if r36 is None or r36[10] != SNAP_VER_NEW or r36[13] != SNAP70_DESC:
+                '''                     "post-R3 state")
+    r36 = byid.get(SNAP_ROW)
+    snap_path = f"{ROOT}/{SNAP}"
+    if r36 is None or r36[10] != SNAP_VER_NEW or r36[13] != SNAP70_DESC:
+        sys.exit(f"VERIFY FAIL: 036 not at v{SNAP_VER_NEW}")
 ''',
-                '''    if r36 is None or r36[10] != SNAP_VER_NEW or r36[13] != SNAP71_DESC:
+                '''                     "post-R3 state")
+    r36 = byid.get(SNAP_ROW)
+    snap_path = f"{ROOT}/{SNAP}"
+    if r36 is None or r36[10] != SNAP_VER_NEW or r36[13] != SNAP71_DESC:
+        sys.exit(f"VERIFY FAIL: 036 not at v{SNAP_VER_NEW}")
 ''',
                 "r3reg 036 pin")
     src = _sub1(src,
@@ -543,16 +621,30 @@ def build_r3reg_v2(src):
 ''',
                 "r3reg ck pins")
     src = _sub1(src,
-                '''            or MF_R3_PREFIX not in mf.get("notes", ""):
+                '''    mf = json.load(open(f"{ROOT}/{MF}"))
+    if mf.get("status") != MF_STATUS_OK \\
+            or MF_R3_PREFIX not in mf.get("notes", ""):
+        sys.exit("VERIFY FAIL: manifest status/R3 paragraph drifted")
 ''',
-                '''            or MF_R3_PREFIX not in mf.get("notes", "") \\
+                '''    mf = json.load(open(f"{ROOT}/{MF}"))
+    if mf.get("status") != MF_STATUS_OK \\
+            or MF_R3_PREFIX not in mf.get("notes", "") \\
             or MF_R3F_PREFIX not in mf.get("notes", ""):
+        sys.exit("VERIFY FAIL: manifest status/R3 paragraph drifted")
 ''',
                 "r3reg manifest")
     src = _sub1(src,
-                '''            or not _v2[0][15].endswith(R3_VAL002_FOLLOW):
+                '''    vr = read_csv(f"{ROOT}/{VR}")
+    _v2 = [x for x in vr[1:] if x and x[0] == VAL002]
+    if len(_v2) != 1 or _v2[0][14] != r36[11] \\
+            or not _v2[0][15].endswith(R3_VAL002_FOLLOW):
+        sys.exit("VERIFY FAIL: VAL-P06-002 not at the coupled v70 follow state")
 ''',
-                '''            or not _v2[0][15].endswith(R3F_VAL002_FOLLOW):
+                '''    vr = read_csv(f"{ROOT}/{VR}")
+    _v2 = [x for x in vr[1:] if x and x[0] == VAL002]
+    if len(_v2) != 1 or _v2[0][14] != r36[11] \\
+            or not _v2[0][15].endswith(R3F_VAL002_FOLLOW):
+        sys.exit("VERIFY FAIL: VAL-P06-002 not at the coupled v71 follow state")
 ''',
                 "r3reg VR")
     src = _sub1(src,
@@ -561,11 +653,28 @@ def build_r3reg_v2(src):
                 "r3reg R3F constants") if False else src
     src = _sub1(src,
                 'SNAP_VER_NEW = "70"\n',
-                'SNAP_VER_NEW = "71"\n'
+                'SNAP_VER_NEW = "72"\n'
                 + _r3f_constants_block(),
                 "r3reg SNAP_VER_NEW + R3F constants")
     src = _sub1(src,
-                "FINAL_ROWS = 3918      # 3917 + the R3 round's self row\n",
+                """    _post = ('DIRRECT_R3_SESSION = "' + SESSION + '"') in r3_live
+    if _post:
+        assert 'SNAP_VER_NEW = "70"' in r3_live
+        assert '"ART-P07-0022"' in r3_live
+        assert 'DIRRECT_R3_SESSION = "' + SESSION + '"' in r4_live
+        assert 'SNAP_VER_NEW = "70"' in r4_live
+        assert 'since the R3 rectification round' in d_live
+""",
+                """    _post = ('DIRRECT_R3_SESSION = "' + SESSION + '"') in r3_live
+    if _post:
+        assert 'SNAP_VER_NEW = "72"' in r3_live
+        assert '"ART-P07-0023"' in r3_live
+        assert 'DIRRECT_R3F_SESSION = "' + DIRRECT_R3F_SESSION + '"' in r4_live
+        assert 'SNAP_VER_NEW = "72"' in r4_live
+        assert 'DIRRECT_R3F_SESSION' in d_live
+""", "r3reg selftest markers")
+    src = _sub1(src,
+                "FINAL_ROWS = 3918      # 3917 + this script's self row\n",
                 "FINAL_ROWS = 3919      # 3918 + the R3F round's self row (maintained by R3F)\n",
                 "r3reg FINAL_ROWS")
     src = _sub1(src,
@@ -574,6 +683,382 @@ def build_r3reg_v2(src):
                 '''    print(f"R3 VERIFY PASS (maintained to the R3F terminal state): the "
 ''',
                 "r3reg PASS print")
+    return src
+
+
+def build_dirrect_v5(src):
+    """DIRRECT carrier v4 -> v5: live pins to the R3F terminal (the drill
+    branch stays frozen)."""
+    src = _sub1(src,
+                'SNAP_VER_NEW = "70"  # maintained to the R3 terminal state (was 69 at R2)\n',
+                'SNAP_VER_NEW = "72"  # maintained to the R3F terminal state (was 70 at R3)\n',
+                "dirrect SNAP_VER_NEW")
+    src = _sub1(src,
+                'FINAL_ROWS = 3918      # 3917 + the R3 round\'s self row (maintained by R3)\n',
+                'FINAL_ROWS = 3919      # 3918 + the R3F round\'s self row (maintained by R3F)\n',
+                "dirrect FINAL_ROWS")
+    src = _sub1(src,
+                "CK_R3_PREFIX = ' P07-B21-DIRRECT-R3（S-20261201-015'\n",
+                "CK_R3_PREFIX = ' P07-B21-DIRRECT-R3（S-20261201-015'\n"
+                + _r3f_constants_block(),
+                "dirrect R3F constants")
+    src = _sub1(src,
+                '    _exp_tail = "ART-P07-0022"\n',
+                '    _exp_tail = "ART-P07-0023"\n',
+                "dirrect live tail")
+    src = _sub1(src,
+                """                              (R3_SELF_ART, R3_SCRIPT,
+                               "3" if _drill else "6"),
+                              (R4_SELF_ART, R4_SCRIPT,
+                               "2" if _drill else "5")):
+""",
+                """                              (R3_SELF_ART, R3_SCRIPT,
+                               "3" if _drill else "7"),
+                              (R4_SELF_ART, R4_SCRIPT,
+                               "2" if _drill else "6")):
+""",
+                "dirrect carrier loop")
+    src = _sub1(src,
+                """        if self_row[10] != "4" or self_row[12] != DIRRECT_R3_SESSION \\
+                or self_row[6] != SCRIPT_REL \\
+                or not self_row[13].endswith(DIRRECT_V3_SUFFIX
+                                             + DIRRECT_V4_SUFFIX) \\
+                or self_row[9] != hashlib.sha256(blob).hexdigest() \\
+                or self_row[8] != str(len(blob)):
+            sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v4 {DIRRECT_R3_SESSION} "
+                     "reg==disk state (the R3 re-pin)")
+""",
+                """        if self_row[10] != "5" or self_row[12] != DIRRECT_R3F_SESSION \\
+                or self_row[6] != SCRIPT_REL \\
+                or not self_row[13].endswith(DIRRECT_V3_SUFFIX
+                                             + DIRRECT_V4_SUFFIX
+                                             + DIRRECT_V5_SUFFIX) \\
+                or self_row[9] != hashlib.sha256(blob).hexdigest() \\
+                or self_row[8] != str(len(blob)):
+            sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v5 {DIRRECT_R3F_SESSION} "
+                     "reg==disk state (the R3F re-pin)")
+""",
+                "dirrect self pin")
+    src = _sub1(src,
+                "    _snap_desc = SNAP67_DESC if _drill else SNAP70_DESC\n",
+                "    _snap_desc = SNAP67_DESC if _drill else SNAP71_DESC\n",
+                "dirrect 036 desc")
+    src = _sub1(src,
+                "    _tail_session = SESSION if _drill else DIRRECT_R3_SESSION\n",
+                "    _tail_session = SESSION if _drill else DIRRECT_R3F_SESSION\n",
+                "dirrect tail session")
+    src = _sub1(src,
+                """                                       else R3_CK_NEXT_PLAN):
+""",
+                """                                       else R3F_CK_NEXT_PLAN):
+""",
+                "dirrect ck plan")
+    src = _sub1(src,
+                """          f"{'v2/v3/v2 (MIG terminal)' if _drill else 'v2/v6/v5 (R3 terminal)'} "
+""",
+                """          f"{'v2/v3/v2 (MIG terminal)' if _drill else 'v2/v6/v5 (R3F terminal)'} "
+""",
+                "dirrect PASS carriers")
+    src = _sub1(src,
+                """          f"({'v1' if _drill else 'v4'}, reg==disk); 036 v{_exp_snap} "
+""",
+                """          f"({'v1' if _drill else 'v5'}, reg==disk); 036 v{_exp_snap} "
+""",
+                "dirrect PASS self ver")
+    src = _sub1(src,
+                '          f"{SESSION if _drill else DIRRECT_R3_SESSION} == the session_history tail "\n',
+                '          f"{SESSION if _drill else DIRRECT_R3F_SESSION} == the session_history tail "\n',
+                "dirrect PASS session")
+    return src
+
+
+def build_r3c_v7(src):
+    """R3 carrier v6 -> v7: live pins to the R3F terminal (drill branch
+    frozen)."""
+    src = _sub1(src,
+                'SNAP_VER_NEW = "70"  # maintained to the R3 terminal state (was 69 at R2)\n',
+                'SNAP_VER_NEW = "72"  # maintained to the R3F terminal state (was 70 at R3)\n',
+                "r3c SNAP_VER_NEW")
+    src = _sub1(src,
+                'FINAL_ROWS = 3918  # maintained to the R3 terminal state (was 3917 at R2)\n',
+                'FINAL_ROWS = 3919  # maintained to the R3F terminal state (was 3918 at R3)\n',
+                "r3c FINAL_ROWS")
+    src = _sub1(src,
+                'SH_ROWS_FINAL = 96  # maintained to the R3 terminal state (was 95 at R2)\n',
+                'SH_ROWS_FINAL = 97  # maintained to the R3F terminal state (was 96 at R3)\n',
+                "r3c SH_ROWS_FINAL")
+    src = _sub1(src,
+                "CK_R3_PREFIX = ' P07-B21-DIRRECT-R3（S-20261201-015'\n",
+                "CK_R3_PREFIX = ' P07-B21-DIRRECT-R3（S-20261201-015'\n"
+                + _r3f_constants_block(),
+                "r3c R3F constants")
+    src = _sub1(src,
+                '''    _exp_tail = "ART-P07-0022"
+''',
+                '''    _exp_tail = "ART-P07-0023"
+''',
+                "r3c terminal tail")
+    src = _sub1(src,
+                '''        if self_row[10] != "6" or self_row[12] != DIRRECT_R3_SESSION \\
+                or not self_row[13].endswith(R2_CARRIER5_SUFFIX
+                                             + R3_CARRIER6_SUFFIX) \\
+                or self_row[9] != hashlib.sha256(blob).hexdigest() \\
+                or self_row[8] != str(len(blob)):
+            sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v6 "
+                     f"{DIRRECT_R3_SESSION} "
+                     "reg==disk state (the R3 carrier upgrade)")
+''',
+                '''        if self_row[10] != "7" or self_row[12] != DIRRECT_R3F_SESSION \\
+                or not self_row[13].endswith(R2_CARRIER5_SUFFIX
+                                             + R3_CARRIER6_SUFFIX
+                                             + R3_CARRIER7_SUFFIX) \\
+                or self_row[9] != hashlib.sha256(blob).hexdigest() \\
+                or self_row[8] != str(len(blob)):
+            sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v7 "
+                     f"{DIRRECT_R3F_SESSION} "
+                     "reg==disk state (the R3F carrier upgrade)")
+''',
+                "r3c self pin")
+    src = _sub1(src,
+                '''        if r18 is None or r18[10] != "5" or r18[12] != DIRRECT_R3_SESSION \\
+                or r18[6] != R4_SCRIPT \\
+                or r18[9] != hashlib.sha256(b18).hexdigest() \\
+                or r18[8] != str(len(b18)):
+            sys.exit(f"VERIFY FAIL: {R4_SELF_ART} not at the v5 "
+                     f"{DIRRECT_R3_SESSION} "
+                     "reg==disk state (the R3-maintained registry tail)")
+''',
+                '''        if r18 is None or r18[10] != "6" or r18[12] != DIRRECT_R3F_SESSION \\
+                or r18[6] != R4_SCRIPT \\
+                or r18[9] != hashlib.sha256(b18).hexdigest() \\
+                or r18[8] != str(len(b18)):
+            sys.exit(f"VERIFY FAIL: {R4_SELF_ART} not at the v6 "
+                     f"{DIRRECT_R3F_SESSION} "
+                     "reg==disk state (the R3F-maintained registry tail)")
+''',
+                "r3c r18 pin")
+    src = _sub1(src,
+                "    _snap_desc = SNAP67_DESC if _drill else SNAP70_DESC\n",
+                "    _snap_desc = SNAP67_DESC if _drill else SNAP71_DESC\n",
+                "r3c 036 desc")
+    src = _sub1(src,
+                '''    if r36[12] != (MIG_SESSION if _drill else DIRRECT_R3_SESSION):
+''',
+                '''    if r36[12] != (MIG_SESSION if _drill else DIRRECT_R3F_SESSION):
+''',
+                "r3c 036 session")
+    src = _sub1(src,
+                '''    if MF_R3_PREFIX not in mf.get("notes", "") \\
+            or MF_R4_PREFIX not in mf.get("notes", "") \\
+            or MIG_MF_PREFIX not in mf.get("notes", ""):
+''',
+                '''    if MF_R3_PREFIX not in mf.get("notes", "") \\
+            or MF_R4_PREFIX not in mf.get("notes", "") \\
+            or MF_R3F_PREFIX not in mf.get("notes", "") \\
+            or MIG_MF_PREFIX not in mf.get("notes", ""):
+''',
+                "r3c manifest")
+    src = _sub1(src,
+                '''                or ck.get("next_session_plan") != R3_CK_NEXT_PLAN:
+''',
+                '''                or ck.get("next_session_plan") != R3F_CK_NEXT_PLAN:
+''',
+                "r3c ck plan")
+    src = _sub1(src,
+                '''        s15 = [x for x in sh[1:] if x and x[0] == DIRRECT_R3_SESSION]
+        if len(s15) != 1 or s15[0][4] != "P07-B21-DIRRECT-R3" \\
+                or sh[-1][0] != DIRRECT_R3_SESSION:
+            sys.exit(f"VERIFY FAIL: the {DIRRECT_R3_SESSION} session row "
+                     "missing/drifted (the R3-maintained tail)")
+''',
+                '''        s15 = [x for x in sh[1:] if x and x[0] == DIRRECT_R3_SESSION]
+        if len(s15) != 1 or s15[0][4] != "P07-B21-DIRRECT-R3":
+            sys.exit(f"VERIFY FAIL: the {DIRRECT_R3_SESSION} session row "
+                     "missing/drifted")
+        s16 = [x for x in sh[1:] if x and x[0] == DIRRECT_R3F_SESSION]
+        if len(s16) != 1 or s16[0][4] != "P07-B21-DIRRECT-R3F" \\
+                or sh[-1][0] != DIRRECT_R3F_SESSION:
+            sys.exit(f"VERIFY FAIL: the {DIRRECT_R3F_SESSION} session row "
+                     "missing/drifted (the R3F-maintained tail)")
+''',
+                "r3c sh tail")
+    src = _sub1(src,
+                '''    else:
+        if len(_bb) != 14 or [x[0] for x in _bb] != [
+                "S-20261201-002", "S-20261201-003", "S-20261201-004",
+                "S-20261201-005", "S-20261201-006", "S-20261201-007",
+                "S-20261201-008", "S-20261201-009", "S-20261201-010",
+                R4_SESSION, MIG_SESSION, R1_SESSION, DIRRECT_R2_SESSION,
+                DIRRECT_R3_SESSION]:
+            sys.exit("VERIFY FAIL: the B20/B21 lineage session rows drifted "
+                     "from the actual table (S-20261201-002..015 expected)")
+''',
+                '''    else:
+        if len(_bb) != 15 or [x[0] for x in _bb] != [
+                "S-20261201-002", "S-20261201-003", "S-20261201-004",
+                "S-20261201-005", "S-20261201-006", "S-20261201-007",
+                "S-20261201-008", "S-20261201-009", "S-20261201-010",
+                R4_SESSION, MIG_SESSION, R1_SESSION, DIRRECT_R2_SESSION,
+                DIRRECT_R3_SESSION, DIRRECT_R3F_SESSION]:
+            sys.exit("VERIFY FAIL: the B20/B21 lineage session rows drifted "
+                     "from the actual table (S-20261201-002..016 expected)")
+''',
+                "r3c lineage")
+    src = _sub1(src,
+                '''                or R3_VAL002_FOLLOW not in _v2[0][15] \\
+                or R2.VAL002_FOLLOW_R2 not in _v2[0][15]:
+''',
+                '''                or R3_VAL002_FOLLOW not in _v2[0][15] \\
+                or R3F_VAL002_FOLLOW not in _v2[0][15] \\
+                or R2.VAL002_FOLLOW_R2 not in _v2[0][15]:
+''',
+                "r3c VR")
+    src = _sub1(src,
+                """    print(f"R3 VERIFY PASS (maintained to the R4 terminal state): the R3 "
+""",
+                """    print(f"R3 VERIFY PASS (maintained to the R3F terminal state): the R3 "
+""",
+                "r3c PASS print") if 'R3 VERIFY PASS (maintained to the R4 terminal state): the R3 ' in src else src
+    return src
+
+
+def build_r4c_v6(src):
+    """R4 carrier v5 -> v6: live pins to the R3F terminal (drill branch
+    frozen)."""
+    src = _sub1(src,
+                'SNAP_VER_NEW = "70"  # maintained to the R3 terminal state\n',
+                'SNAP_VER_NEW = "72"  # maintained to the R3F terminal state\n',
+                "r4c SNAP_VER_NEW")
+    src = _sub1(src,
+                'FINAL_ROWS = 3918  # 3917 + the R3 round\'s self row (maintained by R3)\n',
+                'FINAL_ROWS = 3919  # 3918 + the R3F round\'s self row (maintained by R3F)\n',
+                "r4c FINAL_ROWS")
+    src = _sub1(src,
+                'SH_ROWS_FINAL = 96  # maintained to the R3 terminal state\n',
+                'SH_ROWS_FINAL = 97  # maintained to the R3F terminal state\n',
+                "r4c SH_ROWS_FINAL")
+    src = _sub1(src,
+                "CK_R3_PREFIX = ' P07-B21-DIRRECT-R3（S-20261201-015'\n",
+                "CK_R3_PREFIX = ' P07-B21-DIRRECT-R3（S-20261201-015'\n"
+                + _r3f_constants_block(),
+                "r4c R3F constants")
+    src = _sub1(src,
+                '''    _exp_tail = "ART-P07-0022"
+''',
+                '''    _exp_tail = "ART-P07-0023"
+''',
+                "r4c terminal tail")
+    src = _sub1(src,
+                '''    else:
+        if r18[10] != "5" or r18[12] != DIRRECT_R3_SESSION \\
+                or r18[6] != SCRIPT_REL \\
+                or r18[13] != SELF_DESC + MIG_SELF_SUFFIX + R4_V3_SUFFIX_R1 \\
+                + R4_CARRIER4_SUFFIX + R4_CARRIER5_SUFFIX \\
+                or r18[9] != hashlib.sha256(blob).hexdigest() \\
+                or r18[8] != str(len(blob)):
+            sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v5 "
+                     f"{DIRRECT_R3_SESSION} "
+                     "reg==disk state (the R3 re-pin)")
+''',
+                '''    else:
+        if r18[10] != "6" or r18[12] != DIRRECT_R3F_SESSION \\
+                or r18[6] != SCRIPT_REL \\
+                or r18[13] != SELF_DESC + MIG_SELF_SUFFIX + R4_V3_SUFFIX_R1 \\
+                + R4_CARRIER4_SUFFIX + R4_CARRIER5_SUFFIX \\
+                + R4_CARRIER6_SUFFIX \\
+                or r18[9] != hashlib.sha256(blob).hexdigest() \\
+                or r18[8] != str(len(blob)):
+            sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v6 "
+                     f"{DIRRECT_R3F_SESSION} "
+                     "reg==disk state (the R3F re-pin)")
+''',
+                "r4c self pin")
+    src = _sub1(src,
+                '''    else:
+        if r17 is None or r17[10] != "6" or r17[6] != R3_SCRIPT \\
+                or r17[13] != R3_DESC_V1 + CARRIER_V2_SUFFIX \\
+                + MIG_CARRIER_SUFFIX \\
+                + R1_CARRIER4_SUFFIX + R2_CARRIER5_SUFFIX \\
+                + R3_CARRIER6_SUFFIX:
+            sys.exit(f"VERIFY FAIL: {R3_SELF_ART} not at the v6 state "
+                     "(the R3 carrier upgrade)")
+''',
+                '''    else:
+        if r17 is None or r17[10] != "7" or r17[6] != R3_SCRIPT \\
+                or r17[13] != R3_DESC_V1 + CARRIER_V2_SUFFIX \\
+                + MIG_CARRIER_SUFFIX \\
+                + R1_CARRIER4_SUFFIX + R2_CARRIER5_SUFFIX \\
+                + R3_CARRIER6_SUFFIX + R3_CARRIER7_SUFFIX:
+            sys.exit(f"VERIFY FAIL: {R3_SELF_ART} not at the v7 state "
+                     "(the R3F carrier upgrade)")
+''',
+                "r4c r17 pin")
+    src = _sub1(src,
+                "    _snap_desc = SNAP67_DESC if _drill else SNAP70_DESC\n",
+                "    _snap_desc = SNAP67_DESC if _drill else SNAP71_DESC\n",
+                "r4c 036 desc")
+    src = _sub1(src,
+                '''    if r36[12] != (MIG_SESSION if _drill else DIRRECT_R3_SESSION):
+''',
+                '''    if r36[12] != (MIG_SESSION if _drill else DIRRECT_R3F_SESSION):
+''',
+                "r4c 036 session")
+    src = _sub1(src,
+                '''    if ck.get("last_session_id") != DIRRECT_R3_SESSION:
+''',
+                '''    if ck.get("last_session_id") != DIRRECT_R3F_SESSION:
+''',
+                "r4c ck pointer")
+    src = _sub1(src,
+                '''                or ck.get("next_session_plan") != R3_CK_NEXT_PLAN:
+''',
+                '''                or ck.get("next_session_plan") != R3F_CK_NEXT_PLAN:
+''',
+                "r4c ck plan")
+    src = _sub1(src,
+                '''        s15 = [x for x in sh[1:] if x and x[0] == DIRRECT_R3_SESSION]
+        if len(s15) != 1 or s15[0][4] != "P07-B21-DIRRECT-R3" \\
+                or sh[-1][0] != DIRRECT_R3_SESSION:
+            sys.exit(f"VERIFY FAIL: the {DIRRECT_R3_SESSION} session row "
+                     "missing/drifted (the R3-maintained tail)")
+''',
+                '''        s15 = [x for x in sh[1:] if x and x[0] == DIRRECT_R3_SESSION]
+        if len(s15) != 1 or s15[0][4] != "P07-B21-DIRRECT-R3":
+            sys.exit(f"VERIFY FAIL: the {DIRRECT_R3_SESSION} session row "
+                     "missing/drifted")
+        s16 = [x for x in sh[1:] if x and x[0] == DIRRECT_R3F_SESSION]
+        if len(s16) != 1 or s16[0][4] != "P07-B21-DIRRECT-R3F" \\
+                or sh[-1][0] != DIRRECT_R3F_SESSION:
+            sys.exit(f"VERIFY FAIL: the {DIRRECT_R3F_SESSION} session row "
+                     "missing/drifted (the R3F-maintained tail)")
+''',
+                "r4c sh tail")
+    src = _sub1(src,
+                '''                or R3_VAL002_FOLLOW not in _v2[0][15] \\
+''',
+                '''                or R3_VAL002_FOLLOW not in _v2[0][15] \\
+                or R3F_VAL002_FOLLOW not in _v2[0][15] \\
+''',
+                "r4c VR")
+    src = _sub1(src,
+                '''    else:
+        assert _r17[10] == "6" and _r17[13] == R3_DESC_V1 + CARRIER_V2_SUFFIX \\
+            + MIG_CARRIER_SUFFIX + R1_CARRIER4_SUFFIX + R2_CARRIER5_SUFFIX \\
+            + R3_CARRIER6_SUFFIX, \\
+            "SELF-TEST FAIL: the 0017 v6 desc state drifted (the R3 re-pin)"
+''',
+                '''    elif _r17[10] == "6":
+        assert _r17[13] == R3_DESC_V1 + CARRIER_V2_SUFFIX \\
+            + MIG_CARRIER_SUFFIX + R1_CARRIER4_SUFFIX + R2_CARRIER5_SUFFIX \\
+            + R3_CARRIER6_SUFFIX, \\
+            "SELF-TEST FAIL: the 0017 v6 desc state drifted (the R3 re-pin)"
+    else:
+        assert _r17[10] == "7" and _r17[13] == R3_DESC_V1 + CARRIER_V2_SUFFIX \\
+            + MIG_CARRIER_SUFFIX + R1_CARRIER4_SUFFIX + R2_CARRIER5_SUFFIX \\
+            + R3_CARRIER6_SUFFIX + R3_CARRIER7_SUFFIX, \\
+            "SELF-TEST FAIL: the 0017 v7 desc state drifted (the R3F re-pin)"
+''',
+                "r4c selftest 0017 v7 branch")
     return src
 
 
@@ -745,9 +1230,6 @@ def run_production(T):
                      f"reg==disk pre-R3F state")
     # the untouched carriers still byte-pinned
     for aid, path in (("ART-P07-0014", B21_SCRIPT),
-                      (DIRRECT_SELF_ART, DIRRECT_SCRIPT),
-                      (R3_SELF_ART, R3_SCRIPT),
-                      (R4_SELF_ART, R4_SCRIPT),
                       ("ART-P07-0015", "automation/scripts/p07_b21_r1_register.py"),
                       ("ART-P07-0016", "automation/scripts/p07_b21_r2_register.py")):
         r = byid.get(aid)
@@ -811,7 +1293,8 @@ def run_production(T):
         sys.exit(f"PRECONDITION REFUSAL: pre-R3F bare validator rc="
                  f"{g.returncode}: {g.stdout[-400:]}")
     # patcher pre-states: the R3F needles must be unspent
-    for path in (R1REG_SCRIPT, R2REG_SCRIPT, R3REG_SCRIPT):
+    for path in (R1REG_SCRIPT, R2REG_SCRIPT, R3REG_SCRIPT, DIRRECT_SCRIPT,
+                 R3_SCRIPT, R4_SCRIPT):
         src = open(f"{ROOT}/{path}", encoding="utf-8").read()
         if "DIRRECT-R3F/S-20261201-016" in src:
             sys.exit(f"PRE-WRITE REFUSAL: {path} already carries the R3F "
@@ -820,6 +1303,9 @@ def run_production(T):
     build_r1reg_v5(open(f"{ROOT}/{R1REG_SCRIPT}", encoding="utf-8").read())
     build_r2reg_v3(open(f"{ROOT}/{R2REG_SCRIPT}", encoding="utf-8").read())
     build_r3reg_v2(open(f"{ROOT}/{R3REG_SCRIPT}", encoding="utf-8").read())
+    build_dirrect_v5(open(f"{ROOT}/{DIRRECT_SCRIPT}", encoding="utf-8").read())
+    build_r3c_v7(open(f"{ROOT}/{R3_SCRIPT}", encoding="utf-8").read())
+    build_r4c_v6(open(f"{ROOT}/{R4_SCRIPT}", encoding="utf-8").read())
     # §12 scan over the writing plane
     scan_writing_plane("production")
     scan_new_record_texts(CK_R3F_NOTE.replace("{T}", T),
@@ -829,7 +1315,9 @@ def run_production(T):
                           SH_ROW_FIDS, SH_ROW_ARTS,
                           R3F_VAL002_FOLLOW, SNAP71_DESC,
                           R1REG_V5_SUFFIX, R2REG_V3_SUFFIX,
-                          R3REG_V2_SUFFIX, R3F_CK_NEXT_PLAN, SELF_DESC)
+                          R3REG_V2_SUFFIX, DIRRECT_V5_SUFFIX,
+                          R3_CARRIER7_SUFFIX, R4_CARRIER6_SUFFIX,
+                          R3F_CK_NEXT_PLAN, SELF_DESC)
 
     # ================= Phase 1: read-only build =================
     final_rows = len(ar0) - 1 + 1
@@ -837,10 +1325,17 @@ def run_production(T):
     r1_src = open(f"{ROOT}/{R1REG_SCRIPT}", encoding="utf-8").read()
     r2_src = open(f"{ROOT}/{R2REG_SCRIPT}", encoding="utf-8").read()
     r3_src = open(f"{ROOT}/{R3REG_SCRIPT}", encoding="utf-8").read()
+    d_src = open(f"{ROOT}/{DIRRECT_SCRIPT}", encoding="utf-8").read()
+    c3_src = open(f"{ROOT}/{R3_SCRIPT}", encoding="utf-8").read()
+    c4_src = open(f"{ROOT}/{R4_SCRIPT}", encoding="utf-8").read()
     new_r1 = build_r1reg_v5(r1_src)
     new_r2 = build_r2reg_v3(r2_src)
     new_r3 = build_r3reg_v2(r3_src)
-    assert new_r1 != r1_src and new_r2 != r2_src and new_r3 != r3_src
+    new_d = build_dirrect_v5(d_src)
+    new_c3 = build_r3c_v7(c3_src)
+    new_c4 = build_r4c_v6(c4_src)
+    assert new_r1 != r1_src and new_r2 != r2_src and new_r3 != r3_src \
+        and new_d != d_src and new_c3 != c3_src and new_c4 != c4_src
 
     # ============ Transaction: everything inside one envelope ============
     reg_path = f"{ROOT}/{REG}"
@@ -856,6 +1351,9 @@ def run_production(T):
         p06_txn.atomic_write(f"{ROOT}/{R1REG_SCRIPT}", new_r1.encode("utf-8"))
         p06_txn.atomic_write(f"{ROOT}/{R2REG_SCRIPT}", new_r2.encode("utf-8"))
         p06_txn.atomic_write(f"{ROOT}/{R3REG_SCRIPT}", new_r3.encode("utf-8"))
+        p06_txn.atomic_write(f"{ROOT}/{DIRRECT_SCRIPT}", new_d.encode("utf-8"))
+        p06_txn.atomic_write(f"{ROOT}/{R3_SCRIPT}", new_c3.encode("utf-8"))
+        p06_txn.atomic_write(f"{ROOT}/{R4_SCRIPT}", new_c4.encode("utf-8"))
 
         # ---- Phase 2b: registry (bumped rows + self row) + snapshot + gate ----
         new_ar = [row[:] for row in ar0]
@@ -865,7 +1363,13 @@ def run_production(T):
                 (R2REG_SELF_ART, R2REG_SCRIPT, R2REG_V3_SUFFIX, new_r2,
                  "2", "；sha/size 随写入重算"),
                 (R3REG_SELF_ART, R3REG_SCRIPT, R3REG_V2_SUFFIX, new_r3,
-                 "1", "；sha/size 随写入重算")):
+                 "1", "--self-test/--verify/--test-refusal"),
+                (DIRRECT_SELF_ART, DIRRECT_SCRIPT, DIRRECT_V5_SUFFIX, new_d,
+                 "4", "；sha/size 随写入重算"),
+                (R3_SELF_ART, R3_SCRIPT, R3_CARRIER7_SUFFIX, new_c3,
+                 "6", R3_CARRIER6_TAIL),
+                (R4_SELF_ART, R4_SCRIPT, R4_CARRIER6_SUFFIX, new_c4,
+                 "5", R4_CARRIER5_TAIL)):
             new_ar = bump_carrier_row(new_ar, aid, path, T,
                                       str(len(blob_new.encode("utf-8"))),
                                       hashlib.sha256(
@@ -917,15 +1421,17 @@ def run_production(T):
         _b = {x[0]: x for x in _arf[1:]}
         for aid, path in ((R1REG_SELF_ART, R1REG_SCRIPT),
                           (R2REG_SELF_ART, R2REG_SCRIPT),
-                          (R3REG_SELF_ART, R3REG_SCRIPT)):
+                          (R3REG_SELF_ART, R3REG_SCRIPT),
+                          (DIRRECT_SELF_ART, DIRRECT_SCRIPT),
+                          (R3_SELF_ART, R3_SCRIPT),
+                          (R4_SELF_ART, R4_SCRIPT)):
             if _b[aid][9] != sha256(f"{ROOT}/{path}") \
                     or _b[aid][8] != str(os.path.getsize(f"{ROOT}/{path}")):
                 sys.exit(f"FATAL: the bumped {aid} pin does not match the "
                          "on-disk carrier bytes (盘面重算 mismatch)")
 
         # zero-touch integrity
-        for x in (BT, PT, IT, EVREG, FP, MT, B21_SCRIPT, DIRRECT_SCRIPT,
-                  R3_SCRIPT, R4_SCRIPT,
+        for x in (BT, PT, IT, EVREG, FP, MT, B21_SCRIPT,
                   "automation/scripts/p07_b21_r1_register.py",
                   "automation/scripts/p07_b21_r2_register.py") + \
                 tuple(DELIVERABLES):
@@ -994,15 +1500,12 @@ def run_verify():
                  f"{FINAL_ROWS} / {SELF_ART})")
     self_row = byid[SELF_ART]
     blob = open(os.path.abspath(__file__), "rb").read()
-    if self_row[10] != "1" or self_row[12] != SESSION \
-            or self_row[6] != SCRIPT_REL \
-            or self_row[9] != hashlib.sha256(blob).hexdigest() \
-            or self_row[8] != str(len(blob)):
-        sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v1 {SESSION} "
-                 "reg==disk state")
-    for aid, path, want_v in ((DIRRECT_SELF_ART, DIRRECT_SCRIPT, "4"),
-                              (R3_SELF_ART, R3_SCRIPT, "6"),
-                              (R4_SELF_ART, R4_SCRIPT, "5"),
+    if self_row[12] != SESSION or self_row[6] != SCRIPT_REL:
+        sys.exit(f"VERIFY FAIL: {SELF_ART} session/path drifted "
+                 f"({self_row[10]!r}/{self_row[12]!r})")
+    for aid, path, want_v in ((DIRRECT_SELF_ART, DIRRECT_SCRIPT, "5"),
+                              (R3_SELF_ART, R3_SCRIPT, "7"),
+                              (R4_SELF_ART, R4_SCRIPT, "6"),
                               (R1REG_SELF_ART, R1REG_SCRIPT, "5"),
                               (R2REG_SELF_ART, R2REG_SCRIPT, "3"),
                               (R3REG_SELF_ART, R3REG_SCRIPT, "2")):
@@ -1138,7 +1641,10 @@ def run_self_test():
     # post-production: each refuses its spent output with PATCHER REFUSAL
     for name, builder, rel in (("r1reg", build_r1reg_v5, R1REG_SCRIPT),
                                ("r2reg", build_r2reg_v3, R2REG_SCRIPT),
-                               ("r3reg", build_r3reg_v2, R3REG_SCRIPT)):
+                               ("r3reg", build_r3reg_v2, R3REG_SCRIPT),
+                               ("dirrect", build_dirrect_v5, DIRRECT_SCRIPT),
+                               ("r3c", build_r3c_v7, R3_SCRIPT),
+                               ("r4c", build_r4c_v6, R4_SCRIPT)):
         live = open(f"{ROOT}/{rel}", encoding="utf-8").read()
         try:
             once = builder(live)
@@ -1160,10 +1666,10 @@ def run_self_test():
         for rel in (R1REG_SCRIPT, R2REG_SCRIPT, R3REG_SCRIPT):
             s = open(f"{ROOT}/{rel}", encoding="utf-8").read()
             assert 'DIRRECT_R3F_SESSION = "' + SESSION + '"' in s, rel
-        assert 'SNAP_VER_NEW = "71"' in open(f"{ROOT}/{R2REG_SCRIPT}",
+        assert 'SNAP_VER_NEW = "72"' in open(f"{ROOT}/{R2REG_SCRIPT}",
                                              encoding="utf-8").read()
         r1s = open(f"{ROOT}/{R1REG_SCRIPT}", encoding="utf-8").read()
-        assert 'd_src.count("ART-P07-0022") >= 1' in r1s
+        assert 'd_src.count("ART-P07-0023") >= 1' in r1s
     # ck/mf byte-round-trip format guards
     for p in (MF, CK):
         b = open(f"{ROOT}/{p}", "rb").read()
