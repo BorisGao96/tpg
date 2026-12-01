@@ -1,0 +1,90 @@
+{
+  "module_id": "MOD-001",
+  "package": "app/configs",
+  "generated_by": "P07-B21 R-B (b21-grp-rb)",
+  "source_of_truth": "analysis/function_reports/FUNC-0x8c0640|FUNC-0x8c0860|FUNC-0x8c08c0|FUNC-0x8c0920/analysis.md (P06-B14)",
+  "mappings": [
+    {
+      "function_id": "FUNC-0x8c0640",
+      "file": "app/configs/configs.go",
+      "symbol": "app/configs.Init",
+      "source_position": "configs.go:212 (DWARF)",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0x8c0640/analysis.md (E2 逐坐标/E5 ELF 直读)",
+        "flag 两定义 0x8c0680/0x8c06ba（默认值/用途串 26B/4B/56B/67B ELF 直读核对）",
+        "panic 位点 0x8c0813/0x8c0820/0x8c0829；OnConfigChange funcval 0x19bf308→0x8c08c0"
+      ],
+      "placeholder": null,
+      "notes": "viper 包级 API 即二进制中单例 v(0x2261ae8) 的调用形态；Init.func1 以闭包字面量重建于 Init 内"
+    },
+    {
+      "function_id": "FUNC-0x8c0860",
+      "file": "app/configs/configs.go",
+      "symbol": "app/configs.checkConfigValidation",
+      "source_position": "configs.go:241 (DWARF)",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0x8c0860/analysis.md (E2/E5)",
+        "validator.New 0x8c0875 + StructCtx(config) 0x8c0896",
+        "全 ELF 恰 1 处 validate 标签 @0xf05014 = RedisConfig.Addr `validate:\"required\"`（B14 P1-1 反相勘误终判；运行时元数据直读复核一致）"
+      ],
+      "placeholder": null,
+      "notes": "RedisConfig.Addr 的 required 规则以结构标签重建；validator/v10 v10.20.0（DEP-022）嵌套下潜语义保留"
+    },
+    {
+      "function_id": "FUNC-0x8c08c0",
+      "file": "app/configs/configs.go",
+      "symbol": "app/configs.Init.func1",
+      "source_position": "configs.go:233 (DWARF；Init 内闭包定义位)",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0x8c08c0/analysis.md (E2/E5)",
+        "静态 funcval @0x19bf308 首qword=0x8c08c0，无捕获环境字（8B funcval）",
+        "函数体与 Init 主体共享 Unmarshal 调用形态（config 全局 + *configs.Config 类型字 + opts=nil）"
+      ],
+      "placeholder": null,
+      "notes": "以 viper.OnConfigChange 闭包字面量重建；不重跑 checkConfigValidation 的不对称性保持"
+    },
+    {
+      "function_id": "FUNC-0x8c0920",
+      "file": "app/configs/configs.go",
+      "symbol": "app/configs.init",
+      "source_position": "configs.go:14 (DWARF；var config 声明行)",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0x8c0920/analysis.md (E2/E3/E5)",
+        "类型描述符 0x1085240=*configs.Config；全局 0x2261700 唯一 WRITE 边 0x8c0956"
+      ],
+      "placeholder": null,
+      "notes": "以包级 var config = new(Config) 重建（编译器据此生成 init）；全局保持小写未导出名（链接符号 configs.config），跨包消费方（cache.New / config.GetCnf）经受控访问器 GetConfig() 表达（B21 统一惯例）"
+    }
+  ],
+  "types_reconstructed": [
+    "Config (608B, 9 fields; DWARF @0x10189a + 运行时 StructField 标签逐项复核)",
+    "RedisConfig (80B; Addr 唯一 validate 规则载体 @0xf05014)",
+    "PrometheusConfig (88B) / SentryConfig (16B) / TransConfig (80B, 含 SignKey) / ReverseConfig (64B) / ReverseRouter (56B)",
+    "ConfigExtCnfFile (512B/44 fields; DWARF @0x16b93f + 运行时 json 标签直读) — 落位于 app/configs 据 DWARF 类型名 app/configs.ConfigExtCnfFile（任务简报原定 MOD-004 文件，按证据改置并已在终报声明）",
+    "PercentCfg (48B) / OpenaiResourceCfg (112B) / VectorCfg (48B) / VectorCfgSkill (96B) / UniSensitiveAbilityStage (24B)"
+  ],
+  "synthetic_helpers": [
+    {
+      "symbol": "configs.GetConfig",
+      "todo_reconstruction": true,
+      "reason": "跨包读未导出全局 configs.config 的源码层访问器（编译内联等价直读；ELF 无独立符号）"
+    }
+  ],
+  "deviations_from_task_brief": [
+    "文件名 configs.go（DWARF decl_file /go/src/app/configs/configs.go）而非简报所写 config.go",
+    "ConfigExtCnfFile 及其嵌套类型落位 app/configs（DWARF 类型名），GetCnf 经受控访问器 configs.GetConfig() 引用 configs.config（B21 统一惯例）"
+  ],
+  "summary": {
+    "total": 4,
+    "implemented": 4,
+    "placeholder": 0
+  },
+  "accessor_convention": [
+    "accessor_convention",
+    "跨包消费方（cache.New / config.GetCnf）对未导出全局 configs.config(0x2261700) 的 DATA 读，统一经受控访问器 configs.GetConfig()（TODO_RECONSTRUCTION 五要素标注的重建命名，编译内联为等价直读）表达（B21 主会话裁定）；每次调用现读全局，热更新可见性与读侧无同步窗口（P10 候选）原样保留"
+  ]
+}

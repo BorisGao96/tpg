@@ -1,0 +1,36 @@
+{
+  "module_id": "MOD-004",
+  "package": "app/internal/pkg/config",
+  "generated_by": "P07-B21 R-B (b21-grp-rb)",
+  "source_of_truth": "analysis/function_reports/FUNC-0xd17160/analysis.md (P06-B18)",
+  "mappings": [
+    {
+      "function_id": "FUNC-0xd17160",
+      "file": "app/internal/pkg/config/config.go",
+      "symbol": "app/internal/pkg/config.GetCnf",
+      "source_position": "config.go:27 (DWARF)",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd17160/analysis.md (E2 逐坐标/E5 duff 实测+ELF 直读)",
+        "cnf=new(ConfigExtCnfFile) 指针语义（B18-R1 勘误后形态；类型描述符 @0x10ccee0 Size=512）",
+        "错误路径字符串 'read config file err'(20B @0x1103c78) / 'read config file unmarshal err'(30B @0x111146f)；zap 'err:' 头 @0x1af3d80",
+        "三出口 duffcopy 512B *cnf（零值返回）；pkg/errors.New 内联（callers+fundamental）"
+      ],
+      "placeholder": null,
+      "notes": "ConfigExtCnfFile 结构体定义落位 app/configs（DWARF 类型名 app/configs.ConfigExtCnfFile，44 字段 json 标签运行时直读）；对 configs.config 未导出全局的跨包 DATA 读（0xd171aa）经受控访问器 configs.GetConfig() 表达（B21 统一惯例：编译内联等价直读；GetConfig 为 TODO_RECONSTRUCTION 标注的重建命名）；GetCnf 本体 c := *configs.GetConfig() 与 B18 伪源码逐句一致"
+    }
+  ],
+  "types_reconstructed": [],
+  "deviations_from_task_brief": [
+    "ConfigExtCnfFile 44 字段结构未落位于本文件（DWARF 类型名归 app/configs），改置于 app/configs/configs.go；GetCnf 返回 configs.ConfigExtCnfFile 保持二进制类型身份"
+  ],
+  "summary": {
+    "total": 1,
+    "implemented": 1,
+    "placeholder": 0
+  },
+  "accessor_convention": [
+    "accessor_convention",
+    "跨包消费方（cache.New / config.GetCnf）对未导出全局 configs.config(0x2261700) 的 DATA 读，统一经受控访问器 configs.GetConfig()（TODO_RECONSTRUCTION 五要素标注的重建命名，编译内联为等价直读）表达（B21 主会话裁定）；每次调用现读全局，热更新可见性与读侧无同步窗口（P10 候选）原样保留"
+  ]
+}

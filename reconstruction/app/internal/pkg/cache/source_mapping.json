@@ -1,0 +1,265 @@
+{
+  "module_id": "MOD-003",
+  "produced_by": "P07-B21 R-A",
+  "package": "app/internal/pkg/cache",
+  "source_file": "app/internal/pkg/cache/redis.go",
+  "staging_note": "written to /tmp/tpg_b21/stage_ra/ (repo Write hooked); target = reconstruction/app/internal/pkg/cache/",
+  "go_mod_gap": "imports v.src.corp.qihoo.net/soweb/go-lego v1.12.38 (DEP-082, pkg/trace + pkg/time_parse) — NOT yet in reconstruction/go.mod require list; flagged to team-lead",
+  "mappings": [
+    {
+      "function_id": "FUNC-0xa5dc60",
+      "file": "app/internal/pkg/cache/redis.go",
+      "symbol": "cache.New",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xa5dc60/analysis.md"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xa5dde0",
+      "file": "app/internal/pkg/cache/redis.go",
+      "symbol": "cache.redisConnect",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xa5dde0/analysis.md"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xa5df40",
+      "file": "app/internal/pkg/cache/redis.go",
+      "symbol": "cache.(*cacheRepo).Set",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xa5df40/analysis.md"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xa5e0a0",
+      "file": "app/internal/pkg/cache/redis.go",
+      "symbol": "cache.(*cacheRepo).SetNX",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xa5e0a0/analysis.md"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xa5e200",
+      "file": "app/internal/pkg/cache/redis.go",
+      "symbol": "cache.(*cacheRepo).Client",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xa5e200/analysis.md"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xa5e220",
+      "file": "app/internal/pkg/cache/redis.go",
+      "symbol": "cache.(*cacheRepo).Get",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xa5e220/analysis.md"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xa5e360",
+      "file": "app/internal/pkg/cache/redis.go",
+      "symbol": "cache.(*cacheRepo).ZAdd",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xa5e360/analysis.md"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xa5e4a0",
+      "file": "app/internal/pkg/cache/redis.go",
+      "symbol": "cache.(*cacheRepo).ZRem",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xa5e4a0/analysis.md"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xa5e5c0",
+      "file": "app/internal/pkg/cache/redis.go",
+      "symbol": "cache.(*cacheRepo).ZCard",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xa5e5c0/analysis.md"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xa5e6c0",
+      "file": "app/internal/pkg/cache/redis.go",
+      "symbol": "cache.(*cacheRepo).ZRemRangeByRank",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xa5e6c0/analysis.md"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xa5e7c0",
+      "file": "app/internal/pkg/cache/redis.go",
+      "symbol": "cache.(*cacheRepo).ZScore",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xa5e7c0/analysis.md"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xa5e8e0",
+      "file": "app/internal/pkg/cache/redis.go",
+      "symbol": "cache.(*cacheRepo).ZIncrBy",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xa5e8e0/analysis.md"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xa5ea00",
+      "file": "app/internal/pkg/cache/redis.go",
+      "symbol": "cache.(*cacheRepo).ZRangeWithScores",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xa5ea00/analysis.md"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xa5ec20",
+      "file": "app/internal/pkg/cache/redis.go",
+      "symbol": "cache.(*cacheRepo).TTL",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xa5ec20/analysis.md"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xa5ed20",
+      "file": "app/internal/pkg/cache/redis.go",
+      "symbol": "cache.(*cacheRepo).Expire",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xa5ed20/analysis.md"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xa5eda0",
+      "file": "app/internal/pkg/cache/redis.go",
+      "symbol": "cache.(*cacheRepo).ExpireAt",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xa5eda0/analysis.md"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xa5ee40",
+      "file": "app/internal/pkg/cache/redis.go",
+      "symbol": "cache.(*cacheRepo).Exists",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xa5ee40/analysis.md"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xa5eee0",
+      "file": "app/internal/pkg/cache/redis.go",
+      "symbol": "cache.(*cacheRepo).Del",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xa5eee0/analysis.md"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xa5f120",
+      "file": "app/internal/pkg/cache/redis.go",
+      "symbol": "cache.(*cacheRepo).Del.func1",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xa5f120/analysis.md"
+      ],
+      "note": "compiler-generated defer closure; reconstructed as defer func literal inside (*cacheRepo).Del"
+    },
+    {
+      "function_id": "FUNC-0xa5f2a0",
+      "file": "app/internal/pkg/cache/redis.go",
+      "symbol": "cache.(*cacheRepo).Incr",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xa5f2a0/analysis.md"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xa5f4a0",
+      "file": "app/internal/pkg/cache/redis.go",
+      "symbol": "cache.(*cacheRepo).Incr.func1",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xa5f4a0/analysis.md"
+      ],
+      "note": "compiler-generated defer closure; reconstructed as defer func literal inside (*cacheRepo).Incr"
+    },
+    {
+      "function_id": "FUNC-0xa5f620",
+      "file": "app/internal/pkg/cache/redis.go",
+      "symbol": "cache.(*cacheRepo).IncrBy",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xa5f620/analysis.md"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xa5f840",
+      "file": "app/internal/pkg/cache/redis.go",
+      "symbol": "cache.(*cacheRepo).IncrBy.func1",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xa5f840/analysis.md"
+      ],
+      "note": "compiler-generated defer closure; reconstructed as defer func literal inside (*cacheRepo).IncrBy"
+    },
+    {
+      "function_id": "FUNC-0xa5f9c0",
+      "file": "app/internal/pkg/cache/redis.go",
+      "symbol": "cache.(*cacheRepo).HSet",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xa5f9c0/analysis.md"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xa5fa60",
+      "file": "app/internal/pkg/cache/redis.go",
+      "symbol": "cache.(*cacheRepo).HGet",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xa5fa60/analysis.md"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xa5fb00",
+      "file": "app/internal/pkg/cache/redis.go",
+      "symbol": "cache.(*cacheRepo).HGetAll",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xa5fb00/analysis.md"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xa5fb80",
+      "file": "app/internal/pkg/cache/redis.go",
+      "symbol": "cache.(*cacheRepo).Close",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xa5fb80/analysis.md"
+      ]
+    }
+  ],
+  "summary": {
+    "total": 27,
+    "implemented": 27,
+    "placeholder": 0
+  },
+  "accessor_convention": [
+    "accessor_convention",
+    "跨包消费方（cache.New / config.GetCnf）对未导出全局 configs.config(0x2261700) 的 DATA 读，统一经受控访问器 configs.GetConfig()（TODO_RECONSTRUCTION 五要素标注的重建命名，编译内联为等价直读）表达（B21 主会话裁定）；每次调用现读全局，热更新可见性与读侧无同步窗口（P10 候选）原样保留"
+  ]
+}

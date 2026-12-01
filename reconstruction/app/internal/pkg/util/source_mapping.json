@@ -1,0 +1,30 @@
+{
+  "module_id": "MOD-009",
+  "package": "app/internal/pkg/util",
+  "generated_by": "P07-B21 R-B (b21-grp-rb)",
+  "source_of_truth": "analysis/function_reports/FUNC-0xd174c0/analysis.md (P06-B18/B15 契约互证)",
+  "mappings": [
+    {
+      "function_id": "FUNC-0xd174c0",
+      "file": "app/internal/pkg/util/common.go",
+      "symbol": "app/internal/pkg/util.ContextIsNil",
+      "source_position": "common.go:10 (DWARF)",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd174c0/analysis.md (E2/E4/E5)",
+        "接口级 nil→true（0xd174e0/0xd175c3）；typed-nil→false（Elem 零值 Kind=Invalid≠Struct）",
+        "FieldByName(\"ctx\") 3B @0x10e9ab7；内联 IsNil 与 go1.21.5 reflect 逐行吻合（E4）",
+        "B15 契约互证：真→AL=1 零值返回（0xd175c3/0xd175a8），intid 88 方==B15 88 族"
+      ],
+      "placeholder": null,
+      "notes": "gin-core.Context import v.src.corp.qihoo.net/soweb/go-lego/gin-core（DEP-082 v1.12.38）；包名 gin-core 含连字符，import 以 gin_core 别名引用"
+    }
+  ],
+  "types_reconstructed": [],
+  "deviations_from_task_brief": [],
+  "summary": {
+    "total": 1,
+    "implemented": 1,
+    "placeholder": 0
+  }
+}

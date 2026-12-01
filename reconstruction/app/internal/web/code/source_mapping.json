@@ -1,0 +1,42 @@
+{
+  "module_id": "MOD-012",
+  "package": "app/internal/web/code",
+  "generated_by": "P07-B21 R-B (b21-grp-rb)",
+  "source_of_truth": "analysis/function_reports/FUNC-0xd17600|FUNC-0xd17620/analysis.md (P06-B18)",
+  "mappings": [
+    {
+      "function_id": "FUNC-0xd17600",
+      "file": "app/internal/web/code/code.go",
+      "symbol": "app/internal/web/code.init",
+      "source_position": "code.go:508 (DWARF)",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd17600/analysis.md (E2 9 指令全覆盖)",
+        "init 桩唯一实质调用 0xd1760a CALL 0xd17620（map.init.0）"
+      ],
+      "placeholder": null,
+      "notes": "源码级为包级 map 复合字面量；编译器生成 init 桩+map.init.0 拆分由编译还原，无需手写 init()"
+    },
+    {
+      "function_id": "FUNC-0xd17620",
+      "file": "app/internal/web/code/code.go",
+      "symbol": "app/internal/web/code.map.init.0",
+      "source_position": "code.go:508 (DWARF)",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd17620/analysis.md (E2/E5 数据直读)",
+        "304 键全量 ELF 直读：键数组 @0x1b1b408（304x8B int64 互异，1001..12004）、字符串头数组 @0x1b229a0（304x16B）逐项解引用",
+        "makemap(map[int]string, hint=304) @0xd17640；全局 codeText @0x2262398 WRITE 唯一（213 references）"
+      ],
+      "placeholder": null,
+      "notes": "304 项复合字面量按直读顺序（键升序大体成立，个别段 10569/10570、10562.. 与 10440.. 段按二进制数组序如实落位）"
+    }
+  ],
+  "types_reconstructed": [],
+  "deviations_from_task_brief": [],
+  "summary": {
+    "total": 2,
+    "implemented": 2,
+    "placeholder": 0
+  }
+}
