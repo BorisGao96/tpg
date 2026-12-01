@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd56660",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/repository/api_repo/vector_model_repo.getTimeout",
+  "entry_va": "0xd56660",
+  "end_va_exclusive": "0xd56769",
+  "body_size_bytes": 265,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（组表 end_excl 列，冻结指令库末条指令推导）；function_master.function_size=288（=0x120，pclntab 槽位口径 entry..next entry 0xd56780，含对齐填充 23B），两者并存已声明；asm 头部 body_end(excl) 标签为 getMaxAddress 含端值恒小 1（P06-CAL 定性），排他端=标签+1",
+  "instruction_count": 52,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/web/repository/api_repo/vector_model_repo/repo_result.go:47",
+  "module_id": "MOD-031",
+  "batch_id": "P06-B20",
+  "role": "场景超时助手（scene vector_model）；vector GetResult 专用",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b20_c.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 3136,
+      "sha256": "77200f3f993c159cc1cb39fd98bd62f6855262b697005bb292e5d0cfa2cb7603"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 2156,
+      "sha256": "93b4309cd375300e379fb943a47259dfdd1eb57b34ba93d96cc6ef0d5843a3a0"
+    },
+    "analysis.md": {
+      "size": 5266,
+      "sha256": "0099a3db78e6d1f01e3fdace9fb5a6b5d7023d5b326ee8c4042bd39abf62748f"
+    }
+  },
+  "session_id": "S-20261201-002",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3765",
+    "pseudocode_ghidra.c": "ART-P06-3766",
+    "analysis.md": "ART-P06-3767",
+    "metadata.json": "ART-P06-3768",
+    "evidence.json": "ART-P06-3769"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd4dd20",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/repository/api_repo/sensitive_word_repo.(*repo).GetAiCloudImageResult",
+  "entry_va": "0xd4dd20",
+  "end_va_exclusive": "0xd4e86d",
+  "body_size_bytes": 2893,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（组表 end_excl 列，冻结指令库末条指令推导）；function_master.function_size=2912（=0xb60，pclntab 槽位口径 entry..next entry 0xd4e880，含对齐填充 19B），两者并存已声明；asm 头部 body_end(excl) 标签为 getMaxAddress 含端值恒小 1（P06-CAL 定性），排他端=标签+1",
+  "instruction_count": 554,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/web/repository/api_repo/sensitive_word_repo/repo_result.go:667",
+  "module_id": "MOD-028",
+  "batch_id": "P06-B20",
+  "role": "AI 云图片敏感检查：params{template_id,image,image_type=ToUpper} 签名四头（getAuthHeader，ak/sk 32B 十六进制 §12 脱敏）POST ai.zyun.360.cn/v1/verify/image，beego 双超时 10s；SuggestSummary 非 PASS/REVIEW 判命中；错误码 10450/10451",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b20_a.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 31670,
+      "sha256": "e06a07f3b35c1e71c77d5b69b0c01be01a66d7be4caba34bdf32cfb762e7b2fb"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 17653,
+      "sha256": "4c84ef8d1338956ff188dd9e2f7534b1c04f3738dc0d34d92f86afcb5afb8488"
+    },
+    "analysis.md": {
+      "size": 11594,
+      "sha256": "febc3f3115799a01961fbbfb51de5c15a3d973050b9a6f6571de06afa01b799e"
+    }
+  },
+  "session_id": "S-20261201-002",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3710",
+    "pseudocode_ghidra.c": "ART-P06-3711",
+    "analysis.md": "ART-P06-3712",
+    "metadata.json": "ART-P06-3713",
+    "evidence.json": "ART-P06-3714"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

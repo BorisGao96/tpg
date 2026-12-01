@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd31fa0",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "BuildSecurityTrace 导出与 DB v1.2 边界一致：entry 0xd31fa0/排他端 0xd321aa/body 522B/143 指令；槽位 544B=0x220（entry..0xd321c0 含填充 22B）；出边 4 条全直呼：0xd32069→selectSecurityAction(0xd321c0)/0xd3214f→newobject(0x412380)/0xd3216d→gcWriteBarrier1/0xd32196→morestack；无间接调用",
+      "level": "E2",
+      "source": "FUNC-0xd31fa0/disassembly.asm + 组表 grp_b.tsv + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "BuildSecurityTrace 语义：content/behavior 三路空守卫取 Action（content.SensitiveSuggest@0x20、behavior.PreTool/PostTool.Action@+0x0）组 [3]string(0xd3202c-0xd3205c)→selectSecurityAction(len=cap=3)@0xd32069；finalAction 空则返回 nil(0xd32102)；否则三级 RiskLevel（content+0x30/PreTool+0x38/PostTool+0x38）循环取非零最小(0xd3210a-0xd32137)→newobject SecurityTraceStruct(0xfee7e0)@0xd3214f，写 FinalAction(+0x0/+0x8)与 FinalRiskLevel(+0x10)@0xd32182 返回",
+      "level": "E2",
+      "source": "FUNC-0xd31fa0/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "BuildSecurityTrace 结构偏移实测：ContentSecurityTraceStruct.SensitiveSuggest@+0x20/.RiskLevel@+0x30；BehaviorSecurityTraceStruct.PreTool@+0x0/.PostTool@+0x8；BehaviorSecurityItemTraceStruct.Action@+0x0/.RiskLevel@+0x38；SecurityTraceStruct.FinalAction@+0x0/.FinalRiskLevel@+0x10（rtype 0xfee7e0 name=entity.SecurityTraceStruct size=24，ELF 直读）",
+      "level": "E5",
+      "source": "original/app ELF 直读（rtype 名称池）+ FUNC-0xd31fa0/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "BuildSecurityTrace 入边 2 条全 DETERMINED 跨包（chat_service FUNC-0xe19380@0xe19fe0、router/middleware FUNC-0xe592a0@0xe59d8e）；并发面无",
+      "level": "E3",
+      "source": "call_graph_determined.jsonl.gz",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10/§12 记录 claim/来源/等级/置信/验证状态；本批 34 件伪代码导出凭据形体自查零命中（B19-R1 纪律，2026-12-01）",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-676"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3430",
+    "pseudocode_ghidra.c": "ART-P06-3431",
+    "analysis.md": "ART-P06-3432",
+    "metadata.json": "ART-P06-3433",
+    "evidence.json": "ART-P06-3434"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

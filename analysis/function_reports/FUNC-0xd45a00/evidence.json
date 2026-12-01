@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd45a00",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "GetImageType 导出与 DB v1.2 边界一致：entry 0xd45a00/排他端 0xd45ab6/body 182B/47 指令；槽位 192B=0xC0（entry..0xd45ac0 含填充 10B）；直呼出边 3 条：ContextIsNil(0xd174c0)@0xd45a20/mapaccess2_faststr(0x417a80)@0xd45a59/morestack@0xd45aa2；间接 1 条：c 的 itab+0x140 槽方法 @0xd45a3a（Ghidra 类型推断 Request()，返回值按 *http.Request+0x10=URL 消费为事实）",
+      "level": "E2",
+      "source": "FUNC-0xd45a00/disassembly.asm + 组表 grp_b.tsv + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetImageType 语义：ContextIsNil 真→'notFound'(0x10f5b37/8)；否则 req:=c.Request()（0xd45a3a 间接）→path=req.URL.Path（URL@+0x10，Path@+0x38/+0x40）→v,ok:=imageTypeMap[path]（全局 0x22623a8，symtab 实名；类型 0xf8c260 map[string]string）→!ok 返 'notFound'，命中返回 v",
+      "level": "E2",
+      "source": "FUNC-0xd45a00/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetImageType E5：'notFound' 字面量 0x10f5b37 直读；map 类型 0xf8c260 name=map[string]string 直读；imageTypeMap 全局 symtab 实名（0x22623a8 B app/internal/web/service/images_service/entity.imageTypeMap）",
+      "level": "E5",
+      "source": "original/app ELF 直读 + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetImageType 入边 6 条全 DETERMINED（router/middleware：0xe49ac0×3/0xe4ab00×2/0xe58580×1）；并发面：读 init 期构造后只读的全局 map，init happens-before，无锁安全；无 goroutine/defer/panic",
+      "level": "E3",
+      "source": "call_graph_determined.jsonl.gz + FUNC-0xd45ae0 报告联合定性",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10/§12 记录 claim/来源/等级/置信/验证状态；本批 34 件伪代码导出凭据形体自查零命中（B19-R1 纪律，2026-12-01）",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-695"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3525",
+    "pseudocode_ghidra.c": "ART-P06-3526",
+    "analysis.md": "ART-P06-3527",
+    "metadata.json": "ART-P06-3528",
+    "evidence.json": "ART-P06-3529"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

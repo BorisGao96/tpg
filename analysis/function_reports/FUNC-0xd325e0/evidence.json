@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xd325e0",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "type:.eq.app/internal/web/service/chat_service/entity.CompletionTraceStruct 导出与 DB v1.2 边界一致：entry 0xd325e0/排他端 0xd33a74/body 5268B/923 指令；槽位 5280B=0x14A0（pclntab entry..0xd33a80 含对齐填充 12B）；decompile=OK (Ghidra 12.2)；出边见语义条目",
+      "level": "E2",
+      "source": "FUNC-0xd325e0/disassembly.asm + 组表 grp_b.tsv (ghidra_proj/export_p06_b20_b.log) + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "type:.eq.app/internal/web/service/chat_service/entity.CompletionTraceStruct GENERATED 等式包装语义（逐字段等值比较返回 bool，分类范围外照 MOD-022 先例独立登记）：两相比较：相 1（0xd32600-0xd32bxx）75+ qword len/标量 CMP+float64@0x3b0（UCOMISD+JP，0xd32b5d）+byte@0x3b8/0x3b9（MOVZX+CMP），全跳失败 0xd33a4a；相 2（0xd32f78-0xd33a43）61 处 memequal 覆盖偏移 0x0..0x528；80 个字段名（Ghidra DWARF 应用）见 analysis.md 清单；无 ifaceeq；出边直呼：memequal(0x407780)@0xd32f78、memequal(0x407780)@0xd33a43/morestack(0x471de0)；结构体口径 结构体实测跨度 ≥0x530（1336B+）",
+      "level": "E2",
+      "source": "FUNC-0xd325e0/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "type:.eq.app/internal/web/service/chat_service/entity.CompletionTraceStruct 直呼入边 0 条（DB 冻结图）；等值函数经 rtype.equal 机制调度属推断（不下结论）；并发面无（纯比较：无锁/原子/goroutine/defer/panic，逐指令核对）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd325e0/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10/§12 记录 claim/来源/等级/置信/验证状态；本批 34 件伪代码导出凭据形体自查零命中（B19-R1 纪律，2026-12-01）",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-681"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3455",
+    "pseudocode_ghidra.c": "ART-P06-3456",
+    "analysis.md": "ART-P06-3457",
+    "metadata.json": "ART-P06-3458",
+    "evidence.json": "ART-P06-3459"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

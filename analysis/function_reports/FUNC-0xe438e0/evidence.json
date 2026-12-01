@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xe438e0",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "边界一致：entry 0xe438e0/排他端 0xe439ea/body 266B/52 指令；槽位 288B=entry..0xe43a00 含填充 22B；DWARF repo_result.go:39；decompile=OK",
+      "level": "E1",
+      "source": "symtab + DWARF + 组表 grp_d.tsv",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义：duffzero 512B @0xe4392a（E5）→ GetCnf @0xe43933 → duffcopy 512B ×2 @0xe4394d/0xe43970（E5）→ 缺省 MOV ESI,0x1f4 @0xe4397e/0xe439b2 → [RSP+0x2c0] @0xe43985 → mapaccess2_faststr(0xf8c440) @0xe439a4 → IMUL @0xe439bb；与 B19 版同构逐指令核对",
+      "level": "E2",
+      "source": "disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边 1 条全 DETERMINED：GetResult @0xe43ae5；出边 6 条全 DETERMINED",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ELF 直读自证（location 版）：map[string]int 描述符 0xf8c440；duffzero 0x4742f8/duffcopy 0x474580 各 512B 逐块实测；ConfigExtCnfFile 偏移 192 与 B14 MOD-001 布局交叉（字段名归 B14）；缺省 0x1f4 与 adm/openai 版一致、与 llm_model 0x7a120 不同",
+      "level": "E5",
+      "source": "original/app ELF 直读（readelf 段表 + python 字节读）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-748"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3790",
+    "pseudocode_ghidra.c": "ART-P06-3791",
+    "analysis.md": "ART-P06-3792",
+    "metadata.json": "ART-P06-3793",
+    "evidence.json": "ART-P06-3794"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

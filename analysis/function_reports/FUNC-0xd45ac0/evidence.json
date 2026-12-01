@@ -1,0 +1,33 @@
+{
+  "function_id": "FUNC-0xd45ac0",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "entity.init 导出与 DB v1.2 边界一致：entry 0xd45ac0/排他端 0xd45ad8/body 24B/9 指令；槽位 32B=0x20（entry..0xd45ae0 含填充 8B）；出边 2 条：map.init.0(0xd45ae0)@0xd45aca/morestack@0xd45ad1",
+      "level": "E2",
+      "source": "FUNC-0xd45ac0/disassembly.asm + 组表 grp_b.tsv",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "entity.init 语义：包 init 壳，仅 CALL map.init.0（0xd45aca）构造 imageTypeMap；叶子形栈检查 CMP RSP,[R14+0x10]；入边 0 条属 Go init 任务表调度特性（非孤立函数）；init 单 goroutine 阶段执行",
+      "level": "E2",
+      "source": "FUNC-0xd45ac0/disassembly.asm + call_graph_determined.jsonl.gz",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10/§12 记录 claim/来源/等级/置信/验证状态；本批 34 件伪代码导出凭据形体自查零命中（B19-R1 纪律，2026-12-01）",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-696"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3530",
+    "pseudocode_ghidra.c": "ART-P06-3531",
+    "analysis.md": "ART-P06-3532",
+    "metadata.json": "ART-P06-3533",
+    "evidence.json": "ART-P06-3534"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

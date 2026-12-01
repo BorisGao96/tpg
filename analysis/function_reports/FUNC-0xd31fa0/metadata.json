@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd31fa0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/service/chat_service/entity.BuildSecurityTrace",
+  "entry_va": "0xd31fa0",
+  "end_va_exclusive": "0xd321aa",
+  "body_size_bytes": 522,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（组表 end_excl 列，冻结指令库末条指令推导）；function_master.function_size=544（=0x220，pclntab 槽位口径 entry..next entry 0xd321c0，含对齐填充 22B），两者并存已声明；asm 头部 body_end(excl) 标签为 getMaxAddress 含端值恒小 1（P06-CAL 定性），排他端=标签+1",
+  "instruction_count": 143,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/web/service/chat_service/entity/param.go:182",
+  "module_id": "MOD-034",
+  "batch_id": "P06-B20",
+  "role": "安全审计轨迹构建：content/behavior 三路 Action 候选经 selectSecurityAction 白名单匹配得 FinalAction，无命中返回 nil；命中则三级 RiskLevel 取非零最小为 FinalRiskLevel，组装 SecurityTraceStruct",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b20_b.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 7908,
+      "sha256": "33445a2737a68729475be1bb8ce812f4f5b1b93a831e06ce44672fada076ab85"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 5246,
+      "sha256": "20ededb15ba410cf59cb2c22a2d78a4f4069b49de8141a5a248d561eccd834ff"
+    },
+    "analysis.md": {
+      "size": 6571,
+      "sha256": "fd5a515839caa3b7247029c466e96380a91eb1c5b9e9203db6ed45d42dd9492d"
+    }
+  },
+  "session_id": "S-20261201-002",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3430",
+    "pseudocode_ghidra.c": "ART-P06-3431",
+    "analysis.md": "ART-P06-3432",
+    "metadata.json": "ART-P06-3433",
+    "evidence.json": "ART-P06-3434"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

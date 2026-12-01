@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xe2b5a0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/pkg/httplib_filter.(*PrometheusBuilder).FilterChain-fm.(*PrometheusBuilder).FilterChain.func1.1",
+  "entry_va": "0xe2b5a0",
+  "end_va_exclusive": "0xe2b603",
+  "body_size_bytes": 99,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（组表 end_excl 列，冻结指令库末条指令推导）；asm 头部 body_end(excl) 标签为 getMaxAddress 含端值恒小 1（P06-CAL 定性），排他端=标签+1；function_master.function_size=128（pclntab 槽位口径 entry..next entry，含对齐填充），多口径并存已声明",
+  "instruction_count": 29,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/pkg/httplib_filter/prometheus.go:34",
+  "module_id": "MOD-037",
+  "batch_id": "P06-B20",
+  "role": "异步打点闭包体：装载 0x1061580 捕获 10 字 → CALL report(0xd1d860)（B14 交叉引用）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b20_d.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 1925,
+      "sha256": "52002de30d956ec1a2798914418d6182d0b18409cfd604b6c14a65e312b33a1b"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 1723,
+      "sha256": "3ca2604d4423632548a4ad92a026554190b79aa19bd55d690d373da26227144c"
+    },
+    "analysis.md": {
+      "size": 3128,
+      "sha256": "b6e9d88e2c8ddd541bc005f88258d816a46b970f4ca204a479073e4b7a6dd960"
+    }
+  },
+  "session_id": "S-20261201-002",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3780",
+    "pseudocode_ghidra.c": "ART-P06-3781",
+    "analysis.md": "ART-P06-3782",
+    "metadata.json": "ART-P06-3783",
+    "evidence.json": "ART-P06-3784"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

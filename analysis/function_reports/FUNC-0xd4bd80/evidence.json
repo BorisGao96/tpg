@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd4bd80",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "InterventionAnswer 导出与 DB v1.2 边界一致：entry 0xd4bd80/排他端 0xd4cb25/body 3493B/608 指令；槽位 3520B=0xdc0（entry..0xd4cb40 含填充 27B）；直呼 20 个去重目标逐坐标（IsPrivateBool/newobject/duffzero 336B/fastrand/mapassign/RequestIdString/getUniSensitiveDomain/concatstring2/convTstring/Sprintf/getTimeout/WithTimeout/NewBeegoRequestWithCtx/Encode/Body/CanonicalMIMEHeaderKey×3/AisgApiKeyString/typedslicecopy/Bytes/log.Error×2/Unmarshal/NewLogger/zap Info/morestack）；间接 4 条（err.Error×2 与 cancel×2 共用块形态）；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd4bd80/disassembly.asm + 组表 grp_a.tsv (export_p06_b20_a.log) + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "InterventionAnswer 语义：qs{query=word,trace_id=RequestIdString}；POST getUniSensitiveDomain(c,\"intervention_answer_result\")+\"/v1/private/intervention/answer\"，超时复用 getTimeout(\"uni_sensitive_result\")；三头 Key-Val=53B 凭据形体(0x112c303,§12)/Content-Type=urlencoded/X-Aisg-Api-Key；过滤器{Api:/v1/private/intervention/answer,Module:intervention_answer}；Bytes 错误→errCode 10166(0x27b6)+cancel；Unmarshal 错误→10167(0x27b7)+cancel；成功 zap Info 后 InterventionAnswerResult 整值返回 errCode=0；IsPrivateBool 调用存在但伪代码主流程未见使用返回值",
+      "level": "E2",
+      "source": "FUNC-0xd4bd80/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "InterventionAnswer E5：场景 0x110bfb3=\"intervention_answer_result\"(26B)/路径 0x111311a=\"/v1/private/intervention/answer\"(31B)/Module 0x1102d1c=\"intervention_answer\"(19B) ELF 直读；类型 0x10451a0=InterventionAnswerResult(56B)；duffzero 0x474334=336B 逐指令实测；§12 凭据核查：K1(0x112c303) 在导出件为 DAT 符号引用无内联值，无需脱敏",
+      "level": "E5",
+      "source": "original/app ELF 直读（python -I 字节读+逐指令模拟）+ FUNC-0xd4bd80/pseudocode_ghidra.c",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "InterventionAnswer 入边 0 条 DETERMINED（导出方法接口 itab 派发形态）；并发面：无 goroutine/channel/锁（608 指令逐查），cancel 三路显式覆盖全部返回路径，HTTP 同步阻塞",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd4bd80/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-728"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3690",
+    "pseudocode_ghidra.c": "ART-P06-3691",
+    "analysis.md": "ART-P06-3692",
+    "metadata.json": "ART-P06-3693",
+    "evidence.json": "ART-P06-3694"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

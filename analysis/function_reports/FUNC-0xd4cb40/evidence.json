@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd4cb40",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "GetResult 导出与 DB v1.2 边界一致：entry 0xd4cb40/排他端 0xd4cd85/body 581B/140 指令；槽位 608B=0x260（entry..0xd4cda0 含填充 27B）；直呼 7 条逐坐标：0xd4cb84→0xd1ab20(intid.ApiKeyString)/0xd4cba9+0xd4cbe0+0xd4cc16+0xd4cc41→0x407780(runtime.memequal ×4)/0xd4cc76→0xd47ac0((*repo).Check)/0xd4ccc3→0xd4cda0(getShortAnswer)/0xd4cd00→0xd4cf60((*repo).getApiResult)/0xd4cd57→0x471de0(morestack)；无间接调用；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd4cb40/disassembly.asm + 组表 grp_a.tsv (export_p06_b20_a.log) + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetResult 语义：ApiKeyString(c)(0xd4cb84) 结果与 4 个 53B 遗留凭据（坐标 0x112c338/0x112c36d/0x112c3a2/0x112c3d7，§12 形体登记：fk+10数字+.+40字符，值已脱敏）逐段 memequal(0xd4cba9-0xd4cc41)——任一命中转发 (*repo).Check(0xd4cc76)；未命中时 source==\"answer\"（0xd4cc89-0xd4cc9f 内联立即数）先调 getShortAnswer(word)(0xd4ccc3，返回值弃置)再转发 (*repo).getApiResult(0xd4cd00)",
+      "level": "E2",
+      "source": "FUNC-0xd4cb40/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetResult E5/§12 凭据自查：rodata 0x112c303 起连续 5 个 53B fk 形体字面量（本函数引用后 4 个），ELF 直读核实长度与形体；伪代码导出件内 4 处内联值已替换为 <redacted:53B@0x112c338/@0x112c36d/@0x112c3a2/@0x112c3d7> 标记（len 0x35 字段未动，导出件 sha256 更新为 c57bbf0a8ce26fd3849cce1a05c03ec963e10ffeb84ce2c754eb6f55e89dd697/4814B）",
+      "level": "E5",
+      "source": "original/app ELF 直读（python -I 字节读）+ FUNC-0xd4cb40/pseudocode_ghidra.c 脱敏后文件",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetResult 入边 0 条 DETERMINED：导出方法跨包经 repo 接口 itab 动态派发，静态边集无收录（同批 4 个导出方法同形态，非导出缺失）；并发面：无（140 指令逐查）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd4cb40/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-729"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3695",
+    "pseudocode_ghidra.c": "ART-P06-3696",
+    "analysis.md": "ART-P06-3697",
+    "metadata.json": "ART-P06-3698",
+    "evidence.json": "ART-P06-3699"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd49160",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "buildUniSensitiveImageForm 导出与 DB v1.2 边界一致：entry 0xd49160/排他端 0xd497e6/body 1670B/372 指令；槽位 1696B=0x6a0（entry..0xd49800 含填充 26B）；直呼去重目标 5 个逐坐标：0xd491c4→0x521c60(json.Marshal)/0xd491e0→0x412de0(makemap_small)/0xd49454→0x459800(slicebytetostring)/0xd497af→0x471de0(morestack)＋mapassign_faststr(0x417e60)×7、growslice(0x4556e0)×7、gcWriteBarrier2(0x473cc0)×7；无间接调用（较 buildUniSensitiveForm 少 convTslice 1 条直呼，372 vs 373 指令）；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd49160/disassembly.asm + 组表 grp_a.tsv (export_p06_b20_a.log) + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "buildUniSensitiveImageForm 语义：json.Marshal(abilityStage map[string]UniSensitiveAbilityStage)(0xd491c4) 失败短路 {nil,err}；makemap_small(0xd491e0) 后写 app/location/content/ability_stage(=string(Marshal 结果))/l3_labels=\"true\"/hit_words=\"true\"，passthrough 非空才写；返回 {qs,nil}；与 buildUniSensitiveForm 同构，差异为 Marshal 对象类型与键名 ability_stage",
+      "level": "E2",
+      "source": "FUNC-0xd49160/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "buildUniSensitiveImageForm E5：ability_stage 键 0x10fb792 直读 13B；eface 类型字 0xf939a0 rtype 直读 size=8 kind=0x35 name=map[string]UniSensitiveAbilityStage（key=*string）；其余键字面量与 \"true\" 同 buildUniSensitiveForm 已读坐标；单函数内同构块不重复展开（B15-R1 措辞纪律）",
+      "level": "E5",
+      "source": "original/app ELF 直读（python -I 字节读）+ FUNC-0xd49160/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "buildUniSensitiveImageForm 入边 1 条 DETERMINED（UniSensitiveImage@0xd4af50，本包），包外零入边；并发面：无（372 指令逐查）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd49160/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-725"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3675",
+    "pseudocode_ghidra.c": "ART-P06-3676",
+    "analysis.md": "ART-P06-3677",
+    "metadata.json": "ART-P06-3678",
+    "evidence.json": "ART-P06-3679"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

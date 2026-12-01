@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd44240",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "边界一致：entry 0xd44240/排他端 0xd44284/body 68B/22 指令；DWARF repo_result.go:89（closure 形体）；decompile=OK",
+      "level": "E1",
+      "source": "symtab + DWARF + 组表 grp_d.tsv",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义：闭包 {fn@0,Body.itab@8,Body.data@0x10}——RCX=[RDX+8]→[RCX+0x18]=itab.fun[0]（io.ReadCloser 字母序首方法=Close），RAX=[RDX+0x10]=data，CALL RCX @0xd44263；argp 重校准 @0xd4424e-0xd44255/0xd44272-0xd4427d（开放编码 defer 前导，与 B14 FUNC-0xea5420 func1.1 同形态）",
+      "level": "E2",
+      "source": "disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边=0（唯一引用 FUNC-0xd438a0 @0xd43e44 LEA R8,[0xd44240]）；出边 1 条 DETERMINED（morestack @0xd4426b）+ 间接 1 条 CALL RCX",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "itab 槽位语义：0x18-0x18=fun[0]，io.ReadCloser 方法字母序 Close<Read（B15 fun[] 槽位先例交叉）；闭包布局与调用方装配逐字对齐",
+      "level": "E5",
+      "source": "original/app ELF 直读（readelf 段表 + python 字节读）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-693"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3515",
+    "pseudocode_ghidra.c": "ART-P06-3516",
+    "analysis.md": "ART-P06-3517",
+    "metadata.json": "ART-P06-3518",
+    "evidence.json": "ART-P06-3519"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

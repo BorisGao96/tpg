@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xd549a0",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "so_model getDomain 导出与 DB v1.2 边界一致：entry 0xd549a0/排他端 0xd549a5/body 5B/3 指令；槽位 32B=0x20（entry..0xd549c0 含填充 27B）；出边 0 条（XOR/XOR/RET）；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd549a0/disassembly.asm + 组表 grp_c.tsv (export_p06_b20_c.log)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "so_model getDomain 语义：恒返回空字符串（0xd549a0/0xd549a2/0xd549a4）；入参 c 与 modelType 均被忽略（DWARF 保留形参，函数体 ZEXT816(0)）；两个调用方分别拼 \"/tokenize\"(0x10f7085,9B @0xd54c39)与 \"/360_tokens\"(0x10f937d,11B @0xd5584d)；DWARF decl 行组表 :22 与伪代码头 :23 差 1 行（记法差异），已声明",
+      "level": "E2",
+      "source": "FUNC-0xd549a0/disassembly.asm + pseudocode_ghidra.c + FUNC-0xd54ae0/FUNC-0xd556e0 disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "so_model getDomain 入边 2 条全 DETERMINED（(*repo).GetResult@0xd54c31、(*repo).GetResultTokenize360@0xd55845）；并发面：3 条指令纯寄存器操作；§12 凭据自查：导出件无线索命中",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd549a0/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿；claim 全批唯一",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-738"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3740",
+    "pseudocode_ghidra.c": "ART-P06-3741",
+    "analysis.md": "ART-P06-3742",
+    "metadata.json": "ART-P06-3743",
+    "evidence.json": "ART-P06-3744"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

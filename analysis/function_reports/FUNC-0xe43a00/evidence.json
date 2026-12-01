@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xe43a00",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "边界一致：entry 0xe43a00/排他端 0xe44146/body 1862B/323 指令；DWARF repo_result.go:51 + RTTI func (*repo) GetResult(core.Context, string) (string, error, int)；decompile=OK",
+      "level": "E1",
+      "source": "symtab + DWARF + 组表 grp_d.tsv",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义：getDomain @0xe43a67（恒 \"\"）→ url.QueryEscape(ip) @0xe43a91 → concatstring4(domain,\"/ipquery/?source=default\"@0x110902c 24B,\"&ip=\",escIP) @0xe43ac7（无 fallback 分支，URL 无 host 形态）→ getTimeout(\"location_info\" 13B @0x10fb486，E5) @0xe43ae5 → WithTimeout @0xe43b00 → NewBeegoRequestWithCtx(ctx,url,\"GET\") @0xe43b2c → setting.Retries=1 @0xe43b32（[RAX+0x78]=1，本组三 repo 唯一）→ Transport=DefaultTransport @0xe43b48 → pb{Api:\"/ipquery/?source=default\",Module:\"location_info\"} FilterChain 闭包 @0xe43b84/0xe43ba2 → append @0xe43c41/0xe43c95 → Bytes @0xe43cf2 → 失败 log.Error(c,\"get location result api err:\",err,url) @0xe43dfa + errors.Wrap @0xe43e18 + 0x2789=10121 @0xe43e36 → Unmarshal LocationResultResponse @0xe43ec3（指针类型 0x1015e20）成功 return Data.Province+Data.City（concatstring2 @0xe4406e）,nil,0 / 失败 log.Error @0xe43fce + Wrap @0xe43fec + 0x278a=10122 @0xe4400a",
+      "level": "E2",
+      "source": "disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边=0（接口分发，非缺口）；出边 33 条全 DETERMINED（getDomain/escape/concatstring4/getTimeout/WithTimeout/NewBeegoRequestWithCtx/newobject×5/growslice/typedslicecopy/Bytes/Unmarshal/log.Error×2/errors.Wrap×2/concatstring2/slicebytetostring/convTstring×3 等）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ELF 直读自证：路径串 24B @0x110902c、scene/Module 13B @0x10fb486、tag @0x110d155(26B)/@0x111d2ea(27B)、错误码 0x2789/0x278a、类型 0x1015e20；与 openai_tokenize 版逐项差异核对（GET/Retries=1/无 fallback/拼接返回）",
+      "level": "E5",
+      "source": "original/app ELF 直读（readelf 段表 + python 字节读）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "无 host URL 未决：getDomain 恒空且无 fallback——beego httplib 对相对 URL 的行为属 P10 材质；P08/P10 登记待补",
+      "level": "E3",
+      "source": "disassembly.asm 寄存器直证 + DB 出边无 host 补全调用",
+      "confidence": "B",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-749"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3795",
+    "pseudocode_ghidra.c": "ART-P06-3796",
+    "analysis.md": "ART-P06-3797",
+    "metadata.json": "ART-P06-3798",
+    "evidence.json": "ART-P06-3799"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

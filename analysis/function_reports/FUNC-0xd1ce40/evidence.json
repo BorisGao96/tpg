@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd1ce40",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "边界一致：entry 0xd1ce40/排他端 0xd1ceff/body 191B/48 指令；DWARF result.go:28 + RTTI func (KeyInfoData) BehaviorAuditEnabled() bool；decompile=OK",
+      "level": "E1",
+      "source": "symtab + DWARF + 组表 grp_d.tsv",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义：duffcopy_004746ec @0xd1ce71（E5 实测 96B 接收者副本）→ [RSP+0x78] 读 BasicAuthorizations.ptr（KeyInfoData@72，E5 字段表）nil→true @0xd1ce96 → 遍历 []string（步长 16B）len==14 CMP @0xd1ceb0 + memequal(\"behavior_audit\"@0x10fc293,14) @0xd1ced0 → 命中 true @0xd1ceea / 耗尽 false @0xd1cef1；nil-default-allow 白名单语义（非 nil 且不含 → false）",
+      "level": "E2",
+      "source": "disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边=0（itab/方法值间接分发，非缺口）；出边 3 条 DETERMINED：duffcopy_004746ec/memequal/morestack（DB）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ELF 直读自证：\"behavior_audit\" 14B @0x10fc293；duffcopy 入口 0x4746ec 逐块 6×16B=96B；KeyInfoData _type 0x1090ba0 字段表 8 字段（OrgId@0/RateLimit@16/ModelMapping@40/SafeReplyMode@48/SafeReplyEnabled@64/HistorySafety@65/EnableAddLocationPostfix@66/BasicAuthorizations@72）",
+      "level": "E5",
+      "source": "original/app ELF 直读（readelf 段表 + python 字节读）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-655"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3325",
+    "pseudocode_ghidra.c": "ART-P06-3326",
+    "analysis.md": "ART-P06-3327",
+    "metadata.json": "ART-P06-3328",
+    "evidence.json": "ART-P06-3329"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

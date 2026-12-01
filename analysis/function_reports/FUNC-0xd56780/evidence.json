@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd56780",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "vector (*repo).GetResult 导出与 DB v1.2 边界一致：entry 0xd56780/排他端 0xd577f7/body 4215B/737 指令；槽位 4224B=0x1080（entry..0xd57800 含填充 9B）；直呼 23 类+间接 4 条逐坐标（newobject×8/duffzero 0x47434b×3/fastrand×3/mapassign_faststr×14/ApiKeyString/duffcopy 0x4746ec/mapaccess1_faststr×2/IsSafeBool/convT/json.Marshal/log.Error×3/errors.Wrap×2/getDomain×2/concatstring2×2/mapaccess2_faststr/getTimeout/WithTimeout/NewBeegoRequestWithCtx/convTslice/Body/CanonicalMIME×2/growslice/typedslicecopy/Bytes/Unmarshal/slicebytetostring/errors.callers/morestack；间接 err.Error×2/cancel×3）；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd56780/disassembly.asm + 组表 grp_c.tsv (export_p06_b20_c.log) + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "vector GetResult 语义：new(VectorModelResponse)(0xfcffa0)→静态三 map：modelMap{360GPT_S2_V9.5→text-embedding-ada-002/V9.6→embedding_m3e_base_v1/V9.8+V9→embedding_s1_v1.1}、topScore{V9.5+V9.6→0.9/V9.8+V9→0.95}（常量 0x1af0f10/0x1af0f18）、apiMap{三键→beta 环境 URL 80/104/50B}；ApiKeyString(c) 截前≤6 字符(0xd56ac0)→param(0x10775a0 96B){Provider:\"zhinao\"(duffcopy 0x4746ec)/Input/Score/Model/URL(IsSafeBool 真→\"api_global_intervene\" 0x11043a8)/ApiKeyPart}→Marshal err→Wrap+码 0x27dc=10204 且该路径无 cancel（0xd56cc9-0xd56d41 直落 RET）→apiMap[\"360GPT_S2_V9\"]=getDomain()+\"/v1/intervene/moderations\"、未命中兜底同路径→mapaccess2 CMOVNZ 选择(0xd56fa8-0xd56fdd)→POST+Body+Retries=1(0xd57033)+Content-Type→Header Authorization=[静态 470B @0x113f51f](§12 站点②)→FilterChains(Module=\"vector_model\")→Bytes err→Wrap(\"vector model api err\")+码 0x27dd=10205+cancel→Unmarshal err→fundamental 0x1118f8c+码 0x27de=10206+cancel→成功透传 response+cancel+{nil,0}",
+      "level": "E2",
+      "source": "FUNC-0xd56780/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "vector GetResult E5：VectorModelResponse 0xfcffa0（size=24，Result 切片@+0）；VectorModelParam 0x10775a0（size=96 kind=Struct）；map[string]string 0xf8c260/map[string]float64 0xf8c3e0（elem→0xf3a600 Float64 rtype）；*VectorModelResponse 0xf20ee0（kind=22）；模型名 3 枚（0x1106a82 22B/0x110552a 21B/0x11001e2 17B）；\"api_global_intervene\" 0x11043a8 20B；gostr_zhinao 头 0x1b06420→\"zhinao\" 6B；错误消息 35B/20B/35B（0x1118f69/0x1104394/0x1118f8c）；gostr 头 0x1af5a10-30；apiMap URL 形状：http:// 明文 + beta 主机 + 无查询串（无 '?'，E5 复核）",
+      "level": "E5",
+      "source": "original/app ELF 直读 + FUNC-0xd56780/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "vector GetResult §12 静态凭据站点②：请求头 Authorization 的值为二进制内嵌静态串 @0x113f51f、len 0x1d6=470B，形状 Bearer eyJ…＝JWT 三段式（'Bearer ' 前缀+两枚 '.' 分隔 base64url 段；alpha 399/digit 68/special \" .\"；熵 5.65bit/char）；值不在伪代码导出件内（导出件仅 &DAT_0113f51f 符号）→导出件无需脱敏、metadata pin 不变；站点待 ISSUE 登记。入边 0 条（接口动态调用）；并发面：三 map 栈上 hmap 不逃逸，无锁/goroutine/channel/defer/panic（737 指令逐查），cancel 在 Bytes-err/Unmarshal-err/成功 3 路径显式调用（Marshal-err 在 WithTimeout 前返回故无 cancel）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd56780/disassembly.asm + original/app ELF 直读（形状分类，值不落档）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿；claim 全批唯一；凭据值本身不入任何交付文件（坐标+形状纪律）",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-744"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3770",
+    "pseudocode_ghidra.c": "ART-P06-3771",
+    "analysis.md": "ART-P06-3772",
+    "metadata.json": "ART-P06-3773",
+    "evidence.json": "ART-P06-3774"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

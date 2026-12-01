@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd42660",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "pingce (*repo).PushToPingCe 导出与 DB v1.2 边界一致：entry 0xd42660/排他端 0xd43885/body 4645B/865 指令；槽位 4672B=0x1240（entry..0xd438a0 含填充 27B）；直呼 21 类+间接 4 条逐坐标（newobject×8/getDomain/concatstring2/NewLogger×2/convTstring×4/zap Info×2/duffzero 0x474334/fastrand/mapassign_faststr×10/growslice×9/getTimeout/WithTimeout/NewBeegoRequestWithCtx/Values.Encode/Body/CanonicalMIME×2/time.Now/FormatInt/intid 四参串+ApiKeyString/typedslicecopy/Bytes/Unmarshal/slicebytetostring×3/log.Error×3/morestack；间接 err.Error+cancel×4）；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd42660/disassembly.asm + 组表 grp_c.tsv (export_p06_b20_c.log) + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "PushToPingCe 语义：new(PushToPingCeResponse)(0xd426d3 类型 0xff5a40)→api=getDomain()+\"/v1/openapi-pingce/third-pingce-data-add\"(0x1120267)→NewLogger+Info(\"push to pingce api:\")→qs=url.Values{}(栈上 hmap：duffzero 0x474334+fastrand hash0@0xd42823)填 8 键 source=\"2\"/source2=入参/ts=FormatInt(time.Now().Unix())/prompt=ParamMessageString(c)/qid=ParamUserString(c)/model_type=ModelString(c)/reply=CompletionReplyRstString(c)/apikey=ApiKeyString(c)截前≤16 字符(0xd42ea0 CMP 0x10)→getTimeout(\"push_to_pingce\")→WithTimeout→POST+Body(qs.Encode())→Content-Type=application/x-www-form-urlencoded→Header PingceOpenapiToken=[静态 17B @0x11001d1](§12 站点①)→FilterChains append(Module=\"push_to_pingce\")→Bytes→err:log+cancel+返回{response,nil,0}；Unmarshal err:log+cancel+{response,nil,0}；Errno==0(0xd434b1 CMP qword)→Info(\"push to pingce suc\")+{response,nil,0}；Errno!=0→Error(前缀 unmarshal…code not zero)+{response,nil,0}；error 恒 nil、int 恒 0",
+      "level": "E2",
+      "source": "FUNC-0xd42660/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "PushToPingCe E5：PushToPingCeResponse 0xff5a40（size=24 kind=Struct：Errno@+0/Message@+8）；url.Values 0x104a9c0（elem→0xf29de0 string 切片）；*PushToPingCeResponse 0xf20c20（kind=22）；端点路径 40B @0x1120267；8 表单键文本全读；Content-Type 值 33B @0x11150c5；头部名 \"PingceOpenapiToken\" 18B @0x1101605；gostr 头 0x1af5890-a0-b0-c0-d0（api:/err:/unmarshal…res:/…code not zero res:/suc）",
+      "level": "E5",
+      "source": "original/app ELF 直读 + FUNC-0xd42660/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "PushToPingCe §12 静态凭据站点①：请求头 PingceOpenapiToken 的值为二进制内嵌静态串 @0x11001d1、len 0x11=17B，形状 apikey_前缀+10 位数字（熵 3.73bit/char，无特殊符号）；值不在伪代码导出件内（导出件仅 &DAT_011001d1 符号）→导出件无需脱敏、metadata pin 不变；站点待 ISSUE 登记。入边 0 条（接口动态调用）；并发面：qs 栈上 hmap 不逃逸（duffzero+fastrand 内联 makemap_small），无锁/goroutine/channel/defer/panic（865 指令逐查），cancel 全部 4 条路径显式调用",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd42660/disassembly.asm + original/app ELF 直读（形状分类，值不落档）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿；claim 全批唯一；凭据值本身不入任何交付文件（坐标+形状纪律）",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-691"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3505",
+    "pseudocode_ghidra.c": "ART-P06-3506",
+    "analysis.md": "ART-P06-3507",
+    "metadata.json": "ART-P06-3508",
+    "evidence.json": "ART-P06-3509"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

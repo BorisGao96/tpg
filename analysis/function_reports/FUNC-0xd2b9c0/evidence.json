@@ -1,0 +1,61 @@
+{
+  "function_id": "FUNC-0xd2b9c0",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "边界一致：entry 0xd2b9c0/排他端 0xd2c0d3/body 1803B/318 指令；DWARF repo_result.go:32 + RTTI func (*repo) GetResult(core.Context, json.RawMessage, bool) (json.RawMessage, error, int)；decompile=OK",
+      "level": "E1",
+      "source": "symtab + DWARF + 组表 grp_d.tsv",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义：useUserToken→intid.ApiKeyString @0xd2ba59 / 否则 53B 静态凭据 @0x112bfe8（§12 坐标+形体：fk<10 数字>.<36 高熵>，值不复现）→ scene \"llm_model_api\"（13B @0x10fb479，E5）→ getTimeout @0xd2ba80 → WithTimeout(background) @0xd2ba96 → NewBeegoRequestWithCtx(ctx,\"\",\"POST\")：rawurl=ECX/EDI=0/0 @0xd2baa8-0xd2baaa（空串 asm 直证）→ Body(paramJson) @0xd2baf7 → Content-Type @0xd2bb74 → \"Bearer \"+token concatstring2 @0xd2bbd5 → Authorization @0xd2bc7a → Transport=DefaultTransport @0xd2bce0 → PrometheusBuilder{Api:\"\",Module:\"llm_model_api\"} 闭包 @0xd2bd14 LEA 0xd257c0 + @0xd2bd25 newobject → FilterChains append @0xd2bdb2/0xd2be00 → Bytes @0xd2be57 → 成功（RawMessage(res),nil,0）/ 失败 log.Error(c,\"llm model api err\"@0x10ffca3 17B, err.Error()) @0xd2bf24 + errors.Wrap @0xd2bf42 + 返回码 0x27a0=10144 @0xd2bf81",
+      "level": "E2",
+      "source": "disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边=0（Repo 接口分发，非缺口）；出边 30 条全 DETERMINED（ApiKeyString/getTimeout/WithTimeout/NewBeegoRequestWithCtx/convTslice/Body/CanonicalMIMEHeaderKey×2/mapassign×2/concatstring2/growslice/typedslicecopy/Bytes/log.Error/errors.Wrap/gcWriteBarrier 等）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ELF 直读自证：scene/log tag 字节；静态凭据坐标 0x112bfe8+形体（53B，ISSUE-P06-060 之外新候选，§12 值不复现）；FilterChain 闭包类型 0xfd9fe0 与 B14/B19 先例同型；空 URL 寄存器直证",
+      "level": "E5",
+      "source": "original/app ELF 直读（readelf 段表 + python 字节读）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "凭据面登记：@0x112bfe8 为编译期静态 Bearer 服务令牌（第 6 处静态凭据候选）——待主会话并入 ISSUE-P06-060 语义；P10 门禁同 060（处置前禁真实上游动态验证）",
+      "level": "E1",
+      "source": "AGENTS §12 + ISSUE-P06-060 先例",
+      "confidence": "B",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "空 URL 未决：请求以空串 URL 构造且函数内无 SetURL/域拼接——最终端点须由调用链下游/运行时注入；P08 以 route/config 证据补全，P10 前必须回答（否则 Bytes 必败 10144 路径）",
+      "level": "E3",
+      "source": "disassembly.asm 寄存器直证 + DB 出边无 SetURL",
+      "confidence": "B",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-675"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3425",
+    "pseudocode_ghidra.c": "ART-P06-3426",
+    "analysis.md": "ART-P06-3427",
+    "metadata.json": "ART-P06-3428",
+    "evidence.json": "ART-P06-3429"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

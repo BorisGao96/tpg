@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xd56640",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "vector getDomain 导出与 DB v1.2 边界一致：entry 0xd56640/排他端 0xd56645/body 5B/3 指令；槽位 32B=0x20（entry..0xd56660 含填充 27B）；出边 0 条（XOR/XOR/RET）；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd56640/disassembly.asm + 组表 grp_c.tsv (export_p06_b20_c.log)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "vector getDomain 语义：恒返回空字符串（0xd56640/0xd56642/0xd56644）；无入参（DWARF getDomain()）；调用方 (*repo).GetResult 两处调用：0xd56e83 拼路径写 apiMap[\"360GPT_S2_V9\"]、0xd56f08 拼同路径作 mapaccess2 未命中兜底（路径 \"/v1/intervene/moderations\" @0x110a9f4,25B）；DWARF decl 行组表 :33 与伪代码头 :34 差 1 行（记法差异），已声明",
+      "level": "E2",
+      "source": "FUNC-0xd56640/disassembly.asm + pseudocode_ghidra.c + FUNC-0xd56780/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "vector getDomain 入边 2 条全 DETERMINED（同调用方 (*repo).GetResult 调用点 @0xd56e83 与 @0xd56f08）；并发面：3 条指令纯寄存器操作；§12 凭据自查：导出件无线索命中",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd56640/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿；claim 全批唯一",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-742"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3760",
+    "pseudocode_ghidra.c": "ART-P06-3761",
+    "analysis.md": "ART-P06-3762",
+    "metadata.json": "ART-P06-3763",
+    "evidence.json": "ART-P06-3764"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

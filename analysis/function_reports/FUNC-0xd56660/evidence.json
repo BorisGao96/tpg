@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xd56660",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "vector getTimeout 导出与 DB v1.2 边界一致：entry 0xd56660/排他端 0xd56769/body 265B/52 指令；槽位 288B=0x120（entry..0xd56780 含填充 23B）；出边 6 条全直呼逐坐标：0xd566aa→0x4742f8/0xd566b3→0xd17160/0xd566cd+0xd566f0→0x474580/0xd56724→0x417a80/0xd56755→0x471de0；无间接调用；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd56660/disassembly.asm + 组表 grp_c.tsv (export_p06_b20_c.log) + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "vector getTimeout 语义：清 512B 副本槽(0xd5668d+0xd566aa)→CALL config.GetCnf(0xd566b3)→duffcopy 512B×2(0xd566cd/0xd566f0)→err(TEST RAX@0xd566f9)非零返 500→副本偏移 0xC0=192 处 map 指针(0xd56705)经 mapaccess2_faststr(类型 0xf8c440)以 scene{0xd5667d/0xd56685 溢出槽}查值→CMOVNZ(0xd56737)否则 500→IMUL RAX,RSI,0xf4240(0xd5673b)纳秒返回；调用方场景 \"vector_model\"(0x10fa785,12B)",
+      "level": "E2",
+      "source": "FUNC-0xd56660/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "vector getTimeout E5：map 类型描述符 0xf8c440 ELF 直读（key→string/elem→int rtype 结构验证）；入边 1 条全 DETERMINED（(*repo).GetResult@0xd56f80）；并发面无锁/goroutine/channel/defer/panic（52 指令逐查）；§12 凭据自查：导出件无线索命中",
+      "level": "E5",
+      "source": "original/app ELF 直读 + analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd56660/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿；claim 全批唯一",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-743"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3765",
+    "pseudocode_ghidra.c": "ART-P06-3766",
+    "analysis.md": "ART-P06-3767",
+    "metadata.json": "ART-P06-3768",
+    "evidence.json": "ART-P06-3769"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

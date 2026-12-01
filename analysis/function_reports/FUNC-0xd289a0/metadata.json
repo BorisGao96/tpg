@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd289a0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/repository/api_repo/freq_limit_info_repo.(*repo).GetFreqInfo",
+  "entry_va": "0xd289a0",
+  "end_va_exclusive": "0xd2969c",
+  "body_size_bytes": 3324,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（组表 end_excl 列，冻结指令库末条指令推导）；function_master.function_size=3328（=0xD00，pclntab 槽位口径 entry..next entry 0xd296a0，含对齐填充 4B），两者并存已声明；asm 头部 body_end(excl) 标签为 getMaxAddress 含端值恒小 1（P06-CAL 定性），排他端=标签+1",
+  "instruction_count": 581,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/web/repository/api_repo/freq_limit_info_repo/repo_result.go:47",
+  "module_id": "MOD-018",
+  "batch_id": "P06-B20",
+  "role": "频控信息查询：param JSON 串作缓存键查 cache，miss/坏缓存时 POST {domain}/llmsec/frequency/info（Content-Type + X-Aisg-Api-Key 头、DefaultTransport、Retries=1、Prometheus filter、超时=getTimeout('freq_limit_info')），StatusCode==0 回填缓存 TTL 60000s；错误 errors.fundamental 包装，返回码 0/10187/10188",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b20_b.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 33881,
+      "sha256": "aa4147c92a19015286ad909b5006d6c7540e29073ae4ff65dfb45f5c1ab84a45"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 22053,
+      "sha256": "5f460d9f6261e2f5aeadc5ef709ec72ceca8c208affef6da9a3c5872918a9d87"
+    },
+    "analysis.md": {
+      "size": 15244,
+      "sha256": "4d316ece5907bad452a5521087fa46b3fd57d6d49c3919821b6753e0ae9378b5"
+    }
+  },
+  "session_id": "S-20261201-002",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3410",
+    "pseudocode_ghidra.c": "ART-P06-3411",
+    "analysis.md": "ART-P06-3412",
+    "metadata.json": "ART-P06-3413",
+    "evidence.json": "ART-P06-3414"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

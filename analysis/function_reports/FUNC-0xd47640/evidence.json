@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xd47640",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "GetRandomSensitiveAnswerReply 导出与 DB v1.2 边界一致：entry 0xd47640/排他端 0xd47745/body 261B/55 指令；槽位 288B=0x120（entry..0xd47760 含填充 27B）；出边 6 条全直呼逐坐标：0xd4766f→0x4742f8(duffzero 512B)/0xd47678→0xd17160(config.GetCnf)/0xd47692+0xd476b5→0x474580(duffcopy 512B)/0xd47700→0x671c20(math/rand.Intn)/0xd47733→0x474060(runtime.panicIndex)/0xd47739→0x471de0(morestack)；无间接调用；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd47640/disassembly.asm + 组表 grp_a.tsv (export_p06_b20_a.log) + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetRandomSensitiveAnswerReply 语义：GetCnf→err(TEST RAX@0xd476c0)非零或副本偏移 0x60=96 处 []string(0xd476c5 ptr/0xd476cd len，DW 名 randomReply)为空(0xd476d5 TEST)→返回 0x113a986 处 141B(0x8d) 中文固定兜底文案(0xd476da+0xd476e1)；否则 rand.Intn(len)(0xd47700) 随机取元素（0xd47712 SHL RAX,4 索引×16B，越界 JNC→panicIndex@0xd47733）返回",
+      "level": "E2",
+      "source": "FUNC-0xd47640/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetRandomSensitiveAnswerReply E5：默认文案 0x113a986 ELF 直读 len=141B UTF-8 解码为中文业务文案（人工语言模型固定回复），非凭据形体；[]string 头 {ptr@[RSP+0x270],len@[RSP+0x278]}=副本 0x210+0x60 偏移实测；duffzero 0x4742f8=512B/40 指令、duffcopy 0x474580=512B/128 指令逐指令模拟实测",
+      "level": "E5",
+      "source": "original/app ELF 直读（python -I 字节读）+ FUNC-0xd47640/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetRandomSensitiveAnswerReply 入边 8 条全 DETERMINED 且全在 app/internal/web/service/chat_service 包（0xdf7140@0xdf75e8/0xdf82c0@0xdf8748/0xdf9040@0xdf9c65/0xdfc300@0xdfcf0c/0xe07040@0xe0a04e/0xe1ffe0@0xe20c24+0xe217b7/0xe21a20@0xe223f8），跨包导出函数；并发面：无显式并发构造（55 指令逐查），rand.Intn 为全局源内管理",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd47640/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "配置字段名 randomReply（偏移 96 []string）取自 DWARF 未解析局部名注释，属推断性命名：偏移/类型为直接证据，字段名为间接证据",
+      "level": "E2",
+      "source": "FUNC-0xd47640/pseudocode_ghidra.c Unresolved local var 注释",
+      "confidence": "B",
+      "verification_status": "PARTIAL_VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-719"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3645",
+    "pseudocode_ghidra.c": "ART-P06-3646",
+    "analysis.md": "ART-P06-3647",
+    "metadata.json": "ART-P06-3648",
+    "evidence.json": "ART-P06-3649"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

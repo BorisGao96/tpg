@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xd47ac0",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "Check 导出与 DB v1.2 边界一致：entry 0xd47ac0/排他端 0xd48945/body 3717B/697 指令；槽位 3744B=0xea0（entry..0xd48960 含填充 27B）；直呼 26 个去重目标逐坐标（getShortAnswer/duffzero 336B/fastrand/mapassign/growslice/RequestIdString/getUniSensitiveDomain/concatstring2/convTstring/Sprintf/getTimeout/WithTimeout/NewBeegoRequestWithCtx/Encode/Body/CanonicalMIMEHeaderKey×2/newobject/typedslicecopy/Bytes/log.Error×2/Unmarshal/ToUpper/morestack）；间接 5 条（err.Error itab ×2 @0xd48508/@0xd486cb，cancel 函数值 ×3 @0xd4862e/@0xd487f1/@0xd48885）；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd47ac0/disassembly.asm + 组表 grp_a.tsv (export_p06_b20_a.log) + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "Check 语义：source==\"answer\" 先 getShortAnswer(0xd47b52)；栈建 url.Values{src=tpg_api,stg=1,2,3,5,6,7,content=word,trace_id=RequestIdString,src_j=tpg_api_1(question)/tpg_api_2}；POST getUniSensitiveDomain(c,\"sensitive_result\")+\"/v1/moderations/text\"，超时 getTimeout(\"sensitive_result\")，Header Key-Val=53B 凭据形体(0x112c303,§12)+Content-Type=urlencoded，挂 PrometheusBuilder{Api:/v1/moderations/text,Module:sensitive_result} 过滤器；Bytes() 错误→log.Error(\"get sensitive word api err\")+cancel()+errCode 10160(0x27b0)；Unmarshal 错误→log.Error(\"unmarshal sensitive response err\")+cancel()+10161(0x27b1)；成功 isHit=ToUpper(result.Result.Suggest)!=\"PASS\"，cancel()，返回 {isHit,\"\",nil,0}",
+      "level": "E2",
+      "source": "FUNC-0xd47ac0/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "Check E5：duffzero 入口 0x474334 逐指令模拟实测 336B/27 指令=url.Values(map[string][]string) 单桶 bmap 尺寸；类型描述符 ELF 直读 0x104a9c0=url.Values/0x1038960=textproto.MIMEHeader/0x106a020=UniResult(216B)/0xf4d800=[1]string/0xfd9fe0=闭包 struct{F uintptr;R *PrometheusBuilder}/0xff3100=PrometheusBuilder；日志串头 0x1af5900→0x110bf99 \"get sensitive word api err\"(26B)、0x1af5910→0x11148c5 \"unmarshal sensitive response err\"(32B)；§12 凭据核查：0x112c303 53B fk 形体坐标核实，导出件 Ghidra 呈 DAT_ 符号无内联值，无需脱敏",
+      "level": "E5",
+      "source": "original/app ELF 直读（python -I 字节读+逐指令模拟）+ FUNC-0xd47ac0/pseudocode_ghidra.c",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "Check 入边 1 条 DETERMINED（GetResult@0xd4cc76，本包）；并发面：无 goroutine/channel/锁（697 指令逐查），context cancel 3 处显式调用覆盖全部返回路径（无 defer），HTTP 同步阻塞调用",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd47ac0/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "UniResult 字段语义与 Key-Val 协议约定为推断（字段名来自 Ghidra/DWARF 注解，协议语义不在二进制内）：行为事实为直接证据，字段级语义间接",
+      "level": "E2",
+      "source": "FUNC-0xd47ac0/pseudocode_ghidra.c",
+      "confidence": "B",
+      "verification_status": "PARTIAL_VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-722"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3660",
+    "pseudocode_ghidra.c": "ART-P06-3661",
+    "analysis.md": "ART-P06-3662",
+    "metadata.json": "ART-P06-3663",
+    "evidence.json": "ART-P06-3664"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd4e880",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "getAuthHeader 导出与 DB v1.2 边界一致：entry 0xd4e880/排他端 0xd4f025/body 1957B/364 指令；槽位 1984B=0x7c0（entry..0xd4f040 含填充 27B）；直呼 24 个去重目标逐坐标（time.Now×2/convT64×2/Sprintf×3/rand.Seed/rand.Intn/duffzero 96B/mapiterinit/mapiternext/growslice/convTslice/sort.Sort/convTstring×3/mapaccess1/md5Encode×2/concatstring2/concatstrings/stringtoslicebyte×2/hashMacSha1/base64 EncodeToString/concatstring3/makemap_small/mapassign×4/morestack）；无间接调用；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd4e880/disassembly.asm + 组表 grp_a.tsv (export_p06_b20_a.log) + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "getAuthHeader 语义：nowTime=秒级时间戳(0xd4e8c5-0xd4e958)；rand.Seed(UnixNano) 后 randNum=Intn(8999)+1000 格式化(0xd4e9d4-0xd4ea2c)；收集 params 键排序(sort.Sort+StringSlice itab 0x1afe2e0)；strParams=按序 k=v 串接；sign=md5(md5(strParams)+randNum)（md5Encode×2 0xd4ecb4/0xd4ecd9）；auth=base64(StdEncoding).EncodeToString(hashMacSha1([]byte(ak\\n nowTime\\n randNum\\n sign), []byte(sk)))(0xd4ee23/0xd4ee40)；返回 map{Auth-Ver:\"1.0\",Authorization:ak+\":\"+auth,Auth-Time:nowTime,Rand-Num:randNum}",
+      "level": "E2",
+      "source": "FUNC-0xd4e880/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "getAuthHeader E5：四头键字面量 0x10f605f=\"Auth-Ver\"/0x10fabe4=\"Authorization\"/0x10f7400=\"Auth-Time\"/0x10f6067=\"Rand-Num\"；值 \"1.0\"=0x10e9352(3B)；格式串 \"%d\"=0x10e9104/\"%s%s=%s\"=0x10f46b4；duffzero 入口 0x47438b 逐指令模拟实测 96B/8 指令=runtime.hiter 尺寸；itab 0x1afe2e0 nm=go:itab.sort.StringSlice,sort.Interface；§12 凭据自查：ak/sk 为入参，本函数伪代码无内联凭据形体",
+      "level": "E5",
+      "source": "original/app ELF 直读（python -I 字节读+逐指令模拟）+ nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "getAuthHeader 入边 1 条 DETERMINED（GetAiCloudImageResult@0xd4dfed，本包），包外零入边；并发面：无锁/goroutine（364 指令逐查）；行为登记：rand.Seed 每调用重播种 math/rand 全局源（0xd4e9d4），并发调用互相影响全局随机序列（全局源有锁、无数据竞态）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd4e880/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-733"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3715",
+    "pseudocode_ghidra.c": "ART-P06-3716",
+    "analysis.md": "ART-P06-3717",
+    "metadata.json": "ART-P06-3718",
+    "evidence.json": "ART-P06-3719"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

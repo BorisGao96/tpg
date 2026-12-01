@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd289a0",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "GetFreqInfo 导出与 DB v1.2 边界一致：entry 0xd289a0/排他端 0xd2969c/body 3324B/581 指令；槽位 3328B=0xD00（entry..0xd296a0 含填充 4B）；直呼出边 60 条全 DETERMINED（newobject×9/json.Marshal/Unmarshal×2/getDomain@0xd28aed/getTimeout@0xd28b24/WithTimeout@0xd28b3a/NewBeegoRequestWithCtx@0xd28b66/Body@0xd28ba0/Bytes@0xd28f52/AisgApiKeyString@0xd28c77/log.Error×3/errors.callers×2/NewLogger@0xd2916d/zap.Info@0xd291f4/mapassign×2/CanonicalMIMEHeaderKey×2/growslice/typedslicecopy/strings.Index/slicebytetostring×3/concatstring2×4 等，全坐标见 analysis.md）；间接调用 4 类 6 点：cache.Get 0xd28a95/err.Error 0xd28f7d+0xd28faa/cancel 0xd290fb+0xd29431+0xd29551/cache.Set 0xd29502",
+      "level": "E2",
+      "source": "FUNC-0xd289a0/disassembly.asm + pseudocode_ghidra.c + analysis/modules/call_graph_determined.jsonl.gz",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetFreqInfo 语义：response=new(GetFreqInfoResponse)(0xd28a11 类型 0x1041f60)→paramJson=json.Marshal(param)(0xd28a43)→key='freq_limit_info_'+string(paramJson)(0xd28a6e)→cache.Get 命中且 Unmarshal 成功则返回(response,nil,0)→否则 getDomain+getTimeout('freq_limit_info')→WithTimeout→POST api={domain}+/llmsec/frequency/info(0xd28b06 拼接，字面量 0x11065b2/0x16)→头 Content-Type:application/json(0xd28c25)+X-Aisg-Api-Key:AisgApiKeyString(c)(0xd28d26)→Transport=DefaultTransport/Retries=1(0xd28da0)→Prometheus filter(Api=api,Module='freq_limit_info')→Bytes 错误则(context canceled 判别 0xd28f8b)log.Error+errors.fundamental(msg 0x111d2c4/0x26)+cancel+返回码 0x27cb=10187(0xd290e2)→成功 log.Info(0x1af47e0)+Unmarshal：err 则 log.Error(0x1af47f0)落 10188；StatusCode==0 则 cache.Set(key,res,固定 0xdf8475800=6e10ns=60000s)(0xd294f8-0xd29502)+cancel+返 0；StatusCode!=0 则 log.Error(0x1af4800)落 errors.fundamental+cancel+10188(0xd29418)；缓存命中成功返回路径(0xd295a2-0xd29620)未调用 cancel",
+      "level": "E2",
+      "source": "FUNC-0xd289a0/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetFreqInfo E5：字面量全直读——'freq_limit_info_'(0x10fe878/0x10)/'freq_limit_info'(0x10fd40a/0xf)'/llmsec/frequency/info'(0x11065b2/0x16)/'POST'(0x10e9ef7)/'Content-Type'(0x10f9b9d)/'application/json'(0x10fe188)/'x-aisg-api-key'(0x10fbe09)/'context canceled'(0x10fde88)/wrap msg 0x111d2c4 长 0x26='unmarshal freq limit info response err'/日志串头 0x1af47d0-e 五个（'get freq limit info api err interface '/'request freq limit info res '/'unmarshal freq limit info response err res interface :'/'freq limit info response not zero interface '）；类型直读 GetFreqInfoResponse(0x1041f60,size48)/GetFreqInfoParam(0x1041ea0,size64)/*Response ptr(0xf14fe0)/MIMEHeader(0x1038960)/[1]string(0xf4d800)/[2]interface{}(0xf4c320)/FilterChain(0xf84820)/closure{F,R}(0xfd9fe0)/PrometheusBuilder(0xff3100)；TTL 常量 0xdf8475800=60000000000ns；DefaultTransport 全局 0x22426d0/8（symtab 实名）",
+      "level": "E5",
+      "source": "original/app ELF 直读 + FUNC-0xd289a0/disassembly.asm + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetFreqInfo 直呼入边 0 条（DB 冻结图）；方法属 *freq_limit_info_repo.repo 方法集（DW 'Golang method in type @0x00fdf9c0'），调用方经接口 itab 分发（推断，不下结论）；并发面：无锁/原子/goroutine/defer/panic，共享状态仅 r.cache（间接 Get/Set），cancel 三路径调用、缓存命中成功路径未调用（行为事实 0xd295a2-0xd29620 无 cancel 调用）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd289a0/disassembly.asm + pseudocode_ghidra.c DWARF 头",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10/§12 记录 claim/来源/等级/置信/验证状态；本批 34 件伪代码导出凭据形体自查零命中（B19-R1 纪律，2026-12-01）",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-672"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3410",
+    "pseudocode_ghidra.c": "ART-P06-3411",
+    "analysis.md": "ART-P06-3412",
+    "metadata.json": "ART-P06-3413",
+    "evidence.json": "ART-P06-3414"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xd40ac0",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "边界一致：entry 0xd40ac0/排他端 0xd40ac5/body 5B/3 指令；槽位 32B 含填充 27B；DWARF repo_result.go:25；decompile=OK",
+      "level": "E1",
+      "source": "symtab + DWARF + 组表 grp_d.tsv",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义：0xd40ac0 XOR EAX,EAX / 0xd40ac2 XOR EBX,EBX / 0xd40ac4 RET——恒返回零值 string（\"\"）；无 CALL 无栈检查；效果=GetResult 的 domain 恒走 fallback \"http://10.217.124.30:5000\"（25B @0x110a4c7，E5）",
+      "level": "E2",
+      "source": "disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边 1 条全 DETERMINED：本包 GetResult @0xd40e37（包外零入边）；出边=0",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-683"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3465",
+    "pseudocode_ghidra.c": "ART-P06-3466",
+    "analysis.md": "ART-P06-3467",
+    "metadata.json": "ART-P06-3468",
+    "evidence.json": "ART-P06-3469"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

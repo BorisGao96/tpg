@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd47520",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/repository/api_repo/sensitive_word_repo.getTimeout",
+  "entry_va": "0xd47520",
+  "end_va_exclusive": "0xd47629",
+  "body_size_bytes": 265,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（组表 end_excl 列，冻结指令库末条指令推导）；function_master.function_size=288（=0x120，pclntab 槽位口径 entry..next entry 0xd47640，含对齐填充 23B），两者并存已声明；asm 头部 body_end(excl) 标签为 getMaxAddress 含端值恒小 1（P06-CAL 定性），排他端=标签+1",
+  "instruction_count": 52,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/web/repository/api_repo/sensitive_word_repo/repo_result.go:135",
+  "module_id": "MOD-028",
+  "batch_id": "P06-B20",
+  "role": "场景超时查询助手：GetCnf→ConfigExtCnfFile 字段@192 map[string]int 查 scene，命中×1e6 毫秒转 Duration，缺省/出错 500ms；本包 5 方法（Check/UniSensitive/UniSensitiveImage/InterventionAnswer/getApiResult）共用",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b20_a.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 3140,
+      "sha256": "1c5fabf60a81fa92b9ac820300b5a8019260d34df070b7a387077ed6d98ec4d5"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 2174,
+      "sha256": "804c0e8008cc17aabb403708f6bf370ed819419a2aac179d6fcb8e328b0f9651"
+    },
+    "analysis.md": {
+      "size": 6441,
+      "sha256": "d430338f2900408c7312d518e1ce955c4d16ad9b8abf188a6e0fb0e66352825b"
+    }
+  },
+  "session_id": "S-20261201-002",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3640",
+    "pseudocode_ghidra.c": "ART-P06-3641",
+    "analysis.md": "ART-P06-3642",
+    "metadata.json": "ART-P06-3643",
+    "evidence.json": "ART-P06-3644"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

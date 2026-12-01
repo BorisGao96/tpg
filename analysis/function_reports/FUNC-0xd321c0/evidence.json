@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd321c0",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "selectSecurityAction 导出与 DB v1.2 边界一致：entry 0xd321c0/排他端 0xd3239d/body 477B/99 指令；槽位 480B=0x1E0（entry..0xd323a0 含填充 3B）；出边 4 条全直呼：duffzero(0x47438b)@0xd3220a/normalizeSecurityAction(0xd323a0)@0xd32339/memequal(0x407780)@0xd32350/morestack@0xd32384",
+      "level": "E2",
+      "source": "FUNC-0xd321c0/disassembly.asm + 组表 grp_b.tsv + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "selectSecurityAction 语义：6 候选白名单按优先级序（REJECT@0x10f298c>BLOCK@0x10ef2d7>REVIEW@0x10f2992>DATAMASK@0x10f5b6f>OBSERVE@0x10f4262>PASS@0x10ea9fb）外层循环（0xd322b3 CMP 6），内层对 actions 逐元素 normalizeSecurityAction 归一后 len(0xd32343)+memequal(0xd32350) 比较；首中返回候选串（0xd32362），六候选全未中返回空串（0xd322dc）；候选数组为编译器折叠的栈上 [6]string 常量（0xd32213-0xd32298）",
+      "level": "E2",
+      "source": "FUNC-0xd321c0/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "selectSecurityAction E5：六候选字面量 ELF 直读逐一核对（'REJECT'/'BLOCK'/'REVIEW'/'DATAMASK'/'OBSERVE'/'PASS'）；duffzero 尾段入口 0x47438b span 实测 37B（0x47438b..0x4743b0 RET，逐指令字节读）",
+      "level": "E5",
+      "source": "original/app ELF 直读 + FUNC-0xd321c0/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "selectSecurityAction 入边 1 条 DETERMINED（BuildSecurityTrace@0xd32069）；并发面无",
+      "level": "E3",
+      "source": "call_graph_determined.jsonl.gz",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10/§12 记录 claim/来源/等级/置信/验证状态；本批 34 件伪代码导出凭据形体自查零命中（B19-R1 纪律，2026-12-01）",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-677"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3435",
+    "pseudocode_ghidra.c": "ART-P06-3436",
+    "analysis.md": "ART-P06-3437",
+    "metadata.json": "ART-P06-3438",
+    "evidence.json": "ART-P06-3439"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

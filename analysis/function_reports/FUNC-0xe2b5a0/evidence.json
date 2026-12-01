@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xe2b5a0",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "边界一致：entry 0xe2b5a0/排他端 0xe2b604/body 100B/29 指令；DWARF prometheus.go:34（包前缀分歧同 e2b3e0 件注记）；decompile=OK",
+      "level": "E1",
+      "source": "symtab + DWARF + 组表 grp_d.tsv",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义：RAX=[RDX+8]=builder、RBX/RCX/RDI=t0 三字（+0x10/0x18/0x20）、RSI/R8/R9=t1（+0x28/0x30/0x38）、R10=req（+0x40）、R11=resp（+0x48）→ CALL report @0xe2b5e0（B14 FUNC-0xd1d860：go-lego prom QpsCountLog/LatencyLog）；形参排布与 B14 报告签名逐寄存器吻合；argp 重校准 @0xe2b5ae/0xe2b5f2",
+      "level": "E2",
+      "source": "disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边=0（唯一引用 FUNC-0xe2b3e0 @0xe2b485-0xe2b48c；执行经 newproc goroutine 间接）；出边 2 条 DETERMINED（report+morestack）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "接线：捕获偏移与闭包类型 0x1061580 字段表逐一对齐（E5）；与 FUNC-0xd44240 同为 defer/goroutine 闭包形态（argp 前导+装载+调用），逐指令独立核对",
+      "level": "E5",
+      "source": "original/app ELF 直读（readelf 段表 + python 字节读）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-746"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3780",
+    "pseudocode_ghidra.c": "ART-P06-3781",
+    "analysis.md": "ART-P06-3782",
+    "metadata.json": "ART-P06-3783",
+    "evidence.json": "ART-P06-3784"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

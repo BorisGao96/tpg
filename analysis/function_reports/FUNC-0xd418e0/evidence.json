@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd418e0",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "pot getTimeout 导出与 DB v1.2 边界一致：entry 0xd418e0/排他端 0xd419e9/body 265B/52 指令；槽位 288B=0x120（entry..0xd41a00 含填充 23B）；出边 6 条全直呼逐坐标：0xd4192a→0x4742f8(duffzero 512B)/0xd41933→0xd17160(config.GetCnf)/0xd4194d+0xd41970→0x474580(duffcopy 512B)/0xd419a4→0x417a80(mapaccess2_faststr)/0xd419d5→0x471de0(morestack)；无间接调用；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd418e0/disassembly.asm + 组表 grp_c.tsv (export_p06_b20_c.log) + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "pot getTimeout 语义：清 512B 副本槽(0xd4190d+0xd4192a)→CALL config.GetCnf(0xd41933)→duffcopy 512B×2(0xd4194d/0xd41970)→err(TEST RAX@0xd41979)非零返 500(0xd4197e MOV ESI,0x1f4)→副本偏移 0xC0=192 处 map 指针(0xd41985)经 mapaccess2_faststr(类型 0xf8c440)以 scene{0xd418fd/0xd41905 溢出槽}查值→ok 用 CMOVNZ(0xd419b7)否则 500→IMUL RAX,RSI,0xf4240(0xd419bb)毫秒转 time.Duration 纳秒返回；无日志无错误包装",
+      "level": "E2",
+      "source": "FUNC-0xd418e0/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "pot getTimeout E5：map 类型描述符 0xf8c440 ELF 直读（size=8 kind=53&0x1f=21 Map，key→0xf3a4c0 string rtype 16B/elem→0xf3a640 int rtype 8B 结构验证）；与 B19 adm_manage getTimeout 同一类型描述符地址",
+      "level": "E5",
+      "source": "original/app ELF 直读 + FUNC-0xd418e0/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "pot getTimeout 入边 1 条全 DETERMINED 且在包内（(*repo).GetResult@0xd41b0a）；并发面：无锁/goroutine/channel/defer/panic（52 指令逐查）；§12 凭据自查：导出件无线索命中",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd418e0/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿；claim 全批唯一",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-687"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3485",
+    "pseudocode_ghidra.c": "ART-P06-3486",
+    "analysis.md": "ART-P06-3487",
+    "metadata.json": "ART-P06-3488",
+    "evidence.json": "ART-P06-3489"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

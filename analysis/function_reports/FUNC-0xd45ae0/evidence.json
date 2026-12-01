@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd45ae0",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "map.init.0 导出与 DB v1.2 边界一致：entry 0xd45ae0/排他端 0xd460d5/body 1525B/303 指令；槽位 1536B=0x600（entry..0xd460e0 含填充 11B）；出边 44 条全直呼：makemap@0xd45b00+mapassign_faststr×21（0xd45b20..0xd46078 全列）+gcWriteBarrier1×19+gcWriteBarrier3@0xd46098+morestack@0xd460cb",
+      "level": "E2",
+      "source": "FUNC-0xd45ae0/disassembly.asm + call_graph_determined.jsonl.gz",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "map.init.0 语义与全量内容：makemap(map[string]string,hint=21)（0xd45af2 类型 0xf8c260+EBX=0x15）→21 条键值插入（逐块 key LEA RCX+len EDI→assign→值 ptr+len 写回）→0xd460be MOV [0x22623a8],RCX 发布全局（写屏障 0xd46098）；21 键值 E5 全量直读：/v1/images/text2img→text2img、img2img→img2img、panorama_gen→panoramaGen、doodle→doodle、box_text_gen→boxTextGen、style_transfer→styleTransfer、sr→sr、infer→infer、extract_image_feature→samFeatureMask、sam_click_matting→samFeatureMask、sam_auto_mask→samFeatureMask、clean→clean、article_image→articleImage、id_photo→idPhoto、ad_image→adImage、scene_image→sceneImage、change_bg→changeBG、color→color、ocr→ocr、ocr_table→ocrTable、simple_draw→simpleDraw；三个 sam_* 共享值槽指针 0x10fc25b（LEA @0xd45d68/0xd45dad/0xd45df0）",
+      "level": "E2",
+      "source": "FUNC-0xd45ae0/disassembly.asm 逐块 + pseudocode_ghidra.c",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "map.init.0 E5：21 键 + 21 值字符串 ELF 直读全部核对（上条清单即直读结果）；map 类型 0xf8c260=map[string]string；全局 0x22623a8 symtab 实名 imageTypeMap",
+      "level": "E5",
+      "source": "original/app ELF 直读 + nm original/app + FUNC-0xd45ae0/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "map.init.0 入边 1 条 DETERMINED（entity.init@0xd45aca）；init 单 goroutine 阶段执行，发布后全局只读（消费方 GetImageType/中间件），无竞态",
+      "level": "E3",
+      "source": "call_graph_determined.jsonl.gz + FUNC-0xd45a00 报告联合定性",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10/§12 记录 claim/来源/等级/置信/验证状态；本批 34 件伪代码导出凭据形体自查零命中（B19-R1 纪律，2026-12-01）",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-697"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3535",
+    "pseudocode_ghidra.c": "ART-P06-3536",
+    "analysis.md": "ART-P06-3537",
+    "metadata.json": "ART-P06-3538",
+    "evidence.json": "ART-P06-3539"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

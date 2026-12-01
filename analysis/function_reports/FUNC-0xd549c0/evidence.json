@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xd549c0",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "so_model getTimeout 导出与 DB v1.2 边界一致：entry 0xd549c0/排他端 0xd54ac9/body 265B/52 指令；槽位 288B=0x120（entry..0xd54ae0 含填充 23B）；出边 6 条全直呼逐坐标：0xd54a0a→0x4742f8/0xd54a13→0xd17160/0xd54a2d+0xd54a50→0x474580/0xd54a84→0x417a80/0xd54ab5→0x471de0；无间接调用；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd549c0/disassembly.asm + 组表 grp_c.tsv (export_p06_b20_c.log) + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "so_model getTimeout 语义：清 512B 副本槽(0xd549ed+0xd54a0a)→CALL config.GetCnf(0xd54a13)→duffcopy 512B×2(0xd54a2d/0xd54a50)→err(TEST RAX@0xd54a59)非零返 500→副本偏移 0xC0=192 处 map 指针(0xd54a65)经 mapaccess2_faststr(类型 0xf8c440)以 scene{0xd549dd/0xd549e5 溢出槽}查值→CMOVNZ(0xd54a97)否则 500→IMUL RAX,RSI,0xf4240(0xd54a9b)纳秒返回；调用方场景 \"so_model_tokenize\"(0x10ffcb4)与 \"so_model_tokenize_360\"(0x11051e2)",
+      "level": "E2",
+      "source": "FUNC-0xd549c0/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "so_model getTimeout E5：map 类型描述符 0xf8c440 ELF 直读（key→string/elem→int rtype 结构验证）；入边 2 条全 DETERMINED（(*repo).GetResult@0xd54f47、GetResultTokenize360@0xd55b87）；并发面无锁/goroutine/channel/defer/panic（52 指令逐查）；§12 凭据自查：导出件无线索命中",
+      "level": "E5",
+      "source": "original/app ELF 直读 + analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd549c0/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿；claim 全批唯一",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-739"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3745",
+    "pseudocode_ghidra.c": "ART-P06-3746",
+    "analysis.md": "ART-P06-3747",
+    "metadata.json": "ART-P06-3748",
+    "evidence.json": "ART-P06-3749"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

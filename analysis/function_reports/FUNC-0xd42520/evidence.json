@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xd42520",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "pingce getDomain 导出与 DB v1.2 边界一致：entry 0xd42520/排他端 0xd42525/body 5B/3 指令；槽位 32B=0x20（entry..0xd42540 含填充 27B）；出边 0 条（XOR/XOR/RET）；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd42520/disassembly.asm + 组表 grp_c.tsv (export_p06_b20_c.log)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "pingce getDomain 语义：恒返回空字符串（0xd42520 XOR EAX/0xd42522 XOR EBX/0xd42524 RET＝string 零值{nil,0}）；入参 c 被忽略；调用方 PushToPingCe 于 0xd42708/0xd4270f 拼 \"/v1/openapi-pingce/third-pingce-data-add\"(0x1120267,40B)；DWARF decl 行组表 :23 与伪代码头 :24 差 1 行（声明行/函数体行两种记法），已声明",
+      "level": "E2",
+      "source": "FUNC-0xd42520/disassembly.asm + pseudocode_ghidra.c + FUNC-0xd42660/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "pingce getDomain 入边 1 条全 DETERMINED（(*repo).PushToPingCe@0xd42700）；并发面：3 条指令纯寄存器操作无任何内存写/调用/同步；§12 凭据自查：导出件无线索命中",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd42520/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿；claim 全批唯一",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-689"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3495",
+    "pseudocode_ghidra.c": "ART-P06-3496",
+    "analysis.md": "ART-P06-3497",
+    "metadata.json": "ART-P06-3498",
+    "evidence.json": "ART-P06-3499"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

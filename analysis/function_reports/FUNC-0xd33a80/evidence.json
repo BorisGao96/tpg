@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xd33a80",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "type:.eq.app/internal/web/service/chat_service/entity.ReplyResponse 导出与 DB v1.2 边界一致：entry 0xd33a80/排他端 0xd33ad8/body 88B/26 指令；槽位 96B=0x60（pclntab entry..0xd33ae0 含对齐填充 8B）；decompile=OK (Ghidra 12.2)；出边见语义条目",
+      "level": "E2",
+      "source": "FUNC-0xd33a80/disassembly.asm + 组表 grp_b.tsv (ghidra_proj/export_p06_b20_b.log) + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "type:.eq.app/internal/web/service/chat_service/entity.ReplyResponse GENERATED 等式包装语义（逐字段等值比较返回 bool，分类范围外照 MOD-022 先例独立登记）：字段表：Code(标量)@0x00/Message(string)@0x08；比较：Code CMP(0xd33a8e)+Message len CMP(0xd33a96)（失败跳 0xd33ab5）→1 memequal(0xd33aae)；出边直呼：memequal(0x407780)@0xd33aae/morestack(0x471de0)；结构体口径 结构体实测跨度 0x18（24B）",
+      "level": "E2",
+      "source": "FUNC-0xd33a80/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "type:.eq.app/internal/web/service/chat_service/entity.ReplyResponse 直呼入边 0 条（DB 冻结图）；等值函数经 rtype.equal 机制调度属推断（不下结论）；并发面无（纯比较：无锁/原子/goroutine/defer/panic，逐指令核对）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd33a80/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10/§12 记录 claim/来源/等级/置信/验证状态；本批 34 件伪代码导出凭据形体自查零命中（B19-R1 纪律，2026-12-01）",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-682"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3460",
+    "pseudocode_ghidra.c": "ART-P06-3461",
+    "analysis.md": "ART-P06-3462",
+    "metadata.json": "ART-P06-3463",
+    "evidence.json": "ART-P06-3464"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

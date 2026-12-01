@@ -1,0 +1,40 @@
+{
+  "function_id": "FUNC-0xd466e0",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "type:.eq.app/internal/web/service/images_service/entity.ImagesDoodleParam 导出与 DB v1.2 边界一致：entry 0xd466e0/排他端 0xd4680d/body 301B/76 指令；槽位 320B=0x140（pclntab entry..0xd46820 含对齐填充 19B）；decompile=OK (Ghidra 12.2)；出边直呼：memequal(0x407780)@0xd467a0、memequal(0x407780)@0xd467c0、memequal(0x407780)@0xd467e0/MMApiBaseParam.eq(0xd460e0)@0xd46782（内嵌基座+0x50）/morestack",
+      "level": "E2",
+      "source": "FUNC-0xd466e0/disassembly.asm + 组表 grp_b.tsv (ghidra_proj/export_p06_b20_b.log) + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "type:.eq.app/internal/web/service/images_service/entity.ImagesDoodleParam GENERATED 等式包装语义（逐字段等值比较返回 bool，分类范围外照 MOD-022 先例独立登记）：字段表（E1 名称/E2 偏移）：Model(string)@0x00；Prompt(string)@0x10；InitImage(string)@0x20；ImageFormat(标量)@0x30；SafetyChecker(标量)@0x38；Style(标量)@0x40；Ratio(标量)@0x48；MMApiBaseParam(内嵌基座)@0x50；len/标量快比 7 处（+0x8@0xd46700，+0x18@0xd4670e，+0x28@0xd46720，+0x30@0xd4672e，+0x38@0xd46740，+0x40@0xd4674e，+0x48@0xd46760）→/MMApiBaseParam.eq(0xd460e0)@0xd46782（内嵌基座+0x50）→3 处 memequal（memequal(0x407780)@0xd467a0、memequal(0x407780)@0xd467c0、memequal(0x407780)@0xd467e0）；失败块 0xd467e7；结构体口径见 结构体实测跨度 0x80（128B）",
+      "level": "E2",
+      "source": "FUNC-0xd466e0/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "type:.eq.app/internal/web/service/images_service/entity.ImagesDoodleParam 直呼入边 0 条（DB 冻结图；rtype.equal 机制调度属推断不下结论）；并发面无（纯比较逐指令核对）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd466e0/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10/§12 记录 claim/来源/等级/置信/验证状态；本批 34 件伪代码导出凭据形体自查零命中（B19-R1 纪律，2026-12-01）",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-704"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3570",
+    "pseudocode_ghidra.c": "ART-P06-3571",
+    "analysis.md": "ART-P06-3572",
+    "metadata.json": "ART-P06-3573",
+    "evidence.json": "ART-P06-3574"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

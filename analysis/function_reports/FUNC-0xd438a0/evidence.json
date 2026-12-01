@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xd438a0",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "边界一致：entry 0xd438a0/排他端 0xd44226/body 2438B/468 指令；DWARF repo_result.go:55 + RTTI func (*repo) SendMessage(...) error；decompile=OK",
+      "level": "E1",
+      "source": "symtab + DWARF + 组表 grp_d.tsv",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义：fmt.Sprintf(\"%s/360home/send_to_group/?from=%s\"@0x11163fa 33B, \"http://robot.so.qihoo.net\"@0x110a9a9, \"chatso\"@0x10f2db8，E5) @0xd43968 → env.active 接口 fun[0] 分支 @0xd43995（生产群号 \"7652738368420141\" 16B @0x10fed28，E5）→ groupRequest{text,Groups,Message.Content=Sprintf(90B 中文模板 @0x113829c)} Marshal @0xd43b06 → NewRequestWithContext(POST) @0xd43bad → Header Authorization=<62B 静态凭据 @0x1131d71（§12 坐标+形体：[A-Za-z0-9]主体+尾部 =，Base64/Basic 类，值不复现）> @0xd43c03 / Content-Type @0xd43cda → DefaultClient.Do ×3 重试（err==nil && StatusCode<500 才 break）@0xd43e00 → defer resp.Body.Close()（0xd43e44 LEA 0xd44240 闭包）→ 非 200 → Errorf(\"send message failed, %s\") @0xd43f27 → io.ReadAll @0xd43f97（convI2I @0xd43f8a）→ Unmarshal gResponse{Code,Message} @0xd44036（24B 字段表 0xff2fc0，E5）→ Code==0 nil 否则 Errorf(\"send message failed, %d - %s\") @0xd44158",
+      "level": "E2",
+      "source": "disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边=0（接口分发，非缺口）；出边 34 条全 DETERMINED（Sprintf×2/newobject×4/Marshal/NewRequestWithContext/CanonicalMIMEHeaderKey×2/mapassign×2/growslice×2/Client.do/convTstring×2/convT64/Errorf×2/convI2I/ReadAll/Unmarshal/gcWriteBarrier 等）+ 间接 1 条（deferred func1 CALL RCX，经 FUNC-0xd44240）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ELF 直读自证：URL 两段+格式串、群号、90B 模板逐字；gResponse 字段表 @0xff2fc0；凭据 @0x1131d71 坐标+形体（62B/熵 4.86bpc/尾部 =，§12 值不复现）",
+      "level": "E5",
+      "source": "original/app ELF 直读（readelf 段表 + python 字节读）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "凭据面登记：Authorization 头为编译期静态值，ISSUE-P06-060 五处之外的新静态凭据候选——本件按 §12 仅登记坐标 0x1131d71+形体，处置（轮换+配置化迁移）待主会话并入 060 语义；P10 门禁同 060（处置前禁真实上游动态验证）",
+      "level": "E1",
+      "source": "AGENTS §12 + ISSUE-P06-060 先例",
+      "confidence": "B",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-692"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3510",
+    "pseudocode_ghidra.c": "ART-P06-3511",
+    "analysis.md": "ART-P06-3512",
+    "metadata.json": "ART-P06-3513",
+    "evidence.json": "ART-P06-3514"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

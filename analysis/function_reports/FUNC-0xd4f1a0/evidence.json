@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd4f1a0",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "init 导出与 DB v1.2 边界一致：entry 0xd4f1a0/排他端 0xd4f2b5/body 277B/58 指令；槽位 288B=0x120（entry..0xd4f2c0 含填充 11B）；出边逐坐标：0xd4f1b2→0x412de0(makemap_small)/0xd4f1d2+0xd4f215+0xd4f258→0x417e60(mapassign_faststr ×3)/0xd4f1eb+0xd4f22e→0x473ca0(gcWriteBarrier1)/0xd4f278→0x473ce0(gcWriteBarrier3)/0xd4f2ab→0x471de0(morestack)；无间接调用；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd4f1a0/disassembly.asm + 组表 grp_a.tsv (export_p06_b20_a.log) + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "init 语义：makemap_small 后依次写 POLITICS→\"1\"(0xd4f1bf/0xd4f1f3)、PORN→\"2\"(0xd4f209/0xd4f236)、VIOLENCE→\"3\"(0xd4f24c/0xd4f294)，存入包级全局 RiskTypeMap@0x2262b40(0xd4f29e MOV)；map 值均为 len1 字节串",
+      "level": "E2",
+      "source": "FUNC-0xd4f1a0/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "init E5：键字面量 0x10f606f=\"POLITICS\"(8B)/0x10eab8b=\"PORN\"(4B)/0x10f6077=\"VIOLENCE\"(8B)；值字节 ELF 直读 0x1aedeb8=0x31\"1\"/0x1aeddb0=0x32\"2\"/0x1aee568=0x33\"3\"；map 类型 0xf8c260；全局符号 RiskTypeMap nm B @0x2262b40",
+      "level": "E5",
+      "source": "original/app ELF 直读（python -I 字节读）+ nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "init 入边 0 条 DETERMINED：包 init 由 runtime init-task 调度，不经常规 CALL 边（形态说明非缺失）；并发面：init 单次串行执行，RiskTypeMap 运行期只读（本包内未见运行期写点），并发读只读 map 安全",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd4f1a0/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-736"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3730",
+    "pseudocode_ghidra.c": "ART-P06-3731",
+    "analysis.md": "ART-P06-3732",
+    "metadata.json": "ART-P06-3733",
+    "evidence.json": "ART-P06-3734"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

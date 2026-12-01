@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd549a0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/repository/api_repo/so_model_tokenize_repo.getDomain",
+  "entry_va": "0xd549a0",
+  "end_va_exclusive": "0xd549a5",
+  "body_size_bytes": 5,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（组表 end_excl 列，冻结指令库末条指令推导）；function_master.function_size=32（=0x20，pclntab 槽位口径 entry..next entry 0xd549c0，含对齐填充 27B），两者并存已声明；asm 头部 body_end(excl) 标签为 getMaxAddress 含端值恒小 1（P06-CAL 定性），排他端=标签+1",
+  "instruction_count": 3,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/web/repository/api_repo/so_model_tokenize_repo/repo_result.go:22",
+  "module_id": "MOD-030",
+  "batch_id": "P06-B20",
+  "role": "域名常量助手：恒返空串；两调用方分别拼 /tokenize 与 /360_tokens",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b20_c.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 441,
+      "sha256": "dc1e60fe015ecaf9522f85262489d37058b7b4e744c4ab10e85424ceae2a3f16"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 1194,
+      "sha256": "6ae26c269e0ebb44ca6fe75b4170784f881729a85d481919fe45e60ebcbdf4ee"
+    },
+    "analysis.md": {
+      "size": 3143,
+      "sha256": "ce512dbe22692083a348a03655868e7efe3dced4e89787820849c3fc03c0b1ac"
+    }
+  },
+  "session_id": "S-20261201-002",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3740",
+    "pseudocode_ghidra.c": "ART-P06-3741",
+    "analysis.md": "ART-P06-3742",
+    "metadata.json": "ART-P06-3743",
+    "evidence.json": "ART-P06-3744"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xea2ce0",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "边界一致：entry 0xea2ce0/排他端 0xea2d9d/body 189B/39 指令；DWARF service_sync_redis_freqlimit_info.go:56；decompile=OK",
+      "level": "E1",
+      "source": "symtab + DWARF + 组表 grp_d.tsv",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义：for{ time.Sleep(0x2540be400=10s) @0xea2cf7/0xea2d01 → isOk=checkLicense @0xea2d0b → isOk: cache.Set(\"license_status\"@0x10fbd61 14B,\"1\"@0x1aedeb8,0xdf8475800=60s) 经 itab.fun[12] @0xea2d46 CALL R9 / !isOk: Set(...,\"0\"@0x10e8df9,60s) @0xea2d80 CALL R9 }（死循环无出口）；fun[12] 槽=(0x78-0x18)/8=12，cache.Repo 22 方法字母序第 13=Set（B15 FUNC-0xa5dc60 itab fun 表交叉）；每轮覆盖写、TTL 60s>轮询 10s",
+      "level": "E2",
+      "source": "disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边 1 条全 DETERMINED：app/internal/router NewHTTPServer.func1 @0xea5489——B14 交叉引用 FUNC-0xea5420（P06-B14 MOD-010）：router.go:88 后台 goroutine（newproc+deferred func1.1）唯一业务调用即本函数，实参 cache.Repo；出边 3 条全 DETERMINED（time.Sleep/checkLicense/morestack）+ 间接 2 条（CALL R9）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ELF 直读自证：周期 0x2540be400、TTL 0xdf8475800 立即数；\"license_status\"/\"1\"/\"0\" 字节逐字核对",
+      "level": "E5",
+      "source": "original/app ELF 直读（readelf 段表 + python 字节读）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-750"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3800",
+    "pseudocode_ghidra.c": "ART-P06-3801",
+    "analysis.md": "ART-P06-3802",
+    "metadata.json": "ART-P06-3803",
+    "evidence.json": "ART-P06-3804"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

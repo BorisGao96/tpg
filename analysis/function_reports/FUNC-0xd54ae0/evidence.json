@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd54ae0",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "so_model (*repo).GetResult 导出与 DB v1.2 边界一致：entry 0xd54ae0/排他端 0xd556df/body 3071B/522 指令；槽位 3072B=0xC00（entry..0xd556e0 含填充 1B）；直呼 22 类+间接 4 条逐坐标（IsPrivateBool/NewLogger/convTstring×3/zap Info/getDomain/concatstring2/memequal/duffzero 0x47433d/GetModelConfig 间接 itab+0x20/duffcopy 0x474628×2/convT/json.Marshal/errors.Wrap/getTimeout/WithTimeout/NewBeegoRequestWithCtx/CanonicalMIME/newobject×5/mapassign/convTslice/Body/growslice/typedslicecopy/Bytes/strings.Index/log.Error×3/Unmarshal/slicebytetostring/errors.callers/morestack；间接 err.Error×3/cancel×3）；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd54ae0/disassembly.asm + 组表 grp_c.tsv (export_p06_b20_c.log) + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "so_model GetResult 语义：IsPrivateBool(c) 真→短路 {0,nil,0}(0xd55628)；否则 Info(\"get so model tokenize params:\")→api=domain+\"/tokenize\"→tokenType 三叉：modelType 前 3 字节==\"gpt\"(0xd54c85 memequal)透传/否则 admManageApi.GetModelConfig(c,modelType)(间接 0xd54d00)取 ModelConfigData 偏移 304 字段/出错或空→缺省 \"qwen\"(0x10eaa1b)→param{Input,TokenType}(0xff3ba0 32B) Marshal→err 返回码 0x27a6=10150(0xd54ef3，cancel 未创建)→POST+JSON 头+Body+Retries=1(0xd55097)+Transport=http.DefaultTransport(0xd5509f-0xd550d2 iface 0x22426d0/d8)→FilterChains(Module=\"so_model_tokenize\")→Bytes err→Wrap+0x27a7=10151(0xd553ba，context canceled 静默)→Unmarshal(0x1015ee0) err→fundamental 0x111fe57+0x27a8=10152(0xd55577)→成功 cancel+{response.TokenNum(+0x28 @0xd555c9),nil,0}",
+      "level": "E2",
+      "source": "FUNC-0xd54ae0/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "so_model GetResult E5：SoModelTokenizeParams 0xff3ba0（size=32 kind=Struct＝双 string）；SoModelTokenizeResponse 0x1015ee0（size=48，TokenNum @+0x28）；*SoModelTokenizeResponse 0xf1e160（kind=22）；\"gpt\" 0x10e9943/缺省 \"qwen\" 0x10eaa1b（4B）；端点 \"/tokenize\" 0x10f7085；错误消息 40B/30B/40B（0x111fe2f/0x11115b9/0x111fe57）；gostr 头 0x1af4940-70；DefaultTransport iface 0x22426d0(itab 0x1af7200)/0x22426d8",
+      "level": "E5",
+      "source": "original/app ELF 直读 + FUNC-0xd54ae0/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "so_model GetResult 入边 0 条（接口动态调用）；并发面：无锁/goroutine/channel/defer/panic（522 指令逐查），cancel 在 Marshal-err 之外 4 条路径显式调用（Marshal-err 时 cancel 未创建无泄漏）；§12 凭据自查：导出件无线索命中（无鉴权头设置、无 ≥24 高熵串）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd54ae0/disassembly.asm + 全字面量枚举分类",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿；claim 全批唯一",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-740"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3750",
+    "pseudocode_ghidra.c": "ART-P06-3751",
+    "analysis.md": "ART-P06-3752",
+    "metadata.json": "ART-P06-3753",
+    "evidence.json": "ART-P06-3754"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd438a0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/repository/api_repo/robot_repo.(*repo).SendMessage",
+  "entry_va": "0xd438a0",
+  "end_va_exclusive": "0xd44226",
+  "body_size_bytes": 2438,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（组表 end_excl 列，冻结指令库末条指令推导）；asm 头部 body_end(excl) 标签为 getMaxAddress 含端值恒小 1（P06-CAL 定性），排他端=标签+1；function_master.function_size=2464（pclntab 槽位口径 entry..next entry，含对齐填充），多口径并存已声明",
+  "instruction_count": 468,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/web/repository/api_repo/robot_repo/repo_result.go:55",
+  "module_id": "MOD-026",
+  "batch_id": "P06-B20",
+  "role": "机器人群报警发送：Sprintf 组装 http://robot.so.qihoo.net/360home/send_to_group/?from=chatso + net/http 直连 POST + 3 次重试（5xx 才重试）+ gResponse 解析 + Authorization 静态凭据（坐标登记）",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b20_d.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 26722,
+      "sha256": "b14680bfdbfd65a0fede1c3a5421c50a22c2083250c55b157905aa0f4e7bc5da"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 11671,
+      "sha256": "ba20e2b19f37cfb7bb270214dad8be28a94c2d3c551d18aed9eb36f7acae9d64"
+    },
+    "analysis.md": {
+      "size": 6686,
+      "sha256": "2f0fa71ef19dd5fd3056a8e39dca7180e63ead18fc256fd6e1da636facf8a323"
+    }
+  },
+  "session_id": "S-20261201-002",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3510",
+    "pseudocode_ghidra.c": "ART-P06-3511",
+    "analysis.md": "ART-P06-3512",
+    "metadata.json": "ART-P06-3513",
+    "evidence.json": "ART-P06-3514"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

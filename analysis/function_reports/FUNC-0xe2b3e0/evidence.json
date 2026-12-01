@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xe2b3e0",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "边界一致：entry 0xe2b3e0/排他端 0xe2b586/body 422B/90 指令；DWARF prometheus.go:25（注：MOD-037 组表 3 函数实际均在 httplib_filter 包——组表 dwarf 前缀 moderations_service 与符号/DWARF 不符，按事实登记为 /go/src/app/internal/pkg/httplib_filter/，分歧已列终报）；decompile=OK",
+      "level": "E1",
+      "source": "symtab + DWARF + 组表 grp_d.tsv",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义：t0=time.Now @0xe2b420 → resp,err=next(ctx,req)：RDX=[RSP+0x40]=X0、RSI=[RDX]=next.fn、CALL RSI @0xe2b454（RAX/RBX/RCX=ctx.tab/ctx.data/req 三参透传）→ t1=time.Now @0xe2b465 → go b.report(t0,t1,req,resp)：闭包类型 0x1061580（80B，E5 直读 {F,X0 *PrometheusBuilder,X1/X2 time.Time,X3 *BeegoHTTPRequest,X4 *http.Response}）newobject @0xe2b480、F=0xe2b5a0 @0xe2b48c、10 字装配 @0xe2b4ad-0xe2b53d、newproc @0xe2b541 → 返回 resp,err @0xe2b546-0xe2b550；goroutine 隔离打点失败不影响主链路",
+      "level": "E2",
+      "source": "disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边=0（唯一引用 FUNC-0xd257c0 @0xd257f1-0xd257f8 LEA 装配 F 字段；执行经 FilterChains funcval 间接）；出边 8 条 DETERMINED（time.Now ×2/newobject/gcWriteBarrier1 ×2/gcWriteBarrier3/newproc/morestack）+ 间接 1 条 CALL RSI",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "接线：打点闭包类型 0x1061580（80B）name/字段 ELF 直读；time.Time 三字（wall/ext/loc）进闭包；resp 仅首字捕获（report 签名无 err——B14 FUNC-0xd1d860 口径一致）",
+      "level": "E5",
+      "source": "original/app ELF 直读（readelf 段表 + python 字节读）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-745"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3775",
+    "pseudocode_ghidra.c": "ART-P06-3776",
+    "analysis.md": "ART-P06-3777",
+    "metadata.json": "ART-P06-3778",
+    "evidence.json": "ART-P06-3779"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

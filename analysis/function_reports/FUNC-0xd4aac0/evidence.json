@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd4aac0",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "UniSensitiveImage 导出与 DB v1.2 边界一致：entry 0xd4aac0/排他端 0xd4bd79/body 4793B/824 指令；槽位 4800B=0x12c0（entry..0xd4bd80 含填充 7B）；直呼 30 个去重目标逐坐标（与 UniSensitive 同构成组，含 strings.Replace@0xd4b271）；间接 4 条逐坐标 0xd4af75/0xd4b7d0/0xd4b9a0/0xd4bca6；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd4aac0/disassembly.asm + 组表 grp_a.tsv (export_p06_b20_a.log) + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "UniSensitiveImage 语义：与 UniSensitive 同构，差异①表单用 buildUniSensitiveImageForm（content=imageUrl、ability_stage=Marshal(map[string]UniSensitiveAbilityStage)）②公网路径常量 /v1/moderations/image(0x1105515,21B)、内网仅域名 ③addr=Replace(addr,\"/text\",\"/image\",-1)(0xd4b271) ④Prometheus 过滤器 Api 标签仍为 /v1/moderations/text(0xd4b663→0x1104358)；鉴权三头/超时/错误码 10160/10161/UniResult 透传/zap 日志逐段同构",
+      "level": "E2",
+      "source": "FUNC-0xd4aac0/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "UniSensitiveImage E5：\"/v1/moderations/image\"=0x1105515(21B)/\"/text\"=0x10ef57f(5B)/\"/image\"=0x10f2dbe(6B)/过滤器 Api=0x1104358(20B) 均 ELF 直读；duffzero 0x474362=208B 实测；其余字面量与 UniSensitive 共享坐标（单函数同构块不重复展开）",
+      "level": "E5",
+      "source": "original/app ELF 直读（python -I 字节读+逐指令模拟）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "UniSensitiveImage 入边 0 条 DETERMINED（导出方法接口 itab 派发形态）；并发面同 UniSensitive：无 goroutine/channel/锁（824 指令逐查），cancel 三路显式，HTTP 同步阻塞",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd4aac0/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-727"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3685",
+    "pseudocode_ghidra.c": "ART-P06-3686",
+    "analysis.md": "ART-P06-3687",
+    "metadata.json": "ART-P06-3688",
+    "evidence.json": "ART-P06-3689"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

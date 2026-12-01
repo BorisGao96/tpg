@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd2b8a0",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "边界一致：entry 0xd2b8a0/排他端 0xd2b9aa/body 266B/52 指令；槽位 288B=entry..0xd2b9c0 含填充 22B；DWARF repo_result.go:21；decompile=OK",
+      "level": "E1",
+      "source": "symtab + DWARF + 组表 grp_d.tsv",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义：duffzero 512B @0xd2b8ea（E5）→ config.GetCnf @0xd2b8f3 → duffcopy 512B ×2 @0xd2b90d/0xd2b930（E5）→ err 分支缺省 MOV ESI,0x7a120 @0xd2b93e/0xd2b972（500000ms）→ 副本偏移 192 map 指针 [RSP+0x2c0] @0xd2b945 → mapaccess2_faststr(类型 0xf8c440，E5) 以 scene{溢出槽 0xd2b8bd/0xd2b8c5} 查值 → CMOVNZ @0xd2b977 → IMUL RAX,RSI,0xf4240 @0xd2b97b；与 B19 FUNC-0xd1dd20 同构逐指令核对（唯一差异缺省值 0x7a120 vs 0x1f4）",
+      "level": "E2",
+      "source": "disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边 1 条全 DETERMINED：本包 GetResult @0xd2ba80（小写未导出，包外零入边）；出边 6 条全 DETERMINED（duffzero/GetCnf/duffcopy ×2/mapaccess2_faststr/morestack）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ELF 直读自证：map[string]int 描述符 0xf8c440（E5）；duffzero 0x4742f8=512B/duffcopy 0x474580=512B 逐块实测；字段偏移 192 与 B14 MOD-001 ConfigExtCnfFile 布局交叉（字段名归 B14）",
+      "level": "E5",
+      "source": "original/app ELF 直读（readelf 段表 + python 字节读）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-674"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3420",
+    "pseudocode_ghidra.c": "ART-P06-3421",
+    "analysis.md": "ART-P06-3422",
+    "metadata.json": "ART-P06-3423",
+    "evidence.json": "ART-P06-3424"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

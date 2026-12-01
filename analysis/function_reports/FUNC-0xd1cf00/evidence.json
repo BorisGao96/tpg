@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd1cf00",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "边界一致：entry 0xd1cf00/排他端 0xd1cfbe/body 191B/48 指令；DWARF result.go:32 + RTTI；decompile=OK",
+      "level": "E1",
+      "source": "symtab + DWARF + 组表 grp_d.tsv",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义：与 FUNC-0xd1ce40 逐指令同构（duffcopy 96B @0xd1cf31 / nil→true @0xd1cf56 / len==13 CMP @0xd1cf70 / memequal(\"content_audit\"@0x10fb3c3,13) @0xd1cf90 / true @0xd1cfaa / false @0xd1cfb1），独立核对无家族概括",
+      "level": "E2",
+      "source": "disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边=0（接口分发）；出边 3 条 DETERMINED（DB）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ELF 直读自证：\"content_audit\" 13B @0x10fb3c3；duffcopy 0x4746ec=96B；KeyInfoData 字段表同 d1ce40 件",
+      "level": "E5",
+      "source": "original/app ELF 直读（readelf 段表 + python 字节读）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-656"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3330",
+    "pseudocode_ghidra.c": "ART-P06-3331",
+    "analysis.md": "ART-P06-3332",
+    "metadata.json": "ART-P06-3333",
+    "evidence.json": "ART-P06-3334"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

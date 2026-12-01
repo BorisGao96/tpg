@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd556e0",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "so_model (*repo).GetResultTokenize360 导出与 DB v1.2 边界一致：entry 0xd556e0/排他端 0xd56389/body 3241B/555 指令；槽位 3264B=0xCC0（entry..0xd563a0 含填充 23B）；直呼 22 类+间接 5 条逐坐标（IsPrivateBool/slicebytetostring×3/countrunes/NewLogger/convTstring/zap Info/getDomain/concatstring2/memequal/duffzero 0x47433d/GetModelConfig 间接/duffcopy 0x474628×2/convT/json.Marshal/errors.Wrap/getTimeout/WithTimeout/NewBeegoRequestWithCtx/CanonicalMIME/newobject×5/mapassign/convTslice/Body/growslice/typedslicecopy/Bytes/strings.Index/log.Error×3/Unmarshal/errors.callers/convT64/morestack；间接 err.Error×3/GetModelConfig/c.Set/cancel×3）；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd556e0/disassembly.asm + 组表 grp_c.tsv (export_p06_b20_c.log) + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetResultTokenize360 语义：IsPrivateBool(c) 真→本地估算 string(text) 的 rune 数（0xd562c3 slicebytetostring+0xd562c8 countrunes）作 token 数 {nil,0} 返回；否则与 GetResult 同构：api=domain+\"/360_tokens\"(0x10f937d)→tokenType gpt 前缀/GetModelConfig 偏移 304/缺省 \"qwen\"→param{Text RawMessage,TokenType}(0xff3a60 40B) Marshal→err 0x27a6=10150→POST+Retries=1(0xd55cd7)+Transport=DefaultTransport(0xd55cdf-0xd55d12)→Bytes err 0x27a7=10151→Unmarshal(0xff3b00 16B) err 0x27a8=10152(fundamental 0x11245dc)→成功 c.Set(\"prompt_org_tokens\"@0x10ffbe8, int rtype 0xf3a640, InputTokenNumOrg(+0x8) 经 convT64)(0xd5620d-0xd56242)+cancel+{InputTokenNum(+0x0),nil,0}",
+      "level": "E2",
+      "source": "FUNC-0xd556e0/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetResultTokenize360 E5：SoModelTokenize360Params 0xff3a60（size=40 kind=Struct＝RawMessage24+string16）；SoModelTokenize360Response 0xff3b00（size=16＝双 int64：InputTokenNum@+0/InputTokenNumOrg@+8）；*…Response 0xf1e0e0（kind=22）；int rtype 0xf3a640（size=8 kind=2）；Set 键 \"prompt_org_tokens\" 17B @0x10ffbe8；端点 \"/360_tokens\" 0x10f937d；错误消息 44B/34B/44B（0x11245b0/0x1117378/0x11245dc）；gostr 头 0x1af4980-b0",
+      "level": "E5",
+      "source": "original/app ELF 直读 + FUNC-0xd556e0/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetResultTokenize360 入边 0 条（接口动态调用）；并发面：无锁/goroutine/channel/defer/panic（555 指令逐查），私有短路路径不创建 ctx 无需 cancel、其余成功/错误路径显式调用；§12 凭据自查：导出件无线索命中（无鉴权头设置）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd556e0/disassembly.asm + 全字面量枚举分类",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿；claim 全批唯一",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-741"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3755",
+    "pseudocode_ghidra.c": "ART-P06-3756",
+    "analysis.md": "ART-P06-3757",
+    "metadata.json": "ART-P06-3758",
+    "evidence.json": "ART-P06-3759"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

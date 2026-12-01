@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xd47760",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "getUniSensitiveDomain 导出与 DB v1.2 边界一致：entry 0xd47760/排他端 0xd478d1/body 369B/75 指令；槽位 384B=0x180（entry..0xd478e0 含填充 15B）；直呼 7 条逐坐标：0xd477a0→0xd1a0a0(intid.IsPrivateBool)/0xd477ca→0x4742f8(duffzero 512B)/0xd477d3→0xd17160(config.GetCnf)/0xd477ed+0xd47810→0x474580(duffcopy 512B)/0xd47840→0x417a80(mapaccess2_faststr)/0xd4788a→0x4176c0(mapaccess1_faststr)/0xd478b3→0x471de0(morestack)；间接 1 条 0xd47873 CALL RDX（全局 env.active@0x2263160 双字经 [RCX+0x28] 槽）；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd47760/disassembly.asm + 组表 grp_a.tsv (export_p06_b20_a.log) + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "getUniSensitiveDomain 语义：IsPrivateBool(c)(0xd477a0)非内网返空串(0xd47849)；GetCnf(0xd477d3)出错返空串(0xd47819)；副本偏移 0x108=264 dependency map[string]map[string]string(0xd4781e,类型 0xf8c5c0)按 scene 查(0xd47840 mapaccess2)未命中返空串(0xd47845)；命中则 env.active() 间接取环境名(0xd47861-0xd47873)再以内层 map[string]string(0xf8c260)按环境名 mapaccess1(0xd4788a)返回 val[env]，未命中为空串零值；其余路径全空串",
+      "level": "E2",
+      "source": "FUNC-0xd47760/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "getUniSensitiveDomain E5：类型描述符 ELF 直读——0xf8c5c0 size=8 kind=0x35 name=map[string]map[string]string（key=*string/elem=*map[string]string）、0xf8c260 name=map[string]string；间接调用目标全局变量 v.src.corp.qihoo.net/soweb/go-lego/pkg/env.active nm B 符号 @0x2263160；duffzero 0x4742f8=512B/duffcopy 0x474580=512B 逐指令实测",
+      "level": "E5",
+      "source": "original/app ELF 直读（python -I 字节读+逐指令模拟）+ nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "getUniSensitiveDomain 入边 4 条全 DETERMINED 且全在本包（Check@0xd480a6/UniSensitive@0xd49f3a/UniSensitiveImage@0xd4b1e8/InterventionAnswer@0xd4c045），包外零入边（小写未导出）；并发面：无显式并发构造（75 指令逐查），两级 map 均本次 GetCnf 新分配副本",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd47760/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "env.active 经 [值+0x28] 槽位调用的接口/方法槽语义（Ghidra 记 tab[1]._type）为推断：调用机制与符号坐标为直接证据，对应源码方法名间接",
+      "level": "E3",
+      "source": "FUNC-0xd47760/disassembly.asm + FUNC-0xd47760/pseudocode_ghidra.c + nm original/app",
+      "confidence": "B",
+      "verification_status": "PARTIAL_VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-720"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3650",
+    "pseudocode_ghidra.c": "ART-P06-3651",
+    "analysis.md": "ART-P06-3652",
+    "metadata.json": "ART-P06-3653",
+    "evidence.json": "ART-P06-3654"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

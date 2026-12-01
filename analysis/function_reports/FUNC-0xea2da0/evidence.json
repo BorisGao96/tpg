@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xea2da0",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "边界一致：entry 0xea2da0/排他端 0xea37c6/body 2598B/465 指令；DWARF service_sync_redis_freqlimit_info.go:69；decompile=OK",
+      "level": "E1",
+      "source": "symtab + DWARF + 组表 grp_d.tsv",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义：GetCnf→512B 双副本 @0xea2df3-0xea2e30 → api=cfgContent.<string@472（副本+0x1D8，[RSP+0x520]/[+0x528]；err→空串 @0xea2e3e；字段名归 B14 MOD-001）→ os.ReadFile(\"/go/src/certs/ca.crt\"@0x1103584 20B，E5) @0xea2e71（失败 zap \"check license read crt file fail \" tag 头 @0x1af1c70→33B，E5；Error @0xea378a；return false——fail-closed）→ timestamp=FormatInt(Now().Unix()) @0xea2eec → CertPool+AppendCertsFromPEM @0xea2f86 → WithTimeout(background,0x3b9aca00=1s) @0xea2fa0（defer 标志 @0xea2fad）→ NewBeegoRequestWithCtx(ctx,api,\"GET\") @0xea2fd2 → params[\"timestamp\"] append-or-set @0xea2ff7/0xea30a7 → params[\"server_name\"]=\"gateway\"(7B @0x10f3cf1，E5) @0xea31c2/0xea3160 → Transport+tls.Config{RootCAs=pool@[+0x60] @0xea337d, InsecureSkipVerify=true@[+0xa0]=1 @0xea3381（直证）} @0xea3341/0xea3355 → setting.Transport itab 0x1af7200 @0xea33c2 → Bytes @0xea33f4（失败 zap @0xea36c0 tag @0x1af1c80→27B + cancel+false）→ Unmarshal 匿名 struct{Code,Timestamp,Msg} @0xea3457（0xf28920；失败 zap @0xea35f4 3 参 tag @0x1af1c90→42B + cancel+false）→ 判定 Code==0（@0xea3471）且 Timestamp==timestamp（len @0xea3483 + memequal @0xea3498）；各出口显式 cancel（defer 编译展开）",
+      "level": "E2",
+      "source": "disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边 1 条全 DETERMINED：本包 SyncRedisLicenseInfo @0xea2d0b（小写未导出）；出边 52 条全 DETERMINED（GetCnf/os.ReadFile/Now/FormatInt/AppendCertsFromPEM/WithTimeout/NewBeegoRequestWithCtx/mapaccess×2/mapassign×4/growslice×2/Bytes/Unmarshal/memequal/zap.S×3/SugaredLogger.Error×3/newobject×7 等）；安全观察：InsecureSkipVerify=true 使 RootCAs 实际不生效（P07 行为等价注记+P10 开关矩阵）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ELF 直读自证：CA 路径 20B、gateway 7B、zap tag 三串（33/27/42B）、tls.Config 字段偏移写（0x60/0xa0）、1s/10s/60s 立即数、匿名结构 0x10023e0 字段+json tag 逐项",
+      "level": "E5",
+      "source": "original/app ELF 直读（readelf 段表 + python 字节读）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "配置面登记：许可服务 URL=ConfigExtCnfFile 偏移 472 的 string 字段（err 时置空串）；字段名与取值归 B14 MOD-001 config 字典（沿 B19 先例按偏移引用）；P08 字典补全",
+      "level": "E1",
+      "source": "disassembly.asm + B14 MOD-001 报告",
+      "confidence": "B",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-751"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3805",
+    "pseudocode_ghidra.c": "ART-P06-3806",
+    "analysis.md": "ART-P06-3807",
+    "metadata.json": "ART-P06-3808",
+    "evidence.json": "ART-P06-3809"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

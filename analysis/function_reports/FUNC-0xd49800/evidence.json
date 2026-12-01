@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xd49800",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "UniSensitive 导出与 DB v1.2 边界一致：entry 0xd49800/排他端 0xd4aab9/body 4793B/824 指令；槽位 4800B=0x12c0（entry..0xd4aac0 含填充 7B）；直呼 30 个去重目标逐坐标（见 analysis.md 出边清单）；间接 4 条逐坐标 0xd49cc8/0xd4a50a/0xd4a6e0/0xd4a9e6（err.Error itab 与 cancel 函数值共用块，不逐一断言伪代码行级映射）；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd49800/disassembly.asm + 组表 grp_a.tsv (export_p06_b20_a.log) + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "UniSensitive 语义：IsPrivateBool 门控路径（公网拼 /v1/moderations/text、内网仅域名）；GetCnf 缺省 saasKey/defaultApp/defaultLocation（出错 default）；app/location 空取缺省；IsOpenLocationSuffixBool 且 src_j==tpg_ipa_1/2 时 location+=\"_1\"/\"_2\"；buildPassthrough+buildUniSensitiveForm 组表单（错误→10160 无 cancel）；qs[trace_id]；POST addr（超时 getTimeout uni_sensitive_result）；三头 Content-Type/Authorization: Bearer <src_j>/X-Aisg-Api-Key；Bytes 错误→10160+cancel；Unmarshal 错误→10161+cancel；成功 zap Info 后整个 UniResult 值返回 errCode=0（无 PASS 判定，判定权在调用方）",
+      "level": "E2",
+      "source": "FUNC-0xd49800/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "UniSensitive E5：路径 0x1104358=\"/v1/moderations/text\"(20B)/场景 0x110436c=\"uni_sensitive_result\"(20B)/缺省 \"default\"=0x10f3cb9(7B)/\"tpg_ipa_\"=立即数 0x5f6970615f677074 LE 字节序核验/Authorization 值前缀 \"Bearer \" 7B 内联/键 0x10f5687=\"trace_id\"、0x10fabe4=\"Authorization\"、0x10fbe09=\"x-aisg-api-key\"；类型 0x106a020=UniResult(216B)；duffzero 0x474362=208B、0x4742f8=512B、duffcopy 0x474580=512B、0x47468a=208B 逐指令实测；errCode 0x27b0/0x27b1 立即数",
+      "level": "E5",
+      "source": "original/app ELF 直读（python -I 字节读+逐指令模拟）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "UniSensitive 入边 0 条 DETERMINED（导出方法接口 itab 派发形态）；并发面：无 goroutine/channel/锁（824 指令逐查），cancel 三路显式（表单错误路径在 WithTimeout 前返回不调 cancel），HTTP 同步阻塞",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd49800/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "第 4 参命名（DWARF src_j 与 DW 局部 saasApikey 并存）与三条 gostr 消息坐标为间接证据，行为事实直接",
+      "level": "E2",
+      "source": "FUNC-0xd49800/pseudocode_ghidra.c",
+      "confidence": "B",
+      "verification_status": "PARTIAL_VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-726"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3680",
+    "pseudocode_ghidra.c": "ART-P06-3681",
+    "analysis.md": "ART-P06-3682",
+    "metadata.json": "ART-P06-3683",
+    "evidence.json": "ART-P06-3684"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd4f0e0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/repository/api_repo/sensitive_word_repo.hashMacSha1",
+  "entry_va": "0xd4f0e0",
+  "end_va_exclusive": "0xd4f19c",
+  "body_size_bytes": 188,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（组表 end_excl 列，冻结指令库末条指令推导）；function_master.function_size=192（=0xc0，pclntab 槽位口径 entry..next entry 0xd4f1a0，含对齐填充 4B），两者并存已声明；asm 头部 body_end(excl) 标签为 getMaxAddress 含端值恒小 1（P06-CAL 定性），排他端=标签+1",
+  "instruction_count": 46,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/web/repository/api_repo/sensitive_word_repo/repo_result.go:739",
+  "module_id": "MOD-028",
+  "batch_id": "P06-B20",
+  "role": "HMAC-SHA1 摘要助手：hmac.New(sha1.New, secret)→Write(data)→Sum(nil) 返回 20B 摘要；getAuthHeader 签名链路使用",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b20_a.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 2916,
+      "sha256": "97a42b159a112cc4bb45c3036ec563f49326c14cfe2d1c3cde6aeb65ca638a20"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 1689,
+      "sha256": "04767bf611f82f9d042d3ebe72318bee0b31cc0fc9d5d9c07b84f90f616cace1"
+    },
+    "analysis.md": {
+      "size": 4125,
+      "sha256": "fc2f42e74f843cb2d70c9cfa342bd67944e231001ddf0f0bc87b036f6e69dc22"
+    }
+  },
+  "session_id": "S-20261201-002",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3725",
+    "pseudocode_ghidra.c": "ART-P06-3726",
+    "analysis.md": "ART-P06-3727",
+    "metadata.json": "ART-P06-3728",
+    "evidence.json": "ART-P06-3729"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

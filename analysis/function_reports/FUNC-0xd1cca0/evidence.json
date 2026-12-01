@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd1cca0",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "init 边界一致：entry 0xd1cca0/排他端 0xd1cd2b/body 323B/32 指令；槽位 160B=entry..0xd1cd40 含填充 37B；DWARF source param.go:13；decompile=OK (Ghidra 12.2)",
+      "level": "E1",
+      "source": "symtab + DWARF + 组表 grp_d.tsv (export_p06_b20_d.log)",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "init 语义：0xd1ccae makemap_small → 0xd1ccbb/0xd1ccc2 键 \"/v1/audio/speech\"(16B @0x10fe788) → 0xd1ccc7 map 类型 0xf8c260（map[string]string，E5）→ 0xd1ccce mapassign_faststr → 值槽写 {ptr=0x10f2938,len=6}（\"speech\"，E5）→ 0xd1cd14 全局槽 [0x22623a0] 落槽（0xd1ccdb 写屏障门/0xd1ccee gcWriteBarrier3）；出边 4 条全直呼逐坐标（makemap_small/mapassign_faststr/gcWriteBarrier3/morestack），无间接",
+      "level": "E2",
+      "source": "disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边=0（init 由 runtime inittask 数据引用进入，非调用边）；出边 4 条全 DETERMINED（DB）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ELF 直读自证：键 16B @0x10fe788、值 6B @0x10f2938 逐字核对；map[string]string 类型描述符 0xf8c260（size=8 Kind=0x35 name=map[string]string）",
+      "level": "E5",
+      "source": "original/app ELF 直读（readelf 段表 + python 字节读）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-653"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3315",
+    "pseudocode_ghidra.c": "ART-P06-3316",
+    "analysis.md": "ART-P06-3317",
+    "metadata.json": "ART-P06-3318",
+    "evidence.json": "ART-P06-3319"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

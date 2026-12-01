@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd41760",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "getDomain 导出与 DB v1.2 边界一致：entry 0xd41760/排他端 0xd418d1/body 369B/75 指令；槽位 384B=0x180（pclntab entry..0xd418e0 含填充 15B）；出边 8 直呼+1 间接逐坐标：0xd417a0→0xd1a0a0(intid.IsPrivateBool)/0xd417ca→0x4742f8(duffzero 512B)/0xd417d3→0xd17160(config.GetCnf)/0xd417ed+0xd41810→0x474580(duffcopy 512B)/0xd41840→0x417a80(mapaccess2_faststr)/0xd4188a→0x4176c0(mapaccess1_faststr)/0xd418b3→0x471de0(morestack)；间接 CALL RDX @0xd41873（env.active itab+0x28）；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd41760/disassembly.asm + 组表 grp_c.tsv (export_p06_b20_c.log) + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "getDomain 语义：IsPrivateBool(c) 假→返空串(0xd41849)；真→duffzero 512B(0xd417ad+0xd417ca)→CALL config.GetCnf(0xd417d3)→duffcopy×2→err(TEST RAX@0xd41819)非零返空串→副本偏移 0x108=264 处 map 指针(0xd4181e)经 mapaccess2_faststr(类型 0xf8c5c0)以 scene{0xd4178d/0xd41795 溢出槽}外查，TEST BL@0xd41845 未中返空串→env.Active()间接调用(0xd41861-0xd41873)为内键 mapaccess1(0xf8c260)返回域名；无日志无错误包装",
+      "level": "E2",
+      "source": "FUNC-0xd41760/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "getDomain E5：依赖 map 类型描述符 0xf8c5c0 ELF 直读（size=8 kind=53&0x1f=21 Map，key→0xf3a4c0 string rtype/elem→0xf8c260 map[string]string rtype 结构验证）；0xf8c260 自身 elem=0xf3a4c0；场景常量 \"pot_api\" @0x10f4691 7B；env.active 接口变量 0x2263160/0x2263168 在 bss（文件不可读，坐标级记录）",
+      "level": "E5",
+      "source": "original/app ELF 直读（PT_LOAD 映射 python 字节读）+ FUNC-0xd41760/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "getDomain 入边 1 条全 DETERMINED 且在包内（(*repo).GetResult@0xd41ad3）；并发面：无锁/goroutine/channel/defer/panic（75 指令逐查），所读配置 map 为本次调用新分配副本无共享；§12 凭据自查：导出件无线索命中（字符串枚举+≥24 高熵扫描均空）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd41760/disassembly.asm + 全字面量枚举分类",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态；claim 全批唯一（坐标级表述）",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-686"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3480",
+    "pseudocode_ghidra.c": "ART-P06-3481",
+    "analysis.md": "ART-P06-3482",
+    "metadata.json": "ART-P06-3483",
+    "evidence.json": "ART-P06-3484"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

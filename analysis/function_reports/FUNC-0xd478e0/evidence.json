@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xd478e0",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "getSoSensitiveDomain 导出与 DB v1.2 边界一致：entry 0xd478e0/排他端 0xd47ab6/body 470B/96 指令；槽位 480B=0x1e0（entry..0xd47ac0 含填充 10B）；直呼 12 条逐坐标：0xd4792a→0x47434b(duffzero 272B)/0xd47940→0x45a600(fastrand)/0xd47961+0xd479a4+0xd479ea+0xd47a2f→0x417e60(mapassign_faststr ×4)/0xd4797a+0xd479c0+0xd47a05+0xd47a48→0x473ca0(gcWriteBarrier1 ×4)/0xd47a80→0x4176c0(mapaccess1_faststr)/0xd47aac→0x471de0(morestack)；间接 1 条 0xd47a6c CALL RCX（全局 env.active@0x2263160）；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd478e0/disassembly.asm + 组表 grp_a.tsv (export_p06_b20_a.log) + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "getSoSensitiveDomain 语义：每调用新建栈上 map[string]string 并硬编码四条映射 shbt→0x110807a(23B)/shyc→0x110bf65(26B)/zzzc→0x110a9c2(25B)/zzdt→0x110bf7f(26B)（内网 SO 敏感词服务 URL，0x10eaa03/0x10eaa17/0x10eaa07/0x10eaa0b 四个 4 字节环境键）；经 env.active() 间接取环境名(0xd47a5a-0xd47a6c)后 mapaccess1 取值(0xd47a80)，空则 CMOVZ 缺省 shbt URL(0xd47a8c-0xd47a9f)返回",
+      "level": "E2",
+      "source": "FUNC-0xd478e0/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "getSoSensitiveDomain E5：四条 URL 字面量 0x110807a/0x110bf65/0x110a9c2/0x110bf7f ELF 直读为内网 HTTP 端点（业务配置数据非凭据）；map 类型 0xf8c260=map[string]string；duffzero 入口 0x47434b 逐指令模拟实测 272B/22 指令，与 map[string]string 单桶 bmap 尺寸（8+128+128+8）吻合，证明 map 桶区栈分配 [RSP+0x50..0x160)；hmap 头 48B 内联 XMM15 清零 0xd478fd-0xd47909",
+      "level": "E5",
+      "source": "original/app ELF 直读（python -I 字节读+逐指令模拟）+ FUNC-0xd478e0/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "getSoSensitiveDomain 入边 1 条 DETERMINED（getApiResult@0xd4cfd1，本包），包外零入边（小写未导出）；并发面：无显式并发构造（96 指令逐查），map 为每调用新建栈对象无共享",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd478e0/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "环境名→部署语义（shbt/shyc/zzzc/zzdt 对应环境）与 env.active 槽位方法名为推断：字面量与调用机制为直接证据，运维语义间接",
+      "level": "E2",
+      "source": "FUNC-0xd478e0/pseudocode_ghidra.c + ELF 字面量直读",
+      "confidence": "B",
+      "verification_status": "PARTIAL_VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-721"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3655",
+    "pseudocode_ghidra.c": "ART-P06-3656",
+    "analysis.md": "ART-P06-3657",
+    "metadata.json": "ART-P06-3658",
+    "evidence.json": "ART-P06-3659"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

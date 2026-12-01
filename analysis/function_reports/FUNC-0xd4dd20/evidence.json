@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xd4dd20",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "GetAiCloudImageResult 导出与 DB v1.2 边界一致：entry 0xd4dd20/排他端 0xd4e86d/body 2893B/554 指令；槽位 2912B=0xb60（entry..0xd4e880 含填充 19B）；直呼 20 个去重目标逐坐标（duffzero 272B/fastrand/mapassign/ToUpper/NewBeegoRequestWithCtx/CanonicalMIMEHeaderKey/newobject/getAuthHeader/duffzero 96B/mapiterinit/mapiternext/duffzero 336B/growslice/Encode/Body/Bytes/log.Error×3/errors.Wrap×2/errors.callers/Unmarshal/slicebytetostring×2/NewLogger/zap Info/morestack）；间接 1 条 err.Error@0xd4e33d；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd4dd20/disassembly.asm + 组表 grp_a.tsv (export_p06_b20_a.log) + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetAiCloudImageResult 语义：栈建 params{template_id=24B 数字串@0x11095b4,image,image_type=ToUpper}；POST http://ai.zyun.360.cn/v1/verify/image(0x111c08a,37B) Content-Type=urlencoded；ak/sk 为 32B 十六进制字面量(0x1114905/0x1114925,§12 脱敏)传 getAuthHeader(0xd4dfed) 签名四头写入请求；表单循环后 Body(Encode)，ConnectTimeout/ReadWriteTimeout=1e10ns；Bytes 错误→Wrap+code 10450(0x28d2)；Unmarshal 错误→fundamental+code 10451(0x28d3)；Errcode≠0→Wrap+code 10450；SuggestSummary==\"PASS\"(0x53534150)或\"REVIEW\"(0x49564552+0x5745)→{false,nil,0}，否则 zap Info 后 {true,nil,0}",
+      "level": "E2",
+      "source": "FUNC-0xd4dd20/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetAiCloudImageResult E5/§12：ak 字面量导出件内联明文已替换为 <redacted:32B@0x1114905>（len 0x20 未动，导出件 sha256 重算 4c84ef8d1338956ff188dd9e2f7534b1c04f3738dc0d34d92f86afcb5afb8488/17653B）；sk=DAT_01114925 引用无内联；0x1114905/0x1114925 ELF 直读均 32B 纯十六进制形体；端点 0x111c08a/template_id 0x11095b4(24 位数字)/消息串 0x1118f46(35B)/0x1126d24(46B)/0x1126cf6(46B) ELF 直读；类型 0x1018ca0=RespImageFormat(232B)、0x1005b80=errors.fundamental",
+      "level": "E5",
+      "source": "original/app ELF 直读（python -I 字节读）+ FUNC-0xd4dd20/pseudocode_ghidra.c 脱敏后文件 + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "GetAiCloudImageResult 入边 0 条 DETERMINED（导出方法接口 itab 派发形态）；并发面：无 goroutine/channel/锁（554 指令逐查），无 context cancel——超时由 beego ConnectTimeout/ReadWriteTimeout=1e10ns 立即数承担，HTTP 同步阻塞",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd4dd20/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "Errcode≠0 路径 errors.Wrap 的入参在 Ghidra 渲染为零值错误接口（pkg/errors.Wrap(nil,msg) 返回 nil 语义），该路径返回错误是否实际为 nil 属行为复核点",
+      "level": "E2",
+      "source": "FUNC-0xd4dd20/pseudocode_ghidra.c",
+      "confidence": "B",
+      "verification_status": "HYPOTHESIS"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-732"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3710",
+    "pseudocode_ghidra.c": "ART-P06-3711",
+    "analysis.md": "ART-P06-3712",
+    "metadata.json": "ART-P06-3713",
+    "evidence.json": "ART-P06-3714"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

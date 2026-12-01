@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd40c00",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "边界一致：entry 0xd40c00/排他端 0xd41753/body 4947B/500 指令；槽位 2912B（两口径并存已声明，P06-CAL 定性）；DWARF repo_result.go:46 + RTTI func (*repo) GetResult(core.Context, string, json.RawMessage, string, string) (int, error, int)；decompile=OK",
+      "level": "E1",
+      "source": "symtab + DWARF + 组表 grp_d.tsv",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "语义：source==\"messages\"（8B memequal @0xd40e00）日志分支（NewLogger+Info @0xd40cb3-0xd40dd4，messages 原文或 text）→ len<3 或非 \"gpt\" 前缀 → modelType=\"gpt-3.5-turbo\" → getDomain @0xd40e37（恒 \"\"）→ fallback \"http://10.217.124.30:5000\"（25B @0x110a4c7，E5）→ api=domain+\"/count\" @0xd40e67 → OpenaiTokenizeParams{Messages/Prompt,Model} Marshal @0xd40f6f → 失败 log.Error @0xd41031 + errors.Wrap @0xd4104f + 0x27ba=10170 @0xd4106d → getTimeout(\"openai_tokenize\" 15B @0x10fd419，E5) @0xd410b5 → WithTimeout @0xd410cb → NewBeegoRequestWithCtx(api,\"POST\") @0xd410f7 → Content-Type @0xd41180 → Body @0xd411eb → pb{Api:api,Module:\"openai_tokenize\"} FilterChain 闭包 @0xd4120b 区域 → FilterChains append @0xd412e6/0xd4133a → Bytes @0xd41397 → 失败 log.Error @0xd41458 + Wrap @0xd41476 + 0x27bb=10171 @0xd41494 → Unmarshal @0xd41520（类型 0xf1df60）成功返回 (TokenNum,nil,0) / 失败 log.Error @0xd415c0 + errors.callers 携栈 @0xd415c5 + 0x27bc=10172 @0xd41637",
+      "level": "E2",
+      "source": "disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "入边=0（接口分发，非缺口）；出边 50 条全 DETERMINED（NewLogger×2/Info×2/memequal/getDomain/concatstring2/convT/Marshal/log.Error×3/errors.Wrap×2/errors.callers/getTimeout/WithTimeout/NewBeegoRequestWithCtx/CanonicalMIMEHeaderKey/mapassign/convTslice/Body/newobject×6/growslice/typedslicecopy/Bytes/slicebytetostring×2/convTstring×3/Unmarshal/gcWriteBarrier 等）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "ELF 直读自证：fallback 端点 25B @0x110a4c7、scene 15B @0x10fd419、错误码立即数 0x27ba/0x27bb/0x27bc、Unmarshal 目标指针类型 0xf1df60；无 Authorization 头（无凭据面）——与 llm_model 版逐项差异核对",
+      "level": "E5",
+      "source": "original/app ELF 直读（readelf 段表 + python 字节读）",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-685"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3475",
+    "pseudocode_ghidra.c": "ART-P06-3476",
+    "analysis.md": "ART-P06-3477",
+    "metadata.json": "ART-P06-3478",
+    "evidence.json": "ART-P06-3479"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

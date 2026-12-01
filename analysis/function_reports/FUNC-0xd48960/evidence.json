@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd48960",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "buildPassthrough 导出与 DB v1.2 边界一致：entry 0xd48960/排他端 0xd48abf/body 351B/90 指令；槽位 352B=0x160（entry..0xd48ac0 含填充 1B）；出边逐坐标：0xd4899a→0x412de0(makemap_small)/0xd489c4+0xd48a20→0x417e60(mapassign_faststr)/0xd48a66→0x521c60(json.Marshal)/0xd48a82→0x459800(slicebytetostring)/0xd489e2+0xd48a40→0x473cc0(gcWriteBarrier2)/0xd48aa1→0x471de0(morestack)；无间接调用；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd48960/disassembly.asm + 组表 grp_a.tsv (export_p06_b20_a.log) + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "buildPassthrough 语义：双空短路返空串(0xd48986-0xd48999)；makemap_small(0xd4899a)后非空 externalId→m[\"externalId\"](0xd489b1 len10)、非空 appName→m[\"appName\"](0xd48a0b len7)；map 以 0xf8c260 类型字装箱经 json.Marshal(0xd48a66)，err 非零返空串(0xd48a6b TEST RDI)，成功 slicebytetostring(0xd48a82)返回 JSON 串",
+      "level": "E2",
+      "source": "FUNC-0xd48960/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "buildPassthrough E5：键字面量 ELF 直读 0x10f86c8=\"externalId\"(10B)/0x10f46ad=\"appName\"(7B)；eface 类型字 0xf8c260 rtype 直读 size=8 kind=0x35 name=map[string]string；写屏障门控全局 runtime.writeBarrier nm B 符号 @0x22995e0",
+      "level": "E5",
+      "source": "original/app ELF 直读（python -I 字节读）+ nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "buildPassthrough 入边 2 条全 DETERMINED（UniSensitive@0xd49c4d/UniSensitiveImage@0xd4af0d，本包），包外零入边；并发面：无（90 指令逐查），map 为调用内新建局部对象",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd48960/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-723"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3665",
+    "pseudocode_ghidra.c": "ART-P06-3666",
+    "analysis.md": "ART-P06-3667",
+    "metadata.json": "ART-P06-3668",
+    "evidence.json": "ART-P06-3669"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

@@ -1,0 +1,54 @@
+{
+  "function_id": "FUNC-0xd47520",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "getTimeout 导出与 DB v1.2 边界一致：entry 0xd47520/排他端 0xd47629/body 265B/52 指令；槽位 288B=0x120（pclntab entry..0xd47640 含填充 23B）；出边 6 条全直呼逐坐标：0xd4756a→0x4742f8(duffzero 512B)/0xd47573→0xd17160(config.GetCnf)/0xd4758d+0xd475b0→0x474580(duffcopy 512B)/0xd475e4→0x417a80(mapaccess2_faststr)/0xd47615→0x471de0(morestack)；无间接调用；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd47520/disassembly.asm + 组表 grp_a.tsv (export_p06_b20_a.log) + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "getTimeout 语义：清 512B 副本槽(0xd4754d+0xd4756a)→CALL config.GetCnf(0xd47573)→duffcopy 512B×2(0xd4758d/0xd475b0)→err(TEST RAX@0xd475b9)非零返 500(0xd475be MOV ESI,0x1f4)→副本偏移 0xC0=192 处 map 指针(0xd475c5)经 mapaccess2_faststr(类型 0xf8c440)以 scene{0xd4753d/0xd47545 溢出槽}查值→ok 用 CMOVNZ(0xd475f7)否则 500→IMUL RAX,RSI,0xf4240(0xd475fb)毫秒转 time.Duration 纳秒返回；无日志无错误包装",
+      "level": "E2",
+      "source": "FUNC-0xd47520/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "getTimeout E5：map 类型描述符 0xf8c440 ELF 直读（.rodata off=VA−0x400000）size=8 kind=0x35 name=map[string]int，key=*string(0xf3a4c0)/elem=*int(0xf3a640)；duffzero base 0x474240 入口 0x4742f8 逐指令模拟实测清零恰 512B/40 指令、duffcopy base 0x4743c0 入口 0x474580 实测 512B/128 指令（块步长 23B 覆盖 64B/14B 覆盖 16B 计数）",
+      "level": "E5",
+      "source": "original/app ELF 直读（python -I 字节读+逐指令模拟）+ FUNC-0xd47520/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "getTimeout 入边 5 条全 DETERMINED 且全在本包（Check@0xd48126/UniSensitive@0xd49fc1/UniSensitiveImage@0xd4b292/InterventionAnswer@0xd4c0c2/getApiResult@0xd4d0b1），包外零入边（小写未导出）；并发面：无锁/goroutine/channel/defer/panic（52 指令逐查），所读 map 为本次调用新分配副本无共享",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd47520/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "getTimeout 配置字段名 timeoutCfg（偏移 192 map[string]int）取自 DWARF 未解析局部名注释，属推断性命名：偏移/类型为直接证据，字段名为间接证据",
+      "level": "E2",
+      "source": "FUNC-0xd47520/pseudocode_ghidra.c Unresolved local var 注释",
+      "confidence": "B",
+      "verification_status": "PARTIAL_VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10 记录 claim/来源/等级/置信/验证状态",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-718"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3640",
+    "pseudocode_ghidra.c": "ART-P06-3641",
+    "analysis.md": "ART-P06-3642",
+    "metadata.json": "ART-P06-3643",
+    "evidence.json": "ART-P06-3644"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

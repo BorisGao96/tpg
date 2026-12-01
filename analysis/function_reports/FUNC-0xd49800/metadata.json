@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd49800",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/repository/api_repo/sensitive_word_repo.(*repo).UniSensitive",
+  "entry_va": "0xd49800",
+  "end_va_exclusive": "0xd4aab9",
+  "body_size_bytes": 4793,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（组表 end_excl 列，冻结指令库末条指令推导）；function_master.function_size=4800（=0x12c0，pclntab 槽位口径 entry..next entry 0xd4aac0，含对齐填充 7B），两者并存已声明；asm 头部 body_end(excl) 标签为 getMaxAddress 含端值恒小 1（P06-CAL 定性），排他端=标签+1",
+  "instruction_count": 824,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/web/repository/api_repo/sensitive_word_repo/repo_result.go:352",
+  "module_id": "MOD-028",
+  "batch_id": "P06-B20",
+  "role": "通用敏感词文本检查主流程：buildUniSensitiveForm 表单+trace_id→POST getUniSensitiveDomain(uni_sensitive_result)+/v1/moderations/text（Bearer src_j、X-Aisg-Api-Key 头）→UniResult 整体返回（无 PASS 判定）；errCode 10160/10161/0",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b20_a.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 47983,
+      "sha256": "3f054a2a6d74404b353dd5ad36858cb2216f2f62722678e08d892238d2ddf7c3"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 27138,
+      "sha256": "d7b48658ede769e281e051159a8c70add00eddcf69e7ffbf1cf9dc2df1e148b3"
+    },
+    "analysis.md": {
+      "size": 12460,
+      "sha256": "2dec430f63e88ec69d001efe42bc002d2cbccdf4be032e3bb1620f125d3a9be3"
+    }
+  },
+  "session_id": "S-20261201-002",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3680",
+    "pseudocode_ghidra.c": "ART-P06-3681",
+    "analysis.md": "ART-P06-3682",
+    "metadata.json": "ART-P06-3683",
+    "evidence.json": "ART-P06-3684"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

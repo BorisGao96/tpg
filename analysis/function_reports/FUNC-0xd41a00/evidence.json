@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd41a00",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "pot (*repo).GetResult 导出与 DB v1.2 边界一致：entry 0xd41a00/排他端 0xd424bd/body 2749B/479 指令；槽位 2752B=0xAC0（entry..0xd424c0 含填充 3B）；直呼 24 类+间接 8 条逐坐标（convTstring×4/json.Marshal/getDomain/concatstring2/getTimeout/WithTimeout/NewBeegoRequestWithCtx/CanonicalMIMEHeaderKey/newobject×8/mapassign_faststr/convTslice/Body/growslice/typedslicecopy/Bytes/strings.Index/log.Error/errors.Wrap/json.Unmarshal/slicebytetostring×2/errors.callers×2/duffzero 0x47438b/mapiterinit/mapiternext/morestack；间接 err.Error×2/cancel×4/c.Set×1）；decompile=OK (Ghidra 12.2)",
+      "level": "E2",
+      "source": "FUNC-0xd41a00/disassembly.asm + 组表 grp_c.tsv (export_p06_b20_c.log) + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "pot GetResult 语义：PotApiParam(prams) 装箱(0xd41a96 类型 0xfcfea0) Marshal(0xd41aa0)→getDomain(c,\"pot_api\"@0x10f4691)→api=domain+\"/parse-pot\"(0x10f86b4)→getTimeout(\"pot_api\")→WithTimeout(Background 0x2298dc0/0x1b007b0)→POST req(0xd08240)→Header Content-Type=application/json→Body(paramJson)→FilterChains append PrometheusBuilder{Api,Module:\"pot_api\"}(F=0xd257c0)→Bytes(0xd41df2)；err→context canceled 静默(0xd41e2b strings.Index)+log+Wrap(\"pot api err\"@0x10f970e)+cancel+返回码 0x27cb=10187(0xd41f77)；Unmarshal→map[string]string(0xd41fda/0xd4200a)，err→fundamental msg 0x110bf4b(26B)+码 0x27cc=10188；空 map(h.count@0xd42028)→fundamental 0x1106a6c(22B，日志记请求 paramJson@0xd42095/0xd4209f)+码 0x27cc；成功→迭代 map 以 \"pot_\"+key 回写 c.Set(itab+0x170@0xd423b7)+cancel+{nil,nil,0}",
+      "level": "E2",
+      "source": "FUNC-0xd41a00/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "pot GetResult E5：PotApiParam 类型 0xfcfea0（size=16 kind=25 Struct，convTstring 装 string 形单字段布局）；map[string]string 0xf8c260（key→0xf3a4c0/elem→0xf3a4c0）；*map[string]string 指针类型 0xf26420（kind=54&0x1f=22）；[3]interface{} 0xf4f480（size=48 kind=17）；fundamental 0x1005b80（size=24）；背景 ctx itab 0x1b007b0/zerobase 0x2298dc0；fundamental→error itab 0x1af6520；错误消息 \"unmarshal pot response err\"(0x110bf4b,26B)/\"pot response empty res\"(0x1106a6c,22B)；gostr 头 0x1af5860/70/80（\"pot api err \"/\"unmarshal pot response err res:\"/\"pot response empty res:\"）",
+      "level": "E5",
+      "source": "original/app ELF 直读 + FUNC-0xd41a00/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "pot GetResult 入边 0 条（导出方法经 repo 接口动态调用）；并发面：无锁/goroutine/channel/defer/panic（479 指令逐查），cancel 在全部 4 条收尾路径显式调用；§12 凭据自查：导出件无线索命中（仅端点/头部名/错误消息；无 ≥24 高熵串；本函数无 Authorization 面）",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz + FUNC-0xd41a00/disassembly.asm + 全字面量枚举分类",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿；claim 全批唯一",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-688"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3490",
+    "pseudocode_ghidra.c": "ART-P06-3491",
+    "analysis.md": "ART-P06-3492",
+    "metadata.json": "ART-P06-3493",
+    "evidence.json": "ART-P06-3494"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

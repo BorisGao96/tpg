@@ -1,0 +1,47 @@
+{
+  "function_id": "FUNC-0xd288c0",
+  "batch_id": "P06-B20",
+  "entries": [
+    {
+      "claim": "getDomain 导出与 DB v1.2 边界一致：entry 0xd288c0/排他端 0xd28985/body 197B/42 指令；槽位 224B=0xE0（entry..0xd289a0 含填充 27B）；出边 5 条全直呼：0xd288ef→duffzero(0x4742f8)/0xd288f8→config.GetCnf(0xd17160)/0xd28912+0xd28935→duffcopy(0x474580)/0xd28978→morestack；无间接调用",
+      "level": "E2",
+      "source": "FUNC-0xd288c0/disassembly.asm + 组表 grp_b.tsv + nm original/app",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "getDomain 语义：GetCnf 副本偏移 0x1F0/0x1F8=496/504 处 string（Ghidra 局部名 adminApi）经 err TEST(0xd28940)+len TEST(0xd2894d) 双守卫，非空返回（0xd28967 MOV RAX,[RSP+0x3f0]），否则返回静态缺省 'http://127.0.0.1:8448'（0xd28952 LEA 0x11050d1 + 0xd28959 MOV EBX,0x15）；形参 r/c/scene 均未被函数体消费",
+      "level": "E2",
+      "source": "FUNC-0xd288c0/disassembly.asm + pseudocode_ghidra.c 逐坐标",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "getDomain E5：缺省字面量 0x11050d1 长 0x15=21B ELF 直读='http://127.0.0.1:8448'（内网回环域，非凭据）",
+      "level": "E5",
+      "source": "original/app ELF 直读 + FUNC-0xd288c0/disassembly.asm",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "claim": "getDomain 入边 2 条全 DETERMINED（GetFreqInfo@0xd28aed/GetRandomRejectLibrary@0xd297ed）；并发面无",
+      "level": "E3",
+      "source": "analysis/modules/call_graph_determined.jsonl.gz",
+      "confidence": "A",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "note": "evidence_id/artifact_id/session_id/created_at 登记由 B20 registrar 汇总时回填；本文件为草稿，按 AGENTS §10/§12 记录 claim/来源/等级/置信/验证状态；本批 34 件伪代码导出凭据形体自查零命中（B19-R1 纪律，2026-12-01）",
+  "session_id": "S-20261201-002",
+  "registered_evidence_ids": [
+    "EV-P06-671"
+  ],
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3405",
+    "pseudocode_ghidra.c": "ART-P06-3406",
+    "analysis.md": "ART-P06-3407",
+    "metadata.json": "ART-P06-3408",
+    "evidence.json": "ART-P06-3409"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}

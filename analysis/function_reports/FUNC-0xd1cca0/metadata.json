@@ -1,0 +1,46 @@
+{
+  "function_id": "FUNC-0xd1cca0",
+  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
+  "function_name": "app/internal/web/service/audio_service/entity.init",
+  "entry_va": "0xd1cca0",
+  "end_va_exclusive": "0xd1cd2b",
+  "body_size_bytes": 139,
+  "size_caliber_note": "body_size_bytes 按反汇编末条指令排他端计算（组表 end_excl 列，冻结指令库末条指令推导）；asm 头部 body_end(excl) 标签为 getMaxAddress 含端值恒小 1（P06-CAL 定性），排他端=标签+1；function_master.function_size=160（pclntab 槽位口径 entry..next entry，含对齐填充），多口径并存已声明",
+  "instruction_count": 32,
+  "address_space": "VA, non-PIE imageBase 0x400000",
+  "dwarf_source": "/go/src/app/internal/web/service/audio_service/entity/param.go:13",
+  "module_id": "MOD-032",
+  "batch_id": "P06-B20",
+  "role": "包 init：audioTypeMap = map[string]string{\"/v1/audio/speech\": \"speech\"}（全局槽 0x22623a0，写屏障路径），端点→音频类型单键映射",
+  "decompile_status": "OK (Ghidra 12.2)",
+  "analysis_status": "F06_SEMANTIC_ANALYZED",
+  "reconstruction_status": "R01_SOURCE_IDENTIFIED",
+  "inputs": {
+    "disassembly_db": "v1.2 (frozen P05 input baseline; identity-pinned Ghidra project tpg_app.gpr)",
+    "export_tool": "Ghidra 12.2 PUBLIC headless -process app -noanalysis -readOnly, script automation/exporters/ghidra_scripts/P06FunctionExport.java",
+    "export_log": "ghidra_proj/export_p06_b20_d.log"
+  },
+  "files": {
+    "disassembly.asm": {
+      "size": 2014,
+      "sha256": "b4491fe70323b670a44ac92caf437127950beb3da559332395f5c2bd3ff217b0"
+    },
+    "pseudocode_ghidra.c": {
+      "size": 1322,
+      "sha256": "223b8e3bcb5f84164f056146b08d6463bab8d6113ca9e9f862868f7b049aa28b"
+    },
+    "analysis.md": {
+      "size": 4120,
+      "sha256": "1c897c516502bff7a94f4ad46982e863e91ac3ae40ced7e26ef36004af17a34f"
+    }
+  },
+  "session_id": "S-20261201-002",
+  "artifact_ids": {
+    "disassembly.asm": "ART-P06-3315",
+    "pseudocode_ghidra.c": "ART-P06-3316",
+    "analysis.md": "ART-P06-3317",
+    "metadata.json": "ART-P06-3318",
+    "evidence.json": "ART-P06-3319"
+  },
+  "created_at": "2026-12-01T02:03:20Z"
+}
