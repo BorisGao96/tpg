@@ -124,10 +124,10 @@ BINARY_ID = "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0
 MF_STATUS_OK = "P07_IN_PROGRESS"
 
 SNAP_VER_PREV = "66"
-SNAP_VER_NEW = "68"  # maintained to the R1 terminal state (was 67 at MIG)
+SNAP_VER_NEW = "69"  # maintained to the R2 terminal state (was 68 at R1)
 REG_ROWS_PRE = 3914
 REG_TAIL_PREV = R4_SELF_ART
-FINAL_ROWS = 3916      # 3915 + the R1 round's self row (maintained by R1)
+FINAL_ROWS = 3917      # 3916 + the R2 round's self row (maintained by R2)
 IT_ROWS_PRE = 103
 EVREG_ROWS_PRE = 788
 EV_TAIL_PREV = "EV-P06-752"
@@ -144,6 +144,17 @@ R1_SESSION = "S-20261201-013"       # the R1 round session row id (the tail)
 SNAP68_DESC = 'VAL-P06-002 验证记录（v68：P07-B21-DIRRECT-R1 回滚演练整改后最终文件集重生成，行数=提交树登记行数，与 036 登记严格同步；生成经 p06_txn.snapshot_gate 全字段校验；语义沿革见 035 v3 描述与 ISSUE-P06-014）'
 DIRRECT_V2_SUFFIX = '；v2（P07-B21-DIRRECT-R1/S-20261201-013 回滚演练整改）：新增可重复 --test-rollback 故障注入演练（git-archive 演练树+--inject-move-fail/--inject-final-gate 两场景逐字节回滚+独立二次演练确定性+one-shot 重跑拒绝）+--self-test 生产后可复跑（补丁器作用于 git 恢复的 pre-MIG 源并须精确复现盘面 v2/v3/v2）+自钉/终态钉扎维护至 R1 终态；sha/size 随写入重算'
 R1_CK_NEXT_PLAN = '回滚演练整改完成（P07-B21-DIRRECT-R1）：--test-rollback 故障注入演练已可重复执行（迁移中途失败/最终门禁失败两场景逐字节回滚+独立二次演练确定性），--self-test 生产后可复跑。下一步：P07 新重建批次待用户解锁（沿基础层→主链推进，批次划分按 module_tasks 优先级 P0→P1 与调用依赖自适应）；R07 编译验证属 P09（go.sum 留 P09 生成）；P10 候选清单随 notes 维护（050/051/052/057/058/059/060/061+056/060/061 处置门禁，凭据轮换待用户操作）'
+# ---- R2 (drill-verify-execution rectification) constants, added by the R2 round ----
+DIRRECT_R2_SESSION = "S-20261201-014"   # the DIRRECT-lineage R2 round session id (the tail)
+R2_VAL002_FOLLOW = '；executed_at 跟随 v69 快照（P07-B21-DIRRECT-R2）'
+SNAP69_DESC = 'VAL-P06-002 验证记录（v69：P07-B21-DIRRECT-R2 回滚演练真跑整改后最终文件集重生成，行数=提交树登记行数，与 036 登记严格同步；生成经 p06_txn.snapshot_gate 全字段校验；语义沿革见 035 v3 描述与 ISSUE-P06-014）'
+DIRRECT_V3_SUFFIX = '；v3（P07-B21-DIRRECT-R2/S-20261201-014 回滚演练真跑整改）：run_verify 新增 MIG 终态演练分支（env 门控，活树引脚逐字不动）+--test-rollback 第三轮真实执行并断言演练树 --verify 通过+refusal 演练旧路径读取/MOD-001.json 误删两缺陷修复（字节保存/恢复替代 os.remove，快照覆盖六份正典 JSON）+活树引脚维护至 R2 终态；sha/size 随写入重算'
+R2_CARRIER5_SUFFIX = '；v5（P07-B21-DIRRECT-R2/S-20261201-014 回滚演练真跑整改）：终态钉扎维护至 R2 终态（036 v69、3917 行、尾 ART-P07-0021、SH 95 行、VAL-P06-002 跟随 v69、0017 v5/0018 v4/0019 v3/0020 v3）；sha/size 随写入重算'
+R4_CARRIER4_SUFFIX = '；v4（P07-B21-DIRRECT-R2/S-20261201-014 回滚演练真跑整改）：终态钉扎维护至 R2 终态（036 v69、3917 行、尾 ART-P07-0021、SH 95 行、VAL-P06-002 跟随 v69、0017 v5/0018 v4）+self-test 0017 描述链 v5 分支；sha/size 随写入重算'
+R1REG_V3_SUFFIX = '；v3（P07-B21-DIRRECT-R2/S-20261201-014 回滚演练真跑整改）：终态钉扎维护至 R2 终态（036 v69、3917 行、尾 ART-P07-0021、SH 95 行、VAL-P06-002 跟随 v69）+self-test 纯度段改接 refusal 演练（R1 补丁器针对 live v5/v4 字节的针已耗尽，字节等值断言由 R2 轮生产前置 dry-run 承担）；sha/size 随写入重算'
+R2_CK_NEXT_PLAN = '回滚演练真跑整改完成（P07-B21-DIRRECT-R2）：DIRRECT --test-rollback 第三轮已真实执行并通过演练树自身 --verify（MIG 终态演练分支），refusal 演练旧路径缺陷修复。下一步：P07 新重建批次待用户解锁（沿基础层→主链推进，批次划分按 module_tasks 优先级 P0→P1 与调用依赖自适应）；R07 编译验证属 P09（go.sum 留 P09 生成）；P10 候选清单随 notes 维护（050/051/052/057/058/059/060/061+056/060/061 处置门禁，凭据轮换待用户操作）'
+CK_R2_PREFIX = ' P07-B21-DIRRECT-R2（S-20261201-014'
+MF_R2_PREFIX = ' P07-B21-DIRRECT-R2 (S-20261201-014'
 
 # ---- rollback-drill constants: the committed PRE-MIG plane and its pins ----
 # MIG_PARENT_COMMIT = 42cd41b^ (the docs commit 680bf4b tree): the pre-MIG
@@ -1806,11 +1817,17 @@ def run_verify():
     # registry plane at the MIG terminal state
     ar = read_csv(f"{ROOT}/{REG}")
     assert_cols(ar, 16, "artifact_registry(verify)")
-    # drill-only override (see run_production): the drill tree's MIG
-    # changeset has 3915 rows / tail ART-P07-0019 — its own terminal state
+    # drill-only override (see run_production / run_test_rollback): the drill
+    # tree's clean round reproduces the MIG changeset (3915 rows / tail
+    # ART-P07-0019 / 036 v67 / session S-20261201-012) — its own terminal
+    # state. Under the drill env the pins below switch to that MIG terminal
+    # state so the tree's OWN --verify actually RUNS and PASSES there (the
+    # external-review rectification) instead of only claiming it; the live
+    # (no-env) path keeps the R1 pins byte-for-byte.
+    _drill = bool(os.environ.get("MIG_DRILL_FINAL_ROWS"))
     _exp_rows = FINAL_ROWS
-    _exp_tail = "ART-P07-0020"
-    if os.environ.get("MIG_DRILL_FINAL_ROWS"):
+    _exp_tail = "ART-P07-0021"
+    if _drill:
         _exp_rows = int(os.environ["MIG_DRILL_FINAL_ROWS"])
         _exp_tail = "ART-P07-0019"
     if len(ar) - 1 != _exp_rows or ar[-1][0] != _exp_tail:
@@ -1819,13 +1836,25 @@ def run_verify():
                  f"{_exp_rows} / {_exp_tail})")
     self_row = byid[SELF_ART]
     blob = open(os.path.abspath(__file__), "rb").read()
-    if self_row[10] != "2" or self_row[12] != R1_SESSION \
-            or self_row[6] != SCRIPT_REL \
-            or not self_row[13].endswith(DIRRECT_V2_SUFFIX) \
-            or self_row[9] != hashlib.sha256(blob).hexdigest() \
-            or self_row[8] != str(len(blob)):
-        sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v2 {R1_SESSION} "
-                 "reg==disk state (the R1 re-pin)")
+    if _drill:
+        # the drill tree's self row: the MIG-era production shape (v1, the
+        # MIG session/desc). In the drill tree the self row pins ITS OWN
+        # bytes (the archived script == the on-disk script there).
+        if self_row[10] != "1" or self_row[12] != SESSION \
+                or self_row[6] != SCRIPT_REL \
+                or not self_row[13].endswith(SELF_DESC) \
+                or self_row[9] != hashlib.sha256(blob).hexdigest() \
+                or self_row[8] != str(len(blob)):
+            sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v1 {SESSION} "
+                     "reg==disk state (the drill MIG terminal)")
+    else:
+        if self_row[10] != "3" or self_row[12] != DIRRECT_R2_SESSION \
+                or self_row[6] != SCRIPT_REL \
+                or not self_row[13].endswith(DIRRECT_V3_SUFFIX) \
+                or self_row[9] != hashlib.sha256(blob).hexdigest() \
+                or self_row[8] != str(len(blob)):
+            sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v3 {DIRRECT_R2_SESSION} "
+                     "reg==disk state (the R2 re-pin)")
     # the six SM rows at the canonical paths with the post-migration pins
     for aid in SM_ART_OF_MOD.values():
         r = byid.get(aid)
@@ -1842,8 +1871,10 @@ def run_verify():
             sys.exit(f"VERIFY FAIL: old-path residue present: {old_rel}")
     # the three carrier rows reg==disk at their post-MIG versions
     for aid, path, want_v in ((B21_SELF_ART, B21_SCRIPT, "2"),
-                              (R3_SELF_ART, R3_SCRIPT, "4"),
-                              (R4_SELF_ART, R4_SCRIPT, "3")):
+                              (R3_SELF_ART, R3_SCRIPT,
+                               "3" if _drill else "5"),
+                              (R4_SELF_ART, R4_SCRIPT,
+                               "2" if _drill else "4")):
         r = byid.get(aid)
         blob = open(f"{ROOT}/{path}", "rb").read()
         if r is None or r[10] != want_v or r[6] != path \
@@ -1851,25 +1882,33 @@ def run_verify():
                 or r[8] != str(len(blob)):
             sys.exit(f"VERIFY FAIL: {aid} not at the v{want_v} reg==disk "
                      "post-R1 state")
-    # 036 v67
+    # 036 v67 (drill) / v68 (live)
     snap_path = f"{ROOT}/{SNAP}"
     r36 = byid.get(SNAP_ROW)
-    if r36 is None or r36[10] != SNAP_VER_NEW or r36[13] != SNAP68_DESC:
-        sys.exit(f"VERIFY FAIL: 036 not at v{SNAP_VER_NEW}")
+    _snap_desc = SNAP67_DESC if _drill else SNAP69_DESC
+    if r36 is None or r36[10] != (_exp_snap := ("67" if _drill
+                                                else SNAP_VER_NEW)) \
+            or r36[13] != _snap_desc:
+        sys.exit(f"VERIFY FAIL: 036 not at v{_exp_snap}")
     if r36[8] != str(os.path.getsize(snap_path)) \
             or r36[9] != sha256(snap_path):
         sys.exit("VERIFY FAIL: 036 does not pin the on-disk snapshot")
+    _exp_snap_rows = _exp_rows
     snap = json.load(open(snap_path, encoding="utf-8"))
-    if snap.get("rows_total") != FINAL_ROWS or snap.get("result") != "PASS" \
+    if snap.get("rows_total") != _exp_snap_rows \
+            or snap.get("result") != "PASS" \
             or snap.get("drift") != [] or snap.get("missing") != []:
         sys.exit("VERIFY FAIL: snapshot state drifted")
-    # checkpoint pointer + plan
+    # checkpoint pointer + plan (S-20261201-012/MIG plan in the drill,
+    # S-20261201-013/R1 plan live)
     ck = json.load(open(f"{ROOT}/{CK}"))
     sh = read_csv(f"{ROOT}/{SH}")
-    if ck.get("last_session_id") != R1_SESSION \
-            or sh[-1][0] != R1_SESSION:
+    _tail_session = SESSION if _drill else DIRRECT_R2_SESSION
+    if ck.get("last_session_id") != _tail_session \
+            or sh[-1][0] != _tail_session:
         sys.exit("VERIFY FAIL: checkpoint pointer / session tail drifted")
-    if ck.get("next_session_plan") != R1_CK_NEXT_PLAN:
+    if ck.get("next_session_plan") != (MIG_CK_NEXT_PLAN if _drill
+                                       else R2_CK_NEXT_PLAN):
         sys.exit("VERIFY FAIL: checkpoint next_session_plan drifted")
     if ck.get("last_checkpoint_time") != r36[11]:
         sys.exit("VERIFY FAIL: checkpoint time != 036 created_at")
@@ -1877,11 +1916,15 @@ def run_verify():
     if mf.get("status") != MF_STATUS_OK \
             or MF_MIG_PREFIX not in mf.get("notes", ""):
         sys.exit("VERIFY FAIL: manifest status/MIG paragraph drifted")
-    # deep carrier verification (the patched modules' own gates)
+    # deep carrier verification (the patched modules' own gates); in the
+    # drill the subprocesses inherit the drill env so the carriers' own
+    # --verify runs against their MIG-era expectations there
+    _v_env = os.environ if _drill else None
     for path, marker in ((R3_SCRIPT, "R3 VERIFY PASS"),
                          (R4_SCRIPT, "R4 VERIFY PASS")):
         v = subprocess.run([sys.executable, "-I", f"{ROOT}/{path}",
-                            "--verify"], capture_output=True, text=True)
+                            "--verify"], capture_output=True, text=True,
+                           env=_v_env)
         if v.returncode != 0 or marker not in (v.stdout + v.stderr):
             sys.exit(f"VERIFY FAIL: {path} --verify rc={v.returncode}: "
                      f"{(v.stdout + v.stderr)[-800:]}")
@@ -1891,13 +1934,17 @@ def run_verify():
     if g.returncode != 0:
         sys.exit(f"VERIFY FAIL: bare validator rc={g.returncode}: "
                  f"{g.stdout[-300:]}")
-    print(f"MIG VERIFY PASS: the directory rectification closed — the six "
+    print(f"MIG VERIFY PASS{' (drill: MIG terminal state)' if _drill else ''}"
+          f": the directory rectification closed — the six "
           f"source_mapping.json files at {NEW_DIR}/ (old paths gone; bytes "
           f"== the registered pins); the six SM rows at v2 (SM9 v3) pinning "
-          f"the canonical paths; the B21/R3/R4 carriers at v2/v3/v2 "
-          f"(reg==disk, 盘面重算); registry {FINAL_ROWS} rows tail ART-P07-0020 "
-          f"(v1, reg==disk); 036 v{SNAP_VER_NEW} ({FINAL_ROWS} rows PASS 0 "
-          f"drift); checkpoint pointer {SESSION} == the session_history tail "
+          f"the canonical paths; the B21/R3/R4 carriers at "
+          f"{'v2/v3/v2 (MIG terminal)' if _drill else 'v2/v5/v4 (R2 terminal)'} "
+          f"(reg==disk, 盘面重算); registry {_exp_rows} rows tail {_exp_tail} "
+          f"({'v1' if _drill else 'v3'}, reg==disk); 036 v{_exp_snap} "
+          f"({_exp_rows} rows PASS 0 "
+          f"drift); checkpoint pointer "
+          f"{SESSION if _drill else DIRRECT_R2_SESSION} == the session_history tail "
           f"with the post-rectification plan (P07 new batches await the user "
           f"unlock); manifest status untouched; the patched R3 --verify and "
           f"R4 --verify PASS; bare validator 0 drift against {ROOT}")
@@ -2014,8 +2061,12 @@ def run_test_rollback(T):
          shape, the gate is injected to fail) -> the same full rollback
          (snapshot back to v66, ART-P07-0019 row gone, carrier bytes back
          to v1/v2/v1);
-      3. clean run -> rc 0, in-tree --verify PASS, the changeset byte-equal
-         to the production tree (root_used/036-pin normalization only) —
+      3. clean run -> rc 0, AND the tree's own --verify REALLY executed
+         there and PASSED (the drill env switches run_verify to the MIG
+         terminal pins: 3915 rows / tail ART-P07-0019 / 036 v67 / session
+         S-20261201-012; the R3/R4 carrier subprocess gates inherit the
+         drill env); the changeset byte-equal to the production tree
+         (root_used/036-pin normalization only) —
          proving the drill exercises the SAME code path production ran;
       then a fourth rerun -> ONE-SHOT refusal.
     """
@@ -2086,15 +2137,33 @@ def run_test_rollback(T):
         # the committed pre-MIG bytes; the registry tail = this script's self
         # row at the drill's 3915-row changeset). The LIVE tree's full
         # --verify (R1 terminal state) is covered by --verify itself; the
-        # in-tree carrier --verify calls are NOT run here because the
-        # archived R3/R4 carrier bytes pin their OWN MIG-era terminal states
-        # which the drill tree satisfies — running them re-imports the
-        # on-disk (R1-maintained) modules with live expectations.
+        # in-tree carrier --verify calls run in the explicit round-3
+        # --verify invocation below (the drill env switches the carriers'
+        # pins to their MIG-era terminal states, which the drill tree
+        # satisfies); the old comment about NOT running them is obsolete.
+        # THE EXTERNAL-REVIEW RECTIFICATION: round 3 now REALLY runs the
+        # tree's own --verify (the drill env switches run_verify to the MIG
+        # terminal pins: 3915 rows / tail ART-P07-0019 / 036 v67 / session
+        # S-20261201-012). The clean-round production already proved the
+        # R3/R4 carrier gates INSIDE its envelope; this invocation re-runs
+        # the full DIRRECT --verify (including the R3/R4 subprocess gates
+        # with the drill env inherited) against the drill tree's changeset.
         r3 = subprocess.run([sys.executable, "-I", os.path.join(td, SCRIPT_REL),
                              T, "--root", td], capture_output=True, text=True,
                             cwd=td, env=_drill_env)
         assert r3.returncode == 0, \
             f"ROLLBACK-TEST FAIL: clean run failed: {r3.stderr[-600:]}"
+        v3 = subprocess.run([sys.executable, "-I", os.path.join(td, SCRIPT_REL),
+                             "--verify", "--root", td], capture_output=True,
+                            text=True, cwd=td, env=_drill_env)
+        assert v3.returncode == 0 and "MIG VERIFY PASS" in (v3.stdout
+                                                           + v3.stderr), \
+            ("ROLLBACK-TEST FAIL: round 3 in-tree --verify did not pass: "
+             f"rc={v3.returncode}: {(v3.stdout + v3.stderr)[-1200:]}")
+        assert "MIG VERIFY PASS (drill: MIG terminal state)" \
+            in (v3.stdout + v3.stderr), \
+            ("ROLLBACK-TEST FAIL: round 3 --verify ran but not in the drill "
+             f"(MIG terminal) mode: {(v3.stdout + v3.stderr)[-400:]}")
         g = subprocess.run([sys.executable, "-I",
                             f"{td}/automation/validators/p06_validate_registry.py"],
                            capture_output=True, text=True, cwd=td)
@@ -2170,8 +2239,11 @@ def run_test_rollback(T):
               "touched/zero-touch file byte-identically, unmoved the six JSONs "
               "(sha256 == the committed pre-MIG pins, all six), preserved row "
               "counts and left no residue under the canonical directory; "
-              "round 3 (clean run) succeeded with the tree's own --verify "
-              "PASSING and the changeset proven deterministic by an independent "
+              "round 3 (clean run) succeeded AND the tree's own --verify was "
+              "actually executed there and PASSED (the drill-mode MIG "
+              "terminal pins: the registry/036/session pins plus the R3/R4 "
+              "carrier subprocess gates under the inherited drill env), and "
+              "the changeset proven deterministic by an independent "
               "second drill run (root_used/036-pin tree-path normalization "
               "only); round 4 refused by the one-shot guard; the main checkout "
               "was never touched (the drill ran inside temp trees with --root)")
@@ -2184,8 +2256,12 @@ def run_test_refusal(T):
     migrated directory already populated, and on a drifted carrier pre-state;
     every run leaves all files byte-unchanged."""
     def _snapshot():
+        # post-MIG the six JSONs live at the canonical paths (scenario b
+        # saves/restores MOD-001.json's real bytes around its seed, so the
+        # byte-identity set covers all six)
         files = [REG, SNAP, VR, SH, CK, MF, B21_SCRIPT, R3_SCRIPT,
-                 R4_SCRIPT, R1_SCRIPT, R2_SCRIPT] + list(OLD_TO_NEW)
+                 R4_SCRIPT, R1_SCRIPT, R2_SCRIPT] \
+            + [NEW_DIR + "/" + n for n in MIG_MAP.values()]
         return {x: open(f"{ROOT}/{x}", "rb").read() for x in files}
 
     def _check(pre, label):
@@ -2209,15 +2285,23 @@ def run_test_refusal(T):
     _write_csv(f"{ROOT}/{REG}", read_csv(f"{ROOT}/{REG}")[:-1])
     assert open(f"{ROOT}/{REG}", "rb").read() == pre[REG]
     _check(pre, "a")
-    # scenario b: the new directory already populated
+    # scenario b: the new directory already populated (seed the guarded
+    # path MOD-001.json from the live canonical MOD-003 bytes; the REAL
+    # MOD-001.json bytes are saved and restored after the drill)
     os.makedirs(f"{ROOT}/{NEW_DIR}", exist_ok=True)
-    shutil.copyfile(f"{ROOT}/reconstruction/app/configs/source_mapping.json",
-                    f"{ROOT}/{NEW_DIR}/MOD-001.json")
-    r = subprocess.run([sys.executable, "-I", os.path.abspath(__file__), T],
-                       capture_output=True, text=True)
-    assert r.returncode != 0 and "ONE-SHOT GUARD" in r.stderr \
-        and "already populated" in r.stderr, f"REFUSAL-b FAIL: {r.stderr[-300:]}"
-    os.remove(f"{ROOT}/{NEW_DIR}/MOD-001.json")
+    _real = f"{ROOT}/{NEW_DIR}/MOD-001.json"
+    _real_bytes = open(_real, "rb").read()
+    _seed = f"{ROOT}/{NEW_DIR}/MOD-001.seed.json"
+    shutil.copyfile(f"{ROOT}/{NEW_DIR}/MOD-003.json", _seed)
+    os.replace(_seed, _real)
+    try:
+        r = subprocess.run([sys.executable, "-I", os.path.abspath(__file__), T],
+                           capture_output=True, text=True)
+        assert r.returncode != 0 and "ONE-SHOT GUARD" in r.stderr \
+            and "already populated" in r.stderr, \
+            f"REFUSAL-b FAIL: {r.stderr[-300:]}"
+    finally:
+        p06_txn.atomic_write(_real, _real_bytes)
     _check(pre, "b")
     # scenario c: the checkpoint MIG paragraph already present
     ck = json.load(open(f"{ROOT}/{CK}"))
