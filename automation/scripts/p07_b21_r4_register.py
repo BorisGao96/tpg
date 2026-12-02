@@ -178,17 +178,17 @@ R3_COMMIT = "5cb74c617b013be6f76182fbe5e6683fbfdf251a"  # the committed R3
 R3_CARRIER_V1_SHA = "6e6486f045ac3564c58747c4eb236f9c66d0570ea5d9531baad43e3a18c28e14"
 R3_CARRIER_V1_SIZE = "91043"
 SNAP_VER_PREV = "66"
-SNAP_VER_NEW = "77"  # maintained to the R3K terminal state
+SNAP_VER_NEW = "78"  # maintained to the R3L terminal state
 REG_ROWS_PRE = 3914
 REG_TAIL_PREV = "ART-P07-0018"
-FINAL_ROWS = 3924  # 3923 + the R3K round's self row (maintained by R3K)
-BT_ROWS_PRE = 21
-PT_ROWS_PRE = 107
+FINAL_ROWS = 3925  # 3924 + the R3L round's self row (maintained by R3L)
+BT_ROWS_PRE = 22
+PT_ROWS_PRE = 108
 IT_ROWS_PRE = 103
 EVREG_ROWS_PRE = 788
 EV_TAIL_PREV = "EV-P06-752"
 SH_ROWS_PRE = 91
-SH_ROWS_FINAL = 102  # maintained to the R3K terminal state
+SH_ROWS_FINAL = 103  # maintained to the R3L terminal state
 SNAP_ROW = "ART-P06-036"
 FP_ROW_ART = "ART-P02-002"
 FP_VER = "26"  # function_progress NOT modified by R4 — v26 stays
@@ -246,6 +246,13 @@ SNAP73_DESC = 'VAL-P06-002 验证记录（v73：P07-B21-DIRRECT-R3G 一致性整
 R3G_CK_NEXT_PLAN = '一致性整改完成（P07-B21-DIRRECT-R3G）：VAL-P06-002 notes 追加 v72 校正后缀（v71 措辞勘误，历史不改写），R3F 载体 run_verify 补自行版本断言，七载体终态级联重钉。下一步：P07 新重建批次待用户解锁（沿基础层→主链推进，批次划分按 module_tasks 优先级 P0→P1 与调用依赖自适应）；R07 编译验证属 P09（go.sum 留 P09 生成）；P10 候选清单随 notes 维护（050/051/052/057/058/059/060/061+056/060/061 处置门禁，凭据轮换待用户操作）'
 CK_R3G_PREFIX = ' P07-B21-DIRRECT-R3G（S-20261201-017'
 MF_R3G_PREFIX = ' P07-B21-DIRRECT-R3G (S-20261201-017'
+# ---- R3L (the tail-read full-guard sweep + the B22 opening) constants, added by the R3L round ----
+DIRRECT_R3L_SESSION = "S-20261201-022"   # the R3L round session id (the tail)
+R3L_VAL002_FOLLOW = '；executed_at 跟随 v78 快照（P07-B21-DIRRECT-R3L IT 尾读与同类尾读全量守卫化+B22 开批）'
+SNAP78_DESC = 'VAL-P06-002 验证记录（v78：P07-B21-DIRRECT-R3L IT 尾读与同类尾读全量守卫化+B22 开批后最终文件集重生成，行数=提交树登记行数，与 036 登记严格同步；生成经 p06_txn.snapshot_gate 全字段校验；语义沿革见 035 v3 描述与 ISSUE-P06-014）'
+R3L_CK_NEXT_PLAN = 'IT 尾读与同类尾读全量守卫化完成+P07-B22 开批（P07-B21-DIRRECT-R3L）：12 活载体守卫化（AST 审计分类）+B22 首批行落表（MOD-006 intid 3+MOD-008 log 5，依赖闭包完整）。下一步：B22 首批实施（8 函数重建：log 包 5+intid 3，产出 2 源码+2 映射，沿 B21 产出规范；ISSUE-P06-059 按同步语义处置——用户裁决；MOD-006 部分交付 3/88 首例，summary 如实调和）；收口登记后外审。R07 编译验证属 P09（go.sum 留 P09 生成）；P10 候选清单随 notes 维护（050/051/052/057/058/059/060/061+056 处置门禁，凭据轮换待用户操作）'
+R4_CARRIER12_SUFFIX = '；v12（P07-B21-DIRRECT-R3L/S-20261201-022 IT 尾读与同类尾读全量守卫化）：活尾读守卫化 29 处（AST 审计：守卫 7/已保护 6/不可达 16）+终态钉扎维护至 R3L 终态；sha/size 随写入重算'
+R3_CARRIER13_SUFFIX = '；v13（P07-B21-DIRRECT-R3L/S-20261201-022 IT 尾读与同类尾读全量守卫化）：活尾读守卫化 27 处（AST 审计：守卫 7/已保护 6/不可达 14）+终态钉扎维护至 R3L 终态；sha/size 随写入重算'
 # ---- R3K (empty-record hardening) constants, added by the R3K round ----
 DIRRECT_R3K_SESSION = "S-20261201-021"   # the R3K round session id (the tail)
 R3K_VAL002_FOLLOW = '；executed_at 跟随 v77 快照（P07-B21-DIRRECT-R3K 会话记录验证空记录健壮化）'
@@ -1195,14 +1202,15 @@ def run_self_test():
             + R3_CARRIER6_SUFFIX + R3_CARRIER7_SUFFIX, \
             "SELF-TEST FAIL: the 0017 v7 desc state drifted (the R3F re-pin)"
     else:
-        assert _r17[10] == "12" and _r17[13] == R3_DESC_V1 + CARRIER_V2_SUFFIX \
+        assert _r17[10] == "13" and _r17[13] == R3_DESC_V1 + CARRIER_V2_SUFFIX \
             + MIG_CARRIER_SUFFIX + R1_CARRIER4_SUFFIX + R2_CARRIER5_SUFFIX \
             + R3_CARRIER6_SUFFIX + R3_CARRIER7_SUFFIX \
             + R3_CARRIER8_SUFFIX + R3_CARRIER9_SUFFIX \
             + R3_CARRIER10_SUFFIX \
             + R3_CARRIER11_SUFFIX \
-            + R3_CARRIER12_SUFFIX, \
-            "SELF-TEST FAIL: the 0017 v12 desc state drifted (the R3K re-pin)"
+            + R3_CARRIER12_SUFFIX \
+            + R3_CARRIER13_SUFFIX, \
+            "SELF-TEST FAIL: the 0017 v13 desc state drifted (the R3L re-pin)"
     # CK/MF byte-round-trip format guard on the two live files R4 rewrites
     for p in (MF, CK):
         b = open(f"{ROOT}/{p}", "rb").read()
@@ -1403,14 +1411,16 @@ def run_verify():
     _drill = bool(os.environ.get("MIG_DRILL_FINAL_ROWS"))
     # registry plane at the R2 terminal state (drill: the MIG terminal state)
     _exp_rows = FINAL_ROWS
-    _exp_tail = "ART-P07-0028"
+    _exp_tail = "ART-P07-0029"
     if _drill:
         _exp_rows = int(os.environ["MIG_DRILL_FINAL_ROWS"])
         _exp_tail = "ART-P07-0019"
-    if len(ar) - 1 != _exp_rows or ar[-1][0] != _exp_tail:
+    if len(ar) - 1 != _exp_rows or not ar or not ar[-1] \
+            or ar[-1][0] != _exp_tail:
         sys.exit(f"VERIFY FAIL: registry not at the "
                  f"{'MIG drill' if _drill else 'R2'} terminal state "
-                 f"(rows={len(ar) - 1}, tail={ar[-1][0]}; expected "
+                 f"(rows={len(ar) - 1}, "
+                 f"tail={ar[-1][0] if ar and ar[-1] else None}; expected "
                  f"{_exp_rows} / {_exp_tail})")
     r18 = byid.get(SELF_ART)
     blob = open(os.path.abspath(__file__), "rb").read()
@@ -1425,7 +1435,7 @@ def run_verify():
             sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v2 {MIG_SESSION} "
                      "reg==disk state (the drill MIG terminal)")
     else:
-        if r18[10] != "11" or r18[12] != DIRRECT_R3K_SESSION \
+        if r18[10] != "12" or r18[12] != DIRRECT_R3L_SESSION \
                 or r18[6] != SCRIPT_REL \
                 or r18[13] != SELF_DESC + MIG_SELF_SUFFIX + R4_V3_SUFFIX_R1 \
                 + R4_CARRIER4_SUFFIX + R4_CARRIER5_SUFFIX \
@@ -1433,11 +1443,12 @@ def run_verify():
                 + R4_CARRIER8_SUFFIX + R4_CARRIER9_SUFFIX \
                 + R4_CARRIER10_SUFFIX \
                 + R4_CARRIER11_SUFFIX \
+                + R4_CARRIER12_SUFFIX \
                 or r18[9] != hashlib.sha256(blob).hexdigest() \
                 or r18[8] != str(len(blob)):
-            sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v11 "
-                     f"{DIRRECT_R3K_SESSION} "
-                     "reg==disk state (the R3K re-pin)")
+            sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v12 "
+                     f"{DIRRECT_R3L_SESSION} "
+                     "reg==disk state (the R3L re-pin)")
     # the bumped R3 carrier row: v2 pinning the EDITED on-disk bytes (盘面)
     r17 = byid.get(R3_SELF_ART)
     cpath = f"{ROOT}/{R3_SCRIPT}"
@@ -1451,7 +1462,7 @@ def run_verify():
             sys.exit(f"VERIFY FAIL: {R3_SELF_ART} not at the v3 {MIG_SESSION} "
                      "state (the drill MIG terminal)")
     else:
-        if r17 is None or r17[10] != "12" or r17[6] != R3_SCRIPT \
+        if r17 is None or r17[10] != "13" or r17[6] != R3_SCRIPT \
                 or r17[13] != R3_DESC_V1 + CARRIER_V2_SUFFIX \
                 + MIG_CARRIER_SUFFIX \
                 + R1_CARRIER4_SUFFIX + R2_CARRIER5_SUFFIX \
@@ -1459,9 +1470,10 @@ def run_verify():
                 + R3_CARRIER8_SUFFIX + R3_CARRIER9_SUFFIX \
                 + R3_CARRIER10_SUFFIX \
                 + R3_CARRIER11_SUFFIX \
-                + R3_CARRIER12_SUFFIX:
-            sys.exit(f"VERIFY FAIL: {R3_SELF_ART} not at the v12 state "
-                     "(the R3K carrier upgrade)")
+                + R3_CARRIER12_SUFFIX \
+                + R3_CARRIER13_SUFFIX:
+            sys.exit(f"VERIFY FAIL: {R3_SELF_ART} not at the v13 state "
+                     "(the R3L carrier upgrade)")
     if r17[8] != str(os.path.getsize(cpath)) or r17[9] != sha256(cpath):
         sys.exit(f"VERIFY FAIL: {R3_SELF_ART} v2 row does not pin the on-disk "
                  "carrier bytes (v2==盘面 mismatch)")
@@ -1483,13 +1495,13 @@ def run_verify():
                  "JSON")
     snap_path = f"{ROOT}/{SNAP}"
     r36 = byid.get(SNAP_ROW)
-    _snap_desc = SNAP67_DESC if _drill else SNAP77_DESC
+    _snap_desc = SNAP67_DESC if _drill else SNAP78_DESC
     _snap_ver = "67" if _drill else SNAP_VER_NEW
     if r36 is None or r36[10] != _snap_ver or r36[13] != _snap_desc:
         sys.exit(f"VERIFY FAIL: 036 version/desc {r36 and r36[10]} != "
                  f"{_snap_ver} ({'the drill MIG' if _drill else 'the R3'} "
                  "terminal state)")
-    if r36[12] != (MIG_SESSION if _drill else DIRRECT_R3K_SESSION):
+    if r36[12] != (MIG_SESSION if _drill else DIRRECT_R3L_SESSION):
         sys.exit(f"VERIFY FAIL: 036 row session drifted ({r36[12]!r})")
     if r36[8] != str(os.path.getsize(snap_path)) or r36[9] != sha256(snap_path):
         sys.exit("VERIFY FAIL: 036 row does not pin the on-disk snapshot")
@@ -1545,15 +1557,15 @@ def run_verify():
                      f"{ck.get('last_session_id')!r} != {MIG_SESSION!r} "
                      "(the drill MIG pointer)")
     else:
-        if ck.get("last_session_id") != DIRRECT_R3K_SESSION:
+        if ck.get("last_session_id") != DIRRECT_R3L_SESSION:
             sys.exit(f"VERIFY FAIL: checkpoint last_session_id "
                      f"{ck.get('last_session_id')!r} != "
-                     f"{DIRRECT_R3K_SESSION!r} "
-                     "(the R3K-maintained pointer)")
+                     f"{DIRRECT_R3L_SESSION!r} "
+                     "(the R3L-maintained pointer)")
     if ck.get("last_completed_task_id") != CK_COMPLETED \
             or ck.get("status") != "P07_IN_PROGRESS" \
             or ck.get("current_phase") != "P07_IN_PROGRESS" \
-            or ck.get("current_batch_id") != BATCH:
+            or ck.get("current_batch_id") != "P07-B22":
         sys.exit("VERIFY FAIL: checkpoint untouched keys drifted "
                  "(last_completed_task_id/status/current_phase/"
                  "current_batch_id)")
@@ -1572,7 +1584,7 @@ def run_verify():
                 or R1_CK_PREFIX not in ck.get("notes", "") \
                 or CK_R2_PREFIX not in ck.get("notes", "") \
                 or CK_R3_PREFIX not in ck.get("notes", "") \
-                or ck.get("next_session_plan") != R3K_CK_NEXT_PLAN:
+                or ck.get("next_session_plan") != R3L_CK_NEXT_PLAN:
             sys.exit("VERIFY FAIL: checkpoint not at the R3 post state")
     # the R3 sync point 3 stays closed (zero-touch plane for R4)
     cm = json.load(open(cmp_path, encoding="utf-8"))
@@ -1669,10 +1681,15 @@ def run_verify():
                      "missing/drifted")
         s21 = [x for x in sh[1:] if x and x[0] == DIRRECT_R3K_SESSION]
         if len(s21) != 1 or s21[0][4] != "P07-B21-DIRRECT-R3K" \
-                or s21[0][3] != "P07" or s21[0][1] != "2026-12-02" \
-                or not sh or not sh[-1] or sh[-1][0] != DIRRECT_R3K_SESSION:
+                or s21[0][3] != "P07" or s21[0][1] != "2026-12-02":
             sys.exit(f"VERIFY FAIL: the {DIRRECT_R3K_SESSION} session row "
-                     "missing/drifted (the R3K-maintained tail)")
+                     "missing/drifted")
+        s22 = [x for x in sh[1:] if x and x[0] == DIRRECT_R3L_SESSION]
+        if len(s22) != 1 or s22[0][4] != "P07-B21-DIRRECT-R3L" \
+                or s22[0][3] != "P07" or s22[0][1] != "2026-12-02" \
+                or not sh or not sh[-1] or sh[-1][0] != DIRRECT_R3L_SESSION:
+            sys.exit(f"VERIFY FAIL: the {DIRRECT_R3L_SESSION} session row "
+                     "missing/drifted (the R3L-maintained tail)")
     # PERMANENT SESSION-POINTER ASSERTION (会话指针同步; the R4 rectification
     # enforced here too — the registrar holds itself to the same invariant it
     # added to the carrier)
@@ -1714,6 +1731,7 @@ def run_verify():
                 or R3I_VAL002_FOLLOW not in _v2[0][15] \
                 or R3J_VAL002_FOLLOW not in _v2[0][15] \
                 or R3K_VAL002_FOLLOW not in _v2[0][15] \
+                or R3L_VAL002_FOLLOW not in _v2[0][15] \
                 or R3.VAL002_FOLLOW_R3 not in _v2[0][15] \
                 or R2.VAL002_FOLLOW_R2 not in _v2[0][15]:
             sys.exit(f"VERIFY FAIL: {VAL002} not at the coupled "
@@ -1721,7 +1739,8 @@ def run_verify():
     # zero-touch planes
     it = read_csv(f"{ROOT}/{IT}")
     assert_cols(it, 17, "issue_tracker(verify)")
-    if len(it) - 1 != IT_ROWS_PRE or it[-1][0] != "ISSUE-P06-061" \
+    if len(it) - 1 != IT_ROWS_PRE or not it or not it[-1] \
+            or it[-1][0] != "ISSUE-P06-061" \
             or it[-1][8] != "OPEN" or it[-1][14] != it[-1][15]:
         sys.exit("VERIFY FAIL: issue_tracker drifted (103 rows, tail 061 OPEN "
                  "created==updated)")
@@ -1733,7 +1752,8 @@ def run_verify():
             sys.exit(f"VERIFY FAIL: ISSUE-P06-061 col {j} fails the §12 scan")
     ev = read_csv(f"{ROOT}/{EVREG}")
     assert_cols(ev, 13, "evidence_registry(verify)")
-    if len(ev) - 1 != EVREG_ROWS_PRE or ev[-1][0] != EV_TAIL_PREV:
+    if len(ev) - 1 != EVREG_ROWS_PRE or not ev or not ev[-1] \
+            or ev[-1][0] != EV_TAIL_PREV:
         sys.exit("VERIFY FAIL: evidence_registry drifted")
     fp = read_csv(fp_path)
     assert_cols(fp, 15, "function_progress(verify)")

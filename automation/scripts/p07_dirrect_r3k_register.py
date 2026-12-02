@@ -109,14 +109,24 @@ R3I_SESSION = "S-20261201-019"
 R3J_SESSION = "S-20261201-020"
 R3J_ANCHOR = "2026-12-02T07:22:21Z"  # the R3J production anchor (036 v76)
 SNAP_ROW = "ART-P06-036"
+# ---- R3L (the tail-read full-guard sweep + the B22 opening) constants, added by the R3L round ----
+DIRRECT_R3L_SESSION = "S-20261201-022"   # the R3L round session id (the tail)
+R3L_VAL002_FOLLOW = '；executed_at 跟随 v78 快照（P07-B21-DIRRECT-R3L IT 尾读与同类尾读全量守卫化+B22 开批）'
+SNAP78_DESC = 'VAL-P06-002 验证记录（v78：P07-B21-DIRRECT-R3L IT 尾读与同类尾读全量守卫化+B22 开批后最终文件集重生成，行数=提交树登记行数，与 036 登记严格同步；生成经 p06_txn.snapshot_gate 全字段校验；语义沿革见 035 v3 描述与 ISSUE-P06-014）'
+R3L_CK_NEXT_PLAN = 'IT 尾读与同类尾读全量守卫化完成+P07-B22 开批（P07-B21-DIRRECT-R3L）：12 活载体守卫化（AST 审计分类）+B22 首批行落表（MOD-006 intid 3+MOD-008 log 5，依赖闭包完整）。下一步：B22 首批实施（8 函数重建：log 包 5+intid 3，产出 2 源码+2 映射，沿 B21 产出规范；ISSUE-P06-059 按同步语义处置——用户裁决；MOD-006 部分交付 3/88 首例，summary 如实调和）；收口登记后外审。R07 编译验证属 P09（go.sum 留 P09 生成）；P10 候选清单随 notes 维护（050/051/052/057/058/059/060/061+056 处置门禁，凭据轮换待用户操作）'
+R3K_V2_SUFFIX = '；v2（P07-B21-DIRRECT-R3L/S-20261201-022 IT 尾读与同类尾读全量守卫化）：活尾读守卫化 28 处（AST 审计：守卫 6/已保护 6/不可达 16）+终态钉扎维护至 R3L 终态；sha/size 随写入重算'
+R3G_V6_SUFFIX = '；v6（P07-B21-DIRRECT-R3L/S-20261201-022 IT 尾读与同类尾读全量守卫化）：活尾读守卫化 28 处（AST 审计：守卫 8/已保护 8/不可达 12）+终态钉扎维护至 R3L 终态；sha/size 随写入重算'
+R3H_V5_SUFFIX = '；v5（P07-B21-DIRRECT-R3L/S-20261201-022 IT 尾读与同类尾读全量守卫化）：活尾读守卫化 22 处（AST 审计：守卫 8/已保护 2/不可达 12）+终态钉扎维护至 R3L 终态；sha/size 随写入重算'
+R3I_V4_SUFFIX = '；v4（P07-B21-DIRRECT-R3L/S-20261201-022 IT 尾读与同类尾读全量守卫化）：活尾读守卫化 22 处（AST 审计：守卫 8/已保护 2/不可达 12）+终态钉扎维护至 R3L 终态；sha/size 随写入重算'
+R3J_V3_SUFFIX = '；v3（P07-B21-DIRRECT-R3L/S-20261201-022 IT 尾读与同类尾读全量守卫化）：活尾读守卫化 22 处（AST 审计：守卫 8/已保护 2/不可达 12）+终态钉扎维护至 R3L 终态；sha/size 随写入重算'
 VAL002 = "VAL-P06-002"
 BINARY_ID = "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd"
 MF_STATUS_OK = "P07_IN_PROGRESS"
 
 SNAP_VER_PREV = "76"
-SNAP_VER_NEW = "77"
-FINAL_ROWS = 3924      # 3923 + this script's self row
-SH_ROWS_FINAL = 102    # 101 + the R3K round's session row
+SNAP_VER_NEW = "78"
+FINAL_ROWS = 3925      # 3924 + this script's self row
+SH_ROWS_FINAL = 103    # 102 + the R3L round's session row
 REG_ROWS_PRE = 3923
 REG_TAIL_PREV = R3J_SELF_ART
 IT_ROWS_PRE = 103
@@ -2309,29 +2319,33 @@ def run_verify():
     ar = read_csv(f"{ROOT}/{REG}")
     assert_cols(ar, 16, "artifact_registry(verify)")
     byid = {r[0]: r for r in ar[1:]}
-    if len(ar) - 1 != FINAL_ROWS or ar[-1][0] != SELF_ART:
-        sys.exit(f"VERIFY FAIL: registry not at the R3K terminal state "
-                 f"(rows={len(ar) - 1}, tail={ar[-1][0]}; expected "
-                 f"{FINAL_ROWS} / {SELF_ART})")
+    if len(ar) - 1 != FINAL_ROWS or not ar or not ar[-1] \
+            or ar[-1][0] != "ART-P07-0029":
+        sys.exit(f"VERIFY FAIL: registry not at the R3L terminal state "
+                 f"(rows={len(ar) - 1}, "
+                 f"tail={ar[-1][0] if ar and ar[-1] else None}; expected "
+                 f"{FINAL_ROWS} / ART-P07-0029)")
     self_row = byid[SELF_ART]
     blob = open(os.path.abspath(__file__), "rb").read()
-    if self_row[10] != "1" or self_row[12] != SESSION \
+    if self_row[10] != "2" or self_row[12] != DIRRECT_R3L_SESSION \
             or self_row[6] != SCRIPT_REL \
+            or not self_row[13].endswith(R3K_V2_SUFFIX) \
             or self_row[9] != hashlib.sha256(blob).hexdigest() \
             or self_row[8] != str(len(blob)):
-        sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v1 {SESSION} "
-                 "reg==disk state")
+        sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v2 {DIRRECT_R3L_SESSION} "
+                 "reg==disk state (the R3L re-pin)")
     # the 0024 row at v5 carrying the empty-record hardening
     r24 = byid.get(R3G_SELF_ART)
     g_src = open(f"{ROOT}/{R3G_SCRIPT}", encoding="utf-8").read()
-    if r24 is None or r24[10] != "5" or r24[12] != SESSION \
+    if r24 is None or r24[10] != "6" or r24[12] != DIRRECT_R3L_SESSION \
             or not r24[13].endswith(R3G_V2_SUFFIX + R3G_V3_SUFFIX
                                     + R3G_V4_SUFFIX
-                                    + R3G_V5_SUFFIX) \
+                                    + R3G_V5_SUFFIX
+                                    + R3G_V6_SUFFIX) \
             or r24[9] != hashlib.sha256(g_src.encode("utf-8")).hexdigest() \
             or r24[8] != str(len(g_src.encode("utf-8"))):
-        sys.exit(f"VERIFY FAIL: {R3G_SELF_ART} not at the v5 {SESSION} "
-                 "reg==disk state (the R3K re-pin)")
+        sys.exit(f"VERIFY FAIL: {R3G_SELF_ART} not at the v6 {DIRRECT_R3L_SESSION} "
+                 "reg==disk state (the R3L re-pin)")
     if "def session_record_findings" not in g_src:
         sys.exit(f"VERIFY FAIL: {R3G_SCRIPT} does not carry the pure "
                  "session_record_findings function (the external-review item)")
@@ -2353,26 +2367,28 @@ def run_verify():
     # the 0025 row at v4 importing the function via importlib
     r25 = byid.get(R3H_SELF_ART)
     h_src = open(f"{ROOT}/{R3H_SCRIPT}", encoding="utf-8").read()
-    if r25 is None or r25[10] != "4" or r25[12] != SESSION \
+    if r25 is None or r25[10] != "5" or r25[12] != DIRRECT_R3L_SESSION \
             or not r25[13].endswith(R3H_V2_SUFFIX + R3H_V3_SUFFIX
-                                    + R3H_V4_SUFFIX) \
+                                    + R3H_V4_SUFFIX
+                                    + R3H_V5_SUFFIX) \
             or r25[9] != hashlib.sha256(h_src.encode("utf-8")).hexdigest() \
             or r25[8] != str(len(h_src.encode("utf-8"))):
-        sys.exit(f"VERIFY FAIL: {R3H_SELF_ART} not at the v4 {SESSION} "
-                 "reg==disk state (the R3K re-pin)")
+        sys.exit(f"VERIFY FAIL: {R3H_SELF_ART} not at the v5 {DIRRECT_R3L_SESSION} "
+                 "reg==disk state (the R3L re-pin)")
     if "_g.session_record_findings" not in h_src:
         sys.exit(f"VERIFY FAIL: {R3H_SCRIPT} self-test does not import the "
                  "single-source function (the external-review item)")
     # the 0026 row at v3 with the synced template guards
     r26 = byid.get(R3I_SELF_ART)
     i_src = open(f"{ROOT}/{R3I_SCRIPT}", encoding="utf-8").read()
-    if r26 is None or r26[10] != "3" or r26[12] != SESSION \
+    if r26 is None or r26[10] != "4" or r26[12] != DIRRECT_R3L_SESSION \
             or not r26[13].endswith(R3I_V2_SUFFIX
-                                    + R3I_V3_SUFFIX) \
+                                    + R3I_V3_SUFFIX
+                                    + R3I_V4_SUFFIX) \
             or r26[9] != hashlib.sha256(i_src.encode("utf-8")).hexdigest() \
             or r26[8] != str(len(i_src.encode("utf-8"))):
-        sys.exit(f"VERIFY FAIL: {R3I_SELF_ART} not at the v3 {SESSION} "
-                 "reg==disk state (the R3K re-pin)")
+        sys.exit(f"VERIFY FAIL: {R3I_SELF_ART} not at the v4 {DIRRECT_R3L_SESSION} "
+                 "reg==disk state (the R3L re-pin)")
     if "_gmod.session_record_findings" not in i_src:
         sys.exit(f"VERIFY FAIL: {R3I_SCRIPT} run_verify does not delegate to "
                  "the single-source function (the R3I item)")
@@ -2382,34 +2398,35 @@ def run_verify():
     # the 0027 row at v2 with the guarded outer tail read
     r27 = byid.get(R3J_SELF_ART)
     j_src = open(f"{ROOT}/{R3J_SCRIPT}", encoding="utf-8").read()
-    if r27 is None or r27[10] != "2" or r27[12] != SESSION \
-            or not r27[13].endswith(R3J_V2_SUFFIX) \
+    if r27 is None or r27[10] != "3" or r27[12] != DIRRECT_R3L_SESSION \
+            or not r27[13].endswith(R3J_V2_SUFFIX
+                                    + R3J_V3_SUFFIX) \
             or r27[9] != hashlib.sha256(j_src.encode("utf-8")).hexdigest() \
             or r27[8] != str(len(j_src.encode("utf-8"))):
-        sys.exit(f"VERIFY FAIL: {R3J_SELF_ART} not at the v2 {SESSION} "
-                 "reg==disk state (the R3K re-pin)")
-    if "not sh or not sh[-1] or sh[-1][0] != DIRRECT_R3K_SESSION" not in j_src:
+        sys.exit(f"VERIFY FAIL: {R3J_SELF_ART} not at the v3 {DIRRECT_R3L_SESSION} "
+                 "reg==disk state (the R3L re-pin)")
+    if "not sh or not sh[-1] or sh[-1][0] != DIRRECT_R3L_SESSION" not in j_src:
         sys.exit(f"VERIFY FAIL: {R3J_SCRIPT} outer tail read is not "
                  "guard-form (the R3K item)")
-    for aid, path, want_v in ((DIRRECT_SELF_ART, DIRRECT_SCRIPT, "10"),
-                              (R3_SELF_ART, R3_SCRIPT, "12"),
-                              (R4_SELF_ART, R4_SCRIPT, "11"),
-                              (R1REG_SELF_ART, R1REG_SCRIPT, "10"),
-                              (R2REG_SELF_ART, R2REG_SCRIPT, "8"),
-                              (R3REG_SELF_ART, R3REG_SCRIPT, "7"),
-                              (R3F_SELF_ART, R3F_SCRIPT, "9")):
+    for aid, path, want_v in ((DIRRECT_SELF_ART, DIRRECT_SCRIPT, "11"),
+                              (R3_SELF_ART, R3_SCRIPT, "13"),
+                              (R4_SELF_ART, R4_SCRIPT, "12"),
+                              (R1REG_SELF_ART, R1REG_SCRIPT, "11"),
+                              (R2REG_SELF_ART, R2REG_SCRIPT, "9"),
+                              (R3REG_SELF_ART, R3REG_SCRIPT, "8"),
+                              (R3F_SELF_ART, R3F_SCRIPT, "10")):
         r = byid.get(aid)
         b = open(f"{ROOT}/{path}", "rb").read()
         if r is None or r[10] != want_v or r[6] != path \
                 or r[9] != hashlib.sha256(b).hexdigest() \
                 or r[8] != str(len(b)):
             sys.exit(f"VERIFY FAIL: {aid} not at the v{want_v} reg==disk "
-                     "post-R3K state")
+                     "post-R3L state")
     # the B21 carriers' guard-form markers (the authorized extension)
     c3_src = open(f"{ROOT}/{R3_SCRIPT}", encoding="utf-8").read()
     c4_src = open(f"{ROOT}/{R4_SCRIPT}", encoding="utf-8").read()
     for nm, csrc in ((R3_SCRIPT, c3_src), (R4_SCRIPT, c4_src)):
-        if "not sh[-1] or sh[-1][0] != DIRRECT_R3K_SESSION" not in csrc \
+        if "not sh[-1] or sh[-1][0] != DIRRECT_R3L_SESSION" not in csrc \
                 or "_tail_id = sh[-1][0] if sh and sh[-1] else None" \
                 not in csrc:
             sys.exit(f"VERIFY FAIL: {nm} tail reads are not guard-form "
@@ -2420,7 +2437,7 @@ def run_verify():
                  "(the R3K item)")
     r36 = byid.get(SNAP_ROW)
     snap_path = f"{ROOT}/{SNAP}"
-    if r36 is None or r36[10] != SNAP_VER_NEW or r36[13] != SNAP77_DESC:
+    if r36 is None or r36[10] != SNAP_VER_NEW or r36[13] != SNAP78_DESC:
         sys.exit(f"VERIFY FAIL: 036 not at v{SNAP_VER_NEW}")
     if r36[8] != str(os.path.getsize(snap_path)) \
             or r36[9] != sha256(snap_path):
@@ -2433,19 +2450,19 @@ def run_verify():
     sh = read_csv(f"{ROOT}/{SH}")
     # THE FULL SH VERIFICATION via the single-source function (the R3J standard)
     _gmod = _load_carrier(f"{ROOT}/{R3G_SCRIPT}")
-    _sr = _gmod.session_record_findings(sh, R3G_SESSION, SESSION,
+    _sr = _gmod.session_record_findings(sh, R3G_SESSION, DIRRECT_R3L_SESSION,
                                         SH_ROWS_FINAL,
-                                        want_s18_batch="P07-B21-DIRRECT-R3K")
+                                        want_s18_batch="P07-B21-DIRRECT-R3L")
     _sr += _gmod.session_record_findings(sh, R3G_SESSION, R3I_SESSION,
                                          SH_ROWS_FINAL,
                                          want_s18_batch="P07-B21-DIRRECT-R3I",
                                          want_s18_is_tail=False)
     if _sr:
         sys.exit("VERIFY FAIL: " + "; ".join(_sr))
-    if ck.get("last_session_id") != SESSION or not sh or not sh[-1] \
-            or sh[-1][0] != SESSION:
+    if ck.get("last_session_id") != DIRRECT_R3L_SESSION \
+            or not sh or not sh[-1] or sh[-1][0] != DIRRECT_R3L_SESSION:
         sys.exit("VERIFY FAIL: checkpoint pointer / session tail drifted")
-    if ck.get("next_session_plan") != R3K_CK_NEXT_PLAN:
+    if ck.get("next_session_plan") != R3L_CK_NEXT_PLAN:
         sys.exit("VERIFY FAIL: checkpoint next_session_plan drifted")
     if ck.get("last_checkpoint_time") != r36[11]:
         sys.exit("VERIFY FAIL: checkpoint time != 036 created_at")
@@ -2456,11 +2473,12 @@ def run_verify():
     vr = read_csv(f"{ROOT}/{VR}")
     _v2 = [x for x in vr[1:] if x and x[0] == VAL002]
     if len(_v2) != 1 or _v2[0][14] != r36[11] \
-            or not _v2[0][15].endswith(R3K_VAL002_FOLLOW):
-        sys.exit("VERIFY FAIL: VAL-P06-002 not at the coupled v77 follow "
+            or not _v2[0][15].endswith(R3L_VAL002_FOLLOW):
+        sys.exit("VERIFY FAIL: VAL-P06-002 not at the coupled v78 follow "
                  "state")
     it = read_csv(f"{ROOT}/{IT}")
-    if len(it) - 1 != IT_ROWS_PRE or it[-1][0] != "ISSUE-P06-061" \
+    if len(it) - 1 != IT_ROWS_PRE or not it or not it[-1] \
+            or it[-1][0] != "ISSUE-P06-061" \
             or it[-1][8] != "OPEN" or it[-1][14] != it[-1][15]:
         sys.exit("VERIFY FAIL: issue_tracker drifted")
     for path, marker in ((DIRRECT_SCRIPT, "MIG VERIFY PASS"),
