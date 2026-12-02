@@ -124,10 +124,10 @@ BINARY_ID = "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0
 MF_STATUS_OK = "P07_IN_PROGRESS"
 
 SNAP_VER_PREV = "66"
-SNAP_VER_NEW = "76"  # maintained to the R3J terminal state (was 75 at R3I)
+SNAP_VER_NEW = "77"  # maintained to the R3K terminal state (was 76 at R3J)
 REG_ROWS_PRE = 3914
 REG_TAIL_PREV = R4_SELF_ART
-FINAL_ROWS = 3923      # 3922 + the R3J round's self row (maintained by R3J)
+FINAL_ROWS = 3924      # 3923 + the R3K round's self row (maintained by R3K)
 IT_ROWS_PRE = 103
 EVREG_ROWS_PRE = 788
 EV_TAIL_PREV = "EV-P06-752"
@@ -182,6 +182,12 @@ SNAP73_DESC = 'VAL-P06-002 验证记录（v73：P07-B21-DIRRECT-R3G 一致性整
 R3G_CK_NEXT_PLAN = '一致性整改完成（P07-B21-DIRRECT-R3G）：VAL-P06-002 notes 追加 v72 校正后缀（v71 措辞勘误，历史不改写），R3F 载体 run_verify 补自行版本断言，七载体终态级联重钉。下一步：P07 新重建批次待用户解锁（沿基础层→主链推进，批次划分按 module_tasks 优先级 P0→P1 与调用依赖自适应）；R07 编译验证属 P09（go.sum 留 P09 生成）；P10 候选清单随 notes 维护（050/051/052/057/058/059/060/061+056/060/061 处置门禁，凭据轮换待用户操作）'
 CK_R3G_PREFIX = ' P07-B21-DIRRECT-R3G（S-20261201-017'
 MF_R3G_PREFIX = ' P07-B21-DIRRECT-R3G (S-20261201-017'
+# ---- R3K (empty-record hardening) constants, added by the R3K round ----
+DIRRECT_R3K_SESSION = "S-20261201-021"   # the R3K round session id (the tail)
+R3K_VAL002_FOLLOW = '；executed_at 跟随 v77 快照（P07-B21-DIRRECT-R3K 会话记录验证空记录健壮化）'
+SNAP77_DESC = 'VAL-P06-002 验证记录（v77：P07-B21-DIRRECT-R3K 会话记录验证空记录健壮化后最终文件集重生成，行数=提交树登记行数，与 036 登记严格同步；生成经 p06_txn.snapshot_gate 全字段校验；语义沿革见 035 v3 描述与 ISSUE-P06-014）'
+R3K_CK_NEXT_PLAN = '会话记录验证空记录健壮化完成（P07-B21-DIRRECT-R3K）：r3g session_record_findings 补空记录守卫（尾部空行 [] 产出具名 SESSION-RECORD EMPTY/tail finding，不再抛 IndexError）+self-test 两个空记录负向演练（良构对+尾空行 count 含空行/s17+尾空行且 S-018 缺失，各真实调用函数断言非空 findings），十载体+R3J 外层尾行检查守卫化并重钉至 R3K 终态。下一步：外部复审 R3K 轮整改；P07 新重建批次待用户解锁（沿基础层→主链推进，批次划分按 module_tasks 优先级 P0→P1 与调用依赖自适应）；R07 编译验证属 P09（go.sum 留 P09 生成）；P10 候选清单随 notes 维护（050/051/052/057/058/059/060/061+056/060/061 处置门禁，凭据轮换待用户操作）'
+DIRRECT_V10_SUFFIX = '；v10（P07-B21-DIRRECT-R3K/S-20261201-021 会话记录验证空记录健壮化）：终态钉扎维护至 R3K 终态；sha/size 随写入重算'
 # ---- R3J (short-row hardening) constants, added by the R3J round ----
 DIRRECT_R3J_SESSION = "S-20261201-020"   # the R3J round session id (the tail)
 R3J_VAL002_FOLLOW = '；executed_at 跟随 v76 快照（P07-B21-DIRRECT-R3J 会话记录验证短行健壮化）'
@@ -1882,7 +1888,7 @@ def run_verify():
     # (no-env) path keeps the R1 pins byte-for-byte.
     _drill = bool(os.environ.get("MIG_DRILL_FINAL_ROWS"))
     _exp_rows = FINAL_ROWS
-    _exp_tail = "ART-P07-0027"
+    _exp_tail = "ART-P07-0028"
     if _drill:
         _exp_rows = int(os.environ["MIG_DRILL_FINAL_ROWS"])
         _exp_tail = "ART-P07-0019"
@@ -1904,7 +1910,7 @@ def run_verify():
             sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v1 {SESSION} "
                      "reg==disk state (the drill MIG terminal)")
     else:
-        if self_row[10] != "9" or self_row[12] != DIRRECT_R3J_SESSION \
+        if self_row[10] != "10" or self_row[12] != DIRRECT_R3K_SESSION \
                 or self_row[6] != SCRIPT_REL \
                 or not self_row[13].endswith(DIRRECT_V3_SUFFIX
                                              + DIRRECT_V4_SUFFIX
@@ -1912,10 +1918,11 @@ def run_verify():
                                              + DIRRECT_V6_SUFFIX
                                              + DIRRECT_V7_SUFFIX
                                              + DIRRECT_V8_SUFFIX
-                                             + DIRRECT_V9_SUFFIX) \
+                                             + DIRRECT_V9_SUFFIX
+                                             + DIRRECT_V10_SUFFIX) \
                 or self_row[9] != hashlib.sha256(blob).hexdigest() \
                 or self_row[8] != str(len(blob)):
-            sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v9 {DIRRECT_R3J_SESSION} "
+            sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v10 {DIRRECT_R3K_SESSION} "
                      "reg==disk state (the R3G re-pin)")
     # the six SM rows at the canonical paths with the post-migration pins
     for aid in SM_ART_OF_MOD.values():
@@ -1934,9 +1941,9 @@ def run_verify():
     # the three carrier rows reg==disk at their post-MIG versions
     for aid, path, want_v in ((B21_SELF_ART, B21_SCRIPT, "2"),
                               (R3_SELF_ART, R3_SCRIPT,
-                               "3" if _drill else "11"),
+                               "3" if _drill else "12"),
                               (R4_SELF_ART, R4_SCRIPT,
-                               "2" if _drill else "10")):
+                               "2" if _drill else "11")):
         r = byid.get(aid)
         blob = open(f"{ROOT}/{path}", "rb").read()
         if r is None or r[10] != want_v or r[6] != path \
@@ -1947,7 +1954,7 @@ def run_verify():
     # 036 v67 (drill) / v68 (live)
     snap_path = f"{ROOT}/{SNAP}"
     r36 = byid.get(SNAP_ROW)
-    _snap_desc = SNAP67_DESC if _drill else SNAP76_DESC
+    _snap_desc = SNAP67_DESC if _drill else SNAP77_DESC
     if r36 is None or r36[10] != (_exp_snap := ("67" if _drill
                                                 else SNAP_VER_NEW)) \
             or r36[13] != _snap_desc:
@@ -1965,12 +1972,12 @@ def run_verify():
     # S-20261201-013/R1 plan live)
     ck = json.load(open(f"{ROOT}/{CK}"))
     sh = read_csv(f"{ROOT}/{SH}")
-    _tail_session = SESSION if _drill else DIRRECT_R3J_SESSION
+    _tail_session = SESSION if _drill else DIRRECT_R3K_SESSION
     if ck.get("last_session_id") != _tail_session \
-            or sh[-1][0] != _tail_session:
+            or not sh or not sh[-1] or sh[-1][0] != _tail_session:
         sys.exit("VERIFY FAIL: checkpoint pointer / session tail drifted")
     if ck.get("next_session_plan") != (MIG_CK_NEXT_PLAN if _drill
-                                       else R3J_CK_NEXT_PLAN):
+                                       else R3K_CK_NEXT_PLAN):
         sys.exit("VERIFY FAIL: checkpoint next_session_plan drifted")
     if ck.get("last_checkpoint_time") != r36[11]:
         sys.exit("VERIFY FAIL: checkpoint time != 036 created_at")
