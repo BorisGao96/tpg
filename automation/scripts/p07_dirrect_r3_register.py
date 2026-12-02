@@ -101,7 +101,21 @@ BINARY_ID = "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0
 MF_STATUS_OK = "P07_IN_PROGRESS"
 
 SNAP_VER_PREV = "69"
-SNAP_VER_NEW = "72"
+SNAP_VER_NEW = "73"
+# ---- R3G (consistency rectification) constants, added by the R3G round ----
+DIRRECT_R3G_SESSION = "S-20261201-017"   # the R3G round session id (the tail)
+R3G_VAL002_FOLLOW = '；executed_at 跟随 v72 快照（P07-B21-DIRRECT-R3G，v71 措辞系同轮 v70→v72 收敛时的滞后标记，实际 executed_at/快照自 R3F 起已为 v72，登记见 ART-P06-036）'
+SNAP73_DESC = 'VAL-P06-002 验证记录（v73：P07-B21-DIRRECT-R3G 一致性整改（VR v71 措辞校正后缀+R3F 自行版本断言补齐+七载体终态级联）后最终文件集重生成，行数=提交树登记行数，与 036 登记严格同步；生成经 p06_txn.snapshot_gate 全字段校验；语义沿革见 035 v3 描述与 ISSUE-P06-014）'
+R3G_CK_NEXT_PLAN = '一致性整改完成（P07-B21-DIRRECT-R3G）：VAL-P06-002 notes 追加 v72 校正后缀（v71 措辞勘误，历史不改写），R3F 载体 run_verify 补自行版本断言，七载体终态级联重钉。下一步：P07 新重建批次待用户解锁（沿基础层→主链推进，批次划分按 module_tasks 优先级 P0→P1 与调用依赖自适应）；R07 编译验证属 P09（go.sum 留 P09 生成）；P10 候选清单随 notes 维护（050/051/052/057/058/059/060/061+056/060/061 处置门禁，凭据轮换待用户操作）'
+CK_R3G_PREFIX = ' P07-B21-DIRRECT-R3G（S-20261201-017'
+MF_R3G_PREFIX = ' P07-B21-DIRRECT-R3G (S-20261201-017'
+R3_CARRIER8_SUFFIX = '；v8（P07-B21-DIRRECT-R3G/S-20261201-017 一致性整改）：活树终态钉扎维护至 R3G 终态；sha/size 随写入重算'
+R4_CARRIER7_SUFFIX = '；v7（P07-B21-DIRRECT-R3G/S-20261201-017 一致性整改）：活树终态钉扎维护至 R3G 终态；sha/size 随写入重算'
+DIRRECT_V6_SUFFIX = '；v6（P07-B21-DIRRECT-R3G/S-20261201-017 一致性整改）：活树终态钉扎维护至 R3G 终态；sha/size 随写入重算'
+R1REG_V6_SUFFIX = '；v6（P07-B21-DIRRECT-R3G/S-20261201-017 一致性整改）：VR 尾随新校正后缀推进+终态钉扎维护至 R3G 终态；sha/size 随写入重算'
+R2REG_V4_SUFFIX = '；v4（P07-B21-DIRRECT-R3G/S-20261201-017 一致性整改）：VR 尾随新校正后缀推进+终态钉扎维护至 R3G 终态；sha/size 随写入重算'
+R3REG_V3_SUFFIX = '；v3（P07-B21-DIRRECT-R3G/S-20261201-017 一致性整改）：VR 尾随新校正后缀推进+终态钉扎维护至 R3G 终态；sha/size 随写入重算'
+R3F_V5_SUFFIX = '；v5（P07-B21-DIRRECT-R3G/S-20261201-017 一致性整改）：run_verify 补自行登记行版本断言+终态钉扎维护至 R3G 终态；sha/size 随写入重算'
 # ---- R3F (self-test assert fix) constants, added by the R3F round ----
 DIRRECT_R3F_SESSION = "S-20261201-016"   # the R3F round session id (the tail)
 R3F_VAL002_FOLLOW = '；executed_at 跟随 v71 快照（P07-B21-DIRRECT-R3F）'
@@ -117,7 +131,7 @@ CK_R3F_PREFIX = ' P07-B21-DIRRECT-R3F（S-20261201-016'
 MF_R3F_PREFIX = ' P07-B21-DIRRECT-R3F (S-20261201-016'
 REG_ROWS_PRE = 3917
 REG_TAIL_PREV = R2REG_SELF_ART
-FINAL_ROWS = 3919      # 3918 + the R3F round's self row (maintained by R3F)
+FINAL_ROWS = 3920      # 3919 + the R3G round's self row (maintained by R3G)
 IT_ROWS_PRE = 103
 EVREG_ROWS_PRE = 788
 EV_TAIL_PREV = "EV-P06-752"
@@ -1547,24 +1561,25 @@ def run_verify():
     ar = read_csv(f"{ROOT}/{REG}")
     assert_cols(ar, 16, "artifact_registry(verify)")
     byid = {r[0]: r for r in ar[1:]}
-    if len(ar) - 1 != FINAL_ROWS or ar[-1][0] != "ART-P07-0023":
-        sys.exit(f"VERIFY FAIL: registry not at the R3F terminal state "
+    if len(ar) - 1 != FINAL_ROWS or ar[-1][0] != "ART-P07-0024":
+        sys.exit(f"VERIFY FAIL: registry not at the R3G terminal state "
                  f"(rows={len(ar) - 1}, tail={ar[-1][0]}; expected "
-                 f"{FINAL_ROWS} / ART-P07-0023)")
+                 f"{FINAL_ROWS} / ART-P07-0024)")
     self_row = byid[SELF_ART]
     blob = open(os.path.abspath(__file__), "rb").read()
-    if self_row[10] != "2" or self_row[12] != DIRRECT_R3F_SESSION \
+    if self_row[10] != "3" or self_row[12] != DIRRECT_R3G_SESSION \
             or self_row[6] != SCRIPT_REL \
-            or not self_row[13].endswith(R3REG_V2_SUFFIX) \
+            or not self_row[13].endswith(R3REG_V2_SUFFIX
+                                         + R3REG_V3_SUFFIX) \
             or self_row[9] != hashlib.sha256(blob).hexdigest() \
             or self_row[8] != str(len(blob)):
-        sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v2 {DIRRECT_R3F_SESSION} "
-                 "reg==disk state (the R3F re-pin)")
-    for aid, path, want_v in ((DIRRECT_SELF_ART, DIRRECT_SCRIPT, "5"),
-                              (R3_SELF_ART, R3_SCRIPT, "7"),
-                              (R4_SELF_ART, R4_SCRIPT, "6"),
-                              (R2REG_SELF_ART, R2REG_SCRIPT, "3"),
-                              (R1REG_SELF_ART, R1REG_SCRIPT, "5")):
+        sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v3 {DIRRECT_R3G_SESSION} "
+                 "reg==disk state (the R3G re-pin)")
+    for aid, path, want_v in ((DIRRECT_SELF_ART, DIRRECT_SCRIPT, "6"),
+                              (R3_SELF_ART, R3_SCRIPT, "8"),
+                              (R4_SELF_ART, R4_SCRIPT, "7"),
+                              (R2REG_SELF_ART, R2REG_SCRIPT, "4"),
+                              (R1REG_SELF_ART, R1REG_SCRIPT, "6")):
         r = byid.get(aid)
         b = open(f"{ROOT}/{path}", "rb").read()
         if r is None or r[10] != want_v or r[6] != path \
@@ -1574,7 +1589,7 @@ def run_verify():
                      "post-R3 state")
     r36 = byid.get(SNAP_ROW)
     snap_path = f"{ROOT}/{SNAP}"
-    if r36 is None or r36[10] != SNAP_VER_NEW or r36[13] != SNAP71_DESC:
+    if r36 is None or r36[10] != SNAP_VER_NEW or r36[13] != SNAP73_DESC:
         sys.exit(f"VERIFY FAIL: 036 not at v{SNAP_VER_NEW}")
     if r36[8] != str(os.path.getsize(snap_path)) \
             or r36[9] != sha256(snap_path):
@@ -1585,22 +1600,24 @@ def run_verify():
         sys.exit("VERIFY FAIL: snapshot state drifted")
     ck = json.load(open(f"{ROOT}/{CK}"))
     sh = read_csv(f"{ROOT}/{SH}")
-    if ck.get("last_session_id") != DIRRECT_R3F_SESSION or sh[-1][0] != DIRRECT_R3F_SESSION:
+    if ck.get("last_session_id") != DIRRECT_R3G_SESSION or sh[-1][0] != DIRRECT_R3G_SESSION:
         sys.exit("VERIFY FAIL: checkpoint pointer / session tail drifted")
-    if ck.get("next_session_plan") != R3F_CK_NEXT_PLAN:
+    if ck.get("next_session_plan") != R3G_CK_NEXT_PLAN:
         sys.exit("VERIFY FAIL: checkpoint next_session_plan drifted")
     if ck.get("last_checkpoint_time") != r36[11]:
         sys.exit("VERIFY FAIL: checkpoint time != 036 created_at")
     mf = json.load(open(f"{ROOT}/{MF}"))
     if mf.get("status") != MF_STATUS_OK \
             or MF_R3_PREFIX not in mf.get("notes", "") \
-            or MF_R3F_PREFIX not in mf.get("notes", ""):
+            or MF_R3F_PREFIX not in mf.get("notes", "") \
+            or MF_R3G_PREFIX not in mf.get("notes", ""):
         sys.exit("VERIFY FAIL: manifest status/R3 paragraph drifted")
     vr = read_csv(f"{ROOT}/{VR}")
     _v2 = [x for x in vr[1:] if x and x[0] == VAL002]
     if len(_v2) != 1 or _v2[0][14] != r36[11] \
-            or not _v2[0][15].endswith(R3F_VAL002_FOLLOW):
-        sys.exit("VERIFY FAIL: VAL-P06-002 not at the coupled v71 follow state")
+            or not _v2[0][15].endswith(R3G_VAL002_FOLLOW):
+        sys.exit("VERIFY FAIL: VAL-P06-002 not at the coupled v72-correction "
+                 "follow state")
     it = read_csv(f"{ROOT}/{IT}")
     if len(it) - 1 != IT_ROWS_PRE or it[-1][0] != "ISSUE-P06-061" \
             or it[-1][8] != "OPEN" or it[-1][14] != it[-1][15]:
@@ -1621,7 +1638,7 @@ def run_verify():
     if g.returncode != 0:
         sys.exit(f"VERIFY FAIL: bare validator rc={g.returncode}: "
                  f"{g.stdout[-300:]}")
-    print(f"R3 VERIFY PASS (maintained to the R3F terminal state): the "
+    print(f"R3 VERIFY PASS (maintained to the R3G terminal state): the "
           f"the R3/R4 carriers at v6/v5 carry the MIG drill branches (the "
           f"round-3 in-tree gate is now an explicit env-gated contract, not "
           f"an implicit coincidence), the DIRRECT carrier v4 (comment "
@@ -1724,10 +1741,10 @@ def run_self_test():
     assert 'MIG_DRILL_FINAL_ROWS' in r4_live
     _post = ('DIRRECT_R3_SESSION = "' + SESSION + '"') in r3_live
     if _post:
-        assert 'SNAP_VER_NEW = "72"' in r3_live
-        assert '"ART-P07-0023"' in r3_live
+        assert 'SNAP_VER_NEW = "73"' in r3_live
+        assert '"ART-P07-0024"' in r3_live
         assert 'DIRRECT_R3F_SESSION = "' + DIRRECT_R3F_SESSION + '"' in r4_live
-        assert 'SNAP_VER_NEW = "72"' in r4_live
+        assert 'SNAP_VER_NEW = "73"' in r4_live
         assert 'DIRRECT_R3F_SESSION' in d_live
     # ck/mf byte-round-trip format guards
     for p in (MF, CK):
