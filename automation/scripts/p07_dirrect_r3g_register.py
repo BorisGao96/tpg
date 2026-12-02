@@ -75,10 +75,10 @@ BINARY_ID = "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0
 MF_STATUS_OK = "P07_IN_PROGRESS"
 
 SNAP_VER_PREV = "72"
-SNAP_VER_NEW = "75"
+SNAP_VER_NEW = "76"
 REG_ROWS_PRE = 3919
 REG_TAIL_PREV = R3F_SELF_ART
-FINAL_ROWS = 3922      # 3921 + the R3I round's self row
+FINAL_ROWS = 3923      # 3922 + the R3J round's self row
 IT_ROWS_PRE = 103
 EVREG_ROWS_PRE = 788
 EV_TAIL_PREV = "EV-P06-752"
@@ -135,6 +135,13 @@ R4_CARRIER6_TAIL = "；sha/size 随写入重算"
 
 CK_R3G_PREFIX = " P07-B21-DIRRECT-R3G（S-20261201-017"
 MF_R3G_PREFIX = " P07-B21-DIRRECT-R3G (S-20261201-017"
+# ---- R3J (short-row hardening) constants, added by the R3J round ----
+DIRRECT_R3J_SESSION = "S-20261201-020"   # the R3J round session id (the tail)
+R3J_VAL002_FOLLOW = '；executed_at 跟随 v76 快照（P07-B21-DIRRECT-R3J 会话记录验证短行健壮化）'
+SNAP76_DESC = 'VAL-P06-002 验证记录（v76：P07-B21-DIRRECT-R3J 会话记录验证短行健壮化后最终文件集重生成，行数=提交树登记行数，与 036 登记严格同步；生成经 p06_txn.snapshot_gate 全字段校验；语义沿革见 035 v3 描述与 ISSUE-P06-014）'
+R3J_CK_NEXT_PLAN = '会话记录验证短行健壮化完成（P07-B21-DIRRECT-R3J）：r3g session_record_findings 补短行长度守卫（截断匹配行产出具名 SESSION-RECORD 截断 finding，不再抛 IndexError）+self-test 三个短行负向演练（s17 截 1 列/s17 截 4 列/s18 截 1 列，各自真实调用函数并断言非空 findings 含截断语义）。下一步：外部复审 R3J 轮整改；P07 新重建批次待用户解锁（沿基础层→主链推进，批次划分按 module_tasks 优先级 P0→P1 与调用依赖自适应）；R07 编译验证属 P09（go.sum 留 P09 生成）；P10 候选清单随 notes 维护（050/051/052/057/058/059/060/061+056/060/061 处置门禁，凭据轮换待用户操作）'
+R3G_V4_SUFFIX = '；v4（P07-B21-DIRRECT-R3J/S-20261201-020 会话记录验证短行健壮化）：session_record_findings 补短行长度守卫（截断匹配行产出具名 SESSION-RECORD 截断 finding，不再抛 IndexError）+self-test 三短行负向演练；sha/size 随写入重算'
+R3F_V8_SUFFIX = '；v8（P07-B21-DIRRECT-R3J/S-20261201-020 会话记录验证短行健壮化）：终态钉扎维护至 R3J 终态；sha/size 随写入重算'
 # ---- R3I (SH-verification-function extraction) constants, added by the R3I round ----
 DIRRECT_R3I_SESSION = "S-20261201-019"   # the R3I round session id (the tail)
 R3I_VAL002_FOLLOW = '；executed_at 跟随 v75 快照（P07-B21-DIRRECT-R3I 会话记录验证函数抽取）'
@@ -150,7 +157,7 @@ SNAP74_DESC = 'VAL-P06-002 验证记录（v74：P07-B21-DIRRECT-R3H 会话记录
 R3H_CK_NEXT_PLAN = '会话记录验证补齐完成（P07-B21-DIRRECT-R3H）：r3g run_verify 补 session_history 完整断言（14 列/行数/S-017 与 S-018 唯一性及关键字段钉扎）+self-test 负向 drills（尾行错值/行删除/列数破坏被拒）。下一步：P07 新重建批次待用户解锁（沿基础层→主链推进，批次划分按 module_tasks 优先级 P0→P1 与调用依赖自适应）；R07 编译验证属 P09（go.sum 留 P09 生成）；P10 候选清单随 notes 维护（050/051/052/057/058/059/060/061+056/060/061 处置门禁，凭据轮换待用户操作）'
 R3G_V2_SUFFIX = '；v2（P07-B21-DIRRECT-R3H/S-20261201-018 会话记录验证补齐）：run_verify 补 session_history 完整断言（14 列/行数/S-017 与 S-018 唯一性及关键字段/batch 列钉扎）+self-test 负向 drills；sha/size 随写入重算'
 R3F_V6_SUFFIX = '；v6（P07-B21-DIRRECT-R3H/S-20261201-018 会话记录验证补齐）：终态钉扎维护至 R3H 终态；sha/size 随写入重算'
-SH_ROWS_FINAL = 100
+SH_ROWS_FINAL = 101
 R3G_SESSION = "S-20261201-017"
 
 CK_R3G_NOTE = (" P07-B21-DIRRECT-R3G（S-20261201-017 一致性整改，锚点 {T}）：外审对 "
@@ -1654,16 +1661,18 @@ def session_record_findings(sh_rows, want_s17, want_s18, want_count,
                             want_s18_batch="P07-B21-DIRRECT-R3H",
                             want_s17_batch="P07-B21-DIRRECT-R3G",
                             want_s18_is_tail=True):
-    """THE SH-VERIFICATION FUNCTION (the R3I rectification; factored so
-    --self-test can call it directly on fixtures and run_verify enforces it
-    on the live plane): validates the session_history table against the
-    expected shape and returns a findings list (EMPTY == pass):
+    """THE SH-VERIFICATION FUNCTION (the R3I rectification, R3J-hardened;
+    factored so --self-test can call it directly on fixtures and run_verify
+    enforces it on the live plane): validates the session_history table
+    against the expected shape and returns a findings list (EMPTY == pass):
       - every row has exactly 14 columns;
       - the table has exactly want_count data rows;
       - the want_s17 row appears exactly once with the expected batch_ids
         (col 4) and phase_id (col 3);
       - the want_s18 row appears exactly once with the expected batch_ids,
         phase_id and date (col 1), and is the tail row.
+      - a matched key row shorter than 5 columns yields a named truncated
+        finding instead of raising (the R3J hardening).
     Each finding names the violated check (the SESSION-RECORD prefix)."""
     out = []
     for i, r in enumerate(sh_rows):
@@ -1678,6 +1687,9 @@ def session_record_findings(sh_rows, want_s17, want_s18, want_count,
     if len(_s17) != 1:
         out.append(f"SESSION-RECORD: the {want_s17} row appears "
                    f"{len(_s17)} times (expected exactly 1)")
+    elif len(_s17[0]) < 5:
+        out.append(f"SESSION-RECORD: the {want_s17} row is truncated "
+                   f"({len(_s17[0])} columns; key fields unreadable)")
     elif _s17[0][4] != want_s17_batch or _s17[0][3] != "P07":
         out.append(f"SESSION-RECORD: the {want_s17} row key fields drifted "
                    f"(batch_ids {_s17[0][4]!r}, phase_id {_s17[0][3]!r})")
@@ -1687,6 +1699,9 @@ def session_record_findings(sh_rows, want_s17, want_s18, want_count,
         out.append(f"SESSION-RECORD: the {want_s18} row appears "
                    f"{len(_s18)} times (expected exactly 1; the actual tail "
                    f"row id is {_tail!r})")
+    elif len(_s18[0]) < 5:
+        out.append(f"SESSION-RECORD: the {want_s18} row is truncated "
+                   f"({len(_s18[0])} columns; key fields unreadable)")
     elif _s18[0][4] != want_s18_batch or _s18[0][3] != "P07" \
             or _s18[0][1] != "2026-12-02":
         out.append(f"SESSION-RECORD: the {want_s18} row key fields drifted "
@@ -1704,48 +1719,49 @@ def run_verify():
     ar = read_csv(f"{ROOT}/{REG}")
     assert_cols(ar, 16, "artifact_registry(verify)")
     byid = {r[0]: r for r in ar[1:]}
-    if len(ar) - 1 != FINAL_ROWS or ar[-1][0] != "ART-P07-0026":
-        sys.exit(f"VERIFY FAIL: registry not at the R3I terminal state "
+    if len(ar) - 1 != FINAL_ROWS or ar[-1][0] != "ART-P07-0027":
+        sys.exit(f"VERIFY FAIL: registry not at the R3J terminal state "
                  f"(rows={len(ar) - 1}, tail={ar[-1][0]}; expected "
                  f"{FINAL_ROWS} / {SELF_ART})")
     self_row = byid[SELF_ART]
     blob = open(os.path.abspath(__file__), "rb").read()
-    if self_row[10] != "3" or self_row[12] != DIRRECT_R3I_SESSION \
+    if self_row[10] != "4" or self_row[12] != DIRRECT_R3J_SESSION \
             or self_row[6] != SCRIPT_REL \
-            or not self_row[13].endswith(R3G_V2_SUFFIX + R3G_V3_SUFFIX) \
+            or not self_row[13].endswith(R3G_V2_SUFFIX + R3G_V3_SUFFIX
+                                         + R3G_V4_SUFFIX) \
             or self_row[9] != hashlib.sha256(blob).hexdigest() \
             or self_row[8] != str(len(blob)):
-        sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v3 {DIRRECT_R3I_SESSION} "
-                 "reg==disk state (the R3I re-pin)")
+        sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v4 {DIRRECT_R3J_SESSION} "
+                 "reg==disk state (the R3J re-pin)")
     # the R3F row re-pinned at v5 with the version assert in its bytes
     r23 = byid.get(R3F_SELF_ART)
     f_src = open(f"{ROOT}/{R3F_SCRIPT}", encoding="utf-8").read()
-    if r23 is None or r23[10] != "7" or r23[12] != DIRRECT_R3I_SESSION \
+    if r23 is None or r23[10] != "8" or r23[12] != DIRRECT_R3J_SESSION \
             or not r23[13].endswith(R3F_V5_SUFFIX + R3F_V6_SUFFIX
-                                    + R3F_V7_SUFFIX) \
+                                    + R3F_V7_SUFFIX + R3F_V8_SUFFIX) \
             or r23[9] != hashlib.sha256(f_src.encode("utf-8")).hexdigest() \
             or r23[8] != str(len(f_src.encode("utf-8"))):
-        sys.exit(f"VERIFY FAIL: {R3F_SELF_ART} not at the v7 {DIRRECT_R3I_SESSION} "
-                 "reg==disk state (the R3I re-pin)")
+        sys.exit(f"VERIFY FAIL: {R3F_SELF_ART} not at the v8 {DIRRECT_R3J_SESSION} "
+                 "reg==disk state (the R3J re-pin)")
     if 'self_row[10] != "5"' not in f_src:
         sys.exit(f"VERIFY FAIL: {R3F_SCRIPT} does not carry the self-row "
                  "version assert (the external-review item 2)")
-    for aid, path, want_v in ((DIRRECT_SELF_ART, DIRRECT_SCRIPT, "8"),
-                              (R3_SELF_ART, R3_SCRIPT, "10"),
-                              (R4_SELF_ART, R4_SCRIPT, "9"),
-                              (R1REG_SELF_ART, R1REG_SCRIPT, "8"),
-                              (R2REG_SELF_ART, R2REG_SCRIPT, "6"),
-                              (R3REG_SELF_ART, R3REG_SCRIPT, "5")):
+    for aid, path, want_v in ((DIRRECT_SELF_ART, DIRRECT_SCRIPT, "9"),
+                              (R3_SELF_ART, R3_SCRIPT, "11"),
+                              (R4_SELF_ART, R4_SCRIPT, "10"),
+                              (R1REG_SELF_ART, R1REG_SCRIPT, "9"),
+                              (R2REG_SELF_ART, R2REG_SCRIPT, "7"),
+                              (R3REG_SELF_ART, R3REG_SCRIPT, "6")):
         r = byid.get(aid)
         b = open(f"{ROOT}/{path}", "rb").read()
         if r is None or r[10] != want_v or r[6] != path \
                 or r[9] != hashlib.sha256(b).hexdigest() \
                 or r[8] != str(len(b)):
             sys.exit(f"VERIFY FAIL: {aid} not at the v{want_v} reg==disk "
-                     "post-R3I state")
+                     "post-R3J state")
     r36 = byid.get(SNAP_ROW)
     snap_path = f"{ROOT}/{SNAP}"
-    if r36 is None or r36[10] != SNAP_VER_NEW or r36[13] != SNAP75_DESC:
+    if r36 is None or r36[10] != SNAP_VER_NEW or r36[13] != SNAP76_DESC:
         sys.exit(f"VERIFY FAIL: 036 not at v{SNAP_VER_NEW}")
     if r36[8] != str(os.path.getsize(snap_path)) \
             or r36[9] != sha256(snap_path):
@@ -1759,17 +1775,17 @@ def run_verify():
     # THE R3I RECTIFICATION: the whole SH block is delegated to the
     # pure function session_record_findings (the same function the
     # self-test negatives call) — a non-empty findings list is a hard failure.
-    _sr = session_record_findings(sh, R3G_SESSION, DIRRECT_R3I_SESSION,
+    _sr = session_record_findings(sh, R3G_SESSION, DIRRECT_R3J_SESSION,
                                   SH_ROWS_FINAL,
-                                  want_s18_batch="P07-B21-DIRRECT-R3I")
+                                  want_s18_batch="P07-B21-DIRRECT-R3J")
     _sr += session_record_findings(sh, R3G_SESSION, DIRRECT_R3H_SESSION,
                                    SH_ROWS_FINAL, want_s18_is_tail=False)
     if _sr:
         sys.exit("VERIFY FAIL: " + "; ".join(_sr))
-    if ck.get("last_session_id") != DIRRECT_R3I_SESSION \
-            or sh[-1][0] != DIRRECT_R3I_SESSION:
+    if ck.get("last_session_id") != DIRRECT_R3J_SESSION \
+            or sh[-1][0] != DIRRECT_R3J_SESSION:
         sys.exit("VERIFY FAIL: checkpoint pointer / session tail drifted")
-    if ck.get("next_session_plan") != R3I_CK_NEXT_PLAN:
+    if ck.get("next_session_plan") != R3J_CK_NEXT_PLAN:
         sys.exit("VERIFY FAIL: checkpoint next_session_plan drifted")
     if ck.get("last_checkpoint_time") != r36[11]:
         sys.exit("VERIFY FAIL: checkpoint time != 036 created_at")
@@ -1780,7 +1796,7 @@ def run_verify():
     vr = read_csv(f"{ROOT}/{VR}")
     _v2 = [x for x in vr[1:] if x and x[0] == VAL002]
     if len(_v2) != 1 or _v2[0][14] != r36[11] \
-            or not _v2[0][15].endswith(R3I_VAL002_FOLLOW):
+            or not _v2[0][15].endswith(R3J_VAL002_FOLLOW):
         sys.exit("VERIFY FAIL: VAL-P06-002 not at the coupled v74 follow "
                  "follow state")
     it = read_csv(f"{ROOT}/{IT}")
@@ -1909,11 +1925,11 @@ def run_self_test():
                     DIRRECT_SCRIPT, R3_SCRIPT, R4_SCRIPT):
             s = open(f"{ROOT}/{rel}", encoding="utf-8").read()
             assert 'DIRRECT_R3G_SESSION = "' + SESSION + '"' in s, rel
-            assert 'SNAP_VER_NEW = "75"' in s, rel
+            assert 'SNAP_VER_NEW = "76"' in s, rel
         f_src = open(f"{ROOT}/{R3F_SCRIPT}", encoding="utf-8").read()
         assert 'self_row[10] != "5"' in f_src
         r1s = open(f"{ROOT}/{R1REG_SCRIPT}", encoding="utf-8").read()
-        assert 'endswith(R3I_VAL002_FOLLOW)' in r1s
+        assert 'endswith(R3J_VAL002_FOLLOW)' in r1s
     # ck/mf byte-round-trip format guards
     for p in (MF, CK):
         b = open(f"{ROOT}/{p}", "rb").read()
@@ -2015,6 +2031,27 @@ def run_self_test():
     assert _f3, "SELF-TEST FAIL: the truncated-row mutation was NOT rejected"
     assert any("13 columns" in x for x in _f3), \
         f"SELF-TEST FAIL: the rejection does not name the column count: {_f3}"
+    # negatives 4-6 (the R3J rectification): a matched key row truncated
+    # BELOW the key-field indexes used to raise IndexError; now each CALL
+    # returns a named truncated finding instead of raising.
+    _sh_s17_1 = _mk([[R3G_SESSION], list(_s18row)])
+    _f4 = session_record_findings(_sh_s17_1, R3G_SESSION,
+                                  DIRRECT_R3H_SESSION, 2)
+    assert _f4, "SELF-TEST FAIL: the 1-col s17 mutation was NOT rejected"
+    assert any("truncated" in x for x in _f4), \
+        f"SELF-TEST FAIL: the rejection does not name the truncation: {_f4}"
+    _sh_s17_4 = _mk([[R3G_SESSION, "2026-12-01", "goal", "P07"], list(_s18row)])
+    _f5 = session_record_findings(_sh_s17_4, R3G_SESSION,
+                                  DIRRECT_R3H_SESSION, 2)
+    assert _f5, "SELF-TEST FAIL: the 4-col s17 mutation was NOT rejected"
+    assert any("truncated" in x for x in _f5), \
+        f"SELF-TEST FAIL: the rejection does not name the truncation: {_f5}"
+    _sh_s18_1 = _mk([_s17row, [DIRRECT_R3H_SESSION]])
+    _f6 = session_record_findings(_sh_s18_1, R3G_SESSION,
+                                  DIRRECT_R3H_SESSION, 2)
+    assert _f6, "SELF-TEST FAIL: the 1-col s18 mutation was NOT rejected"
+    assert any("truncated" in x for x in _f6), \
+        f"SELF-TEST FAIL: the rejection does not name the truncation: {_f6}"
     _synth_cred = "sk-" + "abc123DEF" + "xyz456"
     assert CRED_RE.search("Bearer " + _synth_cred)
     assert cred_shape_hits("digest " + "a1" * 32) == []
