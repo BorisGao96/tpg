@@ -1,0 +1,59 @@
+{
+  "module_id": "MOD-006",
+  "produced_by": "P07-B22 首批 (P07-B22-BATCH1)",
+  "package": "app/internal/pkg/intid",
+  "source_file": "reconstruction/app/internal/pkg/intid/intid.go",
+  "partial_delivery_note": "MOD-006 共 88 函数（P06-B15 全量 F06 语义分析交付）；本批为部分交付首例（3/88，intid 键读取器家族 string 族 3 成员），后续批次沿类型分族（string/int/int64/bool/float64/time.Time 六族+缺省行为分化，见 P06-B15 module_tasks 注记）续建；summary 如实调和：total=88（模块函数总数）/implemented=3（本批源码实现数）/placeholder=0；module_tasks reconstructed_function_count 同步 3/88",
+  "mappings": [
+    {
+      "function_id": "FUNC-0xd17720",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.RequestIdString",
+      "source_position": "intid.go:11 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd17720/analysis.md (E1/E2/E3/E5)",
+        "键常量 request_id（0x10f7ce6,10B）ELF .rodata 直读",
+        "string 类型描述符 0xf3a4c0 + panic 侧空接口类型字 0xf74b20 直读互证",
+        "38 入边/31 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "家族统一骨架：util.ContextIsNil→itab fun[12]@+0x78 Get 槽→panicdottypeE @0x40f940 失配（单值断言非 comma-ok）→零值回退；gin-core 包名含连字符，import 以 gin_core 别名引用（沿 MOD-009 映射 notes 先例）"
+    },
+    {
+      "function_id": "FUNC-0xd1afa0",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.ApiKeyNameString",
+      "source_position": "intid.go:1093 (DWARF DW_AT_decl_line)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd1afa0/analysis.md (E1/E2/E3/E5)",
+        "键常量 api-key-name（0x10fa34d,12B）ELF 直读；与反编译器输出键名逐字一致",
+        "7 入边/5 调用方（middleware checkApikeyLimit 族/log.NewLogger/UpdateLog.func1）"
+      ],
+      "placeholder": null,
+      "notes": "零值闸两道（!exist ‖ eface==nil）+ContextIsNil 前置闸；prologue spill 序 RBX 先于 RAX（Int 族相反，纯调度差异，语义无关）"
+    },
+    {
+      "function_id": "FUNC-0xd1b120",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.ModelString",
+      "source_position": "intid.go:1119 (DWARF DW_AT_decl_line)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd1b120/analysis.md (E1/E2/E3/E5)",
+        "键常量 model（0x10eeec2,5B）ELF 直读",
+        "7 入边/7 调用方（log.NewLogger/log.Error 经本函数取指标 Method 维度）"
+      ],
+      "placeholder": null,
+      "notes": "与 ApiKeyNameString 同构，差异仅键常量；log 包（MOD-008 同批）两函数依赖本函数——依赖闭包 P06-B15;P06-B18;P07-B21 如实成立"
+    }
+  ],
+  "types_reconstructed": [],
+  "deviations_from_task_brief": [],
+  "summary": {
+    "total": 88,
+    "implemented": 3,
+    "placeholder": 0
+  }
+}

@@ -61,7 +61,7 @@ BINARY_ID = "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0
 MF_STATUS_OK = "P07_IN_PROGRESS"
 
 SNAP_VER_PREV = "70"
-SNAP_VER_NEW = "78"
+SNAP_VER_NEW = "80"
 # ---- R3G (consistency rectification) constants, added by the R3G round ----
 DIRRECT_R3G_SESSION = "S-20261201-017"   # the R3G round session id (the tail)
 R3G_VAL002_FOLLOW = '；executed_at 跟随 v72 快照（P07-B21-DIRRECT-R3G，v71 措辞系同轮 v70→v72 收敛时的滞后标记，实际 executed_at/快照自 R3F 起已为 v72，登记见 ART-P06-036）'
@@ -73,6 +73,18 @@ MF_R3G_PREFIX = ' P07-B21-DIRRECT-R3G (S-20261201-017'
 DIRRECT_R3K_SESSION = "S-20261201-021"   # the R3K round session id (the tail)
 # ---- R3L (the tail-read full-guard sweep + the B22 opening) constants, added by the R3L round ----
 DIRRECT_R3L_SESSION = "S-20261201-022"   # the R3L round session id (the tail)
+# ---- R3M (the B22 batch-1 registration) constants, added by the R3M round ----
+DIRRECT_R3M_SESSION = "S-20261201-023"   # the R3M round session id (the tail)
+R3M_VAL002_FOLLOW = '；executed_at 跟随 v79 快照（P07-B22 首批重建登记）'
+SNAP79_DESC = 'VAL-P06-002 验证记录（v79：P07-B22 首批重建登记（log 包全量 5+intid 首批 3）后最终文件集重生成，行数=提交树登记行数，与 036 登记严格同步；生成经 p06_txn.snapshot_gate 全字段校验；语义沿革见 035 v3 描述与 ISSUE-P06-014）'
+R3M_CK_NEXT_PLAN = 'P07-B22 首批重建登记完成（log 包全量 5+intid 首批 3，MOD-006 部分交付 3/88 首例如实调和；ISSUE-P06-059 按用户裁决同步语义处置——log.New 读侧加锁+三处引用落位）。下一步：外部复审 B22 首批；后续 B23 规划（intid 剩余 85 与 L1 层 middleware/router，沿基础层→主链推进，批次划分按 module_tasks 优先级与调用依赖自适应）；R07 编译验证属 P09（go.sum 留 P09 生成）；P10 候选清单随 notes 维护（050/051/052/057/058/059/060/061+056 处置门禁，凭据轮换待用户操作）'
+R3F_V11_SUFFIX = '；v11（P07-B22 首批/S-20261201-023 B22 首批重建登记）：终态钉扎维护至 B22 首批终态；sha/size 随写入重算'
+# ---- R3N (the verify-chain v2 convergence) constants, added by the R3N round ----
+DIRRECT_R3N_SESSION = "S-20261201-024"   # the R3N round session id (the tail)
+R3N_VAL002_FOLLOW = '；executed_at 跟随 v80 快照（P07-B22-R2 验证链死规则 v2 收敛）'
+SNAP80_DESC = 'VAL-P06-002 验证记录（v80：P07-B22-R2 验证链死规则 v2（2 元组）收敛（R3M/R3L/R3K/R3J 四载体 spawn 列表修剪为 2 元组；历史载体冻结令——R3I 及更早宽度不再追溯修剪）后最终文件集重生成，行数=提交树登记行数，与 036 登记严格同步；生成经 p06_txn.snapshot_gate 全字段校验；语义沿革见 035 v3 描述与 ISSUE-P06-014）'
+R3N_CK_NEXT_PLAN = '验证链死规则 v2（2 元组）收敛完成（P07-B22-R2）：R3M/R3L/R3K/R3J 四载体 spawn 列表（run_verify+生产包络双处）修剪为 2 元组；历史载体冻结令落地——R3I 及更早宽度不再追溯修剪，仅例行级联重钉；AGENTS §12.1 规则 6 改写为冻结条款。下一步：外部复审 B22 首批（含 R3N 收敛轮）；后续 B23 规划（intid 剩余 85 与 L1 层 middleware/router，沿基础层→主链推进，批次划分按 module_tasks 优先级与调用依赖自适应）；R07 编译验证属 P09（go.sum 留 P09 生成）；P10 候选清单随 notes 维护（050/051/052/057/058/059/060/061+056 处置门禁，凭据轮换待用户操作）'
+R3F_V12_SUFFIX = '；v12（P07-B22-R2/S-20261201-024 验证链死规则 v2 收敛轮）：终态钉扎维护至 P07-B22-R2 终态；sha/size 随写入重算'
 R3L_VAL002_FOLLOW = '；executed_at 跟随 v78 快照（P07-B21-DIRRECT-R3L IT 尾读与同类尾读全量守卫化+B22 开批）'
 SNAP78_DESC = 'VAL-P06-002 验证记录（v78：P07-B21-DIRRECT-R3L IT 尾读与同类尾读全量守卫化+B22 开批后最终文件集重生成，行数=提交树登记行数，与 036 登记严格同步；生成经 p06_txn.snapshot_gate 全字段校验；语义沿革见 035 v3 描述与 ISSUE-P06-014）'
 R3L_CK_NEXT_PLAN = 'IT 尾读与同类尾读全量守卫化完成+P07-B22 开批（P07-B21-DIRRECT-R3L）：12 活载体守卫化（AST 审计分类）+B22 首批行落表（MOD-006 intid 3+MOD-008 log 5，依赖闭包完整）。下一步：B22 首批实施（8 函数重建：log 包 5+intid 3，产出 2 源码+2 映射，沿 B21 产出规范；ISSUE-P06-059 按同步语义处置——用户裁决；MOD-006 部分交付 3/88 首例，summary 如实调和）；收口登记后外审。R07 编译验证属 P09（go.sum 留 P09 生成）；P10 候选清单随 notes 维护（050/051/052/057/058/059/060/061+056 处置门禁，凭据轮换待用户操作）'
@@ -108,7 +120,7 @@ R3REG_V3_SUFFIX = '；v3（P07-B21-DIRRECT-R3G/S-20261201-017 一致性整改）
 R3F_V5_SUFFIX = '；v5（P07-B21-DIRRECT-R3G/S-20261201-017 一致性整改）：run_verify 补自行登记行版本断言+终态钉扎维护至 R3G 终态；sha/size 随写入重算'
 REG_ROWS_PRE = 3918
 REG_TAIL_PREV = R3REG_SELF_ART
-FINAL_ROWS = 3925      # 3924 + the R3L round's self row
+FINAL_ROWS = 3931      # 3929 + the R3M round's deliverables+self row
 IT_ROWS_PRE = 103
 EVREG_ROWS_PRE = 788
 EV_TAIL_PREV = "EV-P06-752"
@@ -1539,30 +1551,31 @@ def run_verify():
     assert_cols(ar, 16, "artifact_registry(verify)")
     byid = {r[0]: r for r in ar[1:]}
     if len(ar) - 1 != FINAL_ROWS or not ar or not ar[-1] \
-            or ar[-1][0] != "ART-P07-0029":
+            or ar[-1][0] != "ART-P07-0035":
         sys.exit(f"VERIFY FAIL: registry not at the R3L terminal state "
                  f"(rows={len(ar) - 1}, "
                  f"tail={ar[-1][0] if ar and ar[-1] else None}; expected "
                  f"{FINAL_ROWS} / ART-P07-0029)")
     self_row = byid[SELF_ART]
     blob = open(os.path.abspath(__file__), "rb").read()
-    if self_row[10] != "10" or self_row[12] != DIRRECT_R3L_SESSION \
+    if self_row[10] != "12" or self_row[12] != DIRRECT_R3N_SESSION \
             or self_row[6] != SCRIPT_REL \
             or not self_row[13].endswith(R3F_V5_SUFFIX + R3F_V6_SUFFIX
                                          + R3F_V7_SUFFIX
                                          + R3F_V8_SUFFIX
                                          + R3F_V9_SUFFIX
-                                         + R3F_V10_SUFFIX) \
+                                         + R3F_V10_SUFFIX
+                                         + R3F_V11_SUFFIX                                          + R3F_V12_SUFFIX) \
             or self_row[9] != hashlib.sha256(blob).hexdigest() \
             or self_row[8] != str(len(blob)):
-        sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v10 "
-                 f"{DIRRECT_R3L_SESSION} reg==disk state (the R3L re-pin)")
-    for aid, path, want_v in ((DIRRECT_SELF_ART, DIRRECT_SCRIPT, "11"),
-                              (R3_SELF_ART, R3_SCRIPT, "13"),
-                              (R4_SELF_ART, R4_SCRIPT, "12"),
-                              (R1REG_SELF_ART, R1REG_SCRIPT, "11"),
-                              (R2REG_SELF_ART, R2REG_SCRIPT, "9"),
-                              (R3REG_SELF_ART, R3REG_SCRIPT, "8")):
+        sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v12 "
+                 f"{DIRRECT_R3N_SESSION} reg==disk state (the R3N re-pin)")
+    for aid, path, want_v in ((DIRRECT_SELF_ART, DIRRECT_SCRIPT, "13"),
+                              (R3_SELF_ART, R3_SCRIPT, "15"),
+                              (R4_SELF_ART, R4_SCRIPT, "14"),
+                              (R1REG_SELF_ART, R1REG_SCRIPT, "13"),
+                              (R2REG_SELF_ART, R2REG_SCRIPT, "11"),
+                              (R3REG_SELF_ART, R3REG_SCRIPT, "10")):
         r = byid.get(aid)
         b = open(f"{ROOT}/{path}", "rb").read()
         if r is None or r[10] != want_v or r[6] != path \
@@ -1572,7 +1585,7 @@ def run_verify():
                      "post-R3F state")
     r36 = byid.get(SNAP_ROW)
     snap_path = f"{ROOT}/{SNAP}"
-    if r36 is None or r36[10] != SNAP_VER_NEW or r36[13] != SNAP78_DESC:
+    if r36 is None or r36[10] != SNAP_VER_NEW or r36[13] != SNAP80_DESC:
         sys.exit(f"VERIFY FAIL: 036 not at v{SNAP_VER_NEW}")
     if r36[8] != str(os.path.getsize(snap_path)) \
             or r36[9] != sha256(snap_path):
@@ -1583,10 +1596,10 @@ def run_verify():
         sys.exit("VERIFY FAIL: snapshot state drifted")
     ck = json.load(open(f"{ROOT}/{CK}"))
     sh = read_csv(f"{ROOT}/{SH}")
-    if ck.get("last_session_id") != DIRRECT_R3L_SESSION \
-            or not sh or not sh[-1] or sh[-1][0] != DIRRECT_R3L_SESSION:
+    if ck.get("last_session_id") != DIRRECT_R3N_SESSION \
+            or not sh or not sh[-1] or sh[-1][0] != DIRRECT_R3N_SESSION:
         sys.exit("VERIFY FAIL: checkpoint pointer / session tail drifted")
-    if ck.get("next_session_plan") != R3L_CK_NEXT_PLAN:
+    if ck.get("next_session_plan") != R3N_CK_NEXT_PLAN:
         sys.exit("VERIFY FAIL: checkpoint next_session_plan drifted")
     if ck.get("last_checkpoint_time") != r36[11]:
         sys.exit("VERIFY FAIL: checkpoint time != 036 created_at")
@@ -1598,7 +1611,7 @@ def run_verify():
     vr = read_csv(f"{ROOT}/{VR}")
     _v2 = [x for x in vr[1:] if x and x[0] == VAL002]
     if len(_v2) != 1 or _v2[0][14] != r36[11] \
-            or not _v2[0][15].endswith(R3L_VAL002_FOLLOW):
+            or not _v2[0][15].endswith(R3N_VAL002_FOLLOW):
         sys.exit("VERIFY FAIL: VAL-P06-002 not at the coupled v72-correction "
                  "follow state")
     it = read_csv(f"{ROOT}/{IT}")
@@ -1724,10 +1737,10 @@ def run_self_test():
         for rel in (R1REG_SCRIPT, R2REG_SCRIPT, R3REG_SCRIPT):
             s = open(f"{ROOT}/{rel}", encoding="utf-8").read()
             assert 'DIRRECT_R3F_SESSION = "' + SESSION + '"' in s, rel
-        assert 'SNAP_VER_NEW = "78"' in open(f"{ROOT}/{R2REG_SCRIPT}",
+        assert 'SNAP_VER_NEW = "80"' in open(f"{ROOT}/{R2REG_SCRIPT}",
                                              encoding="utf-8").read()
         r1s = open(f"{ROOT}/{R1REG_SCRIPT}", encoding="utf-8").read()
-        assert 'd_src.count("ART-P07-0029") >= 1' in r1s
+        assert 'd_src.count("ART-P07-0035") >= 1' in r1s
     # ck/mf byte-round-trip format guards
     for p in (MF, CK):
         b = open(f"{ROOT}/{p}", "rb").read()

@@ -1,0 +1,89 @@
+{
+  "module_id": "MOD-008",
+  "produced_by": "P07-B22 首批 (P07-B22-BATCH1)",
+  "package": "app/internal/pkg/log",
+  "source_file": "reconstruction/app/internal/pkg/log/log.go",
+  "mappings": [
+    {
+      "function_id": "FUNC-0xd1b960",
+      "file": "app/internal/pkg/log/log.go",
+      "symbol": "app/internal/pkg/log.NewLogger",
+      "source_position": "log.go:16 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd1b960/analysis.md (E1/E2/E3/E5)",
+        "六键名 ELF .rodata 直读（ip/hostname/request_id/api-key/model/api-key-name，gostr 头 0x1af3d90–0x1af3de0）",
+        "api-key 字节截断 16（CMP 0x10 @0xd1bc40）；api-key-name rune 截前 4（countrunes CMP 4 @0xd1bd68）",
+        "三 itab 方法槽（+0x140/+0x40/+0x78）方法名归属为推断级（P06 报告未决 1，DWARF 无接口方法表）"
+      ],
+      "placeholder": null,
+      "notes": "nil-interface（itab==nil）+util.ContextIsNil 双保险直返为直接证据；每次调用自 zap.S() 派生独立 SugaredLogger，无共享可变状态"
+    },
+    {
+      "function_id": "FUNC-0xd1bea0",
+      "file": "app/internal/pkg/log/log.go",
+      "symbol": "app/internal/pkg/log.Error",
+      "source_position": "log.go:61 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd1bea0/analysis.md (E1/E2/E3/E5)",
+        "QPSRecord 64B 模板 .data 0x1b01e80–0x1b01ebf ELF 直读（Times=1.0/Module=\"Error Log\"(0x10f6fe3,9B)/Code=200）",
+        "DWARF DIE 0x7fbdf4 QpsCountLog(p *prom, r QPSRecord)(ret,err) + 寄存器分配逐字段吻合（E5 四方交叉）",
+        "zap 侧 SugaredLogger.log(level=2=ErrorLevel, template=\"\", fmtArgs=args)"
+      ],
+      "placeholder": null,
+      "notes": "重建源码以 prometheus.Wrapper（全局 *prom @0x22623b0，symtab 落名见 FUNC-0xe7c4a0/analysis.md）调用 go-lego 公开 API，不拷贝第三方源码；QpsCountLog 返回值丢弃（P06 未决 1）；重建以 zap 公开 API Log(level, template, args...) 表达内部 log 方法调用（公开导出形态，语义等价）"
+    },
+    {
+      "function_id": "FUNC-0xd1c0c0",
+      "file": "app/internal/pkg/log/log.go",
+      "symbol": "app/internal/pkg/log.New",
+      "source_position": "log.go:84 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd1c0c0/analysis.md (E1/E2/E3/E5)",
+        "mlog@0x2262390（B）/mmux@0x2299110（B）/..inittask@0x21fb000（D）symtab 直读",
+        "lumberjack 96B 模板 0x1b061d8 ELF 直读（MaxSize=128/MaxAge=1/MaxBackups=2/LocalTime=true；字段序 MaxAge@24 先于 MaxBackups@32 异于上游 v2，疑 vendor fork/变体——P06 未决 1，E4 观察项）",
+        "Option 闭包 3 个 THIRD_PARTY 函数（logger.go:56/145/139）funcval 0x19c0990/0x19c0988/0x19c0980"
+      ],
+      "placeholder": null,
+      "notes": "【ISSUE-P06-059 行为偏差——用户裁决同步语义】原程序双检锁读侧无锁（锁外 mapaccess2_faststr @0xd1c16f vs 持锁 mapassign_faststr @0xd1c329，DATA_RACE_SUSPECT）；本重建取同步语义——首查移入 mmux 临界区（读侧加锁方向，即 ISSUE-P06-059 proposed_solution），缓存命中结果与原程序一致，仅消除读-写竞争窗口；zap.L() 分支不与 map 交互保持锁外；二查结构保留（现与首查同语义）。源码注释、本 notes、function_progress notes 三处留 ISSUE-P06-059 引用；P06 报告冻结面不改动。New 的 3 个 Option 闭包（New.WithInfoLevel.func1/WithDisableGlobalLogger.func2/WithDisableConsole.func3，各 32B，DWARF 归属第三方 go-lego logger.go）不入业务分母，折叠为对 go-lego 公开 API 的调用（沿 cache 闭包折叠先例）"
+    },
+    {
+      "function_id": "FUNC-0xd1c400",
+      "file": "app/internal/pkg/log/log.go",
+      "symbol": "app/internal/pkg/log.New.func4",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd1c400/analysis.md (E2/E3/E5)",
+        "funcval{code=0xd1c400, ctx=&mmux} 构造于 New 内 0xd1c1bc/0xd1c1d2（open-coded defer，deferBits [0x67]）",
+        "g._panic.argp 修正（0xd1c40e-0xd1c43b）为 panic 期 defer 标准编译器样板"
+      ],
+      "placeholder": null,
+      "notes": "compiler-generated defer closure；reconstructed as defer func literal inside log.New（沿 MOD-003 Del.func1/Incr.func1 折叠先例），无独立映射行对应的独立源码函数"
+    },
+    {
+      "function_id": "FUNC-0xd1c460",
+      "file": "app/internal/pkg/log/log.go",
+      "symbol": "app/internal/pkg/log.init",
+      "source_position": "log.go:79 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd1c460/analysis.md (E1/E2/E3)",
+        "init 唯一动作 mlog = runtime.makemap_small()（@0xd1c46a）+ 写屏障存全局 0x2262390",
+        "mmux 为零值 sync.Mutex，BSS 零初始化（init 体无 mmux 写，推断级）"
+      ],
+      "placeholder": null,
+      "notes": "源码级为包级 var mlog = make(map[string]*zap.Logger) 复合声明（沿 MOD-012 init/map.init.0 拆分形态先例：编译器将包级变量初始化收集为 ..inittask）；映射 symbol 记 log.init，源码载体为包级 var 初始化"
+    }
+  ],
+  "types_reconstructed": [],
+  "deviations_from_task_brief": [
+    "ISSUE-P06-059：log.New 双检锁读侧无锁（原程序并发嫌疑，P06-B18 发现并登记 DATA_RACE_SUSPECT）——用户已裁决按同步语义处置；重建取读侧加锁形态（首查移入 mmux 临界区），缓存命中行为与原程序一致，属显式登记的行为偏差而非忠实复刻；三处引用：源码 New 函数头注释、本 notes、function_progress notes（P06 报告冻结面不改动）"
+  ],
+  "summary": {
+    "total": 5,
+    "implemented": 5,
+    "placeholder": 0
+  }
+}
