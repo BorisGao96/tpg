@@ -1,17 +1,25 @@
-// Reconstruction of app/internal/pkg/intid — MOD-006（P07-B22 首批 3 + P07-B23 首批 9，12/88 部分交付）。
-// 模块共 88 函数（P06-B15 全量 F06 语义分析交付）；已重建 intid 键读取器家族 string 族 11 个
-// 成员 + bool 族谓词 IsFlagInnerBool，后续批次沿类型分族续建。文件头随批标注。
+// Reconstruction of app/internal/pkg/intid — MOD-006（P07-B22 首批 3 + P07-B23 首批 9 +
+// P07-B24 string 族放量 25，累计 37/88 部分交付）。
+// 模块共 88 函数（P06-B15 全量 F06 语义分析交付）；string 断言描述符 0xf3a4c0 全模块 36 例
+// 已全量重建（已映射 11 + 本批 25），另有 bool 族谓词 IsFlagInnerBool；后续批次沿类型分族
+// （int/int64/float64/time.Time）续建。文件头随批标注。
 // 语义依据（P06-B15 五件套，逐函数坐标见函数头注释）：
 //
 //	B22 首批：FUNC-0xd17720, FUNC-0xd1afa0, FUNC-0xd1b120
 //	B23 首批：FUNC-0xd1ab20, FUNC-0xd17960, FUNC-0xd1abe0, FUNC-0xd1ad60, FUNC-0xd17ec0,
 //	FUNC-0xd17de0, FUNC-0xd1a220, FUNC-0xd17a20, FUNC-0xd17c60（各含 analysis.md 等
 //	五件套 {analysis.md,disassembly.asm,metadata.json,evidence.json,pseudocode_ghidra.c}）
+//	B24 放量批（§8 同族同构放量）：FUNC-0xd177e0, FUNC-0xd178a0, FUNC-0xd17ae0, FUNC-0xd17ba0,
+//	FUNC-0xd17d20, FUNC-0xd17f80, FUNC-0xd18040, FUNC-0xd18100, FUNC-0xd181c0, FUNC-0xd18280,
+//	FUNC-0xd18340, FUNC-0xd18420, FUNC-0xd184e0, FUNC-0xd185a0, FUNC-0xd19c20, FUNC-0xd19ce0,
+//	FUNC-0xd19da0, FUNC-0xd1aca0, FUNC-0xd1ae20, FUNC-0xd1b060, FUNC-0xd1b1e0, FUNC-0xd1b2a0,
+//	FUNC-0xd1b360, FUNC-0xd1b420, FUNC-0xd1b4e0（同上五件套口径）
 //
 // 家族统一骨架（P06-B15 定性）：util.ContextIsNil 前置闸 → itab fun[12]@+0x78 Get 槽
-// → panicdottypeE @0x40f940 失配 → 零值回退 → morestack @0x471de0。12 函数零占位；
+// → panicdottypeE @0x40f940 失配 → 零值回退 → morestack @0x471de0。37 函数零占位；
 // 分化实例（逐函数头注明）：ApiKeyShortString 断言后 len=min(len,16) 前缀视图截断（不拷贝）；
-// ParamMessageOuterString 双键路由（IsFlagInnerBool 谓词 → CMOVNZ 无分支选键）。
+// ParamMessageOuterString 双键路由（IsFlagInnerBool 谓词 → CMOVNZ 无分支选键）；
+// PotVarString 键拼接（"pot_"+potVal 经 runtime.concatstring2，家族唯一带业务实参）。
 //
 // 依赖：v.src.corp.qihoo.net/soweb/go-lego v1.12.38（DEP-082，gin-core）；app/internal/pkg/util
 // （MOD-009 ContextIsNil，B21 已重建）。不拷贝任何第三方上游源码（AGENTS §5.6）。
@@ -214,4 +222,355 @@ func LocationString(c gin_core.Context) string {
 		return v.(string) // 单值断言：CMP RAX,0xf3a4c0 @0xd17cb5；失配 JNZ @0xd17cb8 → panicdottypeE @0xd17ce5；取值 [RBX]/[RBX+8] @0xd17cba/0xd17cbd
 	}
 	return "" // 零值路径 @0xd17cc7（!exist ‖ eface==nil：TEST CL/TEST RAX @0xd17ca5/0xd17ca9）
+}
+
+// Reconstruction of FUNC-0xd177e0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:23。客户端 IP 键读取器（48 指令，3 入边/3 调用方）：与 RequestIdString 同族骨架，
+// 差异仅键常量 "ip"（0x10e8e64 len 0x2 @0xd17817/0xd1781e，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd17838 → panicdottypeE @0xd17865。
+func IpString(c gin_core.Context) string {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd17800；TEST AL @0xd17805
+		return "" // 零值路径 @0xd17851
+	}
+	if v, exist := c.Get("ip"); exist && v != nil { // 键 0x10e8e64(2B) @0xd17817/0xd1781e；CALL RDX @0xd17823
+		return v.(string) // 单值断言：CMP RAX,0xf3a4c0 @0xd17835；失配 JNZ @0xd17838 → panicdottypeE（0x40f940）@0xd17865；取值 [RBX]/[RBX+8] @0xd1783a/0xd1783d
+	}
+	return "" // 零值路径 @0xd17847（!exist ‖ eface==nil：TEST CL/TEST RAX JZ）
+}
+
+// Reconstruction of FUNC-0xd178a0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:35。请求路径键读取器（48 指令，4 入边/2 调用方）：与 RequestIdString 同族骨架，
+// 差异仅键常量 "path"（0x10e9f1f len 0x4 @0xd178d7/0xd178de，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd178f8 → panicdottypeE @0xd17925。
+func PathString(c gin_core.Context) string {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd178c0；TEST AL @0xd178c5
+		return "" // 零值路径 @0xd17911
+	}
+	if v, exist := c.Get("path"); exist && v != nil { // 键 0x10e9f1f(4B) @0xd178d7/0xd178de；CALL RDX @0xd178e3
+		return v.(string) // 单值断言：CMP RAX,0xf3a4c0 @0xd178f5；失配 JNZ @0xd178f8 → panicdottypeE（0x40f940）@0xd17925；取值 [RBX]/[RBX+8] @0xd178fa/0xd178fd
+	}
+	return "" // 零值路径 @0xd17907（!exist ‖ eface==nil：TEST CL/TEST RAX JZ）
+}
+
+// Reconstruction of FUNC-0xd17ae0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:74。外部应用键读取器（48 指令，4 入边/4 调用方）：与 RequestIdString 同族骨架，
+// 差异仅键常量 "external_app"（0x10f9d59 len 0xc @0xd17b17/0xd17b1e，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd17b38 → panicdottypeE @0xd17b65。
+func ExternalAppString(c gin_core.Context) string {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd17b00；TEST AL @0xd17b05
+		return "" // 零值路径 @0xd17b51
+	}
+	if v, exist := c.Get("external_app"); exist && v != nil { // 键 0x10f9d59(12B) @0xd17b17/0xd17b1e；CALL RDX @0xd17b23
+		return v.(string) // 单值断言：CMP RAX,0xf3a4c0 @0xd17b35；失配 JNZ @0xd17b38 → panicdottypeE（0x40f940）@0xd17b65；取值 [RBX]/[RBX+8] @0xd17b3a/0xd17b3d
+	}
+	return "" // 零值路径 @0xd17b47（!exist ‖ eface==nil：TEST CL/TEST RAX JZ）
+}
+
+// Reconstruction of FUNC-0xd17ba0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:87。应用名键读取器（48 指令，4 入边/4 调用方）：与 RequestIdString 同族骨架，
+// 差异仅键常量 "app_name"（0x10f5647 len 0x8 @0xd17bd7/0xd17bde，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd17bf8 → panicdottypeE @0xd17c25。
+func AppNameString(c gin_core.Context) string {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd17bc0；TEST AL @0xd17bc5
+		return "" // 零值路径 @0xd17c11
+	}
+	if v, exist := c.Get("app_name"); exist && v != nil { // 键 0x10f5647(8B) @0xd17bd7/0xd17bde；CALL RDX @0xd17be3
+		return v.(string) // 单值断言：CMP RAX,0xf3a4c0 @0xd17bf5；失配 JNZ @0xd17bf8 → panicdottypeE（0x40f940）@0xd17c25；取值 [RBX]/[RBX+8] @0xd17bfa/0xd17bfd
+	}
+	return "" // 零值路径 @0xd17c07（!exist ‖ eface==nil：TEST CL/TEST RAX JZ）
+}
+
+// Reconstruction of FUNC-0xd17d20 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:113。消息体键读取器（48 指令，4 入边/3 调用方）：与 RequestIdString 同族骨架，差异仅键 "messages"（0x10f568f len 0x8 @0xd17d57/0xd17d5e，与 ParamMessageOuterString 真值键同 VA 同串，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd17d78 → panicdottypeE @0xd17da5。
+func ParamMessageString(c gin_core.Context) string {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd17d40；TEST AL @0xd17d45
+		return "" // 零值路径 @0xd17d91
+	}
+	if v, exist := c.Get("messages"); exist && v != nil { // 键 0x10f568f(8B) @0xd17d57/0xd17d5e；CALL RDX @0xd17d63
+		return v.(string) // 单值断言：CMP RAX,0xf3a4c0 @0xd17d75；失配 JNZ @0xd17d78 → panicdottypeE（0x40f940）@0xd17da5；取值 [RBX]/[RBX+8] @0xd17d7a/0xd17d7d
+	}
+	return "" // 零值路径 @0xd17d87（!exist ‖ eface==nil：TEST CL/TEST RAX JZ）
+}
+
+// Reconstruction of FUNC-0xd17f80 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:157。系统提示词 ID 键读取器（48 指令，1 入边/1 调用方）：与 RequestIdString 同族骨架，
+// 差异仅键常量 "system_prompt_id"（0x10fe1d8 len 0x10 @0xd17fb7/0xd17fbe，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd17fd8 → panicdottypeE @0xd18005。
+func ParamSystemPromptIdString(c gin_core.Context) string {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd17fa0；TEST AL @0xd17fa5
+		return "" // 零值路径 @0xd17ff1
+	}
+	if v, exist := c.Get("system_prompt_id"); exist && v != nil { // 键 0x10fe1d8(16B) @0xd17fb7/0xd17fbe；CALL RDX @0xd17fc3
+		return v.(string) // 单值断言：CMP RAX,0xf3a4c0 @0xd17fd5；失配 JNZ @0xd17fd8 → panicdottypeE（0x40f940）@0xd18005；取值 [RBX]/[RBX+8] @0xd17fda/0xd17fdd
+	}
+	return "" // 零值路径 @0xd17fe7（!exist ‖ eface==nil：TEST CL/TEST RAX JZ）
+}
+
+// Reconstruction of FUNC-0xd18040 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:170。用户提示词 ID 键读取器（48 指令，2 入边/2 调用方）：与 RequestIdString 同族骨架，
+// 差异仅键常量 "user_prompt_id"（0x10fbded len 0xe @0xd18077/0xd1807e，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd18098 → panicdottypeE @0xd180c5。
+func ParamUserPromptIdString(c gin_core.Context) string {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd18060；TEST AL @0xd18065
+		return "" // 零值路径 @0xd180b1
+	}
+	if v, exist := c.Get("user_prompt_id"); exist && v != nil { // 键 0x10fbded(14B) @0xd18077/0xd1807e；CALL RDX @0xd18083
+		return v.(string) // 单值断言：CMP RAX,0xf3a4c0 @0xd18095；失配 JNZ @0xd18098 → panicdottypeE（0x40f940）@0xd180c5；取值 [RBX]/[RBX+8] @0xd1809a/0xd1809d
+	}
+	return "" // 零值路径 @0xd180a7（!exist ‖ eface==nil：TEST CL/TEST RAX JZ）
+}
+
+// Reconstruction of FUNC-0xd18100 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:183。用户提示词版本键读取器（48 指令，2 入边/2 调用方）：与 RequestIdString 同族骨架，
+// 差异仅键常量 "user_prompt_id_version"（0x1105d46 len 0x16 @0xd18137/0xd1813e，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd18158 → panicdottypeE @0xd18185。
+func ParamUserPromptIdVersionString(c gin_core.Context) string {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd18120；TEST AL @0xd18125
+		return "" // 零值路径 @0xd18171
+	}
+	if v, exist := c.Get("user_prompt_id_version"); exist && v != nil { // 键 0x1105d46(22B) @0xd18137/0xd1813e；CALL RDX @0xd18143
+		return v.(string) // 单值断言：CMP RAX,0xf3a4c0 @0xd18155；失配 JNZ @0xd18158 → panicdottypeE（0x40f940）@0xd18185；取值 [RBX]/[RBX+8] @0xd1815a/0xd1815d
+	}
+	return "" // 零值路径 @0xd18167（!exist ‖ eface==nil：TEST CL/TEST RAX JZ）
+}
+
+// Reconstruction of FUNC-0xd181c0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:196。系统提示词模板参数键读取器（48 指令，3 入边/2 调用方）：与 RequestIdString 同族骨架，
+// 差异仅键常量 "system_prompt_tpl_param"（0x11072e9 len 0x17 @0xd181f7/0xd181fe，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd18218 → panicdottypeE @0xd18245。
+func ParamSystemPromptTplParamString(c gin_core.Context) string {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd181e0；TEST AL @0xd181e5
+		return "" // 零值路径 @0xd18231
+	}
+	if v, exist := c.Get("system_prompt_tpl_param"); exist && v != nil { // 键 0x11072e9(23B) @0xd181f7/0xd181fe；CALL RDX @0xd18203
+		return v.(string) // 单值断言：CMP RAX,0xf3a4c0 @0xd18215；失配 JNZ @0xd18218 → panicdottypeE（0x40f940）@0xd18245；取值 [RBX]/[RBX+8] @0xd1821a/0xd1821d
+	}
+	return "" // 零值路径 @0xd18227（!exist ‖ eface==nil：TEST CL/TEST RAX JZ）
+}
+
+// Reconstruction of FUNC-0xd18280 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:209。用户提示词模板参数键读取器（48 指令，4 入边/3 调用方）：与 RequestIdString 同族骨架，
+// 差异仅键常量 "user_prompt_tpl_param"（0x1104abf len 0x15 @0xd182b7/0xd182be，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd182d8 → panicdottypeE @0xd18305。
+func ParamUserPromptTplParamString(c gin_core.Context) string {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd182a0；TEST AL @0xd182a5
+		return "" // 零值路径 @0xd182f1
+	}
+	if v, exist := c.Get("user_prompt_tpl_param"); exist && v != nil { // 键 0x1104abf(21B) @0xd182b7/0xd182be；CALL RDX @0xd182c3
+		return v.(string) // 单值断言：CMP RAX,0xf3a4c0 @0xd182d5；失配 JNZ @0xd182d8 → panicdottypeE（0x40f940）@0xd18305；取值 [RBX]/[RBX+8] @0xd182da/0xd182dd
+	}
+	return "" // 零值路径 @0xd182e7（!exist ‖ eface==nil：TEST CL/TEST RAX JZ）
+}
+
+// Reconstruction of FUNC-0xd18340 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:222。POT 变量拼接键读取器（家族偏差实例）（60 指令，2 入边/2 调用方，家族唯一带业务实参）：键拼接——
+// 前缀常量 "pot_"（0x10ea9eb len 0x4 @0xd18371/0xd18378，ELF 直读逐字一致）与实参 potVal 经
+// runtime.concatstring2（0x459480 @0xd18387，buf=nil 入口 XOR EAX @0xd1836f）拼接后作 Get 键；
+// 断言失配 JNZ @0xd183b5 → panicdottypeE @0xd183e2。
+func PotVarString(c gin_core.Context, potVal string) string {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd18366；TEST AL @0xd1836b
+		return "" // 零值路径 @0xd183ce
+	}
+	key := "pot_" + potVal                         // 拼接：buf=nil XOR EAX,EAX @0xd1836f；前缀 @0xd18371/0xd18378；potVal 装参 @0xd1837d/0xd18382；CALL 0x459480 @0xd18387
+	if v, exist := c.Get(key); exist && v != nil { // itab Get 槽 @0xd18391；CALL RDX @0xd183a0
+		return v.(string) // 单值断言：CMP RAX,0xf3a4c0 @0xd183b2；失配 JNZ @0xd183b5 → panicdottypeE（0x40f940）@0xd183e2；取值 [RBX]/[RBX+8] @0xd183b7/0xd183ba
+	}
+	return "" // 零值路径 @0xd183c4（!exist ‖ eface==nil：TEST CL/TEST RAX JZ）
+}
+
+// Reconstruction of FUNC-0xd18420 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:234。用户键读取器（48 指令，2 入边/2 调用方）：与 RequestIdString 同族骨架，
+// 差异仅键常量 "user"（0x10ea553 len 0x4 @0xd18457/0xd1845e，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd18478 → panicdottypeE @0xd184a5。
+func ParamUserString(c gin_core.Context) string {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd18440；TEST AL @0xd18445
+		return "" // 零值路径 @0xd18491
+	}
+	if v, exist := c.Get("user"); exist && v != nil { // 键 0x10ea553(4B) @0xd18457/0xd1845e；CALL RDX @0xd18463
+		return v.(string) // 单值断言：CMP RAX,0xf3a4c0 @0xd18475；失配 JNZ @0xd18478 → panicdottypeE（0x40f940）@0xd184a5；取值 [RBX]/[RBX+8] @0xd1847a/0xd1847d
+	}
+	return "" // 零值路径 @0xd18487（!exist ‖ eface==nil：TEST CL/TEST RAX JZ）
+}
+
+// Reconstruction of FUNC-0xd184e0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:246。补全结果键读取器（48 指令，4 入边/4 调用方）：与 RequestIdString 同族骨架，
+// 差异仅键常量 "reply_rst"（0x10f6947 len 0x9 @0xd18517/0xd1851e，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd18538 → panicdottypeE @0xd18565。
+func CompletionReplyRstString(c gin_core.Context) string {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd18500；TEST AL @0xd18505
+		return "" // 零值路径 @0xd18551
+	}
+	if v, exist := c.Get("reply_rst"); exist && v != nil { // 键 0x10f6947(9B) @0xd18517/0xd1851e；CALL RDX @0xd18523
+		return v.(string) // 单值断言：CMP RAX,0xf3a4c0 @0xd18535；失配 JNZ @0xd18538 → panicdottypeE（0x40f940）@0xd18565；取值 [RBX]/[RBX+8] @0xd1853a/0xd1853d
+	}
+	return "" // 零值路径 @0xd18547（!exist ‖ eface==nil：TEST CL/TEST RAX JZ）
+}
+
+// Reconstruction of FUNC-0xd185a0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:259。补全结果来源键读取器（48 指令，2 入边/2 调用方）：与 RequestIdString 同族骨架，
+// 差异仅键常量 "reply_rst_source"（0x10fe758 len 0x10 @0xd185d7/0xd185de，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd185f8 → panicdottypeE @0xd18625。
+func CompletionReplyRstSourceString(c gin_core.Context) string {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd185c0；TEST AL @0xd185c5
+		return "" // 零值路径 @0xd18611
+	}
+	if v, exist := c.Get("reply_rst_source"); exist && v != nil { // 键 0x10fe758(16B) @0xd185d7/0xd185de；CALL RDX @0xd185e3
+		return v.(string) // 单值断言：CMP RAX,0xf3a4c0 @0xd185f5；失配 JNZ @0xd185f8 → panicdottypeE（0x40f940）@0xd18625；取值 [RBX]/[RBX+8] @0xd185fa/0xd185fd
+	}
+	return "" // 零值路径 @0xd18607（!exist ‖ eface==nil：TEST CL/TEST RAX JZ）
+}
+
+// Reconstruction of FUNC-0xd19c20 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:660。HTTP 响应键读取器（48 指令，2 入边/1 调用方）：与 RequestIdString 同族骨架，
+// 差异仅键常量 "http_res"（0x10f5b27 len 0x8 @0xd19c57/0xd19c5e，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd19c78 → panicdottypeE @0xd19ca5。
+func HttpResString(c gin_core.Context) string {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd19c40；TEST AL @0xd19c45
+		return "" // 零值路径 @0xd19c91
+	}
+	if v, exist := c.Get("http_res"); exist && v != nil { // 键 0x10f5b27(8B) @0xd19c57/0xd19c5e；CALL RDX @0xd19c63
+		return v.(string) // 单值断言：CMP RAX,0xf3a4c0 @0xd19c75；失配 JNZ @0xd19c78 → panicdottypeE（0x40f940）@0xd19ca5；取值 [RBX]/[RBX+8] @0xd19c7a/0xd19c7d
+	}
+	return "" // 零值路径 @0xd19c87（!exist ‖ eface==nil：TEST CL/TEST RAX JZ）
+}
+
+// Reconstruction of FUNC-0xd19ce0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:673。HTTP 请求键读取器（48 指令，1 入边/1 调用方）：与 RequestIdString 同族骨架，
+// 差异仅键常量 "http_req"（0x10f563f len 0x8 @0xd19d17/0xd19d1e，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd19d38 → panicdottypeE @0xd19d65。
+func HttpReqString(c gin_core.Context) string {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd19d00；TEST AL @0xd19d05
+		return "" // 零值路径 @0xd19d51
+	}
+	if v, exist := c.Get("http_req"); exist && v != nil { // 键 0x10f563f(8B) @0xd19d17/0xd19d1e；CALL RDX @0xd19d23
+		return v.(string) // 单值断言：CMP RAX,0xf3a4c0 @0xd19d35；失配 JNZ @0xd19d38 → panicdottypeE（0x40f940）@0xd19d65；取值 [RBX]/[RBX+8] @0xd19d3a/0xd19d3d
+	}
+	return "" // 零值路径 @0xd19d47（!exist ‖ eface==nil：TEST CL/TEST RAX JZ）
+}
+
+// Reconstruction of FUNC-0xd19da0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:686。目标 URL 键读取器（48 指令，1 入边/1 调用方）：与 RequestIdString 同族骨架，
+// 差异仅键常量 "dst_url"（0x10f4231 len 0x7 @0xd19dd7/0xd19dde，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd19df8 → panicdottypeE @0xd19e25。
+func DstUrlString(c gin_core.Context) string {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd19dc0；TEST AL @0xd19dc5
+		return "" // 零值路径 @0xd19e11
+	}
+	if v, exist := c.Get("dst_url"); exist && v != nil { // 键 0x10f4231(7B) @0xd19dd7/0xd19dde；CALL RDX @0xd19de3
+		return v.(string) // 单值断言：CMP RAX,0xf3a4c0 @0xd19df5；失配 JNZ @0xd19df8 → panicdottypeE（0x40f940）@0xd19e25；取值 [RBX]/[RBX+8] @0xd19dfa/0xd19dfd
+	}
+	return "" // 零值路径 @0xd19e07（!exist ‖ eface==nil：TEST CL/TEST RAX JZ）
+}
+
+// Reconstruction of FUNC-0xd1aca0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:1037。检索白名单答案键读取器（48 指令，3 入边/2 调用方）：与 RequestIdString 同族骨架，
+// 差异仅键常量 "retrieval_white_answer"（0x1105d72 len 0x16 @0xd1acd7/0xd1acde，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd1acf8 → panicdottypeE @0xd1ad25。
+func RetrievalWhiteAnswer(c gin_core.Context) string {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd1acc0；TEST AL @0xd1acc5
+		return "" // 零值路径 @0xd1ad11
+	}
+	if v, exist := c.Get("retrieval_white_answer"); exist && v != nil { // 键 0x1105d72(22B) @0xd1acd7/0xd1acde；CALL RDX @0xd1ace3
+		return v.(string) // 单值断言：CMP RAX,0xf3a4c0 @0xd1acf5；失配 JNZ @0xd1acf8 → panicdottypeE（0x40f940）@0xd1ad25；取值 [RBX]/[RBX+8] @0xd1acfa/0xd1acfd
+	}
+	return "" // 零值路径 @0xd1ad07（!exist ‖ eface==nil：TEST CL/TEST RAX JZ）
+}
+
+// Reconstruction of FUNC-0xd1ae20 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:1067。组织 ID 键读取器（48 指令，3 入边/3 调用方）：与 RequestIdString 同族骨架，
+// 差异仅键常量 "org_id"（0x10f2554 len 0x6 @0xd1ae57/0xd1ae5e，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd1ae78 → panicdottypeE @0xd1aea5。
+func OrgId(c gin_core.Context) string {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd1ae40；TEST AL @0xd1ae45
+		return "" // 零值路径 @0xd1ae91
+	}
+	if v, exist := c.Get("org_id"); exist && v != nil { // 键 0x10f2554(6B) @0xd1ae57/0xd1ae5e；CALL RDX @0xd1ae63
+		return v.(string) // 单值断言：CMP RAX,0xf3a4c0 @0xd1ae75；失配 JNZ @0xd1ae78 → panicdottypeE（0x40f940）@0xd1aea5；取值 [RBX]/[RBX+8] @0xd1ae7a/0xd1ae7d
+	}
+	return "" // 零值路径 @0xd1ae87（!exist ‖ eface==nil：TEST CL/TEST RAX JZ）
+}
+
+// Reconstruction of FUNC-0xd1b060 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:1106。API 键动作键读取器（48 指令，1 入边/1 调用方）：与 RequestIdString 同族骨架，
+// 差异仅键常量 "api-key-action"（0x10fc24d len 0xe @0xd1b097/0xd1b09e，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd1b0b8 → panicdottypeE @0xd1b0e5。
+func ApiKeyActionString(c gin_core.Context) string {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd1b080；TEST AL @0xd1b085
+		return "" // 零值路径 @0xd1b0d1
+	}
+	if v, exist := c.Get("api-key-action"); exist && v != nil { // 键 0x10fc24d(14B) @0xd1b097/0xd1b09e；CALL RDX @0xd1b0a3
+		return v.(string) // 单值断言：CMP RAX,0xf3a4c0 @0xd1b0b5；失配 JNZ @0xd1b0b8 → panicdottypeE（0x40f940）@0xd1b0e5；取值 [RBX]/[RBX+8] @0xd1b0ba/0xd1b0bd
+	}
+	return "" // 零值路径 @0xd1b0c7（!exist ‖ eface==nil：TEST CL/TEST RAX JZ）
+}
+
+// Reconstruction of FUNC-0xd1b1e0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:1132。实际模型名键读取器（48 指令，4 入边/4 调用方）：与 RequestIdString 同族骨架，
+// 差异仅键常量 "real_model"（0x10f8222 len 0xa @0xd1b217/0xd1b21e，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd1b238 → panicdottypeE @0xd1b265。
+func RealModelString(c gin_core.Context) string {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd1b200；TEST AL @0xd1b205
+		return "" // 零值路径 @0xd1b251
+	}
+	if v, exist := c.Get("real_model"); exist && v != nil { // 键 0x10f8222(10B) @0xd1b217/0xd1b21e；CALL RDX @0xd1b223
+		return v.(string) // 单值断言：CMP RAX,0xf3a4c0 @0xd1b235；失配 JNZ @0xd1b238 → panicdottypeE（0x40f940）@0xd1b265；取值 [RBX]/[RBX+8] @0xd1b23a/0xd1b23d
+	}
+	return "" // 零值路径 @0xd1b247（!exist ‖ eface==nil：TEST CL/TEST RAX JZ）
+}
+
+// Reconstruction of FUNC-0xd1b2a0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:1145。代理模型名键读取器（48 指令，2 入边/2 调用方）：与 RequestIdString 同族骨架，
+// 差异仅键常量 "proxy_model"（0x10f92ee len 0xb @0xd1b2d7/0xd1b2de，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd1b2f8 → panicdottypeE @0xd1b325。
+func ProxyModelString(c gin_core.Context) string {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd1b2c0；TEST AL @0xd1b2c5
+		return "" // 零值路径 @0xd1b311
+	}
+	if v, exist := c.Get("proxy_model"); exist && v != nil { // 键 0x10f92ee(11B) @0xd1b2d7/0xd1b2de；CALL RDX @0xd1b2e3
+		return v.(string) // 单值断言：CMP RAX,0xf3a4c0 @0xd1b2f5；失配 JNZ @0xd1b2f8 → panicdottypeE（0x40f940）@0xd1b325；取值 [RBX]/[RBX+8] @0xd1b2fa/0xd1b2fd
+	}
+	return "" // 零值路径 @0xd1b307（!exist ‖ eface==nil：TEST CL/TEST RAX JZ）
+}
+
+// Reconstruction of FUNC-0xd1b360 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:1184。MM API 用户键读取器（48 指令，1 入边/1 调用方）：与 RequestIdString 同族骨架，
+// 差异仅键常量 "mm_api_user"（0x10f92f9 len 0xb @0xd1b397/0xd1b39e，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd1b3b8 → panicdottypeE @0xd1b3e5。
+func MMApiUserString(c gin_core.Context) string {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd1b380；TEST AL @0xd1b385
+		return "" // 零值路径 @0xd1b3d1
+	}
+	if v, exist := c.Get("mm_api_user"); exist && v != nil { // 键 0x10f92f9(11B) @0xd1b397/0xd1b39e；CALL RDX @0xd1b3a3
+		return v.(string) // 单值断言：CMP RAX,0xf3a4c0 @0xd1b3b5；失配 JNZ @0xd1b3b8 → panicdottypeE（0x40f940）@0xd1b3e5；取值 [RBX]/[RBX+8] @0xd1b3ba/0xd1b3bd
+	}
+	return "" // 零值路径 @0xd1b3c7（!exist ‖ eface==nil：TEST CL/TEST RAX JZ）
+}
+
+// Reconstruction of FUNC-0xd1b420 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:1197。MM API 请求 ID 键读取器（48 指令，1 入边/1 调用方）：与 RequestIdString 同族骨架，
+// 差异仅键常量 "mm_api_qid"（0x10f822c len 0xa @0xd1b457/0xd1b45e，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd1b478 → panicdottypeE @0xd1b4a5。
+func MMApiQidString(c gin_core.Context) string {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd1b440；TEST AL @0xd1b445
+		return "" // 零值路径 @0xd1b491
+	}
+	if v, exist := c.Get("mm_api_qid"); exist && v != nil { // 键 0x10f822c(10B) @0xd1b457/0xd1b45e；CALL RDX @0xd1b463
+		return v.(string) // 单值断言：CMP RAX,0xf3a4c0 @0xd1b475；失配 JNZ @0xd1b478 → panicdottypeE（0x40f940）@0xd1b4a5；取值 [RBX]/[RBX+8] @0xd1b47a/0xd1b47d
+	}
+	return "" // 零值路径 @0xd1b487（!exist ‖ eface==nil：TEST CL/TEST RAX JZ）
+}
+
+// Reconstruction of FUNC-0xd1b4e0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:1210。MM API 消息 ID 键读取器（48 指令，1 入边/1 调用方）：与 RequestIdString 同族骨架，
+// 差异仅键常量 "mm_api_mid"（0x10f8236 len 0xa @0xd1b517/0xd1b51e，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd1b538 → panicdottypeE @0xd1b565。
+func MMApiMidString(c gin_core.Context) string {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd1b500；TEST AL @0xd1b505
+		return "" // 零值路径 @0xd1b551
+	}
+	if v, exist := c.Get("mm_api_mid"); exist && v != nil { // 键 0x10f8236(10B) @0xd1b517/0xd1b51e；CALL RDX @0xd1b523
+		return v.(string) // 单值断言：CMP RAX,0xf3a4c0 @0xd1b535；失配 JNZ @0xd1b538 → panicdottypeE（0x40f940）@0xd1b565；取值 [RBX]/[RBX+8] @0xd1b53a/0xd1b53d
+	}
+	return "" // 零值路径 @0xd1b547（!exist ‖ eface==nil：TEST CL/TEST RAX JZ）
 }

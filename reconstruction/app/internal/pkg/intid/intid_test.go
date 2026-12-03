@@ -1,9 +1,15 @@
-// Behavior tests for the intid key-reader family (B22 batch-1 3/88 + B23 batch-1 9/88, 12/88).
+// Behavior tests for the intid key-reader family (B22 batch-1 3/88 + B23 batch-1 9/88 + B24 string
+// 放量批 25/88, cumulative 37/88).
 // 语义依据（P06-B15 五件套 + GitHub 外审整改 P07-B22-R4/R5）：
 //
 //	B22 首批：analysis/function_reports/FUNC-0xd17720, FUNC-0xd1afa0, FUNC-0xd1b120/analysis.md
 //	B23 首批：FUNC-0xd1ab20, FUNC-0xd17960, FUNC-0xd1abe0, FUNC-0xd1ad60, FUNC-0xd17ec0,
 //	FUNC-0xd17de0, FUNC-0xd1a220, FUNC-0xd17a20, FUNC-0xd17c60/analysis.md
+//	B24 放量批：FUNC-0xd177e0, FUNC-0xd178a0, FUNC-0xd17ae0, FUNC-0xd17ba0, FUNC-0xd17d20,
+//	FUNC-0xd17f80, FUNC-0xd18040, FUNC-0xd18100, FUNC-0xd181c0, FUNC-0xd18280, FUNC-0xd18340,
+//	FUNC-0xd18420, FUNC-0xd184e0, FUNC-0xd185a0, FUNC-0xd19c20, FUNC-0xd19ce0, FUNC-0xd19da0,
+//	FUNC-0xd1aca0, FUNC-0xd1ae20, FUNC-0xd1b060, FUNC-0xd1b1e0, FUNC-0xd1b2a0, FUNC-0xd1b360,
+//	FUNC-0xd1b420, FUNC-0xd1b4e0/analysis.md
 //
 // 断言语义（E5，asm 证据）：string/bool 单值断言失配 → runtime.panicdottypeE（0x40f940，
 // 抛 runtime.Error，不返回）——本测试以 recover 非 nil 断言该行为，并进一步
@@ -13,6 +19,9 @@
 // B23 分化覆盖：ApiKeyShortString len=min(len,16) 截断；ParamMessageOuterString 双键路由
 // （IsFlagInnerBool 谓词真→"messages"／假或缺→"messages_outer"）；IsFlagInnerBool 缺省
 // 路径返回 false（非"缺省 true"例外族，asm @0xd1a283/@0xd1a28b 证据）。
+// B24 覆盖：24 同构成员并入 TestHomogeneousReaders（每成员 5 用例：正常取值/键缺/nil/
+// ContextIsNil→传 nil 接口走 util.ContextIsNil 真分支/wrong-type panic）；
+// PotVarString 专项（键拼接契约 "pot_"+potVal、键缺/nil/ContextIsNil→""、wrong-type panic）。
 //
 // §12 注记：本文件不含任何真实凭据/内网地址；mock 仅覆写 Get，其余接口方法
 // 由嵌入接口承接（测试路径不触达）。
@@ -200,6 +209,33 @@ func TestIsFlagInnerBool(t *testing.T) {
 	})
 }
 
+// TestPotVarString：家族偏差实例（键拼接，FUNC-0xd18340，60 指令）。
+func TestPotVarString(t *testing.T) {
+	if got := PotVarString(mockContext{store: map[string]any{"pot_x": "vx"},
+		exist: map[string]bool{"pot_x": true}}, "x"); got != "vx" {
+		t.Fatalf("PotVarString(pot_x) = %q, want %q", got, "vx")
+	}
+	if got := PotVarString(mockContext{store: map[string]any{"pot_y": "vy"},
+		exist: map[string]bool{"pot_y": true}}, "y"); got != "vy" {
+		t.Fatalf("PotVarString(pot_y) = %q, want %q", got, "vy")
+	}
+	if got := PotVarString(mockContext{store: map[string]any{},
+		exist: map[string]bool{}}, "missing"); got != "" {
+		t.Fatalf("PotVarString(missing key) = %q, want empty", got)
+	}
+	if got := PotVarString(mockContext{store: map[string]any{"pot_k": nil},
+		exist: map[string]bool{"pot_k": true}}, "k"); got != "" {
+		t.Fatalf("PotVarString(nil) = %q, want empty", got)
+	}
+	if got := PotVarString(nil, "k"); got != "" {
+		t.Fatalf("PotVarString(ContextIsNil) = %q, want empty", got)
+	}
+	wantPanic(t, "PotVarString(int)", func() {
+		_ = PotVarString(mockContext{store: map[string]any{"pot_k": 42},
+			exist: map[string]bool{"pot_k": true}}, "k")
+	})
+}
+
 func TestHomogeneousReaders(t *testing.T) {
 	cases := []struct {
 		name string
@@ -212,6 +248,31 @@ func TestHomogeneousReaders(t *testing.T) {
 		{"ResponseDatasetsInfoString", "datasets", ResponseDatasetsInfoString},
 		{"AppString", "app", AppString},
 		{"LocationString", "location", LocationString},
+		// B24 放量批（24 同构成员，地址序）
+		{"IpString", "ip", IpString},
+		{"PathString", "path", PathString},
+		{"ExternalAppString", "external_app", ExternalAppString},
+		{"AppNameString", "app_name", AppNameString},
+		{"ParamMessageString", "messages", ParamMessageString},
+		{"ParamSystemPromptIdString", "system_prompt_id", ParamSystemPromptIdString},
+		{"ParamUserPromptIdString", "user_prompt_id", ParamUserPromptIdString},
+		{"ParamUserPromptIdVersionString", "user_prompt_id_version", ParamUserPromptIdVersionString},
+		{"ParamSystemPromptTplParamString", "system_prompt_tpl_param", ParamSystemPromptTplParamString},
+		{"ParamUserPromptTplParamString", "user_prompt_tpl_param", ParamUserPromptTplParamString},
+		{"ParamUserString", "user", ParamUserString},
+		{"CompletionReplyRstString", "reply_rst", CompletionReplyRstString},
+		{"CompletionReplyRstSourceString", "reply_rst_source", CompletionReplyRstSourceString},
+		{"HttpResString", "http_res", HttpResString},
+		{"HttpReqString", "http_req", HttpReqString},
+		{"DstUrlString", "dst_url", DstUrlString},
+		{"RetrievalWhiteAnswer", "retrieval_white_answer", RetrievalWhiteAnswer},
+		{"OrgId", "org_id", OrgId},
+		{"ApiKeyActionString", "api-key-action", ApiKeyActionString},
+		{"RealModelString", "real_model", RealModelString},
+		{"ProxyModelString", "proxy_model", ProxyModelString},
+		{"MMApiUserString", "mm_api_user", MMApiUserString},
+		{"MMApiQidString", "mm_api_qid", MMApiQidString},
+		{"MMApiMidString", "mm_api_mid", MMApiMidString},
 	}
 	for _, tc := range cases {
 		if got := tc.fn(mockContext{store: map[string]any{tc.key: "v-" + tc.key},
@@ -224,6 +285,9 @@ func TestHomogeneousReaders(t *testing.T) {
 		if got := tc.fn(mockContext{store: map[string]any{tc.key: nil},
 			exist: map[string]bool{tc.key: true}}); got != "" {
 			t.Fatalf("%s(nil) = %q, want empty", tc.name, got)
+		}
+		if got := tc.fn(nil); got != "" {
+			t.Fatalf("%s(ContextIsNil) = %q, want empty", tc.name, got)
 		}
 		wantPanic(t, tc.name+"(int)", func() {
 			_ = tc.fn(mockContext{store: map[string]any{tc.key: 7},
