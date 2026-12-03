@@ -552,7 +552,7 @@ def load_mappings():
     # the MOD-006 partial-delivery reconciliation
     s6 = out["MOD-006"].get("summary")
     if s6 != {"total": 88, "implemented": 12, "placeholder": 0}:
-        sys.exit(f"FATAL: MOD-006 summary drift {s6!r} (expected total=88/implemented=3/placeholder=0)")
+        sys.exit(f"FATAL: MOD-006 summary drift {s6!r} (expected total=88/implemented=12/placeholder=0)")
     s8 = out["MOD-008"].get("summary")
     if s8 != {"total": 5, "implemented": 5, "placeholder": 0}:
         sys.exit(f"FATAL: MOD-008 summary drift {s8!r}")
