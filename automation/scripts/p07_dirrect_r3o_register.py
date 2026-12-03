@@ -103,14 +103,14 @@ BINARY_ID = "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0
 MF_STATUS_OK = "P07_IN_PROGRESS"
 
 SNAP_VER_PREV = "80"
-SNAP_VER_NEW = "81"
-FINAL_ROWS = 3932      # 3931 + 1 (this script's self row; zero deliverables)
-SH_ROWS_FINAL = 106    # 105 + this round's session row
+SNAP_VER_NEW = "82"
+FINAL_ROWS = 3934      # 3932 + 2 (the intid_test.go row + the R3P self row)
+SH_ROWS_FINAL = 107    # 106 + this round's session row
 REG_ROWS_PRE = 3931
 REG_TAIL_PREV = R3N_SELF_ART
 EVREG_ROWS_PRE = 788
 EV_TAIL_PREV = "EV-P06-752"
-SH_ROWS_PRE = 105
+SH_ROWS_PRE = 106
 IT_ROWS = 103
 FP_R06_PRE = 44
 FP_R06_NEW = 44        # unchanged: zero function touch this round
@@ -128,6 +128,11 @@ ART_IDS = [SELF_ART]
 R3M_VAL002_FOLLOW = '；executed_at 跟随 v79 快照（P07-B22 首批重建登记）'
 R3N_VAL002_FOLLOW = '；executed_at 跟随 v80 快照（P07-B22-R2 验证链死规则 v2 收敛）'
 R3O_VAL002_FOLLOW = '；executed_at 跟随 v81 快照（P07-B22-R3 勘误轮）'
+R3P_VAL002_FOLLOW = '；executed_at 跟随 v82 快照（P07-B22-R4 B22 首批外审整改）'
+SNAP82_DESC = 'VAL-P06-002 验证记录（v82：P07-B22-R4 B22 首批外审整改（RequestIdString 单值断言修复+intid_test.go 行为测试）后最终文件集重生成，行数=提交树登记行数，与 036 登记严格同步；生成经 p06_txn.snapshot_gate 全字段校验；语义沿革见 035 v3 描述与 ISSUE-P06-014）'
+R3P_CK_NEXT_PLAN = 'B22 首批外审整改完成（P07-B22-R4）：RequestIdString 单值断言修复（comma-ok→单值，失配 panic 与原程序一致，asm @0xd17778 JNZ→panicdottypeE 证据链）+intid_test.go 行为测试（ART-P07-0037，错误类型输入必须 panic+string 正常+零值空串）+MOD-006 映射/FP 行勘误段落位+FP 行 ART-P02-002 v28 重钉。下一步：待外审复审 B22 首批；复审通过前不推进 B23（外审明令）；R07 编译验证属 P09（go.sum 留 P09 生成）；P10 候选清单随 notes 维护（050/051/052/057/058/059/060/061+056 处置门禁，凭据轮换待用户操作）'
+R3O_V2_SUFFIX = '；v2（P07-B22-R4/S-20261201-026 B22 首批外审整改轮）：终态钉扎维护至 P07-B22-R4 终态；sha/size 随写入重算'
+MF_R3P_PREFIX = ' P07-B22-R4 B22 batch-1 external-review remediation (S-20261201-026'
 R3N_V2_SUFFIX = '；v2（P07-B22-R3/S-20261201-025 勘误轮）：run_verify s24 col4 期望 TASK→BATCH（一处笔误，生产门禁不受影响）；终态钉扎维护至 P07-B22-R3 终态；sha/size 随写入重算'
 SNAP79_DESC = ('VAL-P06-002 验证记录（v79：P07-B22 首批重建登记（log 包全量 5+intid 首批 3）后最终文件集重生成，行数=提交树登记行数，与 036 登记严格同步；生成经 p06_txn.snapshot_gate 全字段校验；语义沿革见 035 v3 描述与 ISSUE-P06-014）')
 SNAP80_DESC = ('VAL-P06-002 验证记录（v80：P07-B22-R2 验证链死规则 v2（2 元组）收敛（R3M/R3L/R3K/R3J 四载体 spawn 列表修剪为 2 元组；历史载体冻结令——R3I 及更早宽度不再追溯修剪）后最终文件集重生成，行数=提交树登记行数，与 036 登记严格同步；生成经 p06_txn.snapshot_gate 全字段校验；语义沿革见 035 v3 描述与 ISSUE-P06-014）')
@@ -1202,19 +1207,20 @@ def run_verify():
     assert_cols(ar, 16, "artifact_registry(verify)")
     byid = {r[0]: r for r in ar[1:]}
     if len(ar) - 1 != FINAL_ROWS or not ar or not ar[-1] \
-            or ar[-1][0] != SELF_ART:
+            or ar[-1][0] != "ART-P07-0038":
         sys.exit(f"VERIFY FAIL: registry not at the R3O terminal state "
                  f"(rows={len(ar) - 1}, tail="
                  f"{(ar[-1][0] if ar and ar[-1] else None)!r}; expected "
                  f"{FINAL_ROWS} / {SELF_ART})")
-    self_row = byid[SELF_ART]
+    self_row = byid.get(SELF_ART)
     blob = open(os.path.abspath(__file__), "rb").read()
-    if self_row[10] != "1" or self_row[12] != SESSION \
+    if self_row is None or self_row[10] != "2" or self_row[12] != SESSION \
             or self_row[6] != SCRIPT_REL \
+            or not self_row[13].endswith(R3O_V2_SUFFIX) \
             or self_row[9] != hashlib.sha256(blob).hexdigest() \
             or self_row[8] != str(len(blob)):
-        sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v1 {SESSION} "
-                 "reg==disk state")
+        sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v2 {SESSION} "
+                 "reg==disk state (the R3P re-pin)")
     # the R3N row at v2 with the erratum suffix, reg==disk
     rn = byid.get(R3N_SELF_ART)
     rn_blob = open(f"{ROOT}/{R3N_SCRIPT}", "rb").read()
@@ -1225,7 +1231,7 @@ def run_verify():
             or rn[8] != str(len(rn_blob)):
         sys.exit(f"VERIFY FAIL: {R3N_SELF_ART} not at the v2 {SESSION} "
                  "reg==disk state (the R3O re-pin)")
-    if "s24[0][4] != BATCH" not in open(f"{ROOT}/{R3N_SCRIPT}",
+    if "s24[0][4] != BATCH" not in open(f"{ROOT}/{R3N_SCRIPT}",  # noqa: the R3O erratum marker stays
                                         encoding="utf-8").read():
         sys.exit(f"VERIFY FAIL: {R3N_SCRIPT} does not carry the s24 col4 "
                  "erratum (the R3O item)")
@@ -1279,7 +1285,7 @@ def run_verify():
     scan_new_files("VERIFY")
     r36 = byid.get(SNAP_ROW)
     snap_path = f"{ROOT}/{SNAP}"
-    if r36 is None or r36[10] != SNAP_VER_NEW or r36[13] != SNAP81_DESC:
+    if r36 is None or r36[10] != SNAP_VER_NEW or r36[13] != SNAP82_DESC:
         sys.exit(f"VERIFY FAIL: 036 not at v{SNAP_VER_NEW}")
     if r36[8] != str(os.path.getsize(snap_path)) \
             or r36[9] != sha256(snap_path):
@@ -1310,12 +1316,12 @@ def run_verify():
         sys.exit(f"VERIFY FAIL: session_history rows {len(sh) - 1} != {SH_ROWS_FINAL}")
     mf = json.load(open(f"{ROOT}/{MF}"))
     if mf.get("status") != MF_STATUS_OK \
-            or MF_R3O_PREFIX not in mf.get("notes", ""):
+            or MF_R3P_PREFIX not in mf.get("notes", ""):
         sys.exit("VERIFY FAIL: manifest status/R3O paragraph drifted")
     vr = read_csv(f"{ROOT}/{VR}")
     _v2 = [x for x in vr[1:] if x and x[0] == VAL002]
     if len(_v2) != 1 or _v2[0][14] != r36[11] \
-            or not _v2[0][15].endswith(R3O_VAL002_FOLLOW) \
+            or not _v2[0][15].endswith(R3P_VAL002_FOLLOW) \
             or R3N_VAL002_FOLLOW not in _v2[0][15]:
         sys.exit("VERIFY FAIL: VAL-P06-002 not at the coupled v81 follow state")
     it = read_csv(f"{ROOT}/{IT}")

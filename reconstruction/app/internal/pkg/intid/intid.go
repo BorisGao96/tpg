@@ -31,8 +31,7 @@ func RequestIdString(c gin_core.Context) string {
 		return "" // 零值路径 @0xd17791
 	}
 	if v, exist := c.Get("request_id"); exist && v != nil { // 键 0x10f7ce6(10B) @0xd17757/0xd1775e；CALL RDX @0xd17763
-		s, _ := v.(string) // 单值断言形态：失配 → panicdottypeE（0x40f940）@0xd177a5
-		return s           // ptr=[RBX] @0xd1777a；len=[RBX+8] @0xd1777d
+		return v.(string) // 单值断言：CMP RAX,0xf3a4c0 @0xd17775；失配 JNZ @0xd17778 → panicdottypeE（0x40f940）@0xd177a5
 	}
 	return "" // 零值路径 @0xd17787（!exist ‖ eface==nil：TEST CL/TEST RAX JZ）
 }

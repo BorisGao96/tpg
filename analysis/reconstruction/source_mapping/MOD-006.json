@@ -18,7 +18,7 @@
         "38 入边/31 调用方（call_graph_determined v1.2 DETERMINED）"
       ],
       "placeholder": null,
-      "notes": "家族统一骨架：util.ContextIsNil→itab fun[12]@+0x78 Get 槽→panicdottypeE @0x40f940 失配（单值断言非 comma-ok）→零值回退；gin-core 包名含连字符，import 以 gin_core 别名引用（沿 MOD-009 映射 notes 先例）"
+      "notes": "家族统一骨架：util.ContextIsNil→itab fun[12]@+0x78 Get 槽→panicdottypeE @0x40f940 失配（单值断言非 comma-ok）→零值回退；gin-core 包名含连字符，import 以 gin_core 别名引用（沿 MOD-009 映射 notes 先例）；勘误（GitHub 外审 2026-12-03，P07-B22-R4）：初版源码误写 comma-ok 形态（s, _ := v.(string)），与 asm 证据（@0xd17778 JNZ→panicdottypeE）不符，已改单值断言 v.(string) 使失配 panic 与原程序一致"
     },
     {
       "function_id": "FUNC-0xd1afa0",
