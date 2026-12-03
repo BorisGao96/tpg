@@ -3,7 +3,7 @@
   "produced_by": "P07-B22 首批 (P07-B22-BATCH1)",
   "package": "app/internal/pkg/intid",
   "source_file": "reconstruction/app/internal/pkg/intid/intid.go",
-  "partial_delivery_note": "MOD-006 共 88 函数（P06-B15 全量 F06 语义分析交付）；本批为部分交付首例（3/88，intid 键读取器家族 string 族 3 成员），后续批次沿类型分族（string/int/int64/bool/float64/time.Time 六族+缺省行为分化，见 P06-B15 module_tasks 注记）续建；summary 如实调和：total=88（模块函数总数）/implemented=3（本批源码实现数）/placeholder=0；module_tasks reconstructed_function_count 同步 3/88",
+  "partial_delivery_note": "MOD-006 共 88 函数（P06-B15 全量 F06 语义分析交付）；本批为部分交付首例（3/88，intid 键读取器家族 string 族 3 成员），后续批次沿类型分族（string/int/int64/bool/float64/time.Time 六族+缺省行为分化，见 P06-B15 module_tasks 注记）续建；summary 如实调和：total=88（模块函数总数）/implemented=3（本批源码实现数）/placeholder=0；module_tasks reconstructed_function_count 同步 3/88；B23 首批续建（P07-B23/S-20261201-029）：+9 函数（string 族高入度 6 同构+ApiKeyShortString 截断+ParamMessageOuterString 双键路由+IsFlagInnerBool 谓词闭包），累计 12/88；summary 如实调和：implemented=12==module_tasks rec 12==源码函数数 12；后续批次按 AGENTS §8 放宽口径（87630ce）沿类型分族放量续建",
   "mappings": [
     {
       "function_id": "FUNC-0xd17720",
@@ -47,13 +47,139 @@
       ],
       "placeholder": null,
       "notes": "与 ApiKeyNameString 同构，差异仅键常量；log 包（MOD-008 同批）两函数依赖本函数——依赖闭包 P06-B15;P06-B18;P07-B21 如实成立"
+    },
+    {
+      "function_id": "FUNC-0xd1ab20",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.ApiKeyString",
+      "source_position": "intid.go:1011 (DWARF DW_AT_decl_line)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd1ab20/analysis.md (E1/E2/E3/E5)",
+        "键常量 api-key（0x10f3ce3,7B）ELF 直读",
+        "55 入边/51 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "家族统一骨架：util.ContextIsNil→itab fun[12]@+0x78 Get 槽→panicdottypeE 失配（单值断言）→零值回退；与 ApiKeyShortString 同键 \"api-key\"（短视图截断变体另建）"
+    },
+    {
+      "function_id": "FUNC-0xd17960",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.RequestModelString",
+      "source_position": "intid.go:48 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd17960/analysis.md (E1/E2/E3/E5)",
+        "键常量 request_model（0x10faefd,13B）ELF 直读",
+        "27 入边/20 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "家族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（单值断言）→零值回退"
+    },
+    {
+      "function_id": "FUNC-0xd1abe0",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.AisgApiKeyString",
+      "source_position": "intid.go:1024 (DWARF DW_AT_decl_line)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd1abe0/analysis.md (E1/E2/E3/E5)",
+        "键常量 aisg-api-key（0x10f9dc5,12B）ELF 直读",
+        "31 入边/12 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "家族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（单值断言）→零值回退"
+    },
+    {
+      "function_id": "FUNC-0xd1ad60",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.ApiKeyShortString",
+      "source_position": "intid.go:1050 (DWARF DW_AT_decl_line)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd1ad60/analysis.md (E1/E2/E3/E5)",
+        "键常量 api-key（0x10f3ce3,7B）ELF 直读（与 ApiKeyString 同键）",
+        "16 入边/11 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "家族偏差实例（截断分化）：断言后 len=min(len,0x10) 前缀视图截断（CMP RCX,0x10 @0xd1adc0→MOV ECX,0x10 @0xd1adc6，不拷贝）；其余骨架同族"
+    },
+    {
+      "function_id": "FUNC-0xd17ec0",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.ResponseDatasetsInfoString",
+      "source_position": "intid.go:144 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd17ec0/analysis.md (E1/E2/E3/E5)",
+        "键常量 datasets（0x10f56af,8B）ELF 直读",
+        "28 入边/8 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "家族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（单值断言）→零值回退"
+    },
+    {
+      "function_id": "FUNC-0xd17de0",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.ParamMessageOuterString",
+      "source_position": "intid.go:126 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd17de0/analysis.md (E1/E2/E3/E5)",
+        "双键常量 messages_outer（0x10fbddf,14B）/messages（0x10f568f,8B，与 ParamMessageString 键同 VA 同串）ELF 直读",
+        "42 入边/8 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "家族偏差实例（键路由分化）：IsFlagInnerBool（CALL 0xd1a220 @0xd17e13）返回值经双 CMOVNZ @0xd17e31/0xd17e43 无分支选键（真→messages/假→messages_outer）；断言仍单值形态"
+    },
+    {
+      "function_id": "FUNC-0xd1a220",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.IsFlagInnerBool",
+      "source_position": "intid.go:803 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd1a220/analysis.md (E1/E2/E3/E5)",
+        "键常量 is_flag_inner（0x10fb3b6,13B）ELF 直读",
+        "唯一直接调用方=同包 ParamMessageOuterString（intid 包内组合，依赖闭包成员）"
+      ],
+      "placeholder": null,
+      "notes": "Bool 族谓词：bool 描述符 0xf3a500（size=1/kind=1 ELF 直读）单值断言失配→panicdottypeE；缺省分化=缺键/nil/ContextIsNil 均返回 false（@0xd1a283/@0xd1a28b）——非 P06-B15 注记的\"三 bool 缺省 true\"例外成员"
+    },
+    {
+      "function_id": "FUNC-0xd17a20",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.AppString",
+      "source_position": "intid.go:61 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd17a20/analysis.md (E1/E2/E3/E5)",
+        "键常量 app（0x10e9940,3B）ELF 直读",
+        "8 入边/6 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "家族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（单值断言）→零值回退"
+    },
+    {
+      "function_id": "FUNC-0xd17c60",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.LocationString",
+      "source_position": "intid.go:100 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd17c60/analysis.md (E1/E2/E3/E5)",
+        "键常量 location（0x10f545f,8B）ELF 直读",
+        "7 入边/5 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "家族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（单值断言）→零值回退"
     }
   ],
   "types_reconstructed": [],
   "deviations_from_task_brief": [],
   "summary": {
     "total": 88,
-    "implemented": 3,
+    "implemented": 12,
     "placeholder": 0
   }
 }

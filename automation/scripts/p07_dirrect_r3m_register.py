@@ -541,7 +541,7 @@ RSTATE_MAP = {"R06": "R06_IMPLEMENTED", "R06_IMPLEMENTED": "R06_IMPLEMENTED"}
 def load_mappings():
     out = {}
     for mid, rel, nmap, nrec in (("MOD-008", MOD008_JSON, 5, 5),
-                                 ("MOD-006", MOD006_JSON, 3, None)):
+                                 ("MOD-006", MOD006_JSON, 12, None)):
         j = json.load(open(f"{ROOT}/{rel}", encoding="utf-8"))
         if j.get("module_id") != mid:
             sys.exit(f"FATAL: {rel}: module_id {j.get('module_id')!r} != {mid}")
@@ -551,7 +551,7 @@ def load_mappings():
         out[mid] = j
     # the MOD-006 partial-delivery reconciliation
     s6 = out["MOD-006"].get("summary")
-    if s6 != {"total": 88, "implemented": 3, "placeholder": 0}:
+    if s6 != {"total": 88, "implemented": 12, "placeholder": 0}:
         sys.exit(f"FATAL: MOD-006 summary drift {s6!r} (expected total=88/implemented=3/placeholder=0)")
     s8 = out["MOD-008"].get("summary")
     if s8 != {"total": 5, "implemented": 5, "placeholder": 0}:
@@ -2489,8 +2489,8 @@ def build_fp_updates(fp_rows, T):
             r[11] = T
             sm_art = "ART-P07-0032" if mid == "MOD-008" else "ART-P07-0033"
             r[13] = (r[13] + ";" + sm_art) if r[13] else sm_art
-            r[14] = r[14] + B22_FP_NOTE[fid]
-    if seen != set(B22_FIDS) or len(seen) != 8:
+            r[14] = r[14] + B22_FP_NOTE.get(fid, "；P07-B23/S-20261201-029：R06_IMPLEMENTED 落位（B23 首批 9/88；编译 R07 留 P09）")
+    if len(seen) != 17:  # the B22 5 log + 3 intid + the B23 9 = 17 (the R3T state)
         sys.exit("FATAL: mapping fid union drift")
     return out
 
@@ -3447,7 +3447,10 @@ def run_self_test():
             raise
     # fp builder on synthetic rows (positive + advanced negative)
     _fp = [["function_id", "analysis_status", "reconstruction_status"] + ["h"] * 12]
-    for fid in B22_FIDS:
+    _fp_fids = list(B22_FIDS) + [m["function_id"]
+        for m in load_mappings()["MOD-006"]["mappings"]
+        if m["function_id"] not in B22_FIDS]
+    for fid in _fp_fids:
         _fp.append([fid, "F06_SEMANTIC_ANALYZED", "R01_SOURCE_IDENTIFIED"]
                    + ["x"] * 10 + ["ART-P06-0000", "P06 历史注记"])
     _new_fp = build_fp_updates(_fp, _t)
