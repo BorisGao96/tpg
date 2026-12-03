@@ -17,8 +17,7 @@ func CompletionReplyRstString(c gin_core.Context) string {    // entry 0xd184e0
         return ""
     }
     if v, exist := c.Get("reply_rst"); exist && v != nil {            // itab Get 槽 MOV RDX,[itab+0x78] @0xd1850e；LEA RBX,[0x10f6947] @0xd18517；MOV ECX,0x9 @0xd1851e；CALL RDX @0xd18523；TEST CL @0xd18525；TEST RAX @0xd18529
-        s, ok := v.(string)                                     // LEA 0xf3a4c0 @0xd1852e；CMP @0xd18535；失配 JNZ @0xd18538
-        _ = ok // 单值断言形态：失配 → panicdottypeE
+        s := v.(string)                                     // 单值断言（失配 → panicdottypeE）：LEA 0xf3a4c0 @0xd1852e；CMP @0xd18535；失配 JNZ @0xd18538
         return s                                                    // ptr=[RBX] @0xd1853a；len=[RBX+8] @0xd1853d
     }
     return ""                                        // 零值路径 @0xd18547

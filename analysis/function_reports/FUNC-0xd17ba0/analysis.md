@@ -17,8 +17,7 @@ func AppNameString(c gin_core.Context) string {    // entry 0xd17ba0
         return ""
     }
     if v, exist := c.Get("app_name"); exist && v != nil {            // itab Get 槽 MOV RDX,[itab+0x78] @0xd17bce；LEA RBX,[0x10f5647] @0xd17bd7；MOV ECX,0x8 @0xd17bde；CALL RDX @0xd17be3；TEST CL @0xd17be5；TEST RAX @0xd17be9
-        s, ok := v.(string)                                     // LEA 0xf3a4c0 @0xd17bee；CMP @0xd17bf5；失配 JNZ @0xd17bf8
-        _ = ok // 单值断言形态：失配 → panicdottypeE
+        s := v.(string)                                     // 单值断言（失配 → panicdottypeE）：LEA 0xf3a4c0 @0xd17bee；CMP @0xd17bf5；失配 JNZ @0xd17bf8
         return s                                                    // ptr=[RBX] @0xd17bfa；len=[RBX+8] @0xd17bfd
     }
     return ""                                        // 零值路径 @0xd17c07

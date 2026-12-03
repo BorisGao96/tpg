@@ -17,8 +17,7 @@ func ParamMessageString(c gin_core.Context) string {    // entry 0xd17d20
         return ""
     }
     if v, exist := c.Get("messages"); exist && v != nil {            // itab Get 槽 MOV RDX,[itab+0x78] @0xd17d4e；LEA RBX,[0x10f568f] @0xd17d57；MOV ECX,0x8 @0xd17d5e；CALL RDX @0xd17d63；TEST CL @0xd17d65；TEST RAX @0xd17d69
-        s, ok := v.(string)                                     // LEA 0xf3a4c0 @0xd17d6e；CMP @0xd17d75；失配 JNZ @0xd17d78
-        _ = ok // 单值断言形态：失配 → panicdottypeE
+        s := v.(string)                                     // 单值断言（失配 → panicdottypeE）：LEA 0xf3a4c0 @0xd17d6e；CMP @0xd17d75；失配 JNZ @0xd17d78
         return s                                                    // ptr=[RBX] @0xd17d7a；len=[RBX+8] @0xd17d7d
     }
     return ""                                        // 零值路径 @0xd17d87

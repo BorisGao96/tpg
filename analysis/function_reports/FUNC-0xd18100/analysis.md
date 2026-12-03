@@ -17,8 +17,7 @@ func ParamUserPromptIdVersionString(c gin_core.Context) string {    // entry 0xd
         return ""
     }
     if v, exist := c.Get("user_prompt_id_version"); exist && v != nil {            // itab Get 槽 MOV RDX,[itab+0x78] @0xd1812e；LEA RBX,[0x1105d46] @0xd18137；MOV ECX,0x16 @0xd1813e；CALL RDX @0xd18143；TEST CL @0xd18145；TEST RAX @0xd18149
-        s, ok := v.(string)                                     // LEA 0xf3a4c0 @0xd1814e；CMP @0xd18155；失配 JNZ @0xd18158
-        _ = ok // 单值断言形态：失配 → panicdottypeE
+        s := v.(string)                                     // 单值断言（失配 → panicdottypeE）：LEA 0xf3a4c0 @0xd1814e；CMP @0xd18155；失配 JNZ @0xd18158
         return s                                                    // ptr=[RBX] @0xd1815a；len=[RBX+8] @0xd1815d
     }
     return ""                                        // 零值路径 @0xd18167

@@ -17,8 +17,7 @@ func ResponseDatasetsInfoString(c gin_core.Context) string {    // entry 0xd17ec
         return ""
     }
     if v, exist := c.Get("datasets"); exist && v != nil {            // itab Get 槽 MOV RDX,[itab+0x78] @0xd17eee；LEA RBX,[0x10f56af] @0xd17ef7；MOV ECX,0x8 @0xd17efe；CALL RDX @0xd17f03；TEST CL @0xd17f05；TEST RAX @0xd17f09
-        s, ok := v.(string)                                     // LEA 0xf3a4c0 @0xd17f0e；CMP @0xd17f15；失配 JNZ @0xd17f18
-        _ = ok // 单值断言形态：失配 → panicdottypeE
+        s := v.(string)                                     // 单值断言（失配 → panicdottypeE）：LEA 0xf3a4c0 @0xd17f0e；CMP @0xd17f15；失配 JNZ @0xd17f18
         return s                                                    // ptr=[RBX] @0xd17f1a；len=[RBX+8] @0xd17f1d
     }
     return ""                                        // 零值路径 @0xd17f27

@@ -17,8 +17,7 @@ func ParamUserPromptTplParamString(c gin_core.Context) string {    // entry 0xd1
         return ""
     }
     if v, exist := c.Get("user_prompt_tpl_param"); exist && v != nil {            // itab Get 槽 MOV RDX,[itab+0x78] @0xd182ae；LEA RBX,[0x1104abf] @0xd182b7；MOV ECX,0x15 @0xd182be；CALL RDX @0xd182c3；TEST CL @0xd182c5；TEST RAX @0xd182c9
-        s, ok := v.(string)                                     // LEA 0xf3a4c0 @0xd182ce；CMP @0xd182d5；失配 JNZ @0xd182d8
-        _ = ok // 单值断言形态：失配 → panicdottypeE
+        s := v.(string)                                     // 单值断言（失配 → panicdottypeE）：LEA 0xf3a4c0 @0xd182ce；CMP @0xd182d5；失配 JNZ @0xd182d8
         return s                                                    // ptr=[RBX] @0xd182da；len=[RBX+8] @0xd182dd
     }
     return ""                                        // 零值路径 @0xd182e7

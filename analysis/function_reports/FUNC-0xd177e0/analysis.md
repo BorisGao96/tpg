@@ -17,8 +17,7 @@ func IpString(c gin_core.Context) string {    // entry 0xd177e0
         return ""
     }
     if v, exist := c.Get("ip"); exist && v != nil {            // itab Get 槽 MOV RDX,[itab+0x78] @0xd1780e；LEA RBX,[0x10e8e64] @0xd17817；MOV ECX,0x2 @0xd1781e；CALL RDX @0xd17823；TEST CL @0xd17825；TEST RAX @0xd17829
-        s, ok := v.(string)                                     // LEA 0xf3a4c0 @0xd1782e；CMP @0xd17835；失配 JNZ @0xd17838
-        _ = ok // 单值断言形态：失配 → panicdottypeE
+        s := v.(string)                                     // 单值断言（失配 → panicdottypeE）：LEA 0xf3a4c0 @0xd1782e；CMP @0xd17835；失配 JNZ @0xd17838
         return s                                                    // ptr=[RBX] @0xd1783a；len=[RBX+8] @0xd1783d
     }
     return ""                                        // 零值路径 @0xd17847

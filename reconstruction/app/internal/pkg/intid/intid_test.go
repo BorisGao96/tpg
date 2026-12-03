@@ -4,7 +4,9 @@
 //	analysis/function_reports/FUNC-0xd17720, FUNC-0xd1afa0, FUNC-0xd1b120/analysis.md
 //
 // 断言语义（E5，asm 证据）：string 单值断言失配 → runtime.panicdottypeE（0x40f940，
-// 抛 runtime.Error，不返回）——本测试以 recover 非 nil 断言该行为；
+// 抛 runtime.Error，不返回）——本测试以 recover 非 nil 断言该行为，并进一步
+// 断言 panic 值为 runtime.Error 且消息前缀 interface conversion（v2，外审
+// P07-B22-R5 第 2 条：排除意外 panic 假阳性）；
 // !exist ‖ eface==nil → 空串（TEST CL/TEST RAX JZ）；string 正常 → 原值返回。
 //
 // §12 注记：本文件不含任何真实凭据/内网地址；mock 仅覆写 Get，其余接口方法
@@ -14,7 +16,10 @@
 package intid
 
 import (
+	"runtime"
 	"testing"
+
+	"strings"
 
 	gin_core "v.src.corp.qihoo.net/soweb/go-lego/gin-core"
 )
@@ -35,8 +40,16 @@ func (m mockContext) Get(key string) (any, bool) {
 func wantPanic(t *testing.T, name string, fn func()) {
 	t.Helper()
 	defer func() {
-		if r := recover(); r == nil {
+		r := recover()
+		if r == nil {
 			t.Fatalf("%s: expected a type-assertion panic (panicdottypeE), got none", name)
+		}
+		te, ok := r.(runtime.Error)
+		if !ok {
+			t.Fatalf("%s: expected a runtime.Error (panicdottypeE), got %T: %v", name, r, r)
+		}
+		if msg := te.Error(); !strings.HasPrefix(msg, "interface conversion") {
+			t.Fatalf("%s: expected an interface-conversion panic, got %q", name, msg)
 		}
 	}()
 	fn()

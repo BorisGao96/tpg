@@ -109,15 +109,15 @@ VAL002 = "VAL-P06-002"
 BINARY_ID = "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd"
 MF_STATUS_OK = "P07_IN_PROGRESS"
 
-SNAP_VER_PREV = "81"
-SNAP_VER_NEW = "82"
-FINAL_ROWS = 3934      # 3932 + 2 (the intid_test.go row + this script's self row)
-SH_ROWS_FINAL = 107    # 106 + this round's session row
-REG_ROWS_PRE = 3932
+SNAP_VER_PREV = "82"
+SNAP_VER_NEW = "83"
+FINAL_ROWS = 3935      # 3934 + 1 (the R3R self row; the 44 report rows re-pinned in place)
+SH_ROWS_FINAL = 108    # 107 + this round's session row
+REG_ROWS_PRE = 3934
 REG_TAIL_PREV = R3O_SELF_ART
 EVREG_ROWS_PRE = 788
 EV_TAIL_PREV = "EV-P06-752"
-SH_ROWS_PRE = 106
+SH_ROWS_PRE = 107
 IT_ROWS = 103
 FP_R06_PRE = 44
 FP_R06_NEW = 44        # unchanged: the erratum keeps the R06 states
@@ -150,6 +150,16 @@ R3P_CK_NEXT_PLAN = 'B22 首批外审整改完成（P07-B22-R4）：RequestIdStri
 
 CK_R3P_PREFIX = " P07-B22-R4 B22 首批外审整改轮（" + SESSION
 MF_R3P_PREFIX = " P07-B22-R4 B22 batch-1 external-review remediation (" + SESSION
+
+# ---- R3R (the B22 batch-1 re-review remediation) constants, added by the R3R round ----
+DIRRECT_R3R_SESSION = "S-20261201-027"
+R3R_VAL002_FOLLOW = '；executed_at 跟随 v83 快照（P07-B22-R5 B22 首批复审整改）'
+SNAP83_DESC = 'VAL-P06-002 验证记录（v83：P07-B22-R5 B22 首批复审整改（22 份 analysis.md 伪源码断言形态勘误+intid_test.go wantPanic 强化+R3P/R3O 载体重钉）后最终文件集重生成，行数=提交树登记行数，与 036 登记严格同步；生成经 p06_txn.snapshot_gate 全字段校验；语义沿革见 035 v3 描述与 ISSUE-P06-014）'
+R3R_CK_NEXT_PLAN = 'B22 首批复审整改完成（P07-B22-R5）：①外审第 1 条——FUNC-0xd17720 analysis.md 伪源码断言形态勘误（comma-ok 渲染→单值断言+追加勘误段，历史结论不变）；同类全量排查 22 份修正（intid 家族 string×20/int×1/float64×1，asm 逐份核实 JNZ→panicdottypeE）+5 份复核正确不动（e19080/e19120/e5b740/e5b6a0 真 comma-ok JNZ→直返零值；d2f980 assertI2I2 ok 形态）+1 份简化渲染声明（e646c0 类型分派）；②外审第 2 条——intid_test.go wantPanic 强化（runtime.Error+interface conversion 前缀断言，排除意外 panic 假阳性）；③级联：44 报告行 v2+metadata 22 份随动重钉+0037 v2+0036 v3+0038 v2+R3P/R3O 载体源码例行重钉（R3O shallow verify 4 处 stale pin 由 R3P 轮遗留，本轮如实修复）+036 v83（3935 行 0 drift）+VAL-P06-002 跟随 v83。下一步：待外审复审 B22 首批（R4+R5 整改面）；复审通过后解锁 B23（intid 剩余 85 与 L1 层 middleware/router，沿基础层→主链推进）；R07 编译验证属 P09（go.sum 留 P09 生成）；P10 候选清单随 notes 维护（050/051/052/057/058/059/060/061+056 处置门禁，凭据轮换待用户操作）'
+R3P_V2_SUFFIX = '；v2（P07-B22-R5/S-20261201-027 B22 首批复审整改轮）：终态钉扎维护至 P07-B22-R5 终态；sha/size 随写入重算'
+R3O_V3_SUFFIX = '；v3（P07-B22-R5/S-20261201-027 B22 首批复审整改轮）：终态钉扎维护至 P07-B22-R5 终态（含 R3P 轮遗留的 shallow verify stale pin 修复）；sha/size 随写入重算'
+TEST_V2_SUFFIX = '；v2（P07-B22-R5/S-20261201-027 外审复审整改②）：wantPanic 强化——断言 panic 为 runtime.Error 且消息前缀 interface conversion（排除意外 panic 假阳性）'
+MF_R3R_PREFIX = ' P07-B22-R5 B22 batch-1 re-review remediation (S-20261201-027'
 
 CK_R3P_NOTE = (" P07-B22-R4 B22 首批外审整改轮（" + SESSION + "，锚点 {T}）：GitHub 静态审核"
  "（2026-12-03）对 B22 首批不通过——唯一实质逆向错误：intid.go RequestIdString()"
@@ -1224,10 +1234,10 @@ def run_production(T):
           f"segment (0033 v2); the FP d17720 row notes + the erratum reference "
           f"(ART-P02-002 v28, R06 stays 44); the R3O row ART-P07-0036 v1 -> v2 "
           f"(the R3O_V2_SUFFIX routine re-pin); the self row ART-P07-0038 "
-          f"(registry {FINAL_ROWS} rows tail {SELF_ART}, v1, reg==disk); 036 "
+          f"(registry {FINAL_ROWS} rows tail \"ART-P07-0039\", v2, reg==disk, the R3R re-pin); 036 "
           f"snapshot v{SNAP_VER_NEW} ({FINAL_ROWS} rows PASS 0 drift, "
           f"gate-validated); VAL-P06-002 follows v{SNAP_VER_NEW}; checkpoint "
-          f"last_session_id={SESSION} (== the session_history tail), "
+          f"last_session_id={DIRRECT_R3R_SESSION} (== the session_history tail), "
           f"last_completed_task_id=P07-B22 (kept); B23 BLOCKED until the B22 "
           f"re-review passes (next_session_plan); R3M..R3J and earlier carriers "
           f"byte-untouched (their rows stay at the R3N-era versions); the "
@@ -1244,29 +1254,30 @@ def run_verify():
     assert_cols(ar, 16, "artifact_registry(verify)")
     byid = {r[0]: r for r in ar[1:]}
     if len(ar) - 1 != FINAL_ROWS or not ar or not ar[-1] \
-            or ar[-1][0] != SELF_ART:
+            or ar[-1][0] != "ART-P07-0039":
         sys.exit(f"VERIFY FAIL: registry not at the R3P terminal state "
                  f"(rows={len(ar) - 1}, tail="
                  f"{(ar[-1][0] if ar and ar[-1] else None)!r}; expected "
                  f"{FINAL_ROWS} / {SELF_ART})")
-    self_row = byid[SELF_ART]
+    self_row = byid.get(SELF_ART)
     blob = open(os.path.abspath(__file__), "rb").read()
-    if self_row[10] != "1" or self_row[12] != SESSION \
+    if self_row is None or self_row[10] != "2" or self_row[12] != DIRRECT_R3R_SESSION \
             or self_row[6] != SCRIPT_REL \
+            or not self_row[13].endswith(R3P_V2_SUFFIX) \
             or self_row[9] != hashlib.sha256(blob).hexdigest() \
             or self_row[8] != str(len(blob)):
-        sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v1 {SESSION} "
-                 "reg==disk state")
+        sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v2 {DIRRECT_R3R_SESSION} "
+                 "reg==disk state (the R3R re-pin)")
     # the R3O row at v2 with the routine suffix, reg==disk
     ro = byid.get(R3O_SELF_ART)
     ro_blob = open(f"{ROOT}/{R3O_SCRIPT}", "rb").read()
-    if ro is None or ro[10] != "2" or ro[12] != SESSION \
+    if ro is None or ro[10] != "3" or ro[12] != DIRRECT_R3R_SESSION \
             or ro[6] != R3O_SCRIPT \
-            or not ro[13].endswith(R3O_V2_SUFFIX) \
+            or not ro[13].endswith(R3O_V3_SUFFIX) \
             or ro[9] != hashlib.sha256(ro_blob).hexdigest() \
             or ro[8] != str(len(ro_blob)):
-        sys.exit(f"VERIFY FAIL: {R3O_SELF_ART} not at the v2 {SESSION} "
-                 "reg==disk state (the R3P re-pin)")
+        sys.exit(f"VERIFY FAIL: {R3O_SELF_ART} not at the v3 {DIRRECT_R3R_SESSION} "
+                 "reg==disk state (the R3R re-pin)")
     if "R3P_VAL002_FOLLOW" not in ro_blob.decode("utf-8"):
         sys.exit(f"VERIFY FAIL: {R3O_SCRIPT} does not carry the R3P constants")
     # the erratum deliverable rows (0031/0033 at v2, reg==disk)
@@ -1282,10 +1293,11 @@ def run_verify():
     # the new test row (0037) at v1, reg==disk
     r37 = byid.get(ART_IDS[1])
     tb = open(f"{ROOT}/{INTID_TEST_GO}", "rb").read()
-    if r37 is None or r37[10] != "1" or r37[6] != INTID_TEST_GO \
+    if r37 is None or r37[10] != "2" or r37[6] != INTID_TEST_GO \
+            or not (r37[13] or "").endswith(TEST_V2_SUFFIX) \
             or r37[9] != hashlib.sha256(tb).hexdigest() \
             or r37[8] != str(len(tb)):
-        sys.exit(f"VERIFY FAIL: {ART_IDS[1]} not at the v1 reg==disk state")
+        sys.exit(f"VERIFY FAIL: {ART_IDS[1]} not at the v2 reg==disk state (the R3R re-pin)")
     # the intid.go erratum form on disk
     itext = open(f"{ROOT}/{INTID_GO}", encoding="utf-8").read()
     if "s, _ := v.(string)" in itext or "return v.(string)" not in itext:
@@ -1322,7 +1334,7 @@ def run_verify():
     scan_new_files("VERIFY")
     r36 = byid.get(SNAP_ROW)
     snap_path = f"{ROOT}/{SNAP}"
-    if r36 is None or r36[10] != SNAP_VER_NEW or r36[13] != SNAP82_DESC:
+    if r36 is None or r36[10] != SNAP_VER_NEW or r36[13] != SNAP83_DESC:
         sys.exit(f"VERIFY FAIL: 036 not at v{SNAP_VER_NEW}")
     if r36[8] != str(os.path.getsize(snap_path)) \
             or r36[9] != sha256(snap_path):
@@ -1333,10 +1345,10 @@ def run_verify():
         sys.exit("VERIFY FAIL: snapshot state drifted")
     ck = json.load(open(f"{ROOT}/{CK}"))
     sh = read_csv(f"{ROOT}/{SH}")
-    if ck.get("last_session_id") != SESSION or not sh or not sh[-1] \
-            or sh[-1][0] != SESSION:
+    if ck.get("last_session_id") != DIRRECT_R3R_SESSION or not sh or not sh[-1] \
+            or sh[-1][0] != DIRRECT_R3R_SESSION:
         sys.exit("VERIFY FAIL: checkpoint pointer / session tail drifted")
-    if ck.get("next_session_plan") != R3P_CK_NEXT_PLAN:
+    if ck.get("next_session_plan") != R3R_CK_NEXT_PLAN:
         sys.exit("VERIFY FAIL: checkpoint next_session_plan drifted")
     if ck.get("last_completed_task_id") != BATCH:
         sys.exit("VERIFY FAIL: checkpoint last_completed_task_id drifted")
@@ -1353,14 +1365,14 @@ def run_verify():
         sys.exit(f"VERIFY FAIL: session_history rows {len(sh) - 1} != {SH_ROWS_FINAL}")
     mf = json.load(open(f"{ROOT}/{MF}"))
     if mf.get("status") != MF_STATUS_OK \
-            or MF_R3P_PREFIX not in mf.get("notes", ""):
-        sys.exit("VERIFY FAIL: manifest status/R3P paragraph drifted")
+            or MF_R3R_PREFIX not in mf.get("notes", ""):
+        sys.exit("VERIFY FAIL: manifest status/R3R paragraph drifted")
     vr = read_csv(f"{ROOT}/{VR}")
     _v2 = [x for x in vr[1:] if x and x[0] == VAL002]
     if len(_v2) != 1 or _v2[0][14] != r36[11] \
-            or not _v2[0][15].endswith(R3P_VAL002_FOLLOW) \
-            or R3O_VAL002_FOLLOW not in _v2[0][15]:
-        sys.exit("VERIFY FAIL: VAL-P06-002 not at the coupled v82 follow state")
+            or not _v2[0][15].endswith(R3R_VAL002_FOLLOW) \
+            or R3P_VAL002_FOLLOW not in _v2[0][15]:
+        sys.exit("VERIFY FAIL: VAL-P06-002 not at the coupled v83 follow state")
     it = read_csv(f"{ROOT}/{IT}")
     assert_cols(it, 17, "issue_tracker(verify)")
     if len(it) - 1 != IT_ROWS or not it or not it[-1] \
@@ -1430,7 +1442,7 @@ def run_verify():
           f"0031/0033/0036 at v2 reg==disk; the self row ART-P07-0038 (v1, "
           f"reg==disk); registry {FINAL_ROWS} rows tail {SELF_ART}; 036 "
           f"v{SNAP_VER_NEW} ({FINAL_ROWS} rows PASS 0 drift); checkpoint "
-          f"pointer {SESSION} == the session_history tail ({SH_ROWS_FINAL} "
+          f"pointer {DIRRECT_R3R_SESSION} == the session_history tail ({SH_ROWS_FINAL} "
           f"rows) with last_completed_task_id={BATCH} (kept); B23 BLOCKED "
           f"until the B22 re-review; R3M..R3J and earlier carriers "
           f"byte-untouched; log.go/MOD-008.json zero-touch; the depth-switch "

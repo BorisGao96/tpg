@@ -17,8 +17,7 @@ func PathString(c gin_core.Context) string {    // entry 0xd178a0
         return ""
     }
     if v, exist := c.Get("path"); exist && v != nil {            // itab Get 槽 MOV RDX,[itab+0x78] @0xd178ce；LEA RBX,[0x10e9f1f] @0xd178d7；MOV ECX,0x4 @0xd178de；CALL RDX @0xd178e3；TEST CL @0xd178e5；TEST RAX @0xd178e9
-        s, ok := v.(string)                                     // LEA 0xf3a4c0 @0xd178ee；CMP @0xd178f5；失配 JNZ @0xd178f8
-        _ = ok // 单值断言形态：失配 → panicdottypeE
+        s := v.(string)                                     // 单值断言（失配 → panicdottypeE）：LEA 0xf3a4c0 @0xd178ee；CMP @0xd178f5；失配 JNZ @0xd178f8
         return s                                                    // ptr=[RBX] @0xd178fa；len=[RBX+8] @0xd178fd
     }
     return ""                                        // 零值路径 @0xd17907

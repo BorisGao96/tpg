@@ -17,8 +17,7 @@ func RequestModelString(c gin_core.Context) string {    // entry 0xd17960
         return ""
     }
     if v, exist := c.Get("request_model"); exist && v != nil {            // itab Get 槽 MOV RDX,[itab+0x78] @0xd1798e；LEA RBX,[0x10faefd] @0xd17997；MOV ECX,0xd @0xd1799e；CALL RDX @0xd179a3；TEST CL @0xd179a5；TEST RAX @0xd179a9
-        s, ok := v.(string)                                     // LEA 0xf3a4c0 @0xd179ae；CMP @0xd179b5；失配 JNZ @0xd179b8
-        _ = ok // 单值断言形态：失配 → panicdottypeE
+        s := v.(string)                                     // 单值断言（失配 → panicdottypeE）：LEA 0xf3a4c0 @0xd179ae；CMP @0xd179b5；失配 JNZ @0xd179b8
         return s                                                    // ptr=[RBX] @0xd179ba；len=[RBX+8] @0xd179bd
     }
     return ""                                        // 零值路径 @0xd179c7

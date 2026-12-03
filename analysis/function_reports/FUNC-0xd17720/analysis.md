@@ -17,8 +17,7 @@ func RequestIdString(c gin_core.Context) string {    // entry 0xd17720
         return ""
     }
     if v, exist := c.Get("request_id"); exist && v != nil {            // itab Get 槽 MOV RDX,[itab+0x78] @0xd1774e；LEA RBX,[0x10f7ce6] @0xd17757；MOV ECX,0xa @0xd1775e；CALL RDX @0xd17763；TEST CL @0xd17765；TEST RAX @0xd17769
-        s, ok := v.(string)                                     // LEA 0xf3a4c0 @0xd1776e；CMP @0xd17775；失配 JNZ @0xd17778
-        _ = ok // 单值断言形态：失配 → panicdottypeE
+        s := v.(string)                                     // 单值断言（失配 → panicdottypeE）：LEA 0xf3a4c0 @0xd1776e；CMP @0xd17775；失配 JNZ @0xd17778
         return s                                                    // ptr=[RBX] @0xd1777a；len=[RBX+8] @0xd1777d
     }
     return ""                                        // 零值路径 @0xd17787
@@ -32,6 +31,12 @@ func RequestIdString(c gin_core.Context) string {    // entry 0xd17720
 - 类型断言目标：string 类型描述符（伪代码渲染 string___String_type），描述符 VA 0xf3a4c0（asm `LEA RDX,[0xf3a4c0]` @0xd1776e+`CMP RAX,RDX` @0xd17775）；与 DWARF 返回类型 `string` 互证；panic 侧空接口类型字 0xf74b20（`LEA RCX,[0xf74b20]` @0xd1779e）
 - 零值返回：`exist==false`/`v==nil` → @0xd17787（`XOR EAX,EAX`+`XOR EBX,EBX`（空串））；`ContextIsNil==true` → @0xd17791
 - panic 路径：断言失配（`CMP` 非 ZF）→ JNZ @0xd17778 → 装参 @0xd1779b（RBX=实际 _type，RCX=0xf74b20）→ `CALL 0x40f940` @0xd177a5（runtime.panicdottypeE，不返回）
+
+
+## 勘误（GitHub 外审 2026-12-03，P07-B22-R5）
+初版伪源码以 comma-ok 形态渲染断言行（`s, ok := v.(string)` + `_ = ok`），与 asm 证据
+（@0xd17775 CMP / @0xd17778 JNZ → panicdottypeE @0xd177a5，单值断言失配必 panic）及本报告
+"家族实例化"结论矛盾；已修正为单值断言形态。语义结论（E5 证据链）自始未变，仅渲染勘误。
 
 ## 出边清单
 | 目标 | 类型 | 坐标 |

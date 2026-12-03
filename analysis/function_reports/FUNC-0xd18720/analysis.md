@@ -17,8 +17,7 @@ func ModelUsageFloat(c gin_core.Context) float64 {    // entry 0xd18720
         return 0.0
     }
     if v, exist := c.Get("model_usage"); exist && v != nil {            // itab Get 槽 MOV RDX,[itab+0x78] @0xd1874e；LEA RBX,[0x10f92c2] @0xd18757；MOV ECX,0xb @0xd1875e；CALL RDX @0xd18763；TEST CL @0xd18765；TEST RAX @0xd18769
-        s, ok := v.(float64)                                     // LEA 0xf3a600 @0xd1876e；CMP @0xd18775；失配 JNZ @0xd18778
-        _ = ok // 单值断言形态：失配 → panicdottypeE
+        s := v.(float64)                                     // 单值断言（失配 → panicdottypeE）：LEA 0xf3a600 @0xd1876e；CMP @0xd18775；失配 JNZ @0xd18778
         return s                                                    // float64 MOVSD XMM0,[RBX] @0xd1877a
     }
     return 0.0                                        // 零值路径 @0xd18784

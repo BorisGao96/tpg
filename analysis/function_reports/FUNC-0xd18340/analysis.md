@@ -18,8 +18,7 @@ func PotVarString(c gin_core.Context, potVal string) string {    // entry 0xd183
     }
     key := "pot_" + potVal                                        // buf=nil(XOR EAX) @0xd1836f；前缀 LEA RBX,[0x10ea9eb] @0xd18371；MOV ECX,0x4 @0xd18378；potVal.ptr/len 装入 RDI/SI @0xd1837d/0xd18382；CALL runtime.concatstring2(0x459480) @0xd18387
     if v, exist := c.Get(key); exist && v != nil {             // itab Get 槽 MOV RDX,[itab+0x78] @0xd18391；CALL RDX @0xd183a0；TEST CL @0xd183a2；TEST RAX @0xd183a6
-        s, ok := v.(string)                                     // LEA 0xf3a4c0 @0xd183ab；CMP @0xd183b2；失配 JNZ @0xd183b5
-        _ = ok // 单值断言形态：失配 → panicdottypeE
+        s := v.(string)                                     // 单值断言（失配 → panicdottypeE）：LEA 0xf3a4c0 @0xd183ab；CMP @0xd183b2；失配 JNZ @0xd183b5
         return s                                                    // ptr=[RBX] @0xd183b7；len=[RBX+8] @0xd183ba
     }
     return ""                                        // 零值路径 @0xd183c4

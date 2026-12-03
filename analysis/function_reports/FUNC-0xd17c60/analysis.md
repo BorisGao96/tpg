@@ -17,8 +17,7 @@ func LocationString(c gin_core.Context) string {    // entry 0xd17c60
         return ""
     }
     if v, exist := c.Get("location"); exist && v != nil {            // itab Get 槽 MOV RDX,[itab+0x78] @0xd17c8e；LEA RBX,[0x10f545f] @0xd17c97；MOV ECX,0x8 @0xd17c9e；CALL RDX @0xd17ca3；TEST CL @0xd17ca5；TEST RAX @0xd17ca9
-        s, ok := v.(string)                                     // LEA 0xf3a4c0 @0xd17cae；CMP @0xd17cb5；失配 JNZ @0xd17cb8
-        _ = ok // 单值断言形态：失配 → panicdottypeE
+        s := v.(string)                                     // 单值断言（失配 → panicdottypeE）：LEA 0xf3a4c0 @0xd17cae；CMP @0xd17cb5；失配 JNZ @0xd17cb8
         return s                                                    // ptr=[RBX] @0xd17cba；len=[RBX+8] @0xd17cbd
     }
     return ""                                        // 零值路径 @0xd17cc7

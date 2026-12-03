@@ -103,9 +103,9 @@ BINARY_ID = "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0
 MF_STATUS_OK = "P07_IN_PROGRESS"
 
 SNAP_VER_PREV = "80"
-SNAP_VER_NEW = "82"
-FINAL_ROWS = 3934      # 3932 + 2 (the intid_test.go row + the R3P self row)
-SH_ROWS_FINAL = 107    # 106 + this round's session row
+SNAP_VER_NEW = "83"
+FINAL_ROWS = 3935      # 3934 + 1 (the R3R self row; the 44 report rows re-pinned in place)
+SH_ROWS_FINAL = 108    # 107 + this round's session row
 REG_ROWS_PRE = 3931
 REG_TAIL_PREV = R3N_SELF_ART
 EVREG_ROWS_PRE = 788
@@ -134,6 +134,14 @@ R3P_CK_NEXT_PLAN = 'B22 首批外审整改完成（P07-B22-R4）：RequestIdStri
 R3O_V2_SUFFIX = '；v2（P07-B22-R4/S-20261201-026 B22 首批外审整改轮）：终态钉扎维护至 P07-B22-R4 终态；sha/size 随写入重算'
 MF_R3P_PREFIX = ' P07-B22-R4 B22 batch-1 external-review remediation (S-20261201-026'
 R3N_V2_SUFFIX = '；v2（P07-B22-R3/S-20261201-025 勘误轮）：run_verify s24 col4 期望 TASK→BATCH（一处笔误，生产门禁不受影响）；终态钉扎维护至 P07-B22-R3 终态；sha/size 随写入重算'
+
+# ---- R3R (the B22 batch-1 re-review remediation) constants, added by the R3R round ----
+DIRRECT_R3R_SESSION = "S-20261201-027"
+R3R_VAL002_FOLLOW = '；executed_at 跟随 v83 快照（P07-B22-R5 B22 首批复审整改）'
+SNAP83_DESC = 'VAL-P06-002 验证记录（v83：P07-B22-R5 B22 首批复审整改（22 份 analysis.md 伪源码断言形态勘误+intid_test.go wantPanic 强化+R3P/R3O 载体重钉）后最终文件集重生成，行数=提交树登记行数，与 036 登记严格同步；生成经 p06_txn.snapshot_gate 全字段校验；语义沿革见 035 v3 描述与 ISSUE-P06-014）'
+R3R_CK_NEXT_PLAN = 'B22 首批复审整改完成（P07-B22-R5）：①外审第 1 条——FUNC-0xd17720 analysis.md 伪源码断言形态勘误（comma-ok 渲染→单值断言+追加勘误段，历史结论不变）；同类全量排查 22 份修正（intid 家族 string×20/int×1/float64×1，asm 逐份核实 JNZ→panicdottypeE）+5 份复核正确不动（e19080/e19120/e5b740/e5b6a0 真 comma-ok JNZ→直返零值；d2f980 assertI2I2 ok 形态）+1 份简化渲染声明（e646c0 类型分派）；②外审第 2 条——intid_test.go wantPanic 强化（runtime.Error+interface conversion 前缀断言，排除意外 panic 假阳性）；③级联：44 报告行 v2+metadata 22 份随动重钉+0037 v2+0036 v3+0038 v2+R3P/R3O 载体源码例行重钉（R3O shallow verify 4 处 stale pin 由 R3P 轮遗留，本轮如实修复）+036 v83（3935 行 0 drift）+VAL-P06-002 跟随 v83。下一步：待外审复审 B22 首批（R4+R5 整改面）；复审通过后解锁 B23（intid 剩余 85 与 L1 层 middleware/router，沿基础层→主链推进）；R07 编译验证属 P09（go.sum 留 P09 生成）；P10 候选清单随 notes 维护（050/051/052/057/058/059/060/061+056 处置门禁，凭据轮换待用户操作）'
+R3R_V2_SUFFIX = '；v3（P07-B22-R5/S-20261201-027 B22 首批复审整改轮）：终态钉扎维护至 P07-B22-R5 终态（含 R3P 轮遗留的 shallow verify stale pin 修复）；sha/size 随写入重算'
+MF_R3R_PREFIX = ' P07-B22-R5 B22 batch-1 re-review remediation (S-20261201-027'
 SNAP79_DESC = ('VAL-P06-002 验证记录（v79：P07-B22 首批重建登记（log 包全量 5+intid 首批 3）后最终文件集重生成，行数=提交树登记行数，与 036 登记严格同步；生成经 p06_txn.snapshot_gate 全字段校验；语义沿革见 035 v3 描述与 ISSUE-P06-014）')
 SNAP80_DESC = ('VAL-P06-002 验证记录（v80：P07-B22-R2 验证链死规则 v2（2 元组）收敛（R3M/R3L/R3K/R3J 四载体 spawn 列表修剪为 2 元组；历史载体冻结令——R3I 及更早宽度不再追溯修剪）后最终文件集重生成，行数=提交树登记行数，与 036 登记严格同步；生成经 p06_txn.snapshot_gate 全字段校验；语义沿革见 035 v3 描述与 ISSUE-P06-014）')
 SNAP81_DESC = 'VAL-P06-002 验证记录（v81：P07-B22-R3 勘误轮（R3N verify s24 col4 期望 TASK→BATCH 一处笔误修复）后最终文件集重生成，行数=提交树登记行数，与 036 登记严格同步；生成经 p06_txn.snapshot_gate 全字段校验；语义沿革见 035 v3 描述与 ISSUE-P06-014）'
@@ -1207,20 +1215,20 @@ def run_verify():
     assert_cols(ar, 16, "artifact_registry(verify)")
     byid = {r[0]: r for r in ar[1:]}
     if len(ar) - 1 != FINAL_ROWS or not ar or not ar[-1] \
-            or ar[-1][0] != "ART-P07-0038":
+            or ar[-1][0] != "ART-P07-0039":
         sys.exit(f"VERIFY FAIL: registry not at the R3O terminal state "
                  f"(rows={len(ar) - 1}, tail="
                  f"{(ar[-1][0] if ar and ar[-1] else None)!r}; expected "
                  f"{FINAL_ROWS} / {SELF_ART})")
     self_row = byid.get(SELF_ART)
     blob = open(os.path.abspath(__file__), "rb").read()
-    if self_row is None or self_row[10] != "2" or self_row[12] != SESSION \
+    if self_row is None or self_row[10] != "3" or self_row[12] != DIRRECT_R3R_SESSION \
             or self_row[6] != SCRIPT_REL \
-            or not self_row[13].endswith(R3O_V2_SUFFIX) \
+            or not self_row[13].endswith(R3R_V2_SUFFIX) \
             or self_row[9] != hashlib.sha256(blob).hexdigest() \
             or self_row[8] != str(len(blob)):
-        sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v2 {SESSION} "
-                 "reg==disk state (the R3P re-pin)")
+        sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v3 {DIRRECT_R3R_SESSION} "
+                 "reg==disk state (the R3R re-pin)")
     # the R3N row at v2 with the erratum suffix, reg==disk
     rn = byid.get(R3N_SELF_ART)
     rn_blob = open(f"{ROOT}/{R3N_SCRIPT}", "rb").read()
@@ -1285,7 +1293,7 @@ def run_verify():
     scan_new_files("VERIFY")
     r36 = byid.get(SNAP_ROW)
     snap_path = f"{ROOT}/{SNAP}"
-    if r36 is None or r36[10] != SNAP_VER_NEW or r36[13] != SNAP82_DESC:
+    if r36 is None or r36[10] != SNAP_VER_NEW or r36[13] != SNAP83_DESC:
         sys.exit(f"VERIFY FAIL: 036 not at v{SNAP_VER_NEW}")
     if r36[8] != str(os.path.getsize(snap_path)) \
             or r36[9] != sha256(snap_path):
@@ -1296,10 +1304,10 @@ def run_verify():
         sys.exit("VERIFY FAIL: snapshot state drifted")
     ck = json.load(open(f"{ROOT}/{CK}"))
     sh = read_csv(f"{ROOT}/{SH}")
-    if ck.get("last_session_id") != SESSION or not sh or not sh[-1] \
-            or sh[-1][0] != SESSION:
+    if ck.get("last_session_id") != DIRRECT_R3R_SESSION or not sh or not sh[-1] \
+            or sh[-1][0] != DIRRECT_R3R_SESSION:
         sys.exit("VERIFY FAIL: checkpoint pointer / session tail drifted")
-    if ck.get("next_session_plan") != R3O_CK_NEXT_PLAN:
+    if ck.get("next_session_plan") != R3R_CK_NEXT_PLAN:
         sys.exit("VERIFY FAIL: checkpoint next_session_plan drifted")
     if ck.get("last_completed_task_id") != BATCH:
         sys.exit("VERIFY FAIL: checkpoint last_completed_task_id drifted")
@@ -1316,14 +1324,14 @@ def run_verify():
         sys.exit(f"VERIFY FAIL: session_history rows {len(sh) - 1} != {SH_ROWS_FINAL}")
     mf = json.load(open(f"{ROOT}/{MF}"))
     if mf.get("status") != MF_STATUS_OK \
-            or MF_R3P_PREFIX not in mf.get("notes", ""):
-        sys.exit("VERIFY FAIL: manifest status/R3O paragraph drifted")
+            or MF_R3R_PREFIX not in mf.get("notes", ""):
+        sys.exit("VERIFY FAIL: manifest status/R3R paragraph drifted")
     vr = read_csv(f"{ROOT}/{VR}")
     _v2 = [x for x in vr[1:] if x and x[0] == VAL002]
     if len(_v2) != 1 or _v2[0][14] != r36[11] \
-            or not _v2[0][15].endswith(R3P_VAL002_FOLLOW) \
-            or R3N_VAL002_FOLLOW not in _v2[0][15]:
-        sys.exit("VERIFY FAIL: VAL-P06-002 not at the coupled v81 follow state")
+            or not _v2[0][15].endswith(R3R_VAL002_FOLLOW) \
+            or R3P_VAL002_FOLLOW not in _v2[0][15]:
+        sys.exit("VERIFY FAIL: VAL-P06-002 not at the coupled v83 follow state")
     it = read_csv(f"{ROOT}/{IT}")
     assert_cols(it, 17, "issue_tracker(verify)")
     if len(it) - 1 != IT_ROWS or not it or not it[-1] \
@@ -1353,10 +1361,10 @@ def run_verify():
     if n06 != FP_R06_NEW:
         sys.exit(f"VERIFY FAIL: R06_IMPLEMENTED count {n06} != {FP_R06_NEW}")
     fp_row = byid.get(FP_ROW_ART)
-    if fp_row is None or fp_row[10] != "27" \
+    if fp_row is None or fp_row[10] != "28" \
             or fp_row[8] != str(os.path.getsize(f"{ROOT}/{FP}")) \
             or fp_row[9] != sha256(f"{ROOT}/{FP}"):
-        sys.exit(f"VERIFY FAIL: {FP_ROW_ART} not at the v27 "
+        sys.exit(f"VERIFY FAIL: {FP_ROW_ART} not at the v28 "
                  "reg==disk pin of function_progress.csv")
     mt = read_csv(f"{ROOT}/{MT}")
     assert_cols(mt, 14, "module_tasks(verify)")
@@ -1382,12 +1390,12 @@ def run_verify():
     print(f"R3O VERIFY PASS: the R3N s24 col4 erratum closed — zero "
           f"deliverables, zero function touch; the R3N row ART-P07-0035 v2 "
           f"(the s24 col4 expectation TASK -> BATCH; the R3N_V2_SUFFIX "
-          f"appended, reg==disk); the self row ART-P07-0036 (v1, reg==disk); "
+          f"appended, reg==disk); the self row ART-P07-0036 (v3, reg==disk, the R3R re-pin); "
           f"the untouched carriers 0017..0029+0034 byte-pinned at their "
           f"R3N-era rows; the FROZEN face 0014/0015/0016 byte-pinned; the "
           f"R3N source carries 's24[0][4] != BATCH'; §12 scan zero hits; "
-          f"registry {FINAL_ROWS} rows tail {SELF_ART}; 036 v{SNAP_VER_NEW} "
-          f"({FINAL_ROWS} rows PASS 0 drift); checkpoint pointer {SESSION} == "
+          f"registry {FINAL_ROWS} rows tail \"ART-P07-0039\"; 036 v{SNAP_VER_NEW} "
+          f"({FINAL_ROWS} rows PASS 0 drift); checkpoint pointer {DIRRECT_R3R_SESSION} == "
           f"the session_history tail ({SH_ROWS_FINAL} rows) with "
           f"last_completed_task_id={BATCH} (kept); B22 COMPLETED unchanged; "
           f"FP R06 {FP_R06_NEW} unchanged; VAL-P06-002 following "

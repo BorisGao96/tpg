@@ -21,8 +21,7 @@ func ParamMessageOuterString(c gin_core.Context) string {    // entry 0xd17de0
         key = "messages"                                     // CMOVNZ：len @0xd17e31、ptr @0xd17e43（LEA RSI,[0x10f568f] @0xd17e3c）
     }
     if v, exist := c.Get(key); exist && v != nil {             // itab Get 槽 @0xd17e1d；CALL RSI @0xd17e52；TEST CL @0xd17e54；TEST RAX @0xd17e58
-        s, ok := v.(string)                                     // LEA 0xf3a4c0 @0xd17e5d；CMP @0xd17e64；失配 JNZ @0xd17e67
-        _ = ok // 单值断言形态：失配 → panicdottypeE
+        s := v.(string)                                     // 单值断言（失配 → panicdottypeE）：LEA 0xf3a4c0 @0xd17e5d；CMP @0xd17e64；失配 JNZ @0xd17e67
         return s                                                    // ptr=[RBX] @0xd17e69；len=[RBX+8] @0xd17e6c
     }
     return ""                                        // 零值路径 @0xd17e76

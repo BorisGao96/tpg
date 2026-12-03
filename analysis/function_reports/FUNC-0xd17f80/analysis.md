@@ -17,8 +17,7 @@ func ParamSystemPromptIdString(c gin_core.Context) string {    // entry 0xd17f80
         return ""
     }
     if v, exist := c.Get("system_prompt_id"); exist && v != nil {            // itab Get 槽 MOV RDX,[itab+0x78] @0xd17fae；LEA RBX,[0x10fe1d8] @0xd17fb7；MOV ECX,0x10 @0xd17fbe；CALL RDX @0xd17fc3；TEST CL @0xd17fc5；TEST RAX @0xd17fc9
-        s, ok := v.(string)                                     // LEA 0xf3a4c0 @0xd17fce；CMP @0xd17fd5；失配 JNZ @0xd17fd8
-        _ = ok // 单值断言形态：失配 → panicdottypeE
+        s := v.(string)                                     // 单值断言（失配 → panicdottypeE）：LEA 0xf3a4c0 @0xd17fce；CMP @0xd17fd5；失配 JNZ @0xd17fd8
         return s                                                    // ptr=[RBX] @0xd17fda；len=[RBX+8] @0xd17fdd
     }
     return ""                                        // 零值路径 @0xd17fe7

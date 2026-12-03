@@ -17,8 +17,7 @@ func DemoteLevelInt(c gin_core.Context) int {    // entry 0xd18660
         return 0
     }
     if v, exist := c.Get("demote_level"); exist && v != nil {            // itab Get 槽 MOV RDX,[itab+0x78] @0xd1868e；LEA RBX,[0x10fa335] @0xd18697；MOV ECX,0xc @0xd1869e；CALL RDX @0xd186a3；TEST CL @0xd186a5；TEST RAX @0xd186a9
-        s, ok := v.(int)                                     // LEA 0xf3a640 @0xd186ae；CMP @0xd186b5；失配 JNZ @0xd186b8
-        _ = ok // 单值断言形态：失配 → panicdottypeE
+        s := v.(int)                                     // 单值断言（失配 → panicdottypeE）：LEA 0xf3a640 @0xd186ae；CMP @0xd186b5；失配 JNZ @0xd186b8
         return s                                                    // int=[RBX] @0xd186ba
     }
     return 0                                        // 零值路径 @0xd186c3
