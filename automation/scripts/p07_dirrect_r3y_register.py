@@ -163,15 +163,15 @@ BINARY_ID = "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0
 MF_STATUS_OK = "P07_IN_PROGRESS"
 
 SNAP_VER_PREV = "89"
-SNAP_VER_NEW = "90"
-FINAL_ROWS = 3942      # 3941 + 1 (this script's self row; the rework/carrier rows re-pinned in place)
-SH_ROWS_FINAL = 115    # 114 + this round's session row
+SNAP_VER_NEW = "91"
+FINAL_ROWS = 3943      # 3942 + 1 (the R3Z self row; the r3y-v2/0046 row and carrier rows re-pinned in place)
+SH_ROWS_FINAL = 116    # 115 + this round's session row
 REG_ROWS_PRE = 3941
 REG_TAIL_PREV = R3X_SELF_ART
 EVREG_ROWS_PRE = 788
 EV_TAIL_PREV = "EV-P06-752"
 SH_ROWS_PRE = 114
-IT_ROWS = 103
+IT_ROWS = 104
 BT_ROWS = 25
 PT_ROWS = 111
 FP_R06_STAY = 87       # FP zero-touch this round (the B25 delivery count)
@@ -209,6 +209,27 @@ R3Y_CK_NEXT_PLAN = ('R3Y 外审复审整改轮完成（P07-B25，S-20261204-034�
                     'P09 生成）；P10 候选清单随 notes 维护（050/051/052/057/058/059/060/061+056 处置门禁，'
                     '凭据轮换待用户操作）')
 CK_R3Y_PREFIX = " P07-B25 B25 外审复审整改轮（S-20261204-034"
+
+# ---- R3Z (the P07-B25 round-2 rework: self-test negatives + the
+# table-driven re-pin) constants, added by the R3Z round ----
+DIRRECT_R3Z_SESSION = "S-20261204-035"
+R3Z_ANCHOR = "2026-12-04T00:00:00Z"  # the R3Z production anchor (pre-committed; == the R3Y anchor value)
+R3Z_VAL002_FOLLOW = '；executed_at 跟随 v91 快照（P07-B25 外审二轮整改自测补强登记）'
+SNAP91_DESC = 'VAL-P06-002 验证记录（v91：P07-B25 外审二轮整改自测补强登记（r3y 0046 v1→v2 run_self_test 补合成负向用例（错误顺序/正确块/缺勘误 bullet/丢坐标）+report_findings 抽纯函数 _go_block_findings+IT 新增 ISSUE-P07-001（登记脚本膨胀表驱动收敛，OPEN）+VR 新增 VAL-P07-001..008 执行实测记录+BT/PT B25 行整改随注+十活载体重钉（0046 v2/0045 v3/0044 v4/0043 v5/0042 v6/0041 v7/0040 v8/0039 v9/0038 v10/0036 v11，0034 冻结零触碰再审计）+0047 自注册）后最终文件集重生成，行数=提交树登记行数，与 036 登记严格同步；生成经 p06_txn.snapshot_gate 全字段校验；语义沿革见 035 v3 描述与 ISSUE-P06-014）'
+R3Z_CK_NEXT_PLAN = 'R3Z 外审二轮整改登记轮完成（P07-B25，S-20261204-035）：外审二轮有条件通过 @HEAD 746d12e 三项发现全落地。①r3y 0046 v1→v2 自测负向补强：report_findings 每文件 go 块检查抽纯函数 _go_block_findings（盘面行为不变），run_self_test 补真实负向用例 4 条（合成错误顺序块（Get 前置+旧注释形闸行）断言 findings 非空且含顺序违规、合成正确块断言空、缺勘误 bullet、丢坐标）——修复 v1 自测注释声称负向而代码仅正对照的缺陷（外审二轮发现①）。②登记脚本膨胀 ISSUE-P07-001 登记（OPEN，AUDIT_FINDING）：R3Z 已践行 (a) 表驱动重钉+共享 helper（单表+通用确定性 patcher，needle 唯一/spent-missing 即 FATAL）；(b) B26 开批轮引入 automation/scripts/p07_register_common.py 公共模块（登记行 bump/needle 审计/状态面更新统一入口），历史冻结载体源码不再改写。③VR 执行实测记录 VAL-P07-001..008：r3y v2 self-test/refusal/verify+r3z self-test/生产/verify+裸验证器（3943 行 PASS 0 drift）+gofmt 零输出，r3z 写盘后顺序终门逐项复核 rc 与关键输出片段（预演副本逐字节实测，真仓收口复跑比对确认）。下一步：待外审复审 R3Z（复审通过前不推进 B26——沿 B22/B23/B24/B25 约束先例）；通过后开 B26：int64 断言族 28 函数（描述符 0xf3a700，断言后同宽转 int）首例批+放量候选（DWARF 细分事实已备=intid 剩余 42=int64 断言 28+bool 8（0xf3a500）+float64 1+time.Time 1+int 断言余 4，P06-B15 报告已恢复无需新分析；按 §8 模板成熟度自适应放量，批宽不写死数值），且 B26 开批轮须践行 ISSUE-P07-001 公共模块收敛；R07 编译验证属 P09（go.sum 留 P09 生成）；P10 候选清单随 notes 维护（050/051/052/057/058/059/060/061+056 处置门禁，凭据轮换待用户操作）'
+MF_R3Z_PREFIX = ' P07-B25 B25 external-review round-2 rework: the r3y v2 self-test negatives + the table-driven ten-carrier re-pin (S-20261204-035'
+CK_R3Z_PREFIX = ' P07-B25 B25 外审二轮整改自测补强轮（S-20261204-035'
+R3Z_B25_NOTE = '；⑩外审二轮整改（S-20261204-035 R3Z 轮）：外审二轮有条件通过 @HEAD 746d12e，3 项发现全落地=r3y 0046 v2 自测负向补强（report_findings 抽纯函数 _go_block_findings+run_self_test 合成错误顺序/正确/缺 bullet/丢坐标 4 负向+正确正对照）+登记脚本膨胀 ISSUE-P07-001 登记（OPEN：(a) R3Z 表驱动重钉已践行 (b) B26 引入 p07_register_common.py 公共模块）+VR VAL-P07-001..008 执行实测记录（r3z 写盘后顺序终门逐一复核）；R3Z 表驱动十载体重钉（0046 v2/0045 v3/0044 v4/0043 v5/0042 v6/0041 v7/0040 v8/0039 v9/0038 v10/0036 v11，0034 冻结零触碰再审计）；B26 仍锁（待 R3Z 复审通过）'
+R3Y_V2_SUFFIX = '；v2（P07-B25/S-20261204-035 外审二轮整改自测补强轮）：run_self_test 补真实负向用例+report_findings 抽纯函数+终态钉扎维护至 R3Z 终态；sha/size 随写入重算'
+R3X_V3_SUFFIX = '；v3（P07-B25/S-20261204-035 外审二轮整改自测补强轮）：终态钉扎维护至 R3Z 终态；sha/size 随写入重算'
+R3W_V4_SUFFIX = '；v4（P07-B25/S-20261204-035 外审二轮整改自测补强轮）：终态钉扎维护至 R3Z 终态；sha/size 随写入重算'
+R3V_V5_SUFFIX = '；v5（P07-B25/S-20261204-035 外审二轮整改自测补强轮）：终态钉扎维护至 R3Z 终态；sha/size 随写入重算'
+R3U_V6_SUFFIX = '；v6（P07-B25/S-20261204-035 外审二轮整改自测补强轮）：终态钉扎维护至 R3Z 终态；sha/size 随写入重算'
+R3T_V7_SUFFIX = '；v7（P07-B25/S-20261204-035 外审二轮整改自测补强轮）：终态钉扎维护至 R3Z 终态；sha/size 随写入重算'
+R3S_V8_SUFFIX = '；v8（P07-B25/S-20261204-035 外审二轮整改自测补强轮）：终态钉扎维护至 R3Z 终态；sha/size 随写入重算'
+R3R_V9_SUFFIX = '；v9（P07-B25/S-20261204-035 外审二轮整改自测补强轮）：终态钉扎维护至 R3Z 终态；sha/size 随写入重算'
+R3P_V10_SUFFIX = '；v10（P07-B25/S-20261204-035 外审二轮整改自测补强轮）：终态钉扎维护至 R3Z 终态；sha/size 随写入重算'
+R3O_V11_SUFFIX = '；v11（P07-B25/S-20261204-035 外审二轮整改自测补强轮）：终态钉扎维护至 R3Z 终态；sha/size 随写入重算'
 MF_R3Y_PREFIX = " P07-B25 B25 external-review rework (S-20261204-034"
 CK_R3X_PREFIX = " P07-B25 B25 交付轮（S-20261201-033"
 MF_R3X_PREFIX = " P07-B25 B25 delivery (S-20261201-033"
@@ -407,7 +428,14 @@ SELF_DESC = ("P07-B25 B25 外审复审整改登记脚本（R3U 勘误轮形状�
              "FP/MT/十三份 B21 交付物/冻结面 0014-0016/0034 载体源码/R3N 及更早载体源码/UNTOUCHED 行"
              "（0017..0029+0035）/44 份 R3R 期报告行（v2）/go.mod/AGENTS.md/session_history 已提交行/p03+p05 "
              "验证器/census；事务载体=一次性守卫（registry 行存在性判据）+严格前置状态断言+BaseException 字节"
-             "回滚+零触碰断言；自带 --self-test/--verify/--test-refusal")
+             "回滚+零触碰断言；自带 --self-test/--verify/--test-refusal；"
+             "v2（P07-B25/S-20261204-035 外审二轮整改自测补强轮）："
+             "report_findings 每文件 go 块检查抽纯函数 _go_block_findings"
+             "（盘面行为不变）；run_self_test 补真实负向用例（合成错误顺序块"
+             "（Get 前置+旧注释形闸行）断言 findings 非空且含顺序违规+合成正确"
+             "块断言空+缺勘误 bullet+丢坐标各一条）——修复 v1 自测注释声称负向"
+             "而代码仅正对照的缺陷（外审二轮发现①）；0046 v2 由 "
+             "p07_dirrect_r3z_register.py 凭本 v2 盘面字节 bump")
 
 
 def _load_carrier(path):
@@ -623,10 +651,38 @@ REPORT_STABLE_ROWS = (
 )
 
 
+def _go_block_findings(fid, block_text, full_text, gate_coord, get_coord,
+                       want_bullet):
+    """Pure per-file go-block checker (the v2 extraction of report_findings'
+    per-file checks; behavior unchanged): the ContextIsNil gate must precede
+    the Get call, the front if-gate block must exist, the old comment-form
+    gate line must not survive, the pinned coordinates must be present, and
+    the erratum bullet must sit in the full text. No I/O — run_self_test's
+    synthetic negative cases feed it manufactured blocks directly."""
+    out = []
+    b = block_text
+    ci = b.find("util.ContextIsNil(c)")
+    ge = b.find(".Get(")
+    if ci == -1 or ge == -1 or ci > ge:
+        out.append(f"{fid}: the go block still puts Get before the "
+                   "ContextIsNil gate (or a member is missing)")
+    if "if util.ContextIsNil(c) {" not in b:
+        out.append(f"{fid}: the front if-gate block missing")
+    if "// ContextIsNil(c) 前置闸：" in b:
+        out.append(f"{fid}: the old comment-form gate line survives")
+    if gate_coord not in b or get_coord not in b:
+        out.append(f"{fid}: a pinned coordinate lost ({gate_coord}/{get_coord})")
+    if want_bullet not in full_text:
+        out.append(f"{fid}: the erratum bullet missing")
+    return out
+
+
 def report_findings():
     """The live rework-face checks: each of the 3 analysis.md carries exactly
     one go block with the ContextIsNil gate BEFORE the Get call + the erratum
-    bullet; each of the 3 metadata.json re-pins the live analysis.md bytes."""
+    bullet; each of the 3 metadata.json re-pins the live analysis.md bytes.
+    The per-file go-block checks live in _go_block_findings so the negative
+    self-test cases can call them without touching the disk."""
     out = []
     for fid, aid, _maid, gate_coord, get_coord in REWORK_REPORTS:
         base = f"{ROOT}/analysis/function_reports/{fid}"
@@ -635,21 +691,9 @@ def report_findings():
         if len(blocks) != 1:
             out.append(f"{fid}: {len(blocks)} go blocks != 1")
             continue
-        b = blocks[0]
-        ci = b.find("util.ContextIsNil(c)")
-        ge = b.find(".Get(")
-        if ci == -1 or ge == -1 or ci > ge:
-            out.append(f"{fid}: the go block still puts Get before the "
-                       "ContextIsNil gate (or a member is missing)")
-        if "if util.ContextIsNil(c) {" not in b:
-            out.append(f"{fid}: the front if-gate block missing")
-        if "// ContextIsNil(c) 前置闸：" in b:
-            out.append(f"{fid}: the old comment-form gate line survives")
-        if gate_coord not in b or get_coord not in b:
-            out.append(f"{fid}: a pinned coordinate lost ({gate_coord}/{get_coord})")
         want_bullet = f"- 勘误（S-20261204-034，B25 外审复审整改，{aid} v2）："
-        if want_bullet not in t:
-            out.append(f"{fid}: the erratum bullet missing")
+        out.extend(_go_block_findings(fid, blocks[0], t, gate_coord,
+                                      get_coord, want_bullet))
         m = json.load(open(f"{base}/metadata.json", encoding="utf-8"))
         d = open(f"{base}/analysis.md", "rb").read()
         if m.get("files", {}).get("analysis.md") != \
@@ -1820,15 +1864,15 @@ CARRIER_SPENT_MARKERS = {
 # (aid, path, pre-round desc suffix or None, want_pre_v) — the pre-round
 # carrier rows; the re-pin bumps each to want_pre_v+1 at S-034
 CARRIERS = (
-    (R3X_SELF_ART, R3X_SCRIPT, None, "1"),
-    (R3W_SELF_ART, R3W_SCRIPT, R3W_PRE_TAIL, "2"),
-    (R3V_SELF_ART, R3V_SCRIPT, R3V_PRE_TAIL, "3"),
-    (R3U_SELF_ART, R3U_SCRIPT, R3U_PRE_TAIL, "4"),
-    (R3T_SELF_ART, R3T_SCRIPT, R3T_PRE_TAIL, "5"),
-    (R3S_SELF_ART, R3S_SCRIPT, R3S_PRE_TAIL, "6"),
-    (R3R_SELF_ART, R3R_SCRIPT, R3R_PRE_TAIL, "7"),
-    (R3P_SELF_ART, R3P_SCRIPT, R3P_PRE_TAIL, "8"),
-    (R3O_SELF_ART, R3O_SCRIPT, R3O_PRE_TAIL, "9"),
+    (R3X_SELF_ART, R3X_SCRIPT, None, "2"),
+    (R3W_SELF_ART, R3W_SCRIPT, R3W_PRE_TAIL, "3"),
+    (R3V_SELF_ART, R3V_SCRIPT, R3V_PRE_TAIL, "4"),
+    (R3U_SELF_ART, R3U_SCRIPT, R3U_PRE_TAIL, "5"),
+    (R3T_SELF_ART, R3T_SCRIPT, R3T_PRE_TAIL, "6"),
+    (R3S_SELF_ART, R3S_SCRIPT, R3S_PRE_TAIL, "7"),
+    (R3R_SELF_ART, R3R_SCRIPT, R3R_PRE_TAIL, "8"),
+    (R3P_SELF_ART, R3P_SCRIPT, R3P_PRE_TAIL, "9"),
+    (R3O_SELF_ART, R3O_SCRIPT, R3O_PRE_TAIL, "10"),
 )
 # the reworked report rows bumped in place this round (v1 -> v2)
 REWORK_ROWS = tuple(
@@ -2401,16 +2445,16 @@ def _rework_face():
 
 
 def self_suffix_for(aid):
-    """The R3Y suffix for each bumped carrier row."""
-    return {R3X_SELF_ART: R3X_V2_SUFFIX,
-            R3W_SELF_ART: R3W_V3_SUFFIX,
-            R3V_SELF_ART: R3V_V4_SUFFIX,
-            R3U_SELF_ART: R3U_V5_SUFFIX,
-            R3T_SELF_ART: R3T_V6_SUFFIX,
-            R3S_SELF_ART: R3S_V7_SUFFIX,
-            R3R_SELF_ART: R3R_V8_SUFFIX,
-            R3P_SELF_ART: R3P_V9_SUFFIX,
-            R3O_SELF_ART: R3O_V10_SUFFIX}[aid]
+    """The R3Z suffix for each bumped carrier row."""
+    return {R3X_SELF_ART: R3X_V3_SUFFIX,
+            R3W_SELF_ART: R3W_V4_SUFFIX,
+            R3V_SELF_ART: R3V_V5_SUFFIX,
+            R3U_SELF_ART: R3U_V6_SUFFIX,
+            R3T_SELF_ART: R3T_V7_SUFFIX,
+            R3S_SELF_ART: R3S_V8_SUFFIX,
+            R3R_SELF_ART: R3R_V9_SUFFIX,
+            R3P_SELF_ART: R3P_V10_SUFFIX,
+            R3O_SELF_ART: R3O_V11_SUFFIX}[aid]
 
 
 def run_verify():
@@ -2419,18 +2463,19 @@ def run_verify():
     assert_cols(ar, 16, "artifact_registry(verify)")
     byid = {r[0]: r for r in ar[1:]}
     if len(ar) - 1 != FINAL_ROWS or not ar or not ar[-1] \
-            or ar[-1][0] != SELF_ART:
-        sys.exit(f"VERIFY FAIL: registry not at the R3Y terminal state "
+            or ar[-1][0] != "ART-P07-0047":
+        sys.exit(f"VERIFY FAIL: registry not at the R3Z terminal state "
                  f"(rows={len(ar) - 1}, tail="
                  f"{(ar[-1][0] if ar and ar[-1] else None)!r}; expected "
-                 f"{FINAL_ROWS} / {SELF_ART})")
+                 f"{FINAL_ROWS} / \"ART-P07-0047\")")
     self_row = byid.get(SELF_ART)
     blob = open(os.path.abspath(__file__), "rb").read()
-    if self_row is None or self_row[10] != "1" or self_row[12] != SESSION \
+    if self_row is None or self_row[10] != "2" or self_row[12] != DIRRECT_R3Z_SESSION \
             or self_row[6] != SCRIPT_REL \
+            or not self_row[13].endswith(R3Y_V2_SUFFIX) \
             or self_row[9] != hashlib.sha256(blob).hexdigest() \
             or self_row[8] != str(len(blob)):
-        sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v1 {SESSION} "
+        sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v2 {DIRRECT_R3Z_SESSION} "
                  "reg==disk state")
     # the nine re-pinned carrier rows at their R3Y versions, reg==disk;
     # CARRIERS 的 sfx 列是轮前时代尾（前置检查语义），verify 用 self_suffix_for
@@ -2440,13 +2485,13 @@ def run_verify():
         sfx = self_suffix_for(aid)
         r = byid.get(aid)
         b = open(f"{ROOT}/{path}", "rb").read()
-        if r is None or r[10] != want_v or r[12] != SESSION \
+        if r is None or r[10] != want_v or r[12] != DIRRECT_R3Z_SESSION \
                 or r[6] != path \
                 or not r[13].endswith(sfx) \
                 or r[9] != hashlib.sha256(b).hexdigest() \
                 or r[8] != str(len(b)):
-            sys.exit(f"VERIFY FAIL: {aid} not at the v{want_v} {SESSION} "
-                     "reg==disk state (the R3Y re-pin)")
+            sys.exit(f"VERIFY FAIL: {aid} not at the v{want_v} {DIRRECT_R3Z_SESSION} "
+                     "reg==disk state (the R3Z re-pin)")
     # the R3M row stays frozen at v6 (audited zero-touch this round; its
     # self-test live pins track only MOD-006.json, untouched here)
     r34 = byid.get(R3M_ART)
@@ -2458,12 +2503,12 @@ def run_verify():
             or r34[8] != str(len(b34)):
         sys.exit(f"VERIFY FAIL: {R3M_ART} not at the frozen v6 "
                  f"{DIRRECT_R3X_SESSION} reg==disk state (the R3M zero-touch pin)")
-    # the re-pinned sources carry the R3Y constants
+    # the re-pinned sources carry the R3Z constants
     for path in (R3X_SCRIPT, R3W_SCRIPT, R3V_SCRIPT, R3U_SCRIPT, R3T_SCRIPT,
                  R3S_SCRIPT, R3R_SCRIPT, R3P_SCRIPT, R3O_SCRIPT):
-        if "DIRRECT_R3Y_SESSION" not in open(f"{ROOT}/{path}",
+        if "DIRRECT_R3Z_SESSION" not in open(f"{ROOT}/{path}",
                                              encoding="utf-8").read():
-            sys.exit(f"VERIFY FAIL: {path} does not carry the R3Y constants")
+            sys.exit(f"VERIFY FAIL: {path} does not carry the R3Z constants")
     # the frozen r3n keeps its self-consistent 3/3 FATAL message
     if open(f"{ROOT}/{R3N_SCRIPT}", encoding="utf-8").read().count(
             "implemented=3/placeholder=0") != 1:
@@ -2552,7 +2597,7 @@ def run_verify():
     scan_new_files("VERIFY")
     r36 = byid.get(SNAP_ROW)
     snap_path = f"{ROOT}/{SNAP}"
-    if r36 is None or r36[10] != SNAP_VER_NEW or r36[13] != SNAP90_DESC:
+    if r36 is None or r36[10] != SNAP_VER_NEW or r36[13] != SNAP91_DESC:
         sys.exit(f"VERIFY FAIL: 036 not at v{SNAP_VER_NEW}")
     if r36[8] != str(os.path.getsize(snap_path)) \
             or r36[9] != sha256(snap_path):
@@ -2563,29 +2608,34 @@ def run_verify():
         sys.exit("VERIFY FAIL: snapshot state drifted")
     ck = json.load(open(f"{ROOT}/{CK}"))
     sh = read_csv(f"{ROOT}/{SH}")
-    if ck.get("last_session_id") != SESSION or not sh or not sh[-1] \
-            or sh[-1][0] != SESSION:
+    if ck.get("last_session_id") != DIRRECT_R3Z_SESSION or not sh or not sh[-1] \
+            or sh[-1][0] != DIRRECT_R3Z_SESSION:
         sys.exit("VERIFY FAIL: checkpoint pointer / session tail drifted")
-    if ck.get("next_session_plan") != R3Y_CK_NEXT_PLAN:
+    if ck.get("next_session_plan") != R3Z_CK_NEXT_PLAN:
         sys.exit("VERIFY FAIL: checkpoint next_session_plan drifted")
     if ck.get("last_completed_task_id") != BATCH:
         sys.exit("VERIFY FAIL: checkpoint last_completed_task_id must stay "
-                 "P07-B25 (the R3X delivery flip, kept by the R3Y rework)")
+                 "P07-B25 (the R3X delivery flip, kept by the R3Y/R3Z reworks)")
     if ck.get("current_batch_id") != BATCH \
             or ck.get("current_module_id") != "MOD-006":
         sys.exit("VERIFY FAIL: checkpoint batch/module pointers must stay "
                  "P07-B25/MOD-006 (the R3Y rework keeps both)")
     if ck.get("last_checkpoint_time") != r36[11]:
         sys.exit("VERIFY FAIL: checkpoint time != 036 created_at")
-    if CK_R3Y_PREFIX not in ck.get("notes", "") \
-            or CK_R3X_PREFIX not in ck.get("notes", "") \
-            or CK_R3W_PREFIX not in ck.get("notes", ""):
+    if CK_R3Z_PREFIX not in ck.get("notes", "") \
+            or CK_R3Y_PREFIX not in ck.get("notes", "") \
+            or CK_R3X_PREFIX not in ck.get("notes", ""):
         sys.exit("VERIFY FAIL: the checkpoint history paragraphs were rewritten")
     s34 = [x for x in sh[1:] if x and x[0] == SESSION]
     if len(s34) != 1 or s34[0][4] != TASK \
             or s34[0][3] != "P07" or s34[0][1] != "2026-12-04" \
             or s34[0][8] != "0":
         sys.exit(f"VERIFY FAIL: the {SESSION} session row missing/drifted")
+    s35 = [x for x in sh[1:] if x and x[0] == DIRRECT_R3Z_SESSION]
+    if len(s35) != 1 or s35[0][4] != TASK \
+            or s35[0][3] != "P07" or s35[0][1] != "2026-12-04" \
+            or s35[0][8] != "0":
+        sys.exit(f"VERIFY FAIL: the {DIRRECT_R3Z_SESSION} session row missing/drifted")
     s33 = [x for x in sh[1:] if x and x[0] == DIRRECT_R3X_SESSION]
     if len(s33) != 1 or s33[0][4] != "P07-B25" \
             or s33[0][8] != "9":
@@ -2598,20 +2648,20 @@ def run_verify():
         sys.exit(f"VERIFY FAIL: session_history rows {len(sh) - 1} != {SH_ROWS_FINAL}")
     mf = json.load(open(f"{ROOT}/{MF}"))
     if mf.get("status") != MF_STATUS_OK \
-            or MF_R3Y_PREFIX not in mf.get("notes", "") \
+            or MF_R3Z_PREFIX not in mf.get("notes", "") \
             or MF_R3X_PREFIX not in mf.get("notes", "") \
             or MF_R3W_PREFIX not in mf.get("notes", ""):
         sys.exit("VERIFY FAIL: manifest status/R3Y paragraph drifted")
     vr = read_csv(f"{ROOT}/{VR}")
     _v2 = [x for x in vr[1:] if x and x[0] == VAL002]
     if len(_v2) != 1 or _v2[0][14] != r36[11] \
-            or not _v2[0][15].endswith(R3Y_VAL002_FOLLOW) \
-            or R3X_VAL002_FOLLOW not in _v2[0][15]:
-        sys.exit("VERIFY FAIL: VAL-P06-002 not at the coupled v90 follow state")
+            or not _v2[0][15].endswith(R3Z_VAL002_FOLLOW) \
+            or R3Y_VAL002_FOLLOW not in _v2[0][15]:
+        sys.exit("VERIFY FAIL: VAL-P06-002 not at the coupled v91 follow state")
     it = read_csv(f"{ROOT}/{IT}")
     assert_cols(it, 17, "issue_tracker(verify)")
     if len(it) - 1 != IT_ROWS or not it or not it[-1] \
-            or it[-1][0] != "ISSUE-P06-061" \
+            or it[-1][0] != "ISSUE-P07-001" \
             or it[-1][8] != "OPEN" or it[-1][14] != it[-1][15]:
         sys.exit("VERIFY FAIL: issue_tracker drifted")
     ev = read_csv(f"{ROOT}/{EVREG}")
@@ -2624,8 +2674,8 @@ def run_verify():
     if len(bt) - 1 != BT_ROWS or not bt or len(bt) < 5 or not bt[-1] \
             or bt[-1][0] != BATCH or bt[-1][10] != "COMPLETED" \
             or bt[-1][9] != "1" or bt[-1][11] != "S-20261201-032/033" \
-            or B25_CLOSE_NOTE not in bt[-1][15] \
-            or not bt[-1][15].endswith(R3Y_B25_NOTE) \
+            or R3Y_B25_NOTE not in bt[-1][15] \
+            or not bt[-1][15].endswith(R3Z_B25_NOTE) \
             or bt[-2][0] != "P07-B24" or bt[-2][10] != "COMPLETED" \
             or bt[-2][9] != "1" or bt[-2][11] != R3V_SESSION \
             or bt[-3][0] != "P07-B23" or bt[-3][10] != "COMPLETED" \
@@ -2637,8 +2687,8 @@ def run_verify():
     if len(pt) - 1 != PT_ROWS \
             or not pt[-1] or len(pt) < 5 or pt[-1][0] != BATCH \
             or pt[-1][6] != "COMPLETED" or pt[-1][13] != R3X_ANCHOR \
-            or B25_CLOSE_NOTE not in pt[-1][14] \
-            or not pt[-1][14].endswith(R3Y_B25_NOTE) \
+            or R3Y_B25_NOTE not in pt[-1][14] \
+            or not pt[-1][14].endswith(R3Z_B25_NOTE) \
             or pt[-2][0] != "P07-B24" or pt[-2][6] != "COMPLETED" \
             or pt[-2][13] != "2026-12-03T14:53:45Z" \
             or pt[-3][6] != "COMPLETED" or pt[-3][13] == "":
@@ -2703,14 +2753,16 @@ def run_verify():
           f"correct reports + 9 pseudocode + asm/evidence reg==disk "
           f"zero-touch; the BT/PT B25 rows carry the appended rework note "
           f"(status/actual/completed_at untouched); the 9 functions stay R06 "
-          f"(FP ART-P02-002 v31 zero-touch; MT MOD-006 rec 46); the nine "
-          f"carriers re-pinned (0045 v2 / 0044 v3 / 0043 v4 / 0042 v5 / "
-          f"0041 v6 / 0040 v7 / 0039 v8 / 0038 v9 / 0036 v10 — the R3Y "
-          f"cascade; 0034 frozen zero-touch audited, all holds; every VERIFY "
+          f"(FP ART-P02-002 v31 zero-touch; MT MOD-006 rec 46); the ten "
+          f"carriers re-pinned by R3Z's shared table-driven patcher "
+          f"(0046 v2 / 0045 v3 / 0044 v4 / 0043 v5 / "
+          f"0042 v6 / 0041 v7 / 0040 v8 / 0039 v9 / 0038 v10 / "
+          f"0036 v11 — the R3Z cascade; 0034 frozen zero-touch audited, "
+          f"all holds; every VERIFY "
           f"FAIL assertion + PASS literal audited); the self row "
-          f"ART-P07-0046 (v1, reg==disk); registry {FINAL_ROWS} rows tail "
-          f"\"{SELF_ART}\"; 036 v{SNAP_VER_NEW} ({FINAL_ROWS} rows PASS 0 "
-          f"drift); checkpoint pointer {SESSION} == the session_history tail "
+          f"ART-P07-0047 (v1, reg==disk); registry {FINAL_ROWS} rows tail "
+          f"\"ART-P07-0047\"; 036 v{SNAP_VER_NEW} ({FINAL_ROWS} rows PASS 0 "
+          f"drift); checkpoint pointer {DIRRECT_R3Z_SESSION} == the session_history tail "
           f"({SH_ROWS_FINAL} rows, last_completed_task_id kept P07-B25); "
           f"R3N and earlier carriers byte-untouched; the depth-switch "
           f"semantics unchanged (shallow: this verify spawns nothing below; "
@@ -2950,10 +3002,40 @@ def run_self_test():
     except SystemExit as e:
         if "PRE-WRITE REFUSAL" not in str(e):
             raise
-    # the report-face checker on the live reworked files (positive) and on a
-    # synthetic wrong-order block (negative)
+    # the report-face checker: the live reworked files (positive) plus REAL
+    # synthetic negatives through the pure _go_block_findings checker (the
+    # v1 gap: the comment below claimed a negative case that the code never
+    # ran — the external review round-2 finding 1, fixed here in v2)
     assert report_findings() == [], \
         "SELF-TEST FAIL: the live rework face drifted"
+    _fid, _aid = "FUNC-0xsynth", "ART-P06-0000"
+    _gate, _get = "0x00feed001", "0x00feed002"
+    _bullet = f"- 勘误（S-20261204-034，B25 外审复审整改，{_aid} v2）："
+    _good = ("if util.ContextIsNil(c) {\n"
+             "    return nil, errNilContext  // " + _gate + "\n"
+             "}\n"
+             "body, err := c.Get(url)  // " + _get + "\n")
+    _bad_order = ("body, err := c.Get(url)  // " + _get + "\n"
+                  "// ContextIsNil(c) 前置闸：" + _gate + "\n"
+                  "if util.ContextIsNil(c) {\n"
+                  "    return nil, errNilContext\n}\n")
+    _no_gate = "body, err := c.Get(url)  // " + _get + "\n"
+    _f = _go_block_findings(_fid, _good, "lead " + _bullet + " tail",
+                            _gate, _get, _bullet)
+    assert _f == [], f"SELF-TEST FAIL: the synthetic correct block flagged: {_f}"
+    _f = _go_block_findings(_fid, _bad_order, _bullet, _gate, _get, _bullet)
+    assert any("Get before the ContextIsNil gate" in x for x in _f) \
+        and any("the old comment-form gate line survives" in x for x in _f), \
+        f"SELF-TEST FAIL: the wrong-order block under-flagged: {_f}"
+    _f = _go_block_findings(_fid, _no_gate, _bullet, _gate, _get, _bullet)
+    assert any("the front if-gate block missing" in x for x in _f), \
+        f"SELF-TEST FAIL: the gateless block under-flagged: {_f}"
+    _f = _go_block_findings(_fid, _good, "no bullet here", _gate, _get, _bullet)
+    assert any("the erratum bullet missing" in x for x in _f), \
+        f"SELF-TEST FAIL: the missing-bullet case under-flagged: {_f}"
+    _f = _go_block_findings(_fid, _good, _bullet, "0x00lost", _get, _bullet)
+    assert any("a pinned coordinate lost" in x for x in _f), \
+        f"SELF-TEST FAIL: the lost-coordinate case under-flagged: {_f}"
     _synth_cred = "sk-" + "abc123DEF" + "xyz456"
     assert CRED_RE.search("Bearer " + _synth_cred)
     assert cred_shape_hits("digest " + "a1" * 32) == []
@@ -2966,7 +3048,10 @@ def run_self_test():
           "VR/SH/CK/MF/BT-PT note builders apply the markers/rows and refuse "
           "duplicates/spent/wrong-state inputs (incl. the erratum "
           "keep-both-pointers ck shape); the in-place bump version/path "
-          "guards; the live rework face passes report_findings; §12 boundary "
+          "guards; the live rework face passes report_findings and the pure "
+          "_go_block_findings checker is negative-tested on synthetic blocks "
+          "(wrong order + the old comment-form gate / correct / missing "
+          "erratum bullet / lost coordinate); §12 boundary "
           "positives/negatives")
     return
 
