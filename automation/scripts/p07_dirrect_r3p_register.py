@@ -110,9 +110,9 @@ BINARY_ID = "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0
 MF_STATUS_OK = "P07_IN_PROGRESS"
 
 SNAP_VER_PREV = "83"
-SNAP_VER_NEW = "89"
-FINAL_ROWS = 3941      # 3940 + 1 (the R3X self row; the delivery/carrier rows re-pinned in place)
-SH_ROWS_FINAL = 114    # 113 + this round's session row
+SNAP_VER_NEW = "90"
+FINAL_ROWS = 3942      # 3941 + 1 (the R3Y self row; the rework/carrier rows re-pinned in place)
+SH_ROWS_FINAL = 115    # 114 + this round's session row
 REG_ROWS_PRE = 3936
 REG_TAIL_PREV = R3O_SELF_ART
 EVREG_ROWS_PRE = 788
@@ -215,6 +215,16 @@ R3O_V9_SUFFIX = '；v9（P07-B25/S-20261201-033 B25 交付轮）：终态钉扎�
 D31_V5_SUFFIX = '；v5（P07-B25/S-20261201-033 B25 交付）：intid.go 续建 9 函数（B22 3+B23 9+B24 25+B25 9=46/88；int 断言族首例批 8 同构+HttpCodeInt 45 指令分化双路零值返 200；real_org 键名独立取证；零 comma-ok；与 P06-B15 报告逐坐标一致）'
 D33_V5_SUFFIX = '；v5（P07-B25/S-20261201-033 B25 交付）：mappings 37→46 条（9 新增，P06-B15 报告+DWARF 源位派生）+summary implemented 37→46+partial_delivery_note 续段（46/88 三方调和）'
 D37_V5_SUFFIX = '；v5（P07-B25/S-20261201-033 B25 交付）：TestHomogeneousReaders 表驱动扩至 38 例（B25 8 同构成员）+新增 TestHttpCodeInt（分化成员双路零值返 200 含 wantPanic 断言）+intCases 8 成员'
+
+# ---- R3Y (the P07-B25 re-review rework) constants, added by the R3Y round ----
+DIRRECT_R3Y_SESSION = "S-20261204-034"
+R3Y_ANCHOR = "2026-12-04T00:00:00Z"  # the R3Y production anchor (pre-committed; == the R3X anchor value)
+R3Y_VAL002_FOLLOW = '；executed_at 跟随 v90 快照（P07-B25 外审复审整改登记）'
+SNAP90_DESC = 'VAL-P06-002 验证记录（v90：P07-B25 外审复审整改登记（3 份函数报告 analysis.md v1→v2 伪源码顺序重排+勘误 bullet+metadata.json files.analysis.md 钉扎随动 3 行 v1→v2+BT/PT B25 行复审整改注记+九活载体重钉（0045 v2/0044 v3/0043 v4/0042 v5/0041 v6/0040 v7/0039 v8/0038 v9/0036 v10，0034 冻结零触碰审计）+0046 自注册）后最终文件集重生成，行数=提交树登记行数，与 036 登记严格同步；生成经 p06_txn.snapshot_gate 全字段校验；语义沿革见 035 v3 描述与 ISSUE-P06-014）'
+R3Y_CK_NEXT_PLAN = 'R3Y 外审复审整改轮完成（P07-B25，S-20261204-034）：B25 外审有条件通过（GitHub 静态复审 @HEAD 2c771b4），主体一致项全部核实（9 函数 R06、mapping/进度 46/88、HttpCodeInt 双路 200 分化、real_org 键名、B26 未提前开批）；唯一整改项已落地=3 份函数报告（FUNC-0xd1a8e0/0xd1aa60/0xd1aee0）analysis.md v1→v2（手写伪源码块 c.Get 置于 ContextIsNil 闸之前与本报告汇编坐标矛盾，已按汇编控制流重排为前置 if 块+勘误 bullet；metadata.json files.analysis.md 钉扎随动 v1→v2），其余 6 份逐份实测正确零触碰；外审举例 FUNC-0xd1a520 经逐份实测顺序正确（L16 ContextIsNil < L19 Get），外审举例有误已如实注明。下一步：待外审复审 R3Y 整改轮（复审通过前不推进 B26——沿 B22/B23/B24 约束先例）；复审通过后开 B26：int64 断言族 28 函数（描述符 0xf3a700，断言后同宽转 int）首例批+放量候选（DWARF 细分事实已备=intid 剩余 42=int64 断言 28+bool 8（0xf3a500）+float64 1+time.Time 1+int 断言余 4，P06-B15 报告已恢复无需新分析；按 §8 模板成熟度自适应放量，批宽不写死数值）；R07 编译验证属 P09（go.sum 留 P09 生成）；P10 候选清单随 notes 维护（050/051/052/057/058/059/060/061+056 处置门禁，凭据轮换待用户操作）'
+MF_R3Y_PREFIX = " P07-B25 B25 external-review rework (S-20261204-034"
+R3P_V9_SUFFIX = '；v9（P07-B25/S-20261204-034 复审整改轮）：终态钉扎维护至 R3Y 终态；sha/size 随写入重算'
+R3O_V10_SUFFIX = '；v10（P07-B25/S-20261204-034 复审整改轮）：终态钉扎维护至 R3Y 终态；sha/size 随写入重算'
 
 # ---- R3U (the P07-B23 erratum round) constants, added by the R3U round ----
 DIRRECT_R3U_SESSION = "S-20261201-030"
@@ -1313,30 +1323,30 @@ def run_verify():
     assert_cols(ar, 16, "artifact_registry(verify)")
     byid = {r[0]: r for r in ar[1:]}
     if len(ar) - 1 != FINAL_ROWS or not ar or not ar[-1] \
-            or ar[-1][0] != "ART-P07-0045":
-        sys.exit(f"VERIFY FAIL: registry not at the R3X terminal state (the R3X re-pin target) "
+            or ar[-1][0] != "ART-P07-0046":
+        sys.exit(f"VERIFY FAIL: registry not at the R3Y terminal state (the R3Y re-pin target) "
                  f"(rows={len(ar) - 1}, tail="
                  f"{(ar[-1][0] if ar and ar[-1] else None)!r}; expected "
                  f"{FINAL_ROWS} / {SELF_ART})")
     self_row = byid.get(SELF_ART)
     blob = open(os.path.abspath(__file__), "rb").read()
-    if self_row is None or self_row[10] != "8" or self_row[12] != DIRRECT_R3X_SESSION \
+    if self_row is None or self_row[10] != "9" or self_row[12] != DIRRECT_R3Y_SESSION \
             or self_row[6] != SCRIPT_REL \
-            or not self_row[13].endswith(R3P_V8_SUFFIX) \
+            or not self_row[13].endswith(R3P_V9_SUFFIX) \
             or self_row[9] != hashlib.sha256(blob).hexdigest() \
             or self_row[8] != str(len(blob)):
-        sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v8 {DIRRECT_R3X_SESSION} "
-                 "reg==disk state (the R3X re-pin)")
+        sys.exit(f"VERIFY FAIL: {SELF_ART} not at the v9 {DIRRECT_R3Y_SESSION} "
+                 "reg==disk state (the R3Y re-pin)")
     # the R3O row at v2 with the routine suffix, reg==disk
     ro = byid.get(R3O_SELF_ART)
     ro_blob = open(f"{ROOT}/{R3O_SCRIPT}", "rb").read()
-    if ro is None or ro[10] != "9" or ro[12] != DIRRECT_R3X_SESSION \
+    if ro is None or ro[10] != "10" or ro[12] != DIRRECT_R3Y_SESSION \
             or ro[6] != R3O_SCRIPT \
-            or not ro[13].endswith(R3O_V9_SUFFIX) \
+            or not ro[13].endswith(R3O_V10_SUFFIX) \
             or ro[9] != hashlib.sha256(ro_blob).hexdigest() \
             or ro[8] != str(len(ro_blob)):
-        sys.exit(f"VERIFY FAIL: {R3O_SELF_ART} not at the v9 {DIRRECT_R3X_SESSION} "
-                 "reg==disk state (the R3X re-pin)")
+        sys.exit(f"VERIFY FAIL: {R3O_SELF_ART} not at the v10 {DIRRECT_R3Y_SESSION} "
+                 "reg==disk state (the R3Y re-pin)")
     if "R3P_VAL002_FOLLOW" not in ro_blob.decode("utf-8"):
         sys.exit(f"VERIFY FAIL: {R3O_SCRIPT} does not carry the R3P constants")
     # the deliverable rows (0031/0033 at v5, reg==disk — the B25 delivery)
@@ -1393,7 +1403,7 @@ def run_verify():
     scan_new_files("VERIFY")
     r36 = byid.get(SNAP_ROW)
     snap_path = f"{ROOT}/{SNAP}"
-    if r36 is None or r36[10] != SNAP_VER_NEW or r36[13] != SNAP89_DESC:
+    if r36 is None or r36[10] != SNAP_VER_NEW or r36[13] != SNAP90_DESC:
         sys.exit(f"VERIFY FAIL: 036 not at v{SNAP_VER_NEW}")
     if r36[8] != str(os.path.getsize(snap_path)) \
             or r36[9] != sha256(snap_path):
@@ -1404,14 +1414,14 @@ def run_verify():
         sys.exit("VERIFY FAIL: snapshot state drifted")
     ck = json.load(open(f"{ROOT}/{CK}"))
     sh = read_csv(f"{ROOT}/{SH}")
-    if ck.get("last_session_id") != DIRRECT_R3X_SESSION or not sh or not sh[-1] \
-            or sh[-1][0] != DIRRECT_R3X_SESSION:
+    if ck.get("last_session_id") != DIRRECT_R3Y_SESSION or not sh or not sh[-1] \
+            or sh[-1][0] != DIRRECT_R3Y_SESSION:
         sys.exit("VERIFY FAIL: checkpoint pointer / session tail drifted")
-    if ck.get("next_session_plan") != R3X_CK_NEXT_PLAN:
+    if ck.get("next_session_plan") != R3Y_CK_NEXT_PLAN:
         sys.exit("VERIFY FAIL: checkpoint next_session_plan drifted")
     if ck.get("last_completed_task_id") != "P07-B25":
-        sys.exit("VERIFY FAIL: checkpoint last_completed_task_id did not flip "
-                 "to P07-B25 (the R3X delivery round)")
+        sys.exit("VERIFY FAIL: checkpoint last_completed_task_id must stay "
+                 "P07-B25 (the R3X delivery flip, kept by the R3Y rework)")
     if ck.get("last_checkpoint_time") != r36[11]:
         sys.exit("VERIFY FAIL: checkpoint time != 036 created_at")
     s26 = [x for x in sh[1:] if x and x[0] == SESSION]
@@ -1426,18 +1436,23 @@ def run_verify():
             or s33[0][3] != "P07" or s33[0][1] != "2026-12-04" \
             or s33[0][8] != "9":
         sys.exit(f"VERIFY FAIL: the {DIRRECT_R3X_SESSION} session row missing/drifted")
+    s34 = [x for x in sh[1:] if x and x[0] == DIRRECT_R3Y_SESSION]
+    if len(s34) != 1 or s34[0][4] != "P07-B25" \
+            or s34[0][3] != "P07" or s34[0][1] != "2026-12-04" \
+            or s34[0][8] != "0":
+        sys.exit(f"VERIFY FAIL: the {DIRRECT_R3Y_SESSION} session row missing/drifted")
     if len(sh) - 1 != SH_ROWS_FINAL:
         sys.exit(f"VERIFY FAIL: session_history rows {len(sh) - 1} != {SH_ROWS_FINAL}")
     mf = json.load(open(f"{ROOT}/{MF}"))
     if mf.get("status") != MF_STATUS_OK \
-            or MF_R3X_PREFIX not in mf.get("notes", ""):
-        sys.exit("VERIFY FAIL: manifest status/R3X paragraph drifted")
+            or MF_R3Y_PREFIX not in mf.get("notes", ""):
+        sys.exit("VERIFY FAIL: manifest status/R3Y paragraph drifted")
     vr = read_csv(f"{ROOT}/{VR}")
     _v2 = [x for x in vr[1:] if x and x[0] == VAL002]
     if len(_v2) != 1 or _v2[0][14] != r36[11] \
-            or not _v2[0][15].endswith(R3X_VAL002_FOLLOW) \
-            or R3W_VAL002_FOLLOW not in _v2[0][15]:
-        sys.exit("VERIFY FAIL: VAL-P06-002 not at the coupled v89 follow state")
+            or not _v2[0][15].endswith(R3Y_VAL002_FOLLOW) \
+            or R3X_VAL002_FOLLOW not in _v2[0][15]:
+        sys.exit("VERIFY FAIL: VAL-P06-002 not at the coupled v90 follow state")
     it = read_csv(f"{ROOT}/{IT}")
     assert_cols(it, 17, "issue_tracker(verify)")
     if len(it) - 1 != IT_ROWS or not it or not it[-1] \
@@ -1513,14 +1528,14 @@ def run_verify():
           f"item 1); the NEW behavior test {INTID_TEST_GO} (ART-P07-0037, the "
           f"review item 3); MOD-006.json + FP notes errata (the review item 4); "
           f"the same-class screening recorded (the review item 2, no deviation); "
-          f"0031/0033 at v5 + 0036 v9/0038 v8 (the R3X re-pin) reg==disk; the self row ART-P07-0038 (v8, "
-          f"reg==disk); registry {FINAL_ROWS} rows tail \"ART-P07-0045\"; 036 "
+          f"0031/0033 at v5 + 0036 v10/0038 v9 (the R3Y re-pin) reg==disk; the self row ART-P07-0038 (v9, "
+          f"reg==disk); registry {FINAL_ROWS} rows tail \"ART-P07-0046\"; 036 "
           f"v{SNAP_VER_NEW} ({FINAL_ROWS} rows PASS 0 drift); checkpoint "
-          f"pointer {DIRRECT_R3X_SESSION} == the session_history tail ({SH_ROWS_FINAL} "
-          f"rows) with last_completed_task_id=P07-B25 (flipped, the R3X "
-          f"delivery round); the B22 re-review PASSED "
+          f"pointer {DIRRECT_R3Y_SESSION} == the session_history tail ({SH_ROWS_FINAL} "
+          f"rows) with last_completed_task_id=P07-B25 (the R3X delivery "
+          f"flip, kept by the R3Y rework); the B22 re-review PASSED "
           f"(B23 delivered by R3T); R3N and earlier carriers byte-untouched "
-          f"(R3M at v6, the R3X disclosed load_mappings coupling); "
+          f"(R3M at v6, frozen, audited zero-touch in the R3Y rework); "
           f"log.go/MOD-008.json zero-touch; the depth-switch "
           f"semantics unchanged (shallow: this verify spawns nothing below; "
           f"full: the 2-tuple R3O+R3N); gofmt -l zero output; go build BLOCKED "

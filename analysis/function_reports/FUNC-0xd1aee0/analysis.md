@@ -22,16 +22,19 @@
 ## 语义（伪源码重建；asm+反编译+ELF 直读三方一致，E5）
 ```go
 func intid.RealOrgIdInt(c gin_core.Context) int {
+    if util.ContextIsNil(c) {        // CALL util.ContextIsNil @0x00d1af00；TEST AL,AL 0x00d1af05；JNZ 0x00d1af07 → 独立零值块
+        return 0                  // XOR EAX,EAX @0x00d1af4b
+    }
     orgId, exist := c.Get("real_org")   // itab fun[12]@+0x78 间接调用：itab 装载 0x00d1af0e → CALL RDX 0x00d1af23；key@0x00d1af17 len 0x8；DWARF：orgId(iface)@1084、exist(bool)@1085
     if !exist || orgId == nil {     // TEST CL,CL 0x00d1af25；TEST RAX,RAX 0x00d1af29；任一为零 → 零值
         return 0                  // XOR EAX,EAX @0x00d1af43
     }
-    // ContextIsNil(c) 前置闸：CALL util.ContextIsNil @0x00d1af00；TEST AL,AL 0x00d1af05，AL 真 → return 0（XOR EAX,EAX @0x00d1af4b）
     return orgId.(int)                // 单值断言：CMP RAX,0xf3a640 @0x00d1af35，失配 JNZ 0x00d1af38 → panicdottypeE @0x00d1af60
     // 取值：MOV RAX,[RBX] @0x00d1af3a（eface data 槽解引用，8B）
 }
 ```
 
+- 勘误（S-20261204-034，B25 外审复审整改，ART-P06-2370 v2）：v1 伪源码块把 c.Get 置于 ContextIsNil 闸之前（闸仅以注释形式出现在 return 前），与本报告汇编顺序（CALL util.ContextIsNil @0x00d1af00 → CALL RDX Get @0x00d1af23）不一致；已按汇编控制流重排为前置 if 块，语义结论不变（前置 nil 闸、双零值闸、单值断言、零值返回 0）。
 - 参数 c 为 gin-core.Context 接口（RAX=itab/RBX=data，DWARF 参数类型 DIE <0x16a1d3>）；prologue 后 spill：0x00d1aef2（MOV qword ptr [RSP + 0x28],RAX）、0x00d1aef7（MOV qword ptr [RSP + 0x30],RBX）（Int 族与 String 族顺序相反，纯调度差异）。
 - `c.Get`：RDX=[RSP+0x28](itab) @ 0x00d1af09 → RDX=[RDX+0x78](fun[12]=Get；槽位 (0x78-0x18)/8=12，与在案 FUNC-0xe19080 分析/ART-P06-094 itab 解码一致) @ 0x00d1af0e；RAX=[RSP+0x30](data) @ 0x00d1af12；RBX=key VA、ECX=len；CALL RDX @ 0x00d1af23；返回 eface（RAX=类型描述符，RBX=data）+bool(CL)。
 - 零值闸两道：`!exist ‖ eface==nil` → 返回零值 0（仅 XOR EAX,EAX）（TEST CL,CL @ 0x00d1af25、TEST RAX,RAX @ 0x00d1af29，JZ→0xd1af43）；另有前置 `util.ContextIsNil(c)` 闸（TEST AL,AL @ 0x00d1af05，JNZ 0x00d1af07→独立零值块）。
