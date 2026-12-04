@@ -1,5 +1,5 @@
 // Behavior tests for the intid key-reader family (B22 batch-1 3/88 + B23 batch-1 9/88 + B24 string
-// 放量批 25/88, cumulative 37/88).
+// 放量批 25/88 + B25 int 族 9/88, cumulative 46/88).
 // 语义依据（P06-B15 五件套 + GitHub 外审整改 P07-B22-R4/R5）：
 //
 //	B22 首批：analysis/function_reports/FUNC-0xd17720, FUNC-0xd1afa0, FUNC-0xd1b120/analysis.md
@@ -10,6 +10,8 @@
 //	FUNC-0xd18420, FUNC-0xd184e0, FUNC-0xd185a0, FUNC-0xd19c20, FUNC-0xd19ce0, FUNC-0xd19da0,
 //	FUNC-0xd1aca0, FUNC-0xd1ae20, FUNC-0xd1b060, FUNC-0xd1b1e0, FUNC-0xd1b2a0, FUNC-0xd1b360,
 //	FUNC-0xd1b420, FUNC-0xd1b4e0/analysis.md
+//	B25 int 族批：FUNC-0xd18660, FUNC-0xd187e0, FUNC-0xd1a520, FUNC-0xd1a5e0, FUNC-0xd1a760,
+//	FUNC-0xd1a820, FUNC-0xd1a8e0, FUNC-0xd1aa60, FUNC-0xd1aee0/analysis.md
 //
 // 断言语义（E5，asm 证据）：string/bool 单值断言失配 → runtime.panicdottypeE（0x40f940，
 // 抛 runtime.Error，不返回）——本测试以 recover 非 nil 断言该行为，并进一步
@@ -22,6 +24,9 @@
 // B24 覆盖：24 同构成员并入 TestHomogeneousReaders（每成员 5 用例：正常取值/键缺/nil/
 // ContextIsNil→传 nil 接口走 util.ContextIsNil 真分支/wrong-type panic）；
 // PotVarString 专项（键拼接契约 "pot_"+potVal、键缺/nil/ContextIsNil→""、wrong-type panic）。
+// B25 覆盖：8 同构 int 成员并入 TestHomogeneousReaders（每成员 5 用例：正常取值/键缺/nil/
+// ContextIsNil→0/wrong-type panic；int 断言失配需存非 int 值，用 string 触发）；HttpCodeInt
+// 专项（缺键/nil/ContextIsNil 三路均缺省 200 而非 0、正常取值透传、wrong-type panic）。
 //
 // §12 注记：本文件不含任何真实凭据/内网地址；mock 仅覆写 Get，其余接口方法
 // 由嵌入接口承接（测试路径不触达）。
@@ -294,4 +299,68 @@ func TestHomogeneousReaders(t *testing.T) {
 				exist: map[string]bool{tc.key: true}})
 		})
 	}
+	// B25 int 断言族（8 同构成员，地址序）：断言目标 int 描述符 0xf3a640（ELF kind=2/size=8），
+	// 缺省回退返回 0；wrong-type 存 string（含数字形 "42"）触发 int 单值断言失配 panic。
+	intCases := []struct {
+		name string
+		key  string
+		fn   func(gin_core.Context) int
+	}{
+		{"DemoteLevelInt", "demote_level", DemoteLevelInt},
+		{"CreatedInt", "created", CreatedInt},
+		{"PromptTokensInt", "prompt_tokens", PromptTokensInt},
+		{"PromptCacheHitTokensInt", "prompt_cache_hit_tokens", PromptCacheHitTokensInt},
+		{"PromptOrgTokensInt", "prompt_org_tokens", PromptOrgTokensInt},
+		{"CompletionTokensInt", "completion_tokens", CompletionTokensInt},
+		{"AdmQidInt", "qid", AdmQidInt},
+		{"RealOrgIdInt", "real_org", RealOrgIdInt},
+	}
+	for _, tc := range intCases {
+		if got := tc.fn(mockContext{store: map[string]any{tc.key: 42},
+			exist: map[string]bool{tc.key: true}}); got != 42 {
+			t.Fatalf("%s(int) = %d, want 42", tc.name, got)
+		}
+		if got := tc.fn(mockContext{store: map[string]any{}, exist: map[string]bool{}}); got != 0 {
+			t.Fatalf("%s(!exist) = %d, want 0", tc.name, got)
+		}
+		if got := tc.fn(mockContext{store: map[string]any{tc.key: nil},
+			exist: map[string]bool{tc.key: true}}); got != 0 {
+			t.Fatalf("%s(nil) = %d, want 0", tc.name, got)
+		}
+		if got := tc.fn(nil); got != 0 {
+			t.Fatalf("%s(ContextIsNil) = %d, want 0", tc.name, got)
+		}
+		wantPanic(t, tc.name+"(string)", func() {
+			_ = tc.fn(mockContext{store: map[string]any{tc.key: "42"},
+				exist: map[string]bool{tc.key: true}})
+		})
+	}
+}
+
+// TestHttpCodeInt：int 族分化成员（FUNC-0xd1a760，45 指令）——缺键/nil 与 ContextIsNil
+// 双路缺省返回 200（MOV EAX,0xc8 @0xd1a7c3/@0xd1a7ce）而非 0；断言仍单值失配 panic。
+func TestHttpCodeInt(t *testing.T) {
+	if got := HttpCodeInt(mockContext{store: map[string]any{"http_code": 200},
+		exist: map[string]bool{"http_code": true}}); got != 200 {
+		t.Fatalf("HttpCodeInt(200) = %d, want 200", got)
+	}
+	if got := HttpCodeInt(mockContext{store: map[string]any{"http_code": 404},
+		exist: map[string]bool{"http_code": true}}); got != 404 {
+		t.Fatalf("HttpCodeInt(404) = %d, want 404", got)
+	}
+	if got := HttpCodeInt(mockContext{store: map[string]any{},
+		exist: map[string]bool{}}); got != 200 {
+		t.Fatalf("HttpCodeInt(!exist) = %d, want 200", got)
+	}
+	if got := HttpCodeInt(mockContext{store: map[string]any{"http_code": nil},
+		exist: map[string]bool{"http_code": true}}); got != 200 {
+		t.Fatalf("HttpCodeInt(nil) = %d, want 200", got)
+	}
+	if got := HttpCodeInt(nil); got != 200 {
+		t.Fatalf("HttpCodeInt(ContextIsNil) = %d, want 200", got)
+	}
+	wantPanic(t, "HttpCodeInt(string)", func() {
+		_ = HttpCodeInt(mockContext{store: map[string]any{"http_code": "200"},
+			exist: map[string]bool{"http_code": true}})
+	})
 }
