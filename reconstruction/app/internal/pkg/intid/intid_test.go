@@ -1,5 +1,5 @@
 // Behavior tests for the intid key-reader family (B22 batch-1 3/88 + B23 batch-1 9/88 + B24 string
-// 放量批 25/88 + B25 int 族 9/88 + B26 int64 断言族 28/88, cumulative 74/88).
+// 放量批 25/88 + B25 int 族 9/88 + B26 int64 断言族 28/88 + B27 收尾批 14/88, cumulative 88/88).
 // 语义依据（P06-B15 五件套 + GitHub 外审整改 P07-B22-R4/R5）：
 //
 //	B22 首批：analysis/function_reports/FUNC-0xd17720, FUNC-0xd1afa0, FUNC-0xd1b120/analysis.md
@@ -39,6 +39,12 @@
 // 正常取值存 int64(42)——int 与 int64 为不同运行时类型，存 int 会触发 int64 断言失配 panic——
 // 键缺/nil/ContextIsNil→0/wrong-type panic 存 string 触发 int64 单值断言失配；零分化核验=
 // 28 成员缺键/nil 与 ContextIsNil 路均返 0）。
+// B27 覆盖：int 断言余量 4 并入 intCases（12 项）；boolCases 8 项表带缺省分化列 def
+// （IsRetrievalEmptyBool/IsPrivateBool/IsContentFilterBool 缺省 true，其余 5 成员 false；
+// 每成员正常 true/false 取值+键缺/nil/ContextIsNil→def+wrong-type panic 存 int 触发 bool
+// 单值断言失配）；float64 专项 ModelUsageFloat（存 float64 字面量，键缺/nil/ContextIsNil→0，
+// string 触发失配）；InitTime 专项（存 time.Time 值，三路失败回退 time.Now() 以回退前时间戳
+// 断言新鲜度，string 触发失配）。
 //
 // §12 注记：本文件不含任何真实凭据/内网地址；mock 仅覆写 Get，其余接口方法
 // 由嵌入接口承接（测试路径不触达）。
@@ -49,6 +55,7 @@ package intid
 import (
 	"runtime"
 	"testing"
+	"time"
 
 	"strings"
 
@@ -326,6 +333,11 @@ func TestHomogeneousReaders(t *testing.T) {
 		{"CompletionTokensInt", "completion_tokens", CompletionTokensInt},
 		{"AdmQidInt", "qid", AdmQidInt},
 		{"RealOrgIdInt", "real_org", RealOrgIdInt},
+		// B27 收尾批 int 断言余量 4（地址序），并入本表
+		{"CompletionsParamNInt", "completions_param_n", CompletionsParamNInt},
+		{"CompletionsDefaultMaxTokens", "default_max_tokens", CompletionsDefaultMaxTokens},
+		{"PromptPrefixTokensInt", "prompt_prefix_tokens", PromptPrefixTokensInt},
+		{"AdmPreReportUsePidInt", "adm_pre_report_use_pid", AdmPreReportUsePidInt},
 	}
 	for _, tc := range intCases {
 		if got := tc.fn(mockContext{store: map[string]any{tc.key: 42},
@@ -403,6 +415,97 @@ func TestHomogeneousReaders(t *testing.T) {
 		wantPanic(t, tc.name+"(string)", func() {
 			_ = tc.fn(mockContext{store: map[string]any{tc.key: "42"},
 				exist: map[string]bool{tc.key: true}})
+		})
+	}
+	// B27 收尾批 bool 断言族（8 同构成员，地址序）：断言目标 bool 描述符 0xf3a500（ELF kind=1/size=1），
+	// 正常取值存 bool；缺省分化列 def=IsRetrievalEmptyBool/IsPrivateBool/IsContentFilterBool 三成员
+	// 双路零值返 true（MOV EAX,0x1，缺省语义各自落档），其余 5 成员返 false（XOR EAX,EAX）；
+	// wrong-type 存 int 触发 bool 单值断言失配 panic。
+	boolCases := []struct {
+		name string
+		key  string
+		def  bool
+		fn   func(gin_core.Context) bool
+	}{
+		{"IsRetrievalEmptyBool", "is_retrieval_empty", true, IsRetrievalEmptyBool},
+		{"IsSafetyModelPromptOversizedBool", "is_safety_model_prompt_oversized", false, IsSafetyModelPromptOversizedBool},
+		{"IsOpenLocationSuffixBool", "is_open_location_suffix", false, IsOpenLocationSuffixBool},
+		{"IsPrivateBool", "is_private", true, IsPrivateBool},
+		{"IsThirdRiskBool", "third_risk", false, IsThirdRiskBool},
+		{"IsContentFilterBool", "is_content_filter", true, IsContentFilterBool},
+		{"IsStreamBool", "is_stream", false, IsStreamBool},
+		{"IsSafeBool", "is_safe", false, IsSafeBool},
+	}
+	for _, tc := range boolCases {
+		if got := tc.fn(mockContext{store: map[string]any{tc.key: true},
+			exist: map[string]bool{tc.key: true}}); got != true {
+			t.Fatalf("%s(bool true) = %v, want true", tc.name, got)
+		}
+		if got := tc.fn(mockContext{store: map[string]any{tc.key: false},
+			exist: map[string]bool{tc.key: true}}); got != false {
+			t.Fatalf("%s(bool false) = %v, want false", tc.name, got)
+		}
+		if got := tc.fn(mockContext{store: map[string]any{}, exist: map[string]bool{}}); got != tc.def {
+			t.Fatalf("%s(!exist) = %v, want %v", tc.name, got, tc.def)
+		}
+		if got := tc.fn(mockContext{store: map[string]any{tc.key: nil},
+			exist: map[string]bool{tc.key: true}}); got != tc.def {
+			t.Fatalf("%s(nil) = %v, want %v", tc.name, got, tc.def)
+		}
+		if got := tc.fn(nil); got != tc.def {
+			t.Fatalf("%s(ContextIsNil) = %v, want %v", tc.name, got, tc.def)
+		}
+		wantPanic(t, tc.name+"(int)", func() {
+			_ = tc.fn(mockContext{store: map[string]any{tc.key: 1},
+				exist: map[string]bool{tc.key: true}})
+		})
+	}
+	// B27 收尾批 float64 断言（1 成员 ModelUsageFloat）：断言目标 float64 描述符 0xf3a600，
+	// 正常取值存 float64 字面量（存 int 会触发失配 panic）；缺省回退返 0（XORPS XMM0,XMM0）；
+	// wrong-type 存 string 触发 float64 单值断言失配 panic。
+	if got := ModelUsageFloat(mockContext{store: map[string]any{"model_usage": 3.25},
+		exist: map[string]bool{"model_usage": true}}); got != 3.25 {
+		t.Fatalf("ModelUsageFloat(float64) = %v, want 3.25", got)
+	}
+	if got := ModelUsageFloat(mockContext{store: map[string]any{}, exist: map[string]bool{}}); got != 0 {
+		t.Fatalf("ModelUsageFloat(!exist) = %v, want 0", got)
+	}
+	if got := ModelUsageFloat(mockContext{store: map[string]any{"model_usage": nil},
+		exist: map[string]bool{"model_usage": true}}); got != 0 {
+		t.Fatalf("ModelUsageFloat(nil) = %v, want 0", got)
+	}
+	if got := ModelUsageFloat(nil); got != 0 {
+		t.Fatalf("ModelUsageFloat(ContextIsNil) = %v, want 0", got)
+	}
+	wantPanic(t, "ModelUsageFloat(string)", func() {
+		_ = ModelUsageFloat(mockContext{store: map[string]any{"model_usage": "3.25"},
+			exist: map[string]bool{"model_usage": true}})
+	})
+	// B27 收尾批 time.Time 断言（1 成员 InitTime）：断言目标 time.Time 结构描述符 0x10c7ca0
+	// （24B wall/ext/loc），正常取值存 time.Time 值（存 *time.Time 指针会触发失配 panic）；
+	// 家族唯一分化=缺键/nil 与 ContextIsNil 三路均回退 time.Now()（非零值）——以回退前时间戳
+	// 断言新鲜度；wrong-type 存 string 触发 time.Time 单值断言失配 panic。
+	{
+		before := time.Now().Add(-time.Second)
+		stamp := time.Date(2026, 12, 7, 0, 0, 0, 0, time.UTC)
+		if got := InitTime(mockContext{store: map[string]any{"init_time": stamp},
+			exist: map[string]bool{"init_time": true}}); !got.Equal(stamp) {
+			t.Fatalf("InitTime(time.Time) = %v, want %v", got, stamp)
+		}
+		for name, mc := range map[string]mockContext{
+			"missing": {store: map[string]any{}, exist: map[string]bool{}},
+			"nil":     {store: map[string]any{"init_time": nil}, exist: map[string]bool{"init_time": true}},
+		} {
+			if got := InitTime(mc); got.Before(before) {
+				t.Fatalf("InitTime(%s) = %v, want a fresh time.Now() after %v", name, got, before)
+			}
+		}
+		if got := InitTime(nil); got.Before(before) {
+			t.Fatalf("InitTime(ContextIsNil) = %v, want a fresh time.Now() after %v", got, before)
+		}
+		wantPanic(t, "InitTime(string)", func() {
+			_ = InitTime(mockContext{store: map[string]any{"init_time": "2026-12-07"},
+				exist: map[string]bool{"init_time": true}})
 		})
 	}
 }

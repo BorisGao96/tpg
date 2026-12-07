@@ -3,7 +3,7 @@
   "produced_by": "P07-B22 首批 (P07-B22-BATCH1)",
   "package": "app/internal/pkg/intid",
   "source_file": "reconstruction/app/internal/pkg/intid/intid.go",
-  "partial_delivery_note": "MOD-006 共 88 函数（P06-B15 全量 F06 语义分析交付）；本批为部分交付首例（3/88，intid 键读取器家族 string 族 3 成员），后续批次沿类型分族（string/int/int64/bool/float64/time.Time 六族+缺省行为分化，见 P06-B15 module_tasks 注记）续建；summary 如实调和：total=88（模块函数总数）/implemented=3（本批源码实现数）/placeholder=0；module_tasks reconstructed_function_count 同步 3/88；B23 首批续建（P07-B23/S-20261201-029）：+9 函数（string 族高入度 6 同构+ApiKeyShortString 截断+ParamMessageOuterString 双键路由+IsFlagInnerBool 谓词闭包），累计 12/88；summary 如实调和：implemented=12==module_tasks rec 12==源码函数数 12；后续批次按 AGENTS §8 放宽口径（87630ce）沿类型分族放量续建；B24 放量批续建（P07-B24/S-20261201-031）：+25 函数（string 描述符族 24 同构+PotVarString 键拼接分化 concatstring2），string 族 36=11+25 全量收尾；累计 37/88；summary 如实调和：implemented=37==module_tasks rec 37==源码函数数 37；剩余 51 沿类型分族续建（int 族 41+bool 族 8+float64 1+time.Time 1，函数名后缀机械分族）；B25 首批续建（P07-B25/S-20261201-033）：+9 函数（int 断言族 8 同构+HttpCodeInt 45 指令分化双路零值返 200；real_org 键名独立取证非 real_org_id），int 断言族首例批完成；累计 46/88；summary 如实调和：implemented=46==module_tasks rec 46==源码函数数 46；剩余 42 沿类型分族续建（int64 断言 28（0xf3a700，断言后同宽转 int）+bool 8（0xf3a500）+float64 1+time.Time 1+int 断言余 4，DWARF 细分已由 P06-B15 报告恢复）；B26 放量批续建（P07-B26/S-20261207-037）：+28 函数（int64 断言族全量收尾：Cost 族 23+MMApi 族 5，描述符 0xf3a700 size=8/kind=6 ELF 直读，DWARF 返回 int、断言后同宽转 int；28 成员零分化——缺键/nil 与 ContextIsNil 路均返 0；mm_api_do_prcess_cost 原源码拼写错误键名如实保留——real_org 教训沿袭），int64 断言族 28/28 完成；累计 74/88；summary 如实调和：implemented=74==module_tasks rec 74==源码函数数 74；剩余 14 沿类型分族续建（bool 8（0xf3a500）+float64 1+time.Time 1+int 断言余 4，P06-B15 报告已备）",
+  "partial_delivery_note": "MOD-006 共 88 函数（P06-B15 全量 F06 语义分析交付）；本批为部分交付首例（3/88，intid 键读取器家族 string 族 3 成员），后续批次沿类型分族（string/int/int64/bool/float64/time.Time 六族+缺省行为分化，见 P06-B15 module_tasks 注记）续建；summary 如实调和：total=88（模块函数总数）/implemented=3（本批源码实现数）/placeholder=0；module_tasks reconstructed_function_count 同步 3/88；B23 首批续建（P07-B23/S-20261201-029）：+9 函数（string 族高入度 6 同构+ApiKeyShortString 截断+ParamMessageOuterString 双键路由+IsFlagInnerBool 谓词闭包），累计 12/88；summary 如实调和：implemented=12==module_tasks rec 12==源码函数数 12；后续批次按 AGENTS §8 放宽口径（87630ce）沿类型分族放量续建；B24 放量批续建（P07-B24/S-20261201-031）：+25 函数（string 描述符族 24 同构+PotVarString 键拼接分化 concatstring2），string 族 36=11+25 全量收尾；累计 37/88；summary 如实调和：implemented=37==module_tasks rec 37==源码函数数 37；剩余 51 沿类型分族续建（int 族 41+bool 族 8+float64 1+time.Time 1，函数名后缀机械分族）；B25 首批续建（P07-B25/S-20261201-033）：+9 函数（int 断言族 8 同构+HttpCodeInt 45 指令分化双路零值返 200；real_org 键名独立取证非 real_org_id），int 断言族首例批完成；累计 46/88；summary 如实调和：implemented=46==module_tasks rec 46==源码函数数 46；剩余 42 沿类型分族续建（int64 断言 28（0xf3a700，断言后同宽转 int）+bool 8（0xf3a500）+float64 1+time.Time 1+int 断言余 4，DWARF 细分已由 P06-B15 报告恢复）；B26 放量批续建（P07-B26/S-20261207-037）：+28 函数（int64 断言族全量收尾：Cost 族 23+MMApi 族 5，描述符 0xf3a700 size=8/kind=6 ELF 直读，DWARF 返回 int、断言后同宽转 int；28 成员零分化——缺键/nil 与 ContextIsNil 路均返 0；mm_api_do_prcess_cost 原源码拼写错误键名如实保留——real_org 教训沿袭），int64 断言族 28/28 完成；累计 74/88；summary 如实调和：implemented=74==module_tasks rec 74==源码函数数 74；剩余 14 沿类型分族续建（bool 8（0xf3a500）+float64 1+time.Time 1+int 断言余 4，P06-B15 报告已备）；B27 收尾批续建（P07-B27/S-20261207-039）：+14 函数（bool 断言族 8（0xf3a500：IsRetrievalEmptyBool/IsPrivateBool/IsContentFilterBool 双路缺省 true——检索为空/私有/已过滤语义缺省为真，其余 5 成员缺省 false；键名 third_risk 无 is_ 前缀如实保留）+float64 断言 1（ModelUsageFloat，描述符 0xf3a600，DWARF 返回 float64 原类型返回）+time.Time 断言 1（InitTime，结构描述符 0x10c7ca0 24B wall/ext/loc，缺键/nil/ContextIsNil 三路回退 time.Now() 组内唯一分化）+int 断言余 4（CompletionsParamNInt/CompletionsDefaultMaxTokens/PromptPrefixTokensInt/AdmPreReportUsePidInt）），MOD-006 intid 包 88/88 全量交付完成（本 note 由部分交付转完成记录，历史续写段落零改写）；summary 如实调和：implemented=88==module_tasks rec 88==源码函数数 88；六族断言描述符全量收口（0xf3a4c0×36/0xf3a640×13/0xf3a700×28/0xf3a500×9/0xf3a600×1/0x10c7ca0×1），零占位；R07 编译验证属 P09 既有阻塞如实保留",
   "mappings": [
     {
       "function_id": "FUNC-0xd17720",
@@ -1041,13 +1041,209 @@
       ],
       "placeholder": null,
       "notes": "int64 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（int64 描述符 0xf3a700 单值断言，DWARF 返回 int，断言后同宽转 int）→缺键/nil/失配均返 0"
+    },
+    {
+      "function_id": "FUNC-0xd18720",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.ModelUsageFloat",
+      "source_position": "intid.go:285 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd18720/analysis.md (E1/E2/E3/E5)",
+        "键常量 model_usage（0x10f92c2,11B）ELF .rodata 直读（报告 key@坐标行双证）",
+        "2 入边/2 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "float64 断言族唯一成员：描述符 0xf3a600 ELF 直读，DWARF 返回 float64——断言后原类型返回（MOVSD XMM0,[RBX]）→缺省回退 0.0（XORPS XMM0,XMM0）"
+    },
+    {
+      "function_id": "FUNC-0xd188a0",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.CompletionsParamNInt",
+      "source_position": "intid.go:311 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd188a0/analysis.md (E1/E2/E3/E5)",
+        "键常量 completions_param_n（0x1101f28,19B）ELF .rodata 直读（报告 key@坐标行双证）",
+        "1 入边/1 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "int 断言族收尾成员：描述符 0xf3a640（size=8/kind=2 ELF 直读）单值断言→缺省回退 0"
+    },
+    {
+      "function_id": "FUNC-0xd18960",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.CompletionsDefaultMaxTokens",
+      "source_position": "intid.go:324 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd18960/analysis.md (E1/E2/E3/E5)",
+        "键常量 default_max_tokens（0x1100a47,18B）ELF .rodata 直读（报告 key@坐标行双证）",
+        "1 入边/1 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "int 断言族收尾成员：描述符 0xf3a640（size=8/kind=2 ELF 直读）单值断言→缺省回退 0"
+    },
+    {
+      "function_id": "FUNC-0xd18a20",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.InitTime",
+      "source_position": "intid.go:337 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd18a20/analysis.md (E1/E2/E3/E5)",
+        "键常量 init_time（0x10f69aa,9B）ELF .rodata 直读（报告 key@坐标行双证）",
+        "8 入边/3 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "time.Time 断言族唯一成员：结构描述符 0x10c7ca0（24B wall/ext/loc）ELF 直读，DWARF 返回 time.Time；家族唯一分化=缺键/nil/ContextIsNil 三路失败均回退 time.Now()（0x4d8300）而非零值；24B 值 RAX/RBX/RCX 三寄存器返回"
+    },
+    {
+      "function_id": "FUNC-0xd19e60",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.IsRetrievalEmptyBool",
+      "source_position": "intid.go:738 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd19e60/analysis.md (E1/E2/E3/E5)",
+        "键常量 is_retrieval_empty（0x1100a8f,18B）ELF .rodata 直读（报告 key@坐标行双证）",
+        "2 入边/2 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "bool 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（bool 描述符 0xf3a500 单值断言）→缺省回退 true（MOV EAX,0x1）"
+    },
+    {
+      "function_id": "FUNC-0xd19f20",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.IsSafetyModelPromptOversizedBool",
+      "source_position": "intid.go:751 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd19f20/analysis.md (E1/E2/E3/E5)",
+        "键常量 is_safety_model_prompt_oversized（0x1114005,32B）ELF .rodata 直读（报告 key@坐标行双证）",
+        "1 入边/1 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "bool 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（bool 描述符 0xf3a500 单值断言）→缺省回退 false（XOR EAX,EAX）"
+    },
+    {
+      "function_id": "FUNC-0xd19fe0",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.IsOpenLocationSuffixBool",
+      "source_position": "intid.go:764 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd19fe0/analysis.md (E1/E2/E3/E5)",
+        "键常量 is_open_location_suffix（0x1107345,23B）ELF .rodata 直读（报告 key@坐标行双证）",
+        "2 入边/2 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "bool 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（bool 描述符 0xf3a500 单值断言）→缺省回退 false（XOR EAX,EAX）"
+    },
+    {
+      "function_id": "FUNC-0xd1a0a0",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.IsPrivateBool",
+      "source_position": "intid.go:777 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd1a0a0/analysis.md (E1/E2/E3/E5)",
+        "键常量 is_private（0x10f7cf0,10B）ELF .rodata 直读（报告 key@坐标行双证）",
+        "17 入边/9 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "bool 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（bool 描述符 0xf3a500 单值断言）→缺省回退 true（MOV EAX,0x1）"
+    },
+    {
+      "function_id": "FUNC-0xd1a160",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.IsThirdRiskBool",
+      "source_position": "intid.go:790 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd1a160/analysis.md (E1/E2/E3/E5)",
+        "键常量 third_risk（0x10f8218,10B）ELF .rodata 直读（报告 key@坐标行双证）",
+        "1 入边/1 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "bool 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（bool 描述符 0xf3a500 单值断言）→缺省回退 false（XOR EAX,EAX）；键名 third_risk 无 is_ 前缀（与函数名命名不完全对称，ELF 直读为准）"
+    },
+    {
+      "function_id": "FUNC-0xd1a2e0",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.IsContentFilterBool",
+      "source_position": "intid.go:816 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd1a2e0/analysis.md (E1/E2/E3/E5)",
+        "键常量 is_content_filter（0x10ffbd7,17B）ELF .rodata 直读（报告 key@坐标行双证）",
+        "2 入边/2 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "bool 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（bool 描述符 0xf3a500 单值断言）→缺省回退 true（MOV EAX,0x1）"
+    },
+    {
+      "function_id": "FUNC-0xd1a3a0",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.IsStreamBool",
+      "source_position": "intid.go:829 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd1a3a0/analysis.md (E1/E2/E3/E5)",
+        "键常量 is_stream（0x10f6fda,9B）ELF .rodata 直读（报告 key@坐标行双证）",
+        "1 入边/1 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "bool 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（bool 描述符 0xf3a500 单值断言）→缺省回退 false（XOR EAX,EAX）"
+    },
+    {
+      "function_id": "FUNC-0xd1a460",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.IsSafeBool",
+      "source_position": "intid.go:855 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd1a460/analysis.md (E1/E2/E3/E5)",
+        "键常量 is_safe（0x10f4238,7B）ELF .rodata 直读（报告 key@坐标行双证）",
+        "1 入边/1 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "bool 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（bool 描述符 0xf3a500 单值断言）→缺省回退 false（XOR EAX,EAX）"
+    },
+    {
+      "function_id": "FUNC-0xd1a6a0",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.PromptPrefixTokensInt",
+      "source_position": "intid.go:933 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd1a6a0/analysis.md (E1/E2/E3/E5)",
+        "键常量 prompt_prefix_tokens（0x1103570,20B）ELF .rodata 直读（报告 key@坐标行双证）",
+        "2 入边/2 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "int 断言族收尾成员：描述符 0xf3a640（size=8/kind=2 ELF 直读）单值断言→缺省回退 0"
+    },
+    {
+      "function_id": "FUNC-0xd1a9a0",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.AdmPreReportUsePidInt",
+      "source_position": "intid.go:985 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd1a9a0/analysis.md (E1/E2/E3/E5)",
+        "键常量 adm_pre_report_use_pid（0x1105cac,22B）ELF .rodata 直读（报告 key@坐标行双证）",
+        "1 入边/1 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "int 断言族收尾成员：描述符 0xf3a640（size=8/kind=2 ELF 直读）单值断言→缺省回退 0；本函数 P06-B15 报告伪源码块仍为已知顺序缺陷形态（Get 行置前），实现以坐标为准 gate first（asm 行序机械复核），报告不在 B27 范围未改动"
     }
   ],
   "types_reconstructed": [],
   "deviations_from_task_brief": [],
   "summary": {
     "total": 88,
-    "implemented": 74,
+    "implemented": 88,
     "placeholder": 0
   }
 }

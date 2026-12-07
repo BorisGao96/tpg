@@ -1,10 +1,12 @@
 // Reconstruction of app/internal/pkg/intid — MOD-006（P07-B22 首批 3 + P07-B23 首批 9 +
-// P07-B24 string 族放量 25 + P07-B25 int 族 9 + P07-B26 int64 断言族 28，累计 74/88 部分交付）。
+// P07-B24 string 族放量 25 + P07-B25 int 族 9 + P07-B26 int64 断言族 28 + P07-B27 收尾批 14，
+// 累计 88/88 全量交付）。
 // 模块共 88 函数（P06-B15 全量 F06 语义分析交付）；string 断言描述符 0xf3a4c0 全模块 36 例
-// 已全量重建（已映射 11 + B24 批 25），bool 族谓词 IsFlagInnerBool 已重建；int 断言描述符
-// 0xf3a640 B25 批 9 例（size=8/kind=2 ELF 直读），int64 断言描述符 0xf3a700 B26 批 28 例
-// （size=8/kind=6 ELF 直读，DWARF 返回 int、断言后同宽转 int），后续批次沿类型分族
-// （bool 余 8/float64 1/time.Time 1/int 断言余 4）续建。文件头随批标注。
+// 已全量重建（已映射 11 + B24 批 25）；int 断言描述符 0xf3a640 全模块 13 例已全量重建
+// （B25 批 9 + B27 收尾批 4，size=8/kind=2 ELF 直读）；int64 断言描述符 0xf3a700 B26 批 28 例
+// （size=8/kind=6 ELF 直读，DWARF 返回 int、断言后同宽转 int）；bool 断言描述符 0xf3a500
+// 全模块 9 例已全量重建（B23 IsFlagInnerBool + B27 收尾批 8，缺省分化=3 真 5 假）；float64
+// 描述符 0xf3a600 与 time.Time 结构描述符 0x10c7ca0 各 1 例随 B27 收尾批重建。文件头随批标注。
 // 语义依据（P06-B15 五件套，逐函数坐标见函数头注释）：
 //
 //	B22 首批：FUNC-0xd17720, FUNC-0xd1afa0, FUNC-0xd1b120
@@ -28,19 +30,23 @@
 //	（同上五件套口径）
 //
 // 家族统一骨架（P06-B15 定性）：util.ContextIsNil 前置闸 → itab fun[12]@+0x78 Get 槽
-// → panicdottypeE @0x40f940 失配 → 零值回退 → morestack @0x471de0。74 函数零占位；
+// → panicdottypeE @0x40f940 失配 → 零值回退 → morestack @0x471de0。88 函数零占位；
 // 分化实例（逐函数头注明）：ApiKeyShortString 断言后 len=min(len,16) 前缀视图截断（不拷贝）；
 // ParamMessageOuterString 双键路由（IsFlagInnerBool 谓词 → CMOVNZ 无分支选键）；
 // PotVarString 键拼接（"pot_"+potVal 经 runtime.concatstring2，家族唯一带业务实参）；
 // HttpCodeInt 缺键/nil 与 ContextIsNil 双路缺省返回 200（MOV EAX,0xc8，HTTP OK 缺省，int 族唯一）。
 // B26 int64 断言族 28 成员零分化（缺键/nil 与 ContextIsNil 路均返 0，无缺省例外）；
 // MMApiDoProcessCostInt 键名为原源码拼写错误 mm_api_do_prcess_cost（ELF 直读自证，如实保留）。
+// B27 收尾批分化：IsRetrievalEmptyBool/IsPrivateBool/IsContentFilterBool 双路缺省 true
+// （检索为空/私有/已过滤语义缺省为真）；InitTime 三路失败回退 time.Now()（家族唯一非零值回退）。
 //
 // 依赖：v.src.corp.qihoo.net/soweb/go-lego v1.12.38（DEP-082，gin-core）；app/internal/pkg/util
 // （MOD-009 ContextIsNil，B21 已重建）。不拷贝任何第三方上游源码（AGENTS §5.6）。
 package intid
 
 import (
+	"time"
+
 	gin_core "v.src.corp.qihoo.net/soweb/go-lego/gin-core" // DEP-082 v1.12.38（包名含连字符，别名引用沿 MOD-009 映射 notes 先例）
 
 	"app/internal/pkg/util"
@@ -1209,4 +1215,244 @@ func MMApiTotalCostInt(c gin_core.Context) int {
 		return 0 // XOR EAX,EAX @0xd1b903
 	}
 	return int(v.(int64)) // 单值断言：CMP RAX,0xf3a700 @0xd1b8f5；失配 JNZ @0xd1b8f8 → panicdottypeE（0x40f940）@0xd1b920；取值 [RBX] @0xd1b8fa；int64→int amd64 同宽零指令
+}
+
+// ---- P07-B27 收尾批（S-20261207-039）：bool 8 + float64 1 + time.Time 1 + int 断言余 4，
+// MOD-006 intid 包 88/88 全量交付收口（地址序追加；缺省分化逐函数头注明）----
+
+// Reconstruction of FUNC-0xd18720 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:285。模型用量键读取器（46 指令，2 入边/2 调用方 chat_service/middleware，B27 收尾批
+// float64 断言族唯一成员：描述符 0xf3a600 ELF 直读，DWARF 返回 float64——断言后原类型返回，
+// MOVSD XMM0,[RBX] @0xd1877a 浮点寄存器返回）：util.ContextIsNil 前置闸（CALL 0xd174c0 @0xd18740）
+// → c.Get 取 "model_usage"（键 0x10f92c2 len 0xb @0xd18757/0xd1875e，ELF 直读逐字一致）→
+// !exist ‖ eface==nil → 0.0（XORPS XMM0,XMM0 @0xd18784）→ float64 单值断言（LEA 0xf3a600
+// @0xd1876e，失配 JNZ @0xd18778 → panicdottypeE @0xd187a0）。
+func ModelUsageFloat(c gin_core.Context) float64 {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd18740；TEST AL @0xd18745
+		return 0.0 // 零值块 @0xd1878d（XORPS XMM0,XMM0）
+	}
+	if v, exist := c.Get("model_usage"); exist && v != nil { // 键 0x10f92c2(11B) @0xd18757/0xd1875e；CALL RDX @0xd18763
+		return v.(float64) // 单值断言：LEA RDX,0xf3a600 @0xd1876e；CMP RAX,RDX @0xd18775；失配 JNZ @0xd18778 → panicdottypeE（0x40f940）@0xd187a0；取值 MOVSD XMM0,[RBX] @0xd1877a
+	}
+	return 0.0 // 零值路径 @0xd18784（!exist ‖ eface==nil：TEST CL/TEST RAX JZ；XORPS XMM0,XMM0）
+}
+
+// Reconstruction of FUNC-0xd188a0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:311。补全参数 N 键读取器（47 指令，1 入边/1 调用方 preReportUse，B27 收尾批 int 断言族
+// 余量 4 成员之一：描述符 0xf3a640 size=8/kind=2 ELF 直读）：与 B25 int 族同构骨架，差异仅键常量
+// "completions_param_n"（0x1101f28 len 0x13 @0xd188d7/0xd188de，ELF 直读逐字一致）；断言失配
+// JNZ @0xd188f8 → panicdottypeE @0xd18920（0xf74b20 @0xd18916）。
+func CompletionsParamNInt(c gin_core.Context) int {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd188c0；TEST AL,AL @0xd188c5
+		return 0 // 零值块 @0xd1890b（XOR EAX,EAX）
+	}
+	v, exist := c.Get("completions_param_n") // 键 0x1101f28(19B) @0xd188d7/0xd188de；CALL RDX @0xd188e3
+	if !exist || v == nil {                  // TEST CL,CL @0xd188e5；TEST RAX,RAX @0xd188e9
+		return 0 // XOR EAX,EAX @0xd18903
+	}
+	return v.(int) // 单值断言：CMP RAX,0xf3a640 @0xd188f5；失配 JNZ @0xd188f8 → panicdottypeE（0x40f940）@0xd18920；取值 [RBX] @0xd188fa
+}
+
+// Reconstruction of FUNC-0xd18960 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:324。补全缺省最大 token 键读取器（47 指令，1 入边/1 调用方 preReportUse，B27 收尾批
+// int 断言族余量 4 成员之一）：与 CompletionsParamNInt 同构骨架，差异仅键常量 "default_max_tokens"
+// （0x1100a47 len 0x12 @0xd18997/0xd1899e，ELF 直读逐字一致）；断言失配 JNZ @0xd189b8 →
+// panicdottypeE @0xd189e0（0xf74b20 @0xd189d6）。
+func CompletionsDefaultMaxTokens(c gin_core.Context) int {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd18980；TEST AL,AL @0xd18985
+		return 0 // 零值块 @0xd189cb（XOR EAX,EAX）
+	}
+	v, exist := c.Get("default_max_tokens") // 键 0x1100a47(18B) @0xd18997/0xd1899e；CALL RDX @0xd189a3
+	if !exist || v == nil {                 // TEST CL,CL @0xd189a5；TEST RAX,RAX @0xd189a9
+		return 0 // XOR EAX,EAX @0xd189c3
+	}
+	return v.(int) // 单值断言：CMP RAX,0xf3a640 @0xd189b5；失配 JNZ @0xd189b8 → panicdottypeE（0x40f940）@0xd189e0；取值 [RBX] @0xd189ba
+}
+
+// Reconstruction of FUNC-0xd18a20 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:337。初始化时间键读取器（49 指令，8 入边/3 调用方 chat_service doProcessQuestionStream.func4/
+// processMain×6/getCompletionTraceLogData，B27 收尾批 time.Time 断言族唯一成员：结构描述符 0x10c7ca0
+// ELF 直读 size=24/kind=Struct（wall/ext/loc 三字），DWARF 返回 time.Time）：家族唯一分化=缺键/nil 与
+// ContextIsNil 三路失败均回退 time.Now()（CALL 0x4d8300 @0xd18a8e/@0xd18a99，symtab 实证）而非零值；
+// 断言后 24B 值拷贝经 RAX/RBX/RCX 三寄存器返回（@0xd18a7a-0xd18a85）；失配 JNZ @0xd18a78 →
+// panicdottypeE @0xd18aae（0xf74b20 @0xd18aa7）。
+func InitTime(c gin_core.Context) time.Time {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd18a40；TEST AL,AL @0xd18a45；JNZ @0xd18a47
+		return time.Now() // 缺省回退 time.Now @0xd18a99（CALL 0x4d8300，家族唯一非零值回退）
+	}
+	initTime, exist := c.Get("init_time") // 键 0x10f69aa(9B) @0xd18a57/0xd18a5e；CALL RDX @0xd18a63
+	if !exist || initTime == nil {        // TEST CL,CL @0xd18a65；TEST RAX,RAX @0xd18a69
+		return time.Now() // 缺省回退 time.Now @0xd18a8e（CALL 0x4d8300）
+	}
+	return initTime.(time.Time) // 单值断言：LEA RDX,0x10c7ca0 @0xd18a6e；CMP RAX,RDX @0xd18a75；失配 JNZ @0xd18a78 → panicdottypeE（0x40f940）@0xd18aae；取值 24B wall/ext/loc 三字拷贝 @0xd18a7a-0xd18a85
+}
+
+// Reconstruction of FUNC-0xd19e60 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:738。检索为空键读取器（45 指令，2 入边/2 调用方 middleware doProcessWebSearchAndRetrieval
+// 及其闭包 func2，B27 收尾批 bool 断言族 8 成员之一：描述符 0xf3a500 size=1/kind=1 ELF 直读）：
+// 与 IsFlagInnerBool 同族骨架，差异仅键常量 "is_retrieval_empty"（0x1100a8f len 0x12 @0xd19e97/
+// 0xd19e9e，ELF 直读逐字一致）；分化点=缺键/nil 与 ContextIsNil 双路缺省返回 true（MOV EAX,0x1，
+// 检索「为空」语义缺省为真）；断言失配 JNZ @0xd19eb8 → panicdottypeE @0xd19ee3（0xf74b20 @0xd19edc）。
+func IsRetrievalEmptyBool(c gin_core.Context) bool {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd19e80；TEST AL,AL JNZ @0xd19e87
+		return true // 零值块 @0xd19ece（MOV EAX,0x1，缺省 true——检索为空语义）
+	}
+	v, exist := c.Get("is_retrieval_empty") // 键 0x1100a8f(18B) @0xd19e97/0xd19e9e；CALL RDX @0xd19ea3
+	if !exist || v == nil {                 // TEST CL,CL JZ @0xd19ea5/0xd19ea7；TEST RAX,RAX JZ @0xd19ea9
+		return true // 零值块 @0xd19ec3（MOV EAX,0x1，缺省 true）
+	}
+	return v.(bool) // 单值断言：CMP RAX,0xf3a500 @0xd19eb5；失配 JNZ @0xd19eb8 → panicdottypeE（0x40f940）@0xd19ee3
+}
+
+// Reconstruction of FUNC-0xd19f20 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:751。安全模型提示词超限键读取器（47 指令，1 入边/1 调用方 getCompletionTraceLogData，
+// B27 收尾批 bool 断言族 8 成员之一）：与 IsRetrievalEmptyBool 同族骨架，差异仅键常量
+// "is_safety_model_prompt_oversized"（0x1114005 len 0x20 @0xd19f57/0xd19f5e，ELF 直读逐字一致）；
+// 缺键/nil 与 ContextIsNil 双路缺省 false（XOR EAX,EAX）；断言失配 JNZ @0xd19f78 →
+// panicdottypeE @0xd19fa0（0xf74b20 @0xd19f96）。
+func IsSafetyModelPromptOversizedBool(c gin_core.Context) bool {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd19f40；TEST AL,AL JNZ @0xd19f47
+		return false // 零值块 @0xd19f8b（XOR EAX,EAX）
+	}
+	v, exist := c.Get("is_safety_model_prompt_oversized") // 键 0x1114005(32B) @0xd19f57/0xd19f5e；CALL RDX @0xd19f63
+	if !exist || v == nil {                               // TEST CL,CL JZ @0xd19f65/0xd19f67；TEST RAX,RAX JZ @0xd19f69
+		return false // 零值块 @0xd19f83（XOR EAX,EAX）
+	}
+	return v.(bool) // 单值断言：CMP RAX,0xf3a500 @0xd19f75；失配 JNZ @0xd19f78 → panicdottypeE（0x40f940）@0xd19fa0
+}
+
+// Reconstruction of FUNC-0xd19fe0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:764。位置后缀开放键读取器（47 指令，2 入边/2 调用方 sensitive_word_repo UniSensitive/
+// UniSensitiveImage，B27 收尾批 bool 断言族 8 成员之一）：与 IsSafetyModelPromptOversizedBool 同构骨架，
+// 差异仅键常量 "is_open_location_suffix"（0x1107345 len 0x17 @0xd1a017/0xd1a01e，ELF 直读逐字一致）；
+// 缺键/nil 与 ContextIsNil 双路缺省 false；断言失配 JNZ @0xd1a038 → panicdottypeE @0xd1a060
+// （0xf74b20 @0xd1a056）。
+func IsOpenLocationSuffixBool(c gin_core.Context) bool {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd1a000；TEST AL,AL JNZ @0xd1a007
+		return false // 零值块 @0xd1a04b（XOR EAX,EAX）
+	}
+	v, exist := c.Get("is_open_location_suffix") // 键 0x1107345(23B) @0xd1a017/0xd1a01e；CALL RDX @0xd1a023
+	if !exist || v == nil {                      // TEST CL,CL JZ @0xd1a025/0xd1a027；TEST RAX,RAX JZ @0xd1a029
+		return false // 零值块 @0xd1a043（XOR EAX,EAX）
+	}
+	return v.(bool) // 单值断言：CMP RAX,0xf3a500 @0xd1a035；失配 JNZ @0xd1a038 → panicdottypeE（0x40f940）@0xd1a060
+}
+
+// Reconstruction of FUNC-0xd1a0a0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:777。私有标记键读取器（45 指令，17 入边/9 调用方跨 9 包——adm_manage_api_repo×3/
+// gpu_usage_api_repo/openai_model_repo/pot_api_repo/sensitive_word_repo×4/so_model_repo/
+// so_model_tokenize_repo×2/chat_service×3/middleware，组内最高扇入之一，B27 收尾批 bool 断言族
+// 8 成员之一）：与 IsOpenLocationSuffixBool 同构骨架，差异仅键常量 "is_private"（0x10f7cf0 len 0xa
+// @0xd1a0d7/0xd1a0de，ELF 直读逐字一致）；分化点=缺键/nil 与 ContextIsNil 双路缺省返回 true
+// （MOV EAX,0x1，私有语义缺省为真）；断言失配 JNZ @0xd1a0f8 → panicdottypeE @0xd1a123
+// （0xf74b20 @0xd1a11c）。
+func IsPrivateBool(c gin_core.Context) bool {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd1a0c0；TEST AL,AL JNZ @0xd1a0c7
+		return true // 零值块 @0xd1a10e（MOV EAX,0x1，缺省 true——私有语义）
+	}
+	v, exist := c.Get("is_private") // 键 0x10f7cf0(10B) @0xd1a0d7/0xd1a0de；CALL RDX @0xd1a0e3
+	if !exist || v == nil {         // TEST CL,CL JZ @0xd1a0e5/0xd1a0e7；TEST RAX,RAX JZ @0xd1a0e9
+		return true // 零值块 @0xd1a103（MOV EAX,0x1，缺省 true）
+	}
+	return v.(bool) // 单值断言：CMP RAX,0xf3a500 @0xd1a0f5；失配 JNZ @0xd1a0f8 → panicdottypeE（0x40f940）@0xd1a123
+}
+
+// Reconstruction of FUNC-0xd1a160 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:790。三方风险键读取器（47 指令，1 入边/1 调用方 getCompletionTraceLogData，B27 收尾批
+// bool 断言族 8 成员之一）：与 IsPrivateBool 同构骨架，差异仅键常量 "third_risk"（0x10f8218 len 0xa
+// @0xd1a197/0xd1a19e，ELF 直读逐字一致；键名无 is_ 前缀，与函数名命名不完全对称，以 ELF 直读为准）；
+// 缺键/nil 与 ContextIsNil 双路缺省 false；断言失配 JNZ @0xd1a1b8 → panicdottypeE @0xd1a1e0
+// （0xf74b20 @0xd1a1d6）。
+func IsThirdRiskBool(c gin_core.Context) bool {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd1a180；TEST AL,AL JNZ @0xd1a187
+		return false // 零值块 @0xd1a1cb（XOR EAX,EAX）
+	}
+	v, exist := c.Get("third_risk") // 键 0x10f8218(10B) @0xd1a197/0xd1a19e；CALL RDX @0xd1a1a3
+	if !exist || v == nil {         // TEST CL,CL JZ @0xd1a1a5/0xd1a1a7；TEST RAX,RAX JZ @0xd1a1a9
+		return false // 零值块 @0xd1a1c3（XOR EAX,EAX）
+	}
+	return v.(bool) // 单值断言：CMP RAX,0xf3a500 @0xd1a1b5；失配 JNZ @0xd1a1b8 → panicdottypeE（0x40f940）@0xd1a1e0
+}
+
+// Reconstruction of FUNC-0xd1a2e0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:816。内容过滤键读取器（45 指令，2 入边/2 调用方 getCompletionTraceLogData，B27 收尾批
+// bool 断言族 8 成员之一）：与 IsThirdRiskBool 同构骨架，差异仅键常量 "is_content_filter"
+// （0x10ffbd7 len 0x11 @0xd1a317/0xd1a31e，ELF 直读逐字一致）；分化点=缺键/nil 与 ContextIsNil
+// 双路缺省返回 true（MOV EAX,0x1，内容过滤缺省按已过滤处理）；断言失配 JNZ @0xd1a338 →
+// panicdottypeE @0xd1a363（0xf74b20 @0xd1a35c）。
+func IsContentFilterBool(c gin_core.Context) bool {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd1a300；TEST AL,AL JNZ @0xd1a307
+		return true // 零值块 @0xd1a34e（MOV EAX,0x1，缺省 true——已过滤语义）
+	}
+	v, exist := c.Get("is_content_filter") // 键 0x10ffbd7(17B) @0xd1a317/0xd1a31e；CALL RDX @0xd1a323
+	if !exist || v == nil {                // TEST CL,CL JZ @0xd1a325/0xd1a327；TEST RAX,RAX JZ @0xd1a329
+		return true // 零值块 @0xd1a343（MOV EAX,0x1，缺省 true）
+	}
+	return v.(bool) // 单值断言：CMP RAX,0xf3a500 @0xd1a335；失配 JNZ @0xd1a338 → panicdottypeE（0x40f940）@0xd1a363
+}
+
+// Reconstruction of FUNC-0xd1a3a0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:829。流式标记键读取器（47 指令，1 入边/1 调用方 getCompletionTraceLogData，B27 收尾批
+// bool 断言族 8 成员之一）：与 IsContentFilterBool 同构骨架，差异仅键常量 "is_stream"
+// （0x10f6fda len 0x9 @0xd1a3d7/0xd1a3de，ELF 直读逐字一致）；缺键/nil 与 ContextIsNil 双路缺省
+// false；断言失配 JNZ @0xd1a3f8 → panicdottypeE @0xd1a420（0xf74b20 @0xd1a416）。
+func IsStreamBool(c gin_core.Context) bool {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd1a3c0；TEST AL,AL JNZ @0xd1a3c7
+		return false // 零值块 @0xd1a40b（XOR EAX,EAX）
+	}
+	v, exist := c.Get("is_stream") // 键 0x10f6fda(9B) @0xd1a3d7/0xd1a3de；CALL RDX @0xd1a3e3
+	if !exist || v == nil {        // TEST CL,CL JZ @0xd1a3e5/0xd1a3e7；TEST RAX,RAX JZ @0xd1a3e9
+		return false // 零值块 @0xd1a403（XOR EAX,EAX）
+	}
+	return v.(bool) // 单值断言：CMP RAX,0xf3a500 @0xd1a3f5；失配 JNZ @0xd1a3f8 → panicdottypeE（0x40f940）@0xd1a420
+}
+
+// Reconstruction of FUNC-0xd1a460 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:855。安全标记键读取器（47 指令，1 入边/1 调用方 vector_model_repo GetResult，B27 收尾批
+// bool 断言族 8 成员之一）：与 IsStreamBool 同构骨架，差异仅键常量 "is_safe"（0x10f4238 len 0x7
+// @0xd1a497/0xd1a49e，ELF 直读逐字一致）；缺键/nil 与 ContextIsNil 双路缺省 false；断言失配
+// JNZ @0xd1a4b8 → panicdottypeE @0xd1a4e0（0xf74b20 @0xd1a4d6）。
+func IsSafeBool(c gin_core.Context) bool {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd1a480；TEST AL,AL JNZ @0xd1a487
+		return false // 零值块 @0xd1a4cb（XOR EAX,EAX）
+	}
+	v, exist := c.Get("is_safe") // 键 0x10f4238(7B) @0xd1a497/0xd1a49e；CALL RDX @0xd1a4a3
+	if !exist || v == nil {      // TEST CL,CL JZ @0xd1a4a5/0xd1a4a7；TEST RAX,RAX JZ @0xd1a4a9
+		return false // 零值块 @0xd1a4c3（XOR EAX,EAX）
+	}
+	return v.(bool) // 单值断言：CMP RAX,0xf3a500 @0xd1a4b5；失配 JNZ @0xd1a4b8 → panicdottypeE（0x40f940）@0xd1a4e0
+}
+
+// Reconstruction of FUNC-0xd1a6a0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:933。提示词前缀 token 键读取器（47 指令，2 入边/2 调用方 getModelParam/
+// getCompletionTraceLogData，B27 收尾批 int 断言族余量 4 成员之一）：与 B25 int 族同构骨架，
+// 差异仅键常量 "prompt_prefix_tokens"（0x1103570 len 0x14 @0xd1a6d7/0xd1a6de，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd1a6f8 → panicdottypeE @0xd1a720（0xf74b20 @0xd1a716）。
+func PromptPrefixTokensInt(c gin_core.Context) int {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd1a6c0；TEST AL,AL JNZ @0xd1a6c7
+		return 0 // 零值块 @0xd1a70b（XOR EAX,EAX）
+	}
+	v, exist := c.Get("prompt_prefix_tokens") // 键 0x1103570(20B) @0xd1a6d7/0xd1a6de；CALL RDX @0xd1a6e3
+	if !exist || v == nil {                   // TEST CL,CL JZ @0xd1a6e5/0xd1a6e7；TEST RAX,RAX JZ @0xd1a6e9
+		return 0 // 零值块 @0xd1a703（XOR EAX,EAX）
+	}
+	return v.(int) // 单值断言：CMP RAX,0xf3a640 @0xd1a6f5；失配 JNZ @0xd1a6f8 → panicdottypeE（0x40f940）@0xd1a720；取值 [RBX]
+}
+
+// Reconstruction of FUNC-0xd1a9a0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:985。管理侧预上报使用 PID 键读取器（47 指令，1 入边/1 调用方 getCompletionTokens，B27 收尾批
+// int 断言族余量 4 成员之一）：键常量 "adm_pre_report_use_pid"（0x1105cac len 0x16 @0xd1a9d7/0xd1a9de，
+// ELF 直读逐字一致）；描述符 0xf3a640（ELF 直读 size=8/kind=2，str 名 *int 剥前导星号 → int）；
+// 证据面勘误：本函数 P06-B15 报告伪源码块仍为已知顺序缺陷形态（Get 行置于闸注释之前），实现以坐标
+// 为准——asm 行序 gate CALL @0xd1a9c0（行 15）< Get CALL RDX @0xd1a9e3（行 23），源码 gate first；
+// 断言失配 JNZ @0xd1a9f8 → panicdottypeE @0xd1aa20（0xf74b20）；报告不在本轮范围未改动。
+func AdmPreReportUsePidInt(c gin_core.Context) int {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd1a9c0；TEST AL,AL @0xd1a9c5；JNZ @0xd1a9c7
+		return 0 // 独立零值块 @0xd1aa0b（XOR EAX,EAX）
+	}
+	v, exist := c.Get("adm_pre_report_use_pid") // 键 0x1105cac(22B) @0xd1a9d7/0xd1a9de；CALL RDX @0xd1a9e3
+	if !exist || v == nil {                     // TEST CL,CL @0xd1a9e5；TEST RAX,RAX @0xd1a9e9
+		return 0 // 零值块 @0xd1aa03（XOR EAX,EAX）
+	}
+	return v.(int) // 单值断言：CMP RAX,0xf3a640 @0xd1a9f5；失配 JNZ @0xd1a9f8 → panicdottypeE（0x40f940）@0xd1aa20；取值 [RBX] @0xd1a9fa
 }
