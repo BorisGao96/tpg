@@ -19,16 +19,19 @@
 ## 语义（伪源码重建；asm+反编译+ELF 直读三方一致，E5）
 ```go
 func intid.MMApiModelCostInt(c gin_core.Context) int {
+    if util.ContextIsNil(c) {        // CALL util.ContextIsNil @0x00d1b740；TEST AL,AL 0x00d1b745；JNZ 0x00d1b747 → 独立零值块
+        return 0                  // XOR EAX,EAX @0x00d1b78b
+    }
     initTime, exist := c.Get("mm_api_model_cost")   // itab fun[12]@+0x78 间接调用：itab 装载 0x00d1b74e → CALL RDX 0x00d1b763；key@0x00d1b757 len 0x11；DWARF：initTime(iface)@1266、exist(bool)@1267
     if !exist || initTime == nil {     // TEST CL,CL 0x00d1b765；TEST RAX,RAX 0x00d1b769；任一为零 → 零值
         return 0                  // XOR EAX,EAX @0x00d1b783
     }
-    // ContextIsNil(c) 前置闸：CALL util.ContextIsNil @0x00d1b740；TEST AL,AL 0x00d1b745，AL 真 → return 0（XOR EAX,EAX @0x00d1b78b）
     return initTime.(int64)                // 单值断言：CMP RAX,0xf3a700 @0x00d1b775，失配 JNZ 0x00d1b778 → panicdottypeE @0x00d1b7a0；int64→int 为 amd64 同宽（推断，无机器码痕迹）
     // 取值：MOV RAX,[RBX] @0x00d1b77a（eface data 槽解引用，8B）
 }
 ```
 
+- 勘误（S-20261207-038，B26 外审复核整改，ART-P06-2425 v2）：v1 伪源码块把 c.Get 置于 ContextIsNil 闸注释之前，与本报告汇编坐标（CALL ContextIsNil @0x00d1b740 → CALL RDX Get @0x00d1b763）及 ELF 原始字节直读不一致；已按汇编控制流重排为前置 if 块。本缺陷即 B26 外审 FAIL（对象 bd11d49）误读根因——外审按伪源码块视觉顺序判定源码顺序错误，三层证据（asm 行序/报告坐标/ELF 字节）均证 gate first，重建源码无需改动。
 - 参数 c 为 gin-core.Context 接口（RAX=itab/RBX=data，DWARF 参数类型 DIE <0x16a1d3>）；prologue 后 spill：0x00d1b732（MOV qword ptr [RSP + 0x28],RAX）、0x00d1b737（MOV qword ptr [RSP + 0x30],RBX）（Int 族与 String 族顺序相反，纯调度差异）。
 - `c.Get`：RDX=[RSP+0x28](itab) @ 0x00d1b749 → RDX=[RDX+0x78](fun[12]=Get；槽位 (0x78-0x18)/8=12，与在案 FUNC-0xe19080 分析/ART-P06-094 itab 解码一致) @ 0x00d1b74e；RAX=[RSP+0x30](data) @ 0x00d1b752；RBX=key VA、ECX=len；CALL RDX @ 0x00d1b763；返回 eface（RAX=类型描述符，RBX=data）+bool(CL)。
 - 零值闸两道：`!exist ‖ eface==nil` → 返回零值 0（仅 XOR EAX,EAX）（TEST CL,CL @ 0x00d1b765、TEST RAX,RAX @ 0x00d1b769，JZ→0xd1b783）；另有前置 `util.ContextIsNil(c)` 闸（TEST AL,AL @ 0x00d1b745，JNZ 0x00d1b747→独立零值块）。
