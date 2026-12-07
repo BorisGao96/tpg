@@ -4,8 +4,10 @@
 // 0xd31520（Once 幂等关闭）。泵 goroutine 生命周期测试以无缓冲 register/deregister 交接 +
 // 探针广播实现确定性时序（handoff 返回=泵已接收；探针收到=register case 体内 append 已完成），
 // 杜绝轮询与 select 乱序竞态。
-// 按 AGENTS/P09 现状不执行（go.sum 未生成 + DEP-082 私有源阻塞，隔离动态验证属 P09）——
-// 本文件仅交付测试语义，P09 阻塞解除后随全链验证一并运行。
+// 运行性披露：B30 轮声明未运行（P09 go.sum/DEP-082 阻塞口径）；B31 轮起单包测试实证可运行并
+// 实际执行（`go test ./app/pkg/r3labs/sse/ -v`，2026-12-07）。首次实际运行暴露一处 B30 测试构造
+// 缺陷并已修：TestStreamRunNoReplayWhenDisabled 误断言 len==1（未计入 awaitProbe 已消费探针，
+// 正确期望 0）——实现零改动，见该例注记。
 // 测试全部限 stdlib；不含凭据/内网地址（§12）。
 package sse
 
@@ -255,7 +257,9 @@ func TestStreamRunAutoReplayOnRegister(t *testing.T) {
 }
 
 // AutoReplay 关闭时 register 不补投（门控负路径 @0xd319a8 JZ 直回循环头）：
-// 探针先钉死 register case 完成，再断言 connection 中只有探针、无重放。
+// 探针经 awaitProbe 钉死 register case 完成（探针本身已被消费），此后 connection 必须为空——
+// 任何剩余事件即计划外重放。（B31 修测构造：B30 版误断言 len==1，未计入 awaitProbe 已消费探针，
+// 首次实际运行即暴露——历史语境见文件头。）
 func TestStreamRunNoReplayWhenDisabled(t *testing.T) {
 	str := newTestStream()
 	str.AutoReplay = false
@@ -264,7 +268,7 @@ func TestStreamRunNoReplayWhenDisabled(t *testing.T) {
 	sub := &Subscriber{eventid: 0, connection: make(chan *Event, 8)}
 	str.register <- sub
 	awaitProbe(t, str, sub)
-	if n := len(sub.connection); n != 1 {
-		t.Fatalf("events in connection = %d, want 1 (probe only)", n)
+	if n := len(sub.connection); n != 0 {
+		t.Fatalf("events in connection = %d, want 0 (probe consumed by awaitProbe; extra event = unwanted replay)", n)
 	}
 }

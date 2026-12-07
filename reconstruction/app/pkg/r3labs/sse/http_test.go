@@ -1,26 +1,31 @@
-// P07-B30 交付轮测试面（http.go 重建件语义测试，同包白盒）。
-// 依据 P06-B16 冻结报告：FUNC-0xd2f980（Flusher 断言/三必需头+自定义 Headers/stream 查询参数/
-// Last-Event-ID 数值校验/EventTTL 过滤/SplitData 拆分/':' 注释透传/Event/Retry 嵌套/Data.Comment
-// 双空哨兵退出）、FUNC-0xd30660（断开监听 goroutine）。
+// P07-B30 交付轮测试面（http.go 重建件语义测试，同包白盒）；P07-B31 轮改写：
+// ① server.go 三占位已由 B31 整体替换为真实实现，原「运行性披露」两层声明作废——B31 轮起单包
 //
-// 运行性披露（两层，均如实声明）：
-// ① 按 AGENTS/P09 现状不执行（go.sum 未生成 + DEP-082 私有源阻塞，隔离动态验证属 P09）；
-// ② TestServeHTTPStreamNotFound/RejectsNonNumericLastEventID/EventLoopWriteout/SplitData 四例
+//	   测试实证可运行（go.sum 未生成 + DEP-082 私有源对全模块构建的阻塞不变，但 sse 包
+//	   stdlib-only，单包 `go test` 不触依赖解析），本轮实际运行记录：
 //
-//	依赖 (*Server).getStream/CreateStream/RemoveStream 的真实实现——server 子族交付前它们是
-//	server.go 中的显式 panic 受控占位（P07-B30 server.go 头注），这些用例运行会以 panic 失败
-//	属预期信号；server 子族批次落地后即可运行（主循环两例以真实 CreateStream 建流 + str.event
-//	投递驱动，自愈式投递容忍 register/broadcast 乱序，见 feedUntil）。
+//		go test ./app/pkg/r3labs/sse/ -v          （B31 交付轮，2026-12-07）
+//
+// ② 占位期构造缺口修正（外审明令占位替换后复跑诊断）：
+//   - TestServeHTTPSetsSSEHeadersAndRequiresStreamParam 原在缺参错误路径断言
+//     Content-Type=text/event-stream；真实现下该路径先写三头（asm @0xd2f9fb-0xd2fc28）再走
+//     http.Error，net/http 以 text/plain 覆写 Content-Type——原断言与真实现行为不符，拆分为
+//     错误路径（只断言状态+错误体）与存活流路径（TestServeHTTPSetsSSEHeadersOnLiveStream）；
+//   - TestServeHTTPRejectsNonNumericLastEventID 原用零值 Server 走 AutoStream→CreateStream，
+//     注册表 nil map panic（原二进制同型：streams 为非导出字段且本模块无构造器，mapassign
+//     nil map 在原实现同样 panic）——同包白盒预置注册表修正构造。
 //
 // 测试全部限 stdlib（httptest 属 net/http/httptest）；不含凭据/内网地址（§12）。
 package sse
 
 import (
 	"bytes"
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -49,13 +54,23 @@ func (w *nonFlusherRecorder) WriteHeader(code int) {
 }
 
 // syncedRecorder —— 并发安全 ResponseWriter（handler goroutine 写、测试 goroutine 读）。
+// B31 改：header 持有单一 map（原实现每次 Header() 返回新 map，存活流路径的断言读不到 handler
+// 写入的头——见 TestServeHTTPSetsSSEHeadersOnLiveStream；EventLoop 两例不读头，行为不变）。
 type syncedRecorder struct {
-	mu   sync.Mutex
-	buf  bytes.Buffer
-	code int
+	mu     sync.Mutex
+	header http.Header
+	buf    bytes.Buffer
+	code   int
 }
 
-func (w *syncedRecorder) Header() http.Header { return make(http.Header) }
+func (w *syncedRecorder) Header() http.Header {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if w.header == nil {
+		w.header = make(http.Header)
+	}
+	return w.header
+}
 
 func (w *syncedRecorder) Write(p []byte) (int, error) {
 	w.mu.Lock()
@@ -68,6 +83,11 @@ func (w *syncedRecorder) WriteHeader(code int) {
 	defer w.mu.Unlock()
 	w.code = code
 }
+
+// Flush —— http.Flusher 实现（ServeHTTP 首句 w.(http.Flusher) 断言的前置条件，asm
+// assertI2I2 @0xd2f9cc；B31 补：无缓冲 recorder 下 flush 即时生效，no-op 语义。首次实际
+// 运行暴露的 B30 构造缺口：缺 Flush 使推流用例全部走 "Streaming unsupported!" 早退）。
+func (w *syncedRecorder) Flush() {}
 
 func (w *syncedRecorder) bodyString() string {
 	w.mu.Lock()
@@ -95,9 +115,10 @@ func TestServeHTTPRejectsNonFlusherWriter(t *testing.T) {
 	}
 }
 
-// 头写与 stream 参数校验（均在 stream 定位之前，不触碰 getStream 占位）：三必需头 + 服务器级
-// Headers 逐条 Set（@0xd2f9fb-0xd2fdb0），缺 ?stream= → 500 "Please specify a stream!"
-// （@0xd2fe43 → 0xd3008f）。
+// 头写序与 stream 参数校验：三必需头 + 服务器级 Headers 先写（@0xd2f9fb-0xd2fdb0），缺 ?stream=
+// → 500 "Please specify a stream!"（@0xd2fe43 → 0xd3008f）。错误路径的 Content-Type 会被
+// http.Error 以 text/plain 覆写（net/http 语义，asm 头写在检查之前的时序直证）——SSE 头在存活
+// 流上的落位断言见 TestServeHTTPSetsSSEHeadersOnLiveStream（B31 拆分，原断言与真实现不符）。
 func TestServeHTTPSetsSSEHeadersAndRequiresStreamParam(t *testing.T) {
 	srv := &Server{Headers: map[string]string{"X-Custom": "v"}}
 	rec := httptest.NewRecorder()
@@ -105,6 +126,36 @@ func TestServeHTTPSetsSSEHeadersAndRequiresStreamParam(t *testing.T) {
 	srv.ServeHTTP(rec, req)
 	if rec.Code != http.StatusInternalServerError {
 		t.Fatalf("status = %d, want 500", rec.Code)
+	}
+	if got := rec.Body.String(); got != "Please specify a stream!\n" {
+		t.Fatalf("body = %q, want %q", got, "Please specify a stream!\n")
+	}
+}
+
+// B31 新增：存活流路径的 SSE 头断言（三必需头 + 服务器级 Headers 逐条 Set，asm
+// @0xd2f9fb-0xd2fdb0 在主循环写出前完成——哨兵事件终止 handler 后头集合保持可断言）。
+func TestServeHTTPSetsSSEHeadersOnLiveStream(t *testing.T) {
+	srv := &Server{AutoStream: true, Headers: map[string]string{"X-Custom": "v"}, streams: map[string]*Stream{}}
+	rec := &syncedRecorder{}
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		req := httptest.NewRequest(http.MethodGet, "/sse?stream=hdr", nil)
+		srv.ServeHTTP(rec, req)
+	}()
+	str := waitForStream(t, srv, "hdr")
+	select {
+	case str.event <- &Event{timestamp: time.Now()}: // Data/Comment 双空哨兵 → handler 返回
+	case <-time.After(2 * time.Second):
+		t.Fatal("sentinel feed blocked")
+	}
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("handler did not exit on empty sentinel")
+	}
+	if code := rec.statusCode(); code != http.StatusOK {
+		t.Fatalf("status = %d, want 200", code)
 	}
 	h := rec.Header()
 	if got := h.Get("Content-Type"); got != "text/event-stream" {
@@ -119,13 +170,10 @@ func TestServeHTTPSetsSSEHeadersAndRequiresStreamParam(t *testing.T) {
 	if got := h.Get("X-Custom"); got != "v" {
 		t.Fatalf("X-Custom = %q, want %q", got, "v")
 	}
-	if got := rec.Body.String(); got != "Please specify a stream!\n" {
-		t.Fatalf("body = %q, want %q", got, "Please specify a stream!\n")
-	}
 }
 
 // 未知流且 AutoStream 关闭 → 500 "Stream not found!"（@0xd2fe76-0xd2fe80 → 0xd30060）。
-// 依赖 server 子族真实 getStream（当前占位 panic）——见文件头运行性披露 ②。
+// getStream 对 nil map 读取返回零值（不 panic），无需预置注册表。B31 起真实实现运行通过。
 func TestServeHTTPStreamNotFoundForUnknownStreamWithoutAutoStream(t *testing.T) {
 	srv := &Server{}
 	rec := httptest.NewRecorder()
@@ -140,10 +188,11 @@ func TestServeHTTPStreamNotFoundForUnknownStreamWithoutAutoStream(t *testing.T) 
 }
 
 // Last-Event-ID 非数字 → 400 "Last-Event-ID must be a number!"（@0xd2fed3-0xd2fed6 → 0xd3002f，
-// ESI=0x190=400）；合法数值直通 addSubscriber 实参（@0xd2fee8）。
-// 依赖 server 子族真实 getStream/CreateStream（当前占位 panic）——见文件头运行性披露 ②。
+// ESI=0x190=400）；合法数值直通 addSubscriber 实参（@0xd2fee8）。校验发生在 addSubscriber 之前，
+// handler 随 400 返回（无挂起点）。B31 修测构造：AutoStream→CreateStream 需非 nil 注册表
+// （streams 非导出且无构造器，零值 Server 在原二进制同样 panic——见文件头 ②）。
 func TestServeHTTPRejectsNonNumericLastEventID(t *testing.T) {
-	srv := &Server{AutoStream: true}
+	srv := &Server{AutoStream: true, streams: map[string]*Stream{}}
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest(http.MethodGet, "/sse?stream=abc", nil)
 	req.Header.Set("Last-Event-ID", "not-a-number")
@@ -153,6 +202,64 @@ func TestServeHTTPRejectsNonNumericLastEventID(t *testing.T) {
 	}
 	if got := rec.Body.String(); got != "Last-Event-ID must be a number!\n" {
 		t.Fatalf("body = %q, want %q", got, "Last-Event-ID must be a number!\n")
+	}
+}
+
+// B31 新增：自动流回收链（外审重点 3 跨函数一致性）——客户端断开（ctx cancel）→ func1
+// （http.go:61）sub.quit<-sub → 泵 deregister（计数-1、关 connection/removed、回调
+// OnUnsubscribe）→ func1 等 removed 后 AutoStream&&!AutoReplay&&count==0 门（@0xd3070a-0xd3071e）
+// → RemoveStream（写锁→存在判→quitOnce close→注册表删除）。OnUnsubscribe 由泵 deregister case
+// 触发（非 RemoveStream 本体——quit case 全清算路径不回调，asm @0xd31cac 直证）。
+func TestServeHTTPAutoStreamRecycleChainOnDisconnect(t *testing.T) {
+	unsubC := make(chan string, 4)
+	srv := &Server{
+		AutoStream:    true, // AutoReplay 保持 false——回收门三条件之二
+		OnUnsubscribe: func(id string, _ *Subscriber) { unsubC <- id },
+		streams:       map[string]*Stream{},
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	req := httptest.NewRequest(http.MethodGet, "/sse?stream=auto", nil).WithContext(ctx)
+	rec := &syncedRecorder{}
+	handlerDone := make(chan struct{})
+	go func() {
+		defer close(handlerDone)
+		srv.ServeHTTP(rec, req)
+	}()
+	str := waitForStream(t, srv, "auto")
+	if !str.isAutoStream {
+		t.Fatal("isAutoStream must be copied to stream (removed channel precondition)")
+	}
+	deadline := time.Now().Add(2 * time.Second)
+	for atomic.LoadInt32(&str.subscriberCount) != 1 {
+		if time.Now().After(deadline) {
+			t.Fatal("subscriber not counted in time")
+		}
+		time.Sleep(time.Millisecond)
+	}
+	cancel() // 断开信号：func1 的 <-done 解除阻塞，触发整条回收链
+	waitDeadline := time.Now().Add(2 * time.Second)
+	for srv.getStream("auto") != nil {
+		if time.Now().After(waitDeadline) {
+			t.Fatal("stream not recycled after disconnect (func1→RemoveStream chain broken)")
+		}
+		time.Sleep(time.Millisecond)
+	}
+	select {
+	case <-handlerDone:
+	case <-time.After(2 * time.Second):
+		t.Fatal("handler did not exit after pump closed connection")
+	}
+	if code := rec.statusCode(); code != http.StatusOK {
+		t.Fatalf("status = %d, want 200", code)
+	}
+	select {
+	case got := <-unsubC:
+		if got != "auto" {
+			t.Fatalf("OnUnsubscribe id = %q, want %q", got, "auto")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("OnUnsubscribe not invoked by pump deregister case")
 	}
 }
 
@@ -196,9 +303,10 @@ func feedUntil(t *testing.T, str *Stream, rec *syncedRecorder, ev *Event, want s
 // 推流主循环（SplitData 关闭）：data 行、':' 前缀整行透传、event:/retry: 行、注释行、事件终止
 // 空行、EventTTL 过期丢弃、Data 空时 Event/Retry 被跳过（asm @0xd3018f JZ 0xd3030b 直证的嵌套
 // 语义）、Data/Comment 双空哨兵 → break + handler 返回（WriteHeader 200）。
-// 依赖 server 子族真实实现（当前占位 panic）——见文件头运行性披露 ②。
+// B31 修测构造：AutoStream→CreateStream 需非 nil 注册表（零值 Server 在原二进制同样 panic，
+// 见文件头 ②）。
 func TestServeHTTPEventLoopWriteout(t *testing.T) {
-	srv := &Server{AutoStream: true, EventTTL: 100 * time.Millisecond}
+	srv := &Server{AutoStream: true, EventTTL: 100 * time.Millisecond, streams: map[string]*Stream{}}
 	rec := &syncedRecorder{}
 	done := make(chan struct{})
 	go func() {
@@ -255,9 +363,9 @@ func TestServeHTTPEventLoopWriteout(t *testing.T) {
 }
 
 // 推流主循环（SplitData 开启）：Data 按 \n 拆分逐行写 data（genSplit @0xd302f2）。
-// 依赖 server 子族真实实现（当前占位 panic）——见文件头运行性披露 ②。
+// B31 起真实实现运行通过。
 func TestServeHTTPEventLoopSplitData(t *testing.T) {
-	srv := &Server{AutoStream: true, SplitData: true}
+	srv := &Server{AutoStream: true, SplitData: true, streams: map[string]*Stream{}}
 	rec := &syncedRecorder{}
 	done := make(chan struct{})
 	go func() {

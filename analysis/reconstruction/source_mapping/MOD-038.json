@@ -1,9 +1,9 @@
 {
   "module_id": "MOD-038",
-  "produced_by": "P07-B29 首例批 (P07-B29/S-20261207-044)；P07-B30 子族放量批 (P07-B30/S-20261207-046)",
+  "produced_by": "P07-B29 首例批 (P07-B29/S-20261207-044)；P07-B30 子族放量批 (P07-B30/S-20261207-046)；P07-B31 收官批 (P07-B31/S-20261207-047)",
   "package": "app/pkg/r3labs/sse",
   "source_file": "reconstruction/app/pkg/r3labs/sse/event.go",
-  "partial_delivery_note": "MOD-038 共 40 函数（P06-B16 全量 F06 语义分析交付，非均一族：client 11/server 12/stream 8/event 4/event_log 3/http 2）；两批部分交付：B29 首例（event.go 叶子子族 4/40+EventStreamReader 类型）+B30 子族放量（event_log 3+stream 8+http 2=13/40，累计 17/40）。B30 新面：五类型重建（Event 144B/EventLog 命名 slice []*Event/Stream 136B/Subscriber 40B/Server 80B——DWARF DIE+rtype 直读双验，无凭记忆补全）+server.go 受控占位三方法（getStream/CreateStream/RemoveStream 显式 panic 前向，configs.go 惯例，签名按调用点装配核对，server 子族批次整体替换，R 状态保持未重建）；summary 如实调和：total=40/implemented=17/placeholder=0；module_tasks reconstructed_function_count 同步 17/40；实现佐证：13 函数非样板 CALL 554 处坐标引用全对账（实施轮）+独立对抗复核 10 项全 PASS（五类型 rtype 独立直读/DWARF 逐字段/高危 5 函数 asm 全对照含哨兵链路亲证 sub.quit=chan *Subscriber/占位合规含 go build rc=0/测试质量/§12 独立复扫/语义铁律 14 处抽验）；报告面勘误三处随动（见 deviations）；测试 3 文件 17 例（声明未运行，P09 go.sum+DEP-082 阻塞如实保留+server 子族依赖两层披露）；gofmt 零输出+scoped go vet exit 0（stdlib-only 编译级确证）+§12 零命中；go.mod 零改动（纯 stdlib）；后续子族=client 11/server 12（依赖 stream 已建；server 子族须整体替换三占位）",
+  "partial_delivery_note": "MOD-038 共 40 函数（P06-B16 全量 F06 语义分析交付，非均一族：client 11/server 12/stream 8/event 4/event_log 3/http 2）——三批全量交付收官：B29 首例 4+B30 放量 13+B31 收官 23=40/40（零占位：B30 server.go 三受控占位已整体替换）。B31 面：client.go 11 函数（Client 176B 17 字段全表+ConnCallback/ResponseValidator 附属类型）+server.go 12 函数（三占位整体替换）+go.mod/go.sum 证据增量（DEP-076/DEP-070 buildinfo 钉版+MVS 必需节点）；summary 如实调和：total=40/implemented=40/placeholder=0；module_tasks rec 40/40 status COMPLETED；项目首次真实测试运行：go test -count=1 47/47 PASS+go test -race -count=1 47/47 零 DATA RACE（主会话+复核双跑证实；外审 B30 轮指令落地——此前依赖占位的 4 例全部转绿；SetsSSEHeaders 诊断=测试构造缺口非实现缺陷，修测后新增存活流断言例）；外审三重点逐坐标闭环（锁序列写×3/读内联+四 defer 包装器；注册表全路径锁内正面结论+幂等重查；自动回收链端到端测试覆盖）；独立对抗复核 10 项全 PASS 零 P1/P2（含两项证据裁定复验/API-shape+MVS 独立验证/dirhash 重算/测试面对抗审计=构造修正非弱化）+P3 五项登记轮随动；遗留未决如实随注（EOF nil error 推断 B/process 就地变异 P10 候选/ResponseValidator 无写入者死分支等）；R07=全模块构建仍 P09 阻塞（go.sum 部分建面在案，全量生成属 P09）；后续=基础层残量收尾轮（log 3+docs 1+httplib_filter 1）或业务层 repos 148 依赖优先启动",
   "mappings": [
     {
       "function_id": "FUNC-0xd2f200",
@@ -255,6 +255,351 @@
       ],
       "placeholder": null,
       "notes": "哨兵链路消费端=泵 deregister case→close(sub.connection)→主循环 ok=false 退出（「ev data empty」路径仅对应发布侧空事件，本包无发送方）"
+    },
+    {
+      "function_id": "FUNC-0xd2cfa0",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.NewClient",
+      "source_position": "client.go:82 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd2cfa0/analysis.md (EE2/E3/E5);analysis/function_reports/FUNC-0xd2cfa0/disassembly.asm;analysis/function_reports/FUNC-0xd2cfa0/evidence.json;analysis/function_reports/FUNC-0xd2cfa0/pseudocode_ghidra.c"
+        ],
+        "Client 装配：DWARF DIE <172b8b> byte_size=176 全表；rtype 0x10af440（size=176/ptrdata=168）ELF 直读；字段装配偏移逐字段吻合"
+      ],
+      "placeholder": null,
+      "notes": "Client 类型 17 字段（复核 pyelftools 独立口径；实施报告「18 字段」为计数口径差）+0x92-0x97 填充；无 decl_file→client.go 披露级落位"
+    },
+    {
+      "function_id": "FUNC-0xd2d140",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*Client).SubscribeWithContext",
+      "source_position": "client.go:105 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd2d140/analysis.md (EE2/E3);analysis/function_reports/FUNC-0xd2d140/disassembly.asm;analysis/function_reports/FUNC-0xd2d140/evidence.json;analysis/function_reports/FUNC-0xd2d140/pseudocode_ghidra.c"
+        ],
+        "backoff 双分支入口（ctx 分派）"
+      ],
+      "placeholder": null,
+      "notes": "ReconnectStrategy backoff.BackOff@0x18/ReconnectNotify backoff.Notify@0x48（DWARF 0x79ee3/0x17299c）——DEP-076 v1.1.0 API-shape 交叉核对通过（模块缓存 v1.1.0 源码逐面对照）"
+    },
+    {
+      "function_id": "FUNC-0xd2d240",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*Client).SubscribeWithContext.func1",
+      "source_position": "client.go:106 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd2d240/analysis.md (EE2/E3/E5);analysis/function_reports/FUNC-0xd2d240/disassembly.asm;analysis/function_reports/FUNC-0xd2d240/evidence.json;analysis/function_reports/FUNC-0xd2d240/pseudocode_ghidra.c"
+        ],
+        "backoff.NewExponentialBackOff CALL 0xd2c300/backoff.RetryNotify CALL 0xd2c960 双分支；backoff.PermanentError newobject（类型 0xfc8120）；ResponseValidator 调用点 @0xd2d551-0xd2d563 恰两实参（RAX=c/RBX=resp）+调用后 TEST RAX 判 error itab"
+      ],
+      "placeholder": null,
+      "notes": "报告未决 1 闭合：ResponseValidator=func(*Client,*http.Response) error（go1.21.5 探针实证 func(*C,*R) error 与 func(*C,*R,*error) DWARF 完全同形——error 返回渲染 *error 形参无 variable_parameter 标记；消歧以 asm 实参装配为准）"
+    },
+    {
+      "function_id": "FUNC-0xd2d920",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*Client).SubscribeWithContext.func1.1",
+      "source_position": "client.go:121 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd2d920/analysis.md (EE2/E3);analysis/function_reports/FUNC-0xd2d920/disassembly.asm;analysis/function_reports/FUNC-0xd2d920/evidence.json;analysis/function_reports/FUNC-0xd2d920/pseudocode_ghidra.c"
+        ],
+        "96B defer Body.Close 蹦床"
+      ],
+      "placeholder": null,
+      "notes": "折叠于 func1 闭包字面量（defer 语句编译形态）"
+    },
+    {
+      "function_id": "FUNC-0xd2d8c0",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*Client).SubscribeWithContext.func1.2",
+      "source_position": "client.go:128 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd2d8c0/analysis.md (EE2/E3);analysis/function_reports/FUNC-0xd2d8c0/disassembly.asm;analysis/function_reports/FUNC-0xd2d8c0/evidence.json;analysis/function_reports/FUNC-0xd2d8c0/pseudocode_ghidra.c"
+        ],
+        "96B 同构蹦床"
+      ],
+      "placeholder": null,
+      "notes": "折叠同上；func1.1/func1.2 两 defer 各自归属"
+    },
+    {
+      "function_id": "FUNC-0xd2d980",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*Client).startReadLoop",
+      "source_position": "client.go:234 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd2d980/analysis.md (EE2/E3);analysis/function_reports/FUNC-0xd2d980/disassembly.asm;analysis/function_reports/FUNC-0xd2d980/evidence.json;analysis/function_reports/FUNC-0xd2d980/pseudocode_ghidra.c"
+        ],
+        "捕获形 go 语句：funcval 包装 40B 堆分配 newobject(0x104e2a0) 直证"
+      ],
+      "placeholder": null,
+      "notes": "源码形态=捕获形 go func(){}()（与 stream.go run() 的无捕获参数形不同源——两形态各自按 asm 证据落，不得类推）"
+    },
+    {
+      "function_id": "FUNC-0xd2da80",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*Client).startReadLoop.func1",
+      "source_position": "client.go:237 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd2da80/analysis.md (EE2/E3);analysis/function_reports/FUNC-0xd2da80/disassembly.asm;analysis/function_reports/FUNC-0xd2da80/evidence.json;analysis/function_reports/FUNC-0xd2da80/pseudocode_ghidra.c"
+        ],
+        "96B readLoop 启动蹦床"
+      ],
+      "placeholder": null,
+      "notes": "折叠于 startReadLoop"
+    },
+    {
+      "function_id": "FUNC-0xd2dae0",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*Client).readLoop",
+      "source_position": "client.go:241 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd2dae0/analysis.md (EE2/E3/E5);analysis/function_reports/FUNC-0xd2dae0/disassembly.asm;analysis/function_reports/FUNC-0xd2dae0/evidence.json;analysis/function_reports/FUNC-0xd2dae0/pseudocode_ghidra.c"
+        ],
+        "回填先于四 len 联判门序（@0xd2dbca vs @0xd2dcb3）——心跳块携回填 ID 投递，丢弃语义仅无 LastEventID 时成立（测试实证钉扎）"
+      ],
+      "placeholder": null,
+      "notes": "遗留未决如实随注：EOF 发 nil error 解释=推断 B（fork 差异）；默认策略不写回字段（asm 直证 @0xd2d1cc-0xd2d1e9，fork 特征）"
+    },
+    {
+      "function_id": "FUNC-0xd2ddc0",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*Client).request",
+      "source_position": "client.go:320 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd2ddc0/analysis.md (EE2/E3/E5);analysis/function_reports/FUNC-0xd2ddc0/disassembly.asm;analysis/function_reports/FUNC-0xd2ddc0/evidence.json;analysis/function_reports/FUNC-0xd2ddc0/pseudocode_ghidra.c"
+        ],
+        "req.WithContext 全量内联形态（含 stdlib 同源 \"nil context\" panic 路径）；44 坐标钉扎"
+      ],
+      "placeholder": null,
+      "notes": "403 消息面实测 \"Forbidden nope\\n\"（fmt 串+http.Error 尾换行，client_test 实证）"
+    },
+    {
+      "function_id": "FUNC-0xd2e5a0",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*Client).processEvent",
+      "source_position": "client.go:351 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd2e5a0/analysis.md (EE2/E3/E5);analysis/function_reports/FUNC-0xd2e5a0/disassembly.asm;analysis/function_reports/FUNC-0xd2e5a0/evidence.json;analysis/function_reports/FUNC-0xd2e5a0/pseudocode_ghidra.c"
+        ],
+        "四头部 .data 切片头 ptr/len/val 逐字节 ELF 实读；payload 助手无独立符号=全量内联自证（0x20/0xa0 剥离+三清零，上游形状重建）；base64 死存储 @0xd2f13a（Errorf 返回被 n 覆盖）"
+      ],
+      "placeholder": null,
+      "notes": "processEvent.func1（0xd31f80）折叠；RetryNotify 解包 PermanentError 返回原始错误（backoff.v1 retry.go:38 'the wrapped error is returned' 亲读）"
+    },
+    {
+      "function_id": "FUNC-0xd31f80",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*Client).processEvent.func1",
+      "source_position": "client.go:360 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd31f80/analysis.md (EE2/E3);analysis/function_reports/FUNC-0xd31f80/disassembly.asm;analysis/function_reports/FUNC-0xd31f80/evidence.json;analysis/function_reports/FUNC-0xd31f80/pseudocode_ghidra.c"
+        ],
+        "32B 最小闭包"
+      ],
+      "placeholder": null,
+      "notes": "折叠于 processEvent"
+    },
+    {
+      "function_id": "FUNC-0xd30760",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*Server).Close",
+      "source_position": "server.go:67 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd30760/analysis.md (EE2/E3);analysis/function_reports/FUNC-0xd30760/disassembly.asm;analysis/function_reports/FUNC-0xd30760/evidence.json;analysis/function_reports/FUNC-0xd30760/pseudocode_ghidra.c"
+        ],
+        "遍历-关-删全程写锁：Lock CALL 0x480280 @0xd307a0、遍历+删 @0xd307db/0xd30860"
+      ],
+      "placeholder": null,
+      "notes": "quit 清算路径不回调 OnUnsubscribe（与泵 deregister case 归属区分——跨函数语义要点）"
+    },
+    {
+      "function_id": "FUNC-0xd308c0",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*Server).Close.func1",
+      "source_position": "server.go:69 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd308c0/analysis.md (EE2/E3);analysis/function_reports/FUNC-0xd308c0/disassembly.asm;analysis/function_reports/FUNC-0xd308c0/evidence.json;analysis/function_reports/FUNC-0xd308c0/pseudocode_ghidra.c"
+        ],
+        "defer Unlock 包装器（funcval 0xd308c0，open-defer 标志 [RSP+0x27] 三态）"
+      ],
+      "placeholder": null,
+      "notes": "折叠 defer 语句"
+    },
+    {
+      "function_id": "FUNC-0xd30920",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*Server).CreateStream",
+      "source_position": "server.go:78 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd30920/analysis.md (EE2/E3/E5);analysis/function_reports/FUNC-0xd30920/disassembly.asm;analysis/function_reports/FUNC-0xd30920/evidence.json;analysis/function_reports/FUNC-0xd30920/pseudocode_ghidra.c"
+        ],
+        "幂等=已存在路径重查表返回 @0xd30be1-0xd30c09；写锁 @0xd30978；查/写 @0xd309d1/0xd30b8e；四 makechan 先于 newobject=字面量装配形态；run 锁内同步启动"
+      ],
+      "placeholder": null,
+      "notes": "零值 Server（streams nil map）+AutoStream→CreateStream 在原二进制同样 nil map panic（mapassign 语义同构；streams 非导出 DWARF 0x173532 且 40 函数面无构造器）——语义观察项登记"
+    },
+    {
+      "function_id": "FUNC-0xd30c80",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*Server).CreateStream.func1",
+      "source_position": "server.go:80 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd30c80/analysis.md (EE2/E3);analysis/function_reports/FUNC-0xd30c80/disassembly.asm;analysis/function_reports/FUNC-0xd30c80/evidence.json;analysis/function_reports/FUNC-0xd30c80/pseudocode_ghidra.c"
+        ],
+        "defer Unlock 包装器（funcval 0xd30c80）"
+      ],
+      "placeholder": null,
+      "notes": "折叠 defer 语句"
+    },
+    {
+      "function_id": "FUNC-0xd30ce0",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*Server).RemoveStream",
+      "source_position": "server.go:95 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd30ce0/analysis.md (EE2/E3);analysis/function_reports/FUNC-0xd30ce0/disassembly.asm;analysis/function_reports/FUNC-0xd30ce0/evidence.json;analysis/function_reports/FUNC-0xd30ce0/pseudocode_ghidra.c"
+        ],
+        "写锁 @0xd30d20；存在判 @0xd30d6f→(*Stream).close @0xd30d97（quitOnce 幂等）→mapdelete @0xd30db6——存在才关+删"
+      ],
+      "placeholder": null,
+      "notes": "自动回收链下游端点（ServeHTTP.func1 门→本函数，端到端测试覆盖）"
+    },
+    {
+      "function_id": "FUNC-0xd30e20",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*Server).RemoveStream.func1",
+      "source_position": "server.go:97 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd30e20/analysis.md (EE2/E3);analysis/function_reports/FUNC-0xd30e20/disassembly.asm;analysis/function_reports/FUNC-0xd30e20/evidence.json;analysis/function_reports/FUNC-0xd30e20/pseudocode_ghidra.c"
+        ],
+        "defer Unlock 包装器（funcval 0xd30e20）"
+      ],
+      "placeholder": null,
+      "notes": "折叠 defer 语句"
+    },
+    {
+      "function_id": "FUNC-0xd30e80",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*Server).StreamExists",
+      "source_position": "server.go:106 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd30e80/analysis.md (EE2/E3);analysis/function_reports/FUNC-0xd30e80/disassembly.asm;analysis/function_reports/FUNC-0xd30e80/evidence.json;analysis/function_reports/FUNC-0xd30e80/pseudocode_ghidra.c"
+        ],
+        "零自身锁（查表经 getStream）"
+      ],
+      "placeholder": null,
+      "notes": "DB 入边=0（库 API 面，遗留注记如实随注）"
+    },
+    {
+      "function_id": "FUNC-0xd30ee0",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*Server).Publish",
+      "source_position": "server.go:114 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd30ee0/analysis.md (EE2/E3/E5);analysis/function_reports/FUNC-0xd30ee0/disassembly.asm;analysis/function_reports/FUNC-0xd30ee0/evidence.json;analysis/function_reports/FUNC-0xd30ee0/pseudocode_ghidra.c"
+        ],
+        "void 签名三方直证：selectgo CALL 0x450080 @0xd30f8e 后 add/pop/ret @0xd30f93-0xd30f9b 零返回装载；nil 流分支 Errorf @0xd30fe1 后 @0xd30fe6-0xd30fee 零装载（死 Errorf 表达式语句）；格式串 'stream nil,id: %s' @0x10ff5ee/17 实读"
+      ],
+      "placeholder": null,
+      "notes": "报告面「建议按 error 处理」不采（方向与报告建议相反，有完整 asm 链）——报告未决 1 就此闭合；调用方语义=不投递不报错（chat_service 20 站点弃值自洽，E3 既有证据）"
+    },
+    {
+      "function_id": "FUNC-0xd31040",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*Server).TryPublish",
+      "source_position": "server.go:131 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd31040/analysis.md (EE2/E3);analysis/function_reports/FUNC-0xd31040/disassembly.asm;analysis/function_reports/FUNC-0xd31040/evidence.json;analysis/function_reports/FUNC-0xd31040/pseudocode_ghidra.c"
+        ],
+        "selectnbsend 特化形态（非阻塞发送）"
+      ],
+      "placeholder": null,
+      "notes": "DB 入边=0（库 API 面，遗留注记）"
+    },
+    {
+      "function_id": "FUNC-0xd31100",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*Server).getStream",
+      "source_position": "server.go:145 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd31100/analysis.md (EE2/E3);analysis/function_reports/FUNC-0xd31100/disassembly.asm;analysis/function_reports/FUNC-0xd31100/evidence.json;analysis/function_reports/FUNC-0xd31100/pseudocode_ghidra.c"
+        ],
+        "内联读锁：LOCK XADD readerCount[s+0x48] @0xd31131、慢路径 SemacquireRWMutexR(readerSem=s+0x44) @0xd31156；读 @0xd311a8"
+      ],
+      "placeholder": null,
+      "notes": "defer RUnlock 包装器折叠（0xd31220）"
+    },
+    {
+      "function_id": "FUNC-0xd31220",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*Server).getStream.func1",
+      "source_position": "server.go:147 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd31220/analysis.md (EE2/E3);analysis/function_reports/FUNC-0xd31220/disassembly.asm;analysis/function_reports/FUNC-0xd31220/evidence.json;analysis/function_reports/FUNC-0xd31220/pseudocode_ghidra.c"
+        ],
+        "出边 RUnlock CALL 0x4801c0 @0xd31240——即 defer s.mu.RUnlock() 包装器"
+      ],
+      "placeholder": null,
+      "notes": "singleflight 猜测证伪（与三 Unlock 包装器逐指令同构）"
+    },
+    {
+      "function_id": "FUNC-0xd31280",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*Server).process",
+      "source_position": "server.go:151 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd31280/analysis.md (EE2/E3/E5);analysis/function_reports/FUNC-0xd31280/disassembly.asm;analysis/function_reports/FUNC-0xd31280/evidence.json;analysis/function_reports/FUNC-0xd31280/pseudocode_ghidra.c"
+        ],
+        "就地 base64：asm @0xd31365-0xd31380 就地回写亲证"
+      ],
+      "placeholder": null,
+      "notes": "就地变异并发复用 *Event=报告未决 2/P10 候选（明示未决不伪装）"
     }
   ],
   "types_reconstructed": [
@@ -263,17 +608,24 @@
     "EventLog —— 命名 slice 类型 []*Event（DWARF go_kind=23 Slice+go_elem=*Event 直证，rtype 0xa0240 size=24）：非 struct 包 slice；方法带指针接收器（Add/Clear/Replay），体内 len(*e)/*e",
     "Stream @+0x00..0x88（DWARF <17364b> byte_size=136，rtype 0x1f64c0 直读）：ID string@0/event chan *Event@0x10/quit chan struct{}@0x18/quitOnce sync.Once@0x20/register+deregister chan *Subscriber@0x30/0x38/subscribers []*Subscriber@0x40/Eventlog EventLog@0x58（值类型非指针，asm LEA [str+0x58] 同证）/subscriberCount int32@0x70（三处访问全原子）/AutoReplay@0x74/isAutoStream@0x75/OnSubscribe@0x78/OnUnsubscribe@0x80；0x76-0x77 对齐填充",
     "Subscriber @+0x00..0x20（DWARF <173377> byte_size=40，rtype 0x1a7f60）：quit chan *Subscriber@0（addSubscriber 装配为 str.deregister——func1 断开信号路由泵的关键跨函数语义）/connection chan *Event@8（64 缓冲）/removed chan struct{}@0x10/eventid int@0x18/URL *net/url.URL@0x20",
-    "Server @+0x00..0x50（DWARF <17346a> byte_size=80）：Headers map[string]string@0（DWARF typedef 直证非 http.Header）/EventTTL time.Duration@8/BufferSize int@0x10/EncodeBase64@0x18/SplitData@0x19/AutoStream@0x1a/AutoReplay@0x1b/OnSubscribe@0x20/OnUnsubscribe@0x28/streams map[string]*Stream@0x30/muStreams sync.RWMutex@0x38（24B 恰收尾 0x50，11 成员连续无隐藏字段）"
+    "Server @+0x00..0x50（DWARF <17346a> byte_size=80）：Headers map[string]string@0（DWARF typedef 直证非 http.Header）/EventTTL time.Duration@8/BufferSize int@0x10/EncodeBase64@0x18/SplitData@0x19/AutoStream@0x1a/AutoReplay@0x1b/OnSubscribe@0x20/OnUnsubscribe@0x28/streams map[string]*Stream@0x30/muStreams sync.RWMutex@0x38（24B 恰收尾 0x50，11 成员连续无隐藏字段）",
+    "Client @+0x00..0xa0（DWARF DIE <172b8b> byte_size=176，rtype 0x10af440 size=176/ptrdata=168 ELF 直读）：17 字段全表（Retry@0x00…Method@0xa0，0x92-0x97 填充）——DWARF+asm 双验；无 decl_file→client.go 披露级落位（B30 惯例）；附属类型 ConnCallback <172d36>=func(*Client)、ResponseValidator <172ed0>=func(*Client,*http.Response) error（DWARF 同态探针+asm 两实参 TEST RAX 消歧——报告未决 1 闭合）"
   ],
   "deviations_from_task_brief": [
     "server.go 受控占位（简报未明示的裁量，登记轮已裁定接受）：ServeHTTP/func1 编译依赖 (*Server).getStream/CreateStream/RemoveStream（server 子族 12 函数留后续批），以显式 panic 前向占位落于 server.go（configs.go TODO_RECONSTRUCTION 惯例，签名按调用点实参装配逐字核对）；三函数 R 状态保持未重建，server 子族批次整体替换占位体",
     "报告面勘误三处（一切以 ELF/asm 为准，报告只是证据面）：①哨兵判定实为 [ev+0x38]==0&&[ev+0x80]==0（报告面 0x78 为 Comment.ptr 之误）；②Event/Retry 写出嵌于 Data 非空分支内（Data 空 JZ @0xd3018f→0xd3030b 直达 Comment 检查；报告面伪源码置顶层与 asm 控制流不符）；③run 泵闭包为无捕获参数形 go func(str *Stream){}(str)（funcval 0x19bfcc8 .rodata 8B 无捕获自证+本地双形编译实验互证；报告面 func1(str) 直呼形不成立）",
     "DWARF 类型 DIE 不携带 decl_file 属性（readelf 直证）：五类型落位文件为披露级裁量——Event→event.go（B29 预留位）、Subscriber/Stream→stream.go、EventLog→event_log.go、Server→server.go（逻辑归属+上游交叉核对旁证级，源码头注如实披露）",
-    "P3 三项登记轮随动纠正（独立复核发现，主会话 Edit）：①stream.go 对齐填充注 0x76-0x78→0x76-0x77（多写一字节）；②http.go §12 常量计数 14→18（3 头键+3 头值+4 错误+5 格式+stream+Last-Event-ID+ev data empty）；③六个折叠闭包补 B29 惯例「Reconstruction of…R-state: R06」头注行（含三单行蹦床的上方头注）"
+    "P3 三项登记轮随动纠正（独立复核发现，主会话 Edit）：①stream.go 对齐填充注 0x76-0x78→0x76-0x77（多写一字节）；②http.go §12 常量计数 14→18（3 头键+3 头值+4 错误+5 格式+stream+Last-Event-ID+ev data empty）；③六个折叠闭包补 B29 惯例「Reconstruction of…R-state: R06」头注行（含三单行蹦床的上方头注）",
+    "B31·go.mod 增量（简报「仅一行」按事实放宽，已披露）：追加 require gopkg.in/cenkalti/backoff.v1 v1.1.0（DEP-076 buildinfo 钉版，API-shape 交叉核对通过——BackOff/Notify/Operation/PermanentError{Err}/NewExponentialBackOff 零参/RetryNotify 三实参/ctx 仅闭包捕获，与模块缓存 v1.1.0 源码逐面对照）+golang.org/x/net v0.28.0 // indirect（DEP-070 buildinfo 钉版——backoff.v1 context.go 图外导入 x/net/context 且其 go.mod 无 require 面，MVS 显式钉版必需，复核亲证）；go.sum 最小建面 4 行（两模块 zip+mod 哈希，dirhash.Hash1 独立重算吻合）；P09 保留 go.sum 全量生成职责",
+    "B31·Publish 签名 void 裁定（报告面「建议按 error 处理」不采，方向相反有完整 asm 链——selectgo 后零返回装载直落 RET+nil 流死 Errorf 表达式语句三方直证）；调用方语义=不投递不报错（chat_service 20 站点弃值自洽）",
+    "B31·streams 非导出（DWARF 0x173532）且 40 函数面无构造器——零值 Server 走 AutoStream→CreateStream 在原二进制同样 nil map panic（mapassign 语义同构）；测试以同包白盒预置注册表；登记语义观察项",
+    "B31·测试面修正口径（首跑暴露 4 处构造缺口全部修测，实现零改动）：SetsSSEHeaders 拆分（asm 头写序 @0xd2f9fb-0xd2fc28 先于流查找 @0xd2fe40+net/http http.Error 覆写 Content-Type——原断言对真实现不可满足）、syncedRecorder 补 Flush（缺则推流用例全走 assertI2I2 早退）、NoReplay len==1→0（awaitProbe 已消费探针，旧断言语义倒置）、三例注册表预置；client_test 3 处预期修正均有实证（PermanentError 解包=retry.go:38 亲读/403 消息面实测/回填门序 asm 直证）；测试计数实证口径=新增 26（client_test 12+server_test 12+http_test 2）总 47（实施报告「35/11」计数口径误，登记以此为准）",
+    "B31·B30 面勘误随轮：server.go Server 类型头注 rtype 0x1ea7a0 为坏坐标（非 rtype 区段/size 乱值）→ 0x10957a0（size=80/kind=25/ptrdata=56，ExtraStar 名称串 '*sse.Server'，复核独立直读纠正）；server_test.go 头注「stdlib-only 单包不触依赖解析」表述校正（包测试实际解析 backoff.v1+x/net，正是 go.sum 增补原因；DEP-082 全模块阻塞不变的操作性结论不变）",
+    "B31·§12 白名单披露（沿整脸扫描披露模式）：go.sum 3 处 h1 完整性哈希（机器生成 base64 非凭据，dirhash 独立重算吻合）+TestPublishAppliesBase64WhenEnabled+TestSubscribeWithContextRejectsNon200（复核补扫发现的 Go 测试标识符形串）——checkApikeyLimitForImagesV2 本批 10 文件不存在=惰性排除项"
   ],
   "summary": {
     "total": 40,
-    "implemented": 17,
+    "implemented": 40,
     "placeholder": 0
   }
 }

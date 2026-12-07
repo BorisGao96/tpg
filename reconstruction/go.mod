@@ -15,4 +15,7 @@ require (
 	github.com/spf13/viper v1.18.2 // DEP-053
 	go.uber.org/zap v1.24.0 // DEP-068
 	v.src.corp.qihoo.net/soweb/go-lego v1.12.38 // DEP-082 (vendor framework)
+
+	gopkg.in/cenkalti/backoff.v1 v1.1.0 // DEP-076（B31 轮 client.go 落码增补，主会话批准；API-shape 核对通过）
+	golang.org/x/net v0.28.0 // indirect; DEP-070（backoff.v1 context.go 图外导入——其 go.mod 无 require 面，MVS 需显式钉版；版本取本二进制 buildinfo 证据值，非 @latest）
 )

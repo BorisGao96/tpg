@@ -2,8 +2,8 @@
 // 依据 P06-B16 冻结报告：FUNC-0xd2f3a0（五路终结符/nlen 选择/零匹配 quirk）、FUNC-0xd31e80
 // （SplitFunc 三段契约：边界切事件/EOF 尾包/请求更多）、FUNC-0xd2f5a0（错误归一化：
 // io.EOF 与 context.Canceled → io.EOF，其余透传）、FUNC-0xd2f200（工厂封装）。
-// 按 AGENTS/P09 现状不执行（go.sum 未生成 + DEP-082 私有源阻塞，隔离动态验证属 P09）——
-// 本文件仅交付测试语义，P09 阻塞解除后随全链验证一并运行。
+// 运行性披露：B30 轮声明未运行（P09 go.sum/DEP-082 阻塞口径）；B31 轮起单包测试实证可运行并
+// 实际执行（`go test ./app/pkg/r3labs/sse/ -v` 全绿，2026-12-07）。本文件测试体零改动。
 // 测试全部限 stdlib；不含凭据/内网地址（§12）。
 package sse
 
