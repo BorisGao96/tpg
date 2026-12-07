@@ -1,0 +1,74 @@
+{
+  "module_id": "MOD-038",
+  "produced_by": "P07-B29 首例批 (P07-B29/S-20261207-044)",
+  "package": "app/pkg/r3labs/sse",
+  "source_file": "reconstruction/app/pkg/r3labs/sse/event.go",
+  "partial_delivery_note": "MOD-038 共 40 函数（P06-B16 全量 F06 语义分析交付，非均一族：client 11/server 12/stream 8/event 4/event_log 3/http 2）；本批为部分交付首例（event.go 叶子子族 4/40，含 EventStreamReader 类型重建——scanner *bufio.Scanner 单字段 @+0x00，rtype 0xfc17a0 size=8 ELF 复核；Event 结构体本批未触及留后续子族批次）；summary 如实调和：total=40/implemented=4/placeholder=0；module_tasks reconstructed_function_count 同步 4/40；实现佐证：19 位点非样板 CALL 坐标逐字覆盖（实施轮）+复核轮独立 ELF 直读（funcval/type size/io.EOF/Canceled/gopanic gostr 五串）+symtab/nm 符号交叉+全 .text E8 入边直呼扫描（0xd31e80 直呼入边=0 纯 funcval 间接）+scoped go vet exit 0（stdlib-only 编译级确证）+gofmt -l 零输出；打回修复轮 2 项（Scanner 非导出字段→Bytes()/Err() 公开 API 内联折叠；errorReader 接收器错配→传指针）+复核轮 2 项措辞瑕疵随动纠正（Err() 双装载注记/五路互斥论证措辞）；测试 event_test.go=ART-P07-0057（未编译未运行，P09 阻塞如实保留）；后续子族放量候选=event_log 3/stream 8/client 11/server 12/http 2 按依赖序",
+  "mappings": [
+    {
+      "function_id": "FUNC-0xd2f200",
+      "file": "app/pkg/r3labs/sse/event.go",
+      "symbol": "app/pkg/r3labs/sse.NewEventStreamReader",
+      "source_position": "event.go:35 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd2f200/analysis.md (E1/E2/E3/E5);analysis/function_reports/FUNC-0xd2f200/disassembly.asm;analysis/function_reports/FUNC-0xd2f200/evidence.json;analysis/function_reports/FUNC-0xd2f200/pseudocode_ghidra.c",
+        "newobject(Scanner 类型 0x10966a0 size=128 ELF 复核) @0xd2f22e；initBufferSize clamp 三分支（<0→4096/<4096→自身/否则 4096，imm 0x1000 @0xd2f27e/0xd2f285/0xd2f293）；maxTokenSize=0x10000 @0xd2f26c（=MaxScanTokenSize 64KiB stdlib 直证）",
+        "Buffer 存储序列整体先于 Split 存储序列（守卫 @0xd2f2b1→…→@0xd2f2ea vs 守卫 @0xd2f2ef→funcval 存 @0xd2f311）——二进制次序实证，源码按此书写；newobject(EventStreamReader 0xfc17a0 rtype.size=8) @0xd2f320"
+      ],
+      "placeholder": null,
+      "notes": "scanner 封装工厂；SplitFunc 闭包折叠（FUNC-0xd31e80→本函数体内联字面量）；冷路径 gopanic(Buffer/Split called after Scan) 已注 cold；R07 编译属 P09 既有阻塞"
+    },
+    {
+      "function_id": "FUNC-0xd31e80",
+      "file": "app/pkg/r3labs/sse/event.go",
+      "symbol": "app/pkg/r3labs/sse.NewEventStreamReader.func1",
+      "source_position": "event.go:40 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd31e80/analysis.md (E1/E2/E3/E5);analysis/function_reports/FUNC-0xd31e80/disassembly.asm;analysis/function_reports/FUNC-0xd31e80/evidence.json;analysis/function_reports/FUNC-0xd31e80/pseudocode_ghidra.c",
+        "静态 funcval 0x19bfcd0 ELF 直读内容=0xd31e80（无捕获自证）；containsDoubleNewline CALL @0xd31ece；panicSliceAcap @0xd31f40（CMP i,cap @0xd31ee0/JA @0xd31ee3）；三段返回 @0xd31f01/0xd31f27/0xd31f3c",
+        "全 .text E8 扫描直呼入边=0（纯 funcval 间接调用，复核轮补充证实）"
+      ],
+      "placeholder": null,
+      "notes": "SplitFunc 分词闭包折叠为 event.go NewEventStreamReader 体内联字面量（无捕获静态 funcval 形态保持）；零匹配 (-1,4) quirk 已测试钉扎（TestContainsDoubleNewlineTerminators）"
+    },
+    {
+      "function_id": "FUNC-0xd2f3a0",
+      "file": "app/pkg/r3labs/sse/event.go",
+      "symbol": "app/pkg/r3labs/sse.containsDoubleNewline",
+      "source_position": "event.go:67 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd2f3a0/analysis.md (E1/E2/E3/E5);analysis/function_reports/FUNC-0xd2f3a0/disassembly.asm;analysis/function_reports/FUNC-0xd2f3a0/evidence.json;analysis/function_reports/FUNC-0xd2f3a0/pseudocode_ghidra.c",
+        "五路双换行栈立即数（\\r\\r=0x0d0d/\\n\\n=0x0a0a/\\r\\n\\n/\\n\\r\\n len3/\\r\\n\\r\\n=0x0a0d0a0d len4）bytes.Index CALL 0x51a3a0 ×5 @0xd2f3d8/0xd2f408/0xd2f440/0xd2f475/0xd2f4a6 与源码五行同序",
+        "折叠段 @0xd2f4ab-0xd2f534 相等交换序 lfcrlf→crlflf→lflf→crcr；nlen CMP @0xd2f537/0xd2f543/0xd2f548→4/3/2 @0xd2f53c/0xd2f54d/0xd2f554；零匹配双 -1 相等→4 直证"
+      ],
+      "placeholder": null,
+      "notes": "折叠等值不可达论证（五路两两互斥：\\r\\r/\\r\\n* 差第 2 字节、\\r\\n\\n/\\r\\n\\r\\n 差第 3 字节、\\n\\n/\\n\\r\\n 差第 2 字节）与 asm ≤形态≡源码 < 书写的观测等价已源码注释登记；minNonNegInt 助手名为行为等价推断（报告未决 1）内联展开不设新函数"
+    },
+    {
+      "function_id": "FUNC-0xd2f5a0",
+      "file": "app/pkg/r3labs/sse/event.go",
+      "symbol": "app/pkg/r3labs/sse.(*EventStreamReader).ReadEvent",
+      "source_position": "event.go:102 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd2f5a0/analysis.md (E1/E2/E3/E5);analysis/function_reports/FUNC-0xd2f5a0/disassembly.asm;analysis/function_reports/FUNC-0xd2f5a0/evidence.json;analysis/function_reports/FUNC-0xd2f5a0/pseudocode_ghidra.c",
+        "Scan CALL 0x5a9120 @0xd2f5c0 真分支 token 三字组 {+0x20/+0x28/+0x30} @0xd2f69c-0xd2f6ac（Scanner 布局 token@0x20 复核轮 stdlib 128B 布局逐字段推算吻合）；Err() 比较装载 [sc+0x60] @0xd2f5d5（0xd2f610 为返回值物化）",
+        "四出口：Bytes()+nil / Err()==nil→字面量 io.EOF @0xd2f681-0xd2f69b / err==context.Canceled→字面量 io.EOF @0xd2f666-0xd2f680 / 其余透传 @0xd2f653-0xd2f665；io.EOF 全局 0x2242e10（itab 0x1af6540/data \"EOF\" len3 ELF 直读）、context.Canceled 0x2242350（\"context canceled\" len16）；golang.org/x/net/context.Canceled 0x2263c90 同存未被比较（坐标直证）"
+      ],
+      "placeholder": null,
+      "notes": "源码级折叠：asm 对 Scanner 非导出字段 token/err 直读=公开 API Bytes()/Err() 内联后机器形态（沿 kafka.TCP≡makeNetAddr 折叠先例）；Err() stdlib 归一行为（s.err==io.EOF→nil）复合语义四出口与 asm 逐出口吻合（复核轮 stdlib 源码独立推演）；唯一入边 (*Client).readLoop @0xd2dae0"
+    }
+  ],
+  "types_reconstructed": [
+    "EventStreamReader{scanner *bufio.Scanner} @+0x00（rtype 0xfc17a0 size=8 ELF 复核 ⇒ 单字段；Ghidra DWARF 派生引用 paVar2->scanner/self->scanner 字段名旁证）"
+  ],
+  "deviations_from_task_brief": [],
+  "summary": {
+    "total": 40,
+    "implemented": 4,
+    "placeholder": 0
+  }
+}
