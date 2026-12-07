@@ -232,7 +232,7 @@ type InterventionAnswerResult struct {
 	}
 }
 
-// Reconstruction of FUNC-0xd4f1a0 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R02+
+// Reconstruction of FUNC-0xd4f1a0 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:80。包级 RiskTypeMap 装载（58 指令）：makemap_small + 三组 mapassign_faststr
 // （键 ELF 直读 0x10f606f/0x10eab8b/0x10f6077，值 0x1aedeb8/0x1aeddb0/0x1aee568 字节
 // 0x31/0x32/0x33）+ 全局写（0xd4f29e，gcWriteBarrier3 慢路 0xd4f275-0xd4f290）。
@@ -244,7 +244,7 @@ func init() {
 	RiskTypeMap = m              // 0xd4f29e MOV [0x2262b40],RCX
 }
 
-// Reconstruction of FUNC-0xd47520 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R02+
+// Reconstruction of FUNC-0xd47520 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:135。场景超时查询助手（52 指令）：config.GetCnf → TimeoutConfig（ConfigExtCnfFile
 // 偏移 192 map[string]int，configs.go 字段表直证）查 scene；命中取映射值，缺省 500；毫秒转
 // Duration。GetCnf 错误仅分支不落日志。5 个仓库方法共用（入边 5 全 DETERMINED）。
@@ -260,7 +260,7 @@ func getTimeout(scene string) time.Duration {
 	return time.Duration(ms) * time.Millisecond // 0xd475fb IMUL RAX,RSI,0xf4240
 }
 
-// Reconstruction of FUNC-0xd47640 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R02+
+// Reconstruction of FUNC-0xd47640 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:168。兜底回复随机抽取（55 指令）：GetCnf → SensitiveRandomReply（偏移 96
 // []string，DW 名 randomReply）；err/空切片返回默认文案（0x113a986 141B），否则 rand.Intn
 // 随机抽取（0xd47700 CALL；越界 panicIndex 慢路径 0xd47733）。chat_service 8 个包外调用点（0xdf75e8/0xdf8748/0xdf9c65/0xdfcf0c/0xe0a04e/0xe20c24/0xe217b7/0xe223f8——E8 扫描复核勘误）
@@ -277,7 +277,7 @@ func GetRandomSensitiveAnswerReply() string {
 	return replies[rand.Intn(len(replies))] // 0xd47700 CALL math/rand.Intn；0xd47712 SHL 0x4 取元素
 }
 
-// Reconstruction of FUNC-0xd47760 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R02+
+// Reconstruction of FUNC-0xd47760 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:179。通用敏感词域名解析·内网分支（75 指令）：非内网/GetCnf 错误/dependency
 // 未命中一律空串；命中返回 dependencyAdrIdc[scene][env.Active()]（mapaccess1 未命中零值串）。
 // env.active 调用机制见头注判 6a（0xd47861..0xd47873 读全局 0x2263160/0x2263168 经 [itab+0x28]
@@ -297,7 +297,7 @@ func getUniSensitiveDomain(c gin_core.Context, scene string) string {
 	return val[env.Active()] // 0xd47861..0xd47873 env.active 全局双字 + [itab+0x28]=fun[2](Value)；0xd4788a mapaccess1_faststr（map[string]string 0xf8c260）
 }
 
-// Reconstruction of FUNC-0xd478e0 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R02+
+// Reconstruction of FUNC-0xd478e0 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:203。SO 敏感词服务域名表（96 指令）：每调用栈上重建 map[string]string
 // （hmap 头 48B XMM15 清零 + 单桶 bmap 272B duffzero @0x47434b E5 实测），四环境映射按
 // env.active() 取值；未知环境/空值缺省 shbt。四 URL 为业务端点配置数据（内网地址）非凭据，
@@ -316,7 +316,7 @@ func getSoSensitiveDomain() string {
 	return rst
 }
 
-// Reconstruction of FUNC-0xd47ac0 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R02+
+// Reconstruction of FUNC-0xd47ac0 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:251。内部产品敏感词检查（697 指令）：answer 源先 getShortAnswer 截短 →
 // POST getUniSensitiveDomain(c,"sensitive_result")+"/v1/moderations/text"（场景 0x10fed38/
 // 路径 0x1104358 直读；勘误 b），表单 src=tpg_api、stg=1,2,3,5,6,7、content=word、
@@ -369,7 +369,7 @@ func (r *repo) Check(c gin_core.Context, word string, source string) (bool, stri
 	return isHit, "", nil, 0
 }
 
-// Reconstruction of FUNC-0xd48960 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R02+
+// Reconstruction of FUNC-0xd48960 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:296。透传请求体构造（90 指令）：双空短路零串（0xd48986/0xd4898b）→ 非空键
 // 逐个入 map（externalId 0x10f86c8/10、appName 0x10f46ad/7）→ json.Marshal → string。
 // UniSensitive/UniSensitiveImage 共用（入边 2 全 DETERMINED）。
@@ -391,7 +391,7 @@ func buildPassthrough(externalId string, appName string) string {
 	return string(b) // 0xd48a82 slicebytetostring
 }
 
-// Reconstruction of FUNC-0xd48ac0 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R02+
+// Reconstruction of FUNC-0xd48ac0 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:314。通用敏感词表单构造·文本（373 指令）：abilityList JSON 串入 ability_list、
 // l3_labels/hit_words 恒 "true"、passthrough 非空附传；七键均 mapassign+growslice 追加形态。
 // Marshal 失败 {nil, err} 短路。UniSensitive 专用（入边 1 DETERMINED）。
@@ -413,7 +413,7 @@ func buildUniSensitiveForm(app string, location string, content string, abilityL
 	return qs, nil
 }
 
-// Reconstruction of FUNC-0xd49160 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R02+
+// Reconstruction of FUNC-0xd49160 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:333。通用敏感词表单构造·图片（372 指令）：与文本版同构（1670B 双胞胎），
 // 差异仅两点——①序列化对象 map[string]UniSensitiveAbilityStage（eface 类型字 0xf939a0 直接
 // 作类型字，无 convTslice）；②键名 ability_stage（0x10fb792/13）。UniSensitiveImage 专用。
@@ -435,7 +435,7 @@ func buildUniSensitiveImageForm(app string, location string, content string, abi
 	return qs, nil
 }
 
-// Reconstruction of FUNC-0xd49800 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R02+
+// Reconstruction of FUNC-0xd49800 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:352。通用敏感词文本检查主流程（824 指令）。路径选择：内网（IsPrivateBool）
 // uniSensPath 置空仅用配置域名、公网拼 "/v1/moderations/text"（0x1104358；CMOV 0xd49933 区）；
 // 缺省三字段 SaasApikey@416/SafetyDefaultApp@440/SafetyDefaultLocation@456（副本 0x3a8 基，
@@ -522,7 +522,7 @@ func (r *repo) UniSensitive(c gin_core.Context, word string, abilityList []strin
 	return *resultPtr, nil, 0
 }
 
-// Reconstruction of FUNC-0xd4aac0 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R02+
+// Reconstruction of FUNC-0xd4aac0 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:423。通用敏感词图片检查主流程（824 指令，与 UniSensitive 同构对）。
 // 差异全集：①buildUniSensitiveImageForm（0xd4af50）；②公网路径 "/v1/moderations/image"
 // （0x1105515/21，0xd4abf6-0xd4ac0c CMOV）；③addr 经 strings.Replace("/text"→"/image", -1)
@@ -604,7 +604,7 @@ func (r *repo) UniSensitiveImage(c gin_core.Context, imageUrl string, abilitySta
 	return *resultPtr, nil, 0
 }
 
-// Reconstruction of FUNC-0xd4bd80 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R02+
+// Reconstruction of FUNC-0xd4bd80 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:494。干预回答查询（608 指令）：IsPrivateBool 调用即弃（0xd4be0b AL 零回读，
 // Ghidra unreachable 删块——调用事实保留）；表单 query+trace_id；POST
 // getUniSensitiveDomain(c,"intervention_answer_result")+"/v1/private/intervention/answer"
@@ -647,7 +647,7 @@ func (r *repo) InterventionAnswer(c gin_core.Context, word string) (Intervention
 	return *resultPtr, nil, 0
 }
 
-// Reconstruction of FUNC-0xd4cb40 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R02+
+// Reconstruction of FUNC-0xd4cb40 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:577。敏感词结果路由（140 指令）：ApiKeyString 命中四枚 53B 遗留 key
 // （len CMP 0x35 ×4 + memequal ×4，§12 脱敏）→ Check（内部产品流程）；否则 getApiResult
 // （外部 SO 流程，(c, word) 双参——勘误 d）。source=="answer" 时 getShortAnswer(word)
@@ -666,7 +666,7 @@ func (r *repo) GetResult(c gin_core.Context, word string, source string) (bool, 
 	return isHit, sensitiveWord, apiErr, errCode
 }
 
-// Reconstruction of FUNC-0xd4cda0 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R02+
+// Reconstruction of FUNC-0xd4cda0 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:597。回答截短助手（90 指令）：≥16 字时取五个句读符（，。、, .）在
 // word[:len-15] 窗口内的 LastIndex 更新切点（窗口界 len-15 存 [RSP+0x20] @0xd4ce67，逐轮作
 // s.len 重载 0xd4ced9+0xd4ce9a）；maxIdx 初值 0（XOR EDI,EDI @0xd4ce77——报告面伪代码误书
@@ -691,7 +691,7 @@ func getShortAnswer(word string) string {
 	return word[maxIdx:] // 0xd4cef7 越界 JC 0xd4cf18→panicSliceB
 }
 
-// Reconstruction of FUNC-0xd4cf60 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R02+
+// Reconstruction of FUNC-0xd4cf60 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:620。SO 敏感词服务调用与结果映射（640 指令）。POST getSoSensitiveDomain()+
 // 97B 固定查询路径（0x1138a9f：pid=18&pd=1&b=1&product=inner_check&client=gpt&aiso_dbg_json=1&
 // is_one=1）；word 尾 1024B 截取（len>1024 才截，勘误 i）后空词/纯换行短路五元组零值；
@@ -758,7 +758,7 @@ func (r *repo) getApiResult(c gin_core.Context, word string) (bool, bool, string
 	}
 }
 
-// Reconstruction of FUNC-0xd4dd20 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R02+
+// Reconstruction of FUNC-0xd4dd20 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:667。AI 云图片敏感检查（554 指令）：params{template_id/image/image_type}
 // （template_id 24 位数字 0x11095b4 业务标识；image_type 经 strings.ToUpper 0xd4de80）→
 // POST http://ai.zyun.360.cn/v1/verify/image（0x111c08a/37 业务端点）无 WithTimeout/cancel
@@ -817,7 +817,7 @@ func (r *repo) GetAiCloudImageResult(c gin_core.Context, image string, imageType
 	return true, nil, 0 // 命中
 }
 
-// Reconstruction of FUNC-0xd4e880 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R02+
+// Reconstruction of FUNC-0xd4e880 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:710。签名鉴权头构造（364 指令，头注判定 4 全链）。rand.Seed 每调用重播种全局
 // 源（0xd4e9d4 区）——并发行为事实（头注判定 4）。ak/sk 均为参数，本函数无内联凭据（§12 自查）。
 func getAuthHeader(params map[string]string, ak string, sk string) map[string]string {
@@ -847,7 +847,7 @@ func getAuthHeader(params map[string]string, ak string, sk string) map[string]st
 	return h
 }
 
-// Reconstruction of FUNC-0xd4f040 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R02+
+// Reconstruction of FUNC-0xd4f040 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:735。MD5 十六进制摘要助手（36 指令）：md5.Sum 后 convTnoptr 装箱
 // fmt.Sprintf("%x")（[16]uint8 0xf4d0e0 E5；"%x"@0x10e90a6/2）。无错误路径。
 func md5Encode(str string) string {
@@ -856,7 +856,7 @@ func md5Encode(str string) string {
 	return fmt.Sprintf("%x", sum) // 0xd4f085 convTnoptr + 0xd4f0b4 Sprintf
 }
 
-// Reconstruction of FUNC-0xd4f0e0 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R02+
+// Reconstruction of FUNC-0xd4f0e0 (P06-B20) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:739。HMAC-SHA1 摘要助手（46 指令）：hmac.New(sha1.New, secret) 后 Write/Sum
 // itab 间接（构造函数值 0x19c0348 PTR_crypto_sha1_New）。无错误路径。
 func hashMacSha1(data []uint8, secret []uint8) []uint8 {

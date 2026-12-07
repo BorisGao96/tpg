@@ -1,5 +1,5 @@
 // Reconstruction of app/internal/pkg/kafka_reporter — MOD-007（P07-B28 交付轮，5 函数全量，零占位零偏差）。
-// 语义依据（P06-B18 五件套，逐函数坐标见函数头注释；报告面冻结于 R01，R02+ 状态推进由登记轮执行）：
+// 语义依据（P06-B18 五件套，逐函数坐标见函数头注释；报告面冻结于 R01；函数头 R-state 随登记态推进至 R06（R4S 同类勘误轮统一））：
 //
 //	analysis/function_reports/FUNC-0xdf16c0, FUNC-0xdf1b20, FUNC-0xdf1720, FUNC-0xdf17c0,
 //	FUNC-0xdf1a40/{analysis.md,disassembly.asm,metadata.json,evidence.json,pseudocode_ghidra.c}
@@ -46,7 +46,7 @@ var (
 	agentToolsWriter *kafka.Writer // kafka_reporter.agentToolsWriter @0x2262b48（BSS；296B 结构指针，DWARF DIE 0x19f944）
 )
 
-// Reconstruction of FUNC-0xdf16c0 (P06-B18) — evidence: analysis.md (E1/E2/E3/E5); R-state: R01
+// Reconstruction of FUNC-0xdf16c0 (P06-B18) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
 // reporter.go:18。kafka.Writer 惰性单例（19 指令）：sync.Once fast 路径读 done（MOV ECX,
 // [0x22994c0] @0xdf16cf，TEST/JNZ @0xdf16d5-0xdf16d7）→ 零时经静态 funcval 0x19c1280 进
 // doSlow（LEA RBX,[0x19c1280] @0xdf16e0；CALL sync.(*Once).doSlow 0x47f080 @0xdf16e7；
@@ -55,7 +55,7 @@ var (
 // 嫌疑；唯一调用方 ReportAgentTools.func1（DB 入边 1）。
 func getWriter() *kafka.Writer {
 	once.Do(func() { // fast 路径 done 读 @0xdf16cf；慢路径 doSlow CALL @0xdf16e7
-		// Reconstruction of FUNC-0xdf1b20 (P06-B18) — evidence: analysis.md (E1/E2/E3/E5); R-state: R01
+		// Reconstruction of FUNC-0xdf1b20 (P06-B18) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
 		// reporter.go:19（Once 初始化体，46 指令）：makeNetAddr("tcp",["localhost:9092"])
 		// （network 0x10e937c,3B @0xdf1b4d/0xdf1b54；地址 0x10fc6e5,0xe @0xdf1b41/0xdf1b48；
 		// CALL 0xde1e40 @0xdf1b66——未导出，公开 API 形态 kafka.TCP）→ newobject(Writer 296B
@@ -75,7 +75,7 @@ func getWriter() *kafka.Writer {
 	return agentToolsWriter // @0xdf16ec
 }
 
-// Reconstruction of FUNC-0xdf1720 (P06-B18) — evidence: analysis.md (E1/E2/E3/E5); R-state: R01
+// Reconstruction of FUNC-0xdf1720 (P06-B18) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
 // reporter.go:29。agent_tools 异步上报入口（36 指令，唯一调用方 chat_service.(*service).
 // Completions @0xdf5580，补全主链路完成后上报）：newobject(24B 闭包 0xfd7960) @0xdf1744
 // → F=0xdf17c0 @0xdf1750、X0={array,len,cap}=msg（+0x8/+0x10/+0x18 @0xdf1782/0xdf1758/
@@ -85,14 +85,14 @@ func getWriter() *kafka.Writer {
 // 背压/重试，每调用一个 goroutine 无界创建（吞吐/资源风险注记，报告并发面）。
 func ReportAgentTools(msg []byte) {
 	go func() { // 闭包 24B {F=0xdf17c0; X0=msg} @0xdf173d-0xdf1782；newproc @0xdf1786
-		// Reconstruction of FUNC-0xdf17c0 (P06-B18) — evidence: analysis.md (E1/E2/E3/E5); R-state: R01
+		// Reconstruction of FUNC-0xdf17c0 (P06-B18) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
 		// reporter.go:30（goroutine 体，119 指令；捕获 msg 经闭包 ctx [RDX+8/0x10/0x18] →
 		// 栈 [0x58]/[0x38]/[0x40] @0xdf17eb-0xdf1801）。defer 注册顺序=源码顺序：recover
 		// 闭包先（funcval 0x19c1278 @0xdf180d、deferBits=1 @0xdf1815）、cancel 后
 		// （deferBits=3 @0xdf18ab）——双出口 LIFO：cancel（CALL R9 经 [0x120]
 		// @0xdf1996/0xdf19f6）先于 recover（CALL 0xdf1a40 @0xdf19a0/0xdf1a00）。
 		//
-		// Reconstruction of FUNC-0xdf1a40 (P06-B18) — evidence: analysis.md (E1/E2/E3/E5); R-state: R01
+		// Reconstruction of FUNC-0xdf1a40 (P06-B18) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
 		// reporter.go:31（recover 兜底，48 指令）：gorecover（argp LEA [RSP+0x78]
 		// @0xdf1a52-0xdf1a57）→ iface tab 为 0 直返 @0xdf1a60-0xdf1a63；非空时 zap.S()
 		// （CALL 0xad1580 @0xdf1a73）后三实参 Error @0xdf1b00：前缀 gostr 0x1af1c60
@@ -109,7 +109,7 @@ func ReportAgentTools(msg []byte) {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)                 // backgroundCtx itab 0x1b007b0/zerobase 0x2298dc0 @0xdf187c-0xdf1883；0x12a05f200=5e9ns @0xdf188a；CALL 0x53ea60 @0xdf1894
 		defer cancel()                                                                          // deferBits 1→3 @0xdf18ab；出口经 cancel funcval [0x120] @0xdf1996/0xdf19f6
 		w := getWriter()                                                                        // CALL 0xdf16c0 @0xdf18b0
-		if err := w.WriteMessages(ctx, []kafka.Message{{Value: msg}}); err != nil {             // Message 152B 栈 [0x88..0x120)（MOVUPS 头清零 @0xdf18b5+duffzero 0x474379 @0xdf18d4）仅设 Value@+0x40（[0xc8]/[0xd0]/[0xd8]=msg @0xdf18f7/0xdf18dd/0xdf18ea，DWARF DIE 0x19cc10）；CALL 0xdec880 @0xdf1920；TEST RAX/JZ @0xdf1925-0xdf1928
+		if err := w.WriteMessages(ctx, kafka.Message{Value: msg}); err != nil {                 // 单个栈上 Message（152B 头清零 @0xdf18b5+duffzero 0x474379 @0xdf18d4）仅设 Value@+0x40（[0xc8]/[0xd0]/[0xd8]=msg @0xdf18f7/0xdf18dd/0xdf18ea，DWARF DIE 0x19cc10）；变长槽 RDI=&Message(0x88rsp @0xdf190e)+len/cap=1（$0x1 @0xdf1916/0xdf191b）；CALL 0xdec880 @0xdf1920；TEST RAX/JZ @0xdf1925-0xdf1928——R4S 勘误：B28 误作 []kafka.Message{…} 切面字面量（变长 ...Message 单实参形态编译不过，ISSUE-P07-007）
 			zap.S().Errorf("kafka write agent_tools failed, err=%v", err) // zap.S CALL @0xdf1938；格式串 0x111d94c,0x26(38B) ELF 逐字；err iface→any @0xdf1943-0xdf1956；CALL 0xad4e20 @0xdf1981
 		} else {
 			zap.S().Info("kafka write agent_tools success") // zap.S CALL @0xdf19ae；gostr 0x1af5a40(31B) ELF 逐字；CALL 0xad4940 @0xdf19e1

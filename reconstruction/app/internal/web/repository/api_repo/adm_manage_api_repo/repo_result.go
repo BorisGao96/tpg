@@ -122,7 +122,7 @@ type repo struct {
 // i() — 接口密封标记（itab fun[7]=runtime.unreachableMethod：空方法从未被调用，nm 直证）。
 func (r *repo) i() {}
 
-// Reconstruction of FUNC-0xd1dd20 (P06-B19) — evidence: analysis.md (E2/E3/E5); R-state: R02+
+// Reconstruction of FUNC-0xd1dd20 (P06-B19) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:66。场景超时查询助手（52 指令）：config.GetCnf → TimeoutConfig（ConfigExtCnfFile
 // 偏移 192 map[string]int，configs.go 字段表直证）查 scene；命中取映射值，缺省 500；毫秒转
 // Duration。GetCnf 错误仅分支不落日志。7 个仓库方法共用（入边 7 全 DETERMINED）。
@@ -138,7 +138,7 @@ func getTimeout(scene string) time.Duration {
 	return time.Duration(ms) * time.Millisecond // 0xd1ddfb IMUL RAX,RSI,0xf4240
 }
 
-// Reconstruction of FUNC-0xd1de40 (P06-B19) — evidence: analysis.md (E2/E3/E5); R-state: R02+
+// Reconstruction of FUNC-0xd1de40 (P06-B19) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:78。路由路径→API 动作映射（375 指令）：每次调用重建 23 组 path→action
 // （makemap 容量 23 @0xd1de80 MOV EBX,0x17 + 23 次 mapassign_faststr @0xd1dea5..0xd1e48a；
 // 23 组键值串全量 ELF .rodata 直读核对 off=VA−0x400000，下表坐标为键址）。
@@ -184,7 +184,7 @@ func GetPreReportAction(c gin_core.Context) string {
 	return ""
 }
 
-// Reconstruction of FUNC-0xd1e5a0 (P06-B19) — evidence: analysis.md (E2/E3/E5); R-state: R02+
+// Reconstruction of FUNC-0xd1e5a0 (P06-B19) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:116。上游域名查询助手（42 指令）：config.GetCnf → AdminApi（偏移 496 string，
 // configs.go 字段表直证）；err==nil 且非空返回字段值，否则缺省串（0x11050d1 21B E5 直读）。
 // 七个仓库方法的 HTTP 上游基址。
@@ -196,7 +196,7 @@ func getDomain() string {
 	return "http://127.0.0.1:8448" // 0xd1e632 LEA RAX,[0x11050d1]；MOV EBX,0x15（E5）
 }
 
-// Reconstruction of FUNC-0xd1e680 (P06-B19) — evidence: analysis.md (E2/E3/E5); R-state: R02+
+// Reconstruction of FUNC-0xd1e680 (P06-B19) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:126。上下文 key_info 取值助手（48 指令）：ContextIsNil → c.Get("key_info")
 // （itab fun[12] @0xd1e6a9，键 0x10f5b1f/8 E5）→ *KeyInfoResponse 断言（0xf163a0 E5）透传，
 // 否则 nil。三点式 nil：context nil / 键缺或 nil / 断言失配（无 panic——eface tab 比较形态）。
@@ -216,7 +216,7 @@ func ContextKeyInfo(c gin_core.Context) *adm_manage_api_entity.KeyInfoResponse {
 	return rsp // 0xd1e6d7 MOV RAX,RBX（data 透传）
 }
 
-// Reconstruction of FUNC-0xd1e720 (P06-B19) — evidence: analysis.md (E2/E3/E5); R-state: R02+
+// Reconstruction of FUNC-0xd1e720 (P06-B19) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:143。adm 密钥信息拉取 + 本地双缓存（780 指令）。命中序：gin context
 // （ContextKeyInfo，Errno==0 才直返 0xd1e7e3）→ config.KeyInfoFallback/KeyInfoFallbackTimestamp
 // 双 sync.Map（@0x2265be0/@0x2265c00 nm B 符号；keyinfo_local_expire_second 过期键 0x110d047/27
@@ -308,7 +308,7 @@ func (r *repo) GetKeyInfo(c gin_core.Context, apiKey string) (adm_manage_api_ent
 	return *rsp, err2, 10181                                              // errno 0x27c5 @0xd1f60a；rsp 仍拷贝返回（部分解析结果）
 }
 
-// Reconstruction of FUNC-0xd1f820 (P06-B19) — evidence: analysis.md (E2/E3/E5); R-state: R02+
+// Reconstruction of FUNC-0xd1f820 (P06-B19) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:240。用量预上报（523 指令）：IsPrivateBool 门卫（缺省 true，0xd1f8ac）→
 // json.Marshal(params 值装箱 convT 0x109dd20/144B @0xd1f8f3)→POST /manage_api/pre_report_use
 // （0x110ba1d/26 E5；硬编码 token 头（0x10ef2d2/5 键 E5，值 0x110e803/28 §12 脱敏）+
@@ -359,7 +359,7 @@ func (r *repo) PreReportUse(c gin_core.Context, params adm_manage_api_entity.Pre
 
 // Reconstruction of FUNC-0xd203e0 (P06-B19) — evidence: disassembly.asm 单证（E2/E5；
 // 反编译失败 Ghidra DECOMPILE FAILED——逐坐标机器码重建，函数级编排 PARTIAL_VERIFIED，
-// 沿报告口径声明）；repo_result.go:277。用量正式上报（512 指令）：与 PreReportUse 骨架逐段
+// 沿报告口径声明）；R-state: R06；repo_result.go:277。用量正式上报（512 指令）：与 PreReportUse 骨架逐段
 // 同构（单组内事实），差异面全 ELF 直读：URL /manage_api/report_use（0x110652e/22）、
 // param ReportUseParam 56B（0x1068520 值装箱 @0xd204ba）、响应 ReportUseResponse（0xf16820）、
 // timeout 场景 "adm_report_use"（0x10fc285/14）、errno 0x27c9=10185（包装）/0x27ca=10186
@@ -403,7 +403,7 @@ func (r *repo) ReportUse(c gin_core.Context, params adm_manage_api_entity.Report
 	return *rsp, nil, 0 // 0xd20e20 出口 errno=0 → cancel → 返回
 }
 
-// Reconstruction of FUNC-0xd20f40 (P06-B19) — evidence: analysis.md (E2/E3/E5); R-state: R02+
+// Reconstruction of FUNC-0xd20f40 (P06-B19) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:314。提示词模板拉取（1037 指令）：IsPrivateBool 门卫（0xd21048，缺省 true——
 // 零值出口 0xd2255e：Messages=&zerobase 非 nil 空切片、其余 XMM15 清零、errno=0）→GET
 // /adminu/info（0x10fa3dd/12 E5；Content-Type 头；params["prompt_id"] 经 beego Param 两分支
@@ -477,7 +477,7 @@ func (r *repo) GetPromptTemplate(c gin_core.Context, promptId string) ([]adm_man
 	return rsp.Data.Message, rsp.Data.ModelType, rsp.Data.Params, rsp.Data.VarParamsFormat, rsp.Data.DatasetsParams, rsp.Data.Tools, rsp.Data.Ver, nil, 0 // 0xd21d84 成功装配（逐字段 0xd21e40..0xd21f8e；errno=0 @0xd21f97）
 }
 
-// Reconstruction of FUNC-0xd22720 (P06-B19) — evidence: analysis.md (E2/E3/E5); R-state: R02+
+// Reconstruction of FUNC-0xd22720 (P06-B19) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:382。上下文 model_config 取值助手（48 指令）：与 ContextKeyInfo 逐指令同构
 // （单组内事实），差异仅键串 "model_config"（0x10fa341/12 E5）与断言类型 *ModelConfigResponse
 // （0xf164a0 E5）。写入方 GetModelConfig 成功路径。
@@ -496,7 +496,7 @@ func ContextModelConfig(c gin_core.Context) *adm_manage_api_entity.ModelConfigRe
 	return rsp
 }
 
-// Reconstruction of FUNC-0xd227c0 (P06-B19) — evidence: analysis.md (E2/E3/E5); R-state: R02+
+// Reconstruction of FUNC-0xd227c0 (P06-B19) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:399。模型配置拉取 + 本地双缓存 + 模型匹配（899 指令）。命中序：gin context
 // （ContextModelConfig；命中后遍历 ck.Data 按 val.Model==modelType 选型（len+memeual
 // 0xd236c5/0xd23965），未命中即返错不回落 HTTP 0xd23a16）→ ModelConfigFallback/Timestamp 双
@@ -589,7 +589,7 @@ func (r *repo) GetModelConfig(c gin_core.Context, modelType string) (adm_manage_
 	return adm_manage_api_entity.ModelConfigData{}, errors.New("unmarshal adm model config response err"), 10176 // 0xd2357a callers+fundamental（msg 0x111e968/39 E5）；errno 0x27c0
 }
 
-// Reconstruction of FUNC-0xd23b60 (P06-B19) — evidence: analysis.md (E2/E3/E5); R-state: R02+
+// Reconstruction of FUNC-0xd23b60 (P06-B19) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:502。上下文 model_route 取值助手（48 指令）：与 ContextKeyInfo 逐指令同构，
 // 差异仅键串 "model_route"（0x10f92e3/11 E5）与断言类型 *ModelRouteResponse（0xf164e0 E5）。
 // 写入方 GetModelRoute 成功路径。
@@ -608,7 +608,7 @@ func ContextModelRoute(c gin_core.Context) *adm_manage_api_entity.ModelRouteResp
 	return rsp
 }
 
-// Reconstruction of FUNC-0xd23c00 (P06-B19) — evidence: analysis.md (E2/E3/E5); R-state: R02+
+// Reconstruction of FUNC-0xd23c00 (P06-B19) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:519。模型路由拉取 + 本地双缓存（699 指令）：context 缓存（ContextModelRoute
 // 命中直返 0xd23ca2 JNZ 0xd24aa8）→ ModelRouteFallback/Timestamp 双 sync.Map（@0x2265c60/
 // 0x2265c80 nm；modelroute_local_expire_second 键 0x1111541/30 E5）→ GET
@@ -700,7 +700,7 @@ type agentBehaviorRequest struct {
 	AbilityList []string                      `json:"abilityList"` // +0x58
 }
 
-// Reconstruction of FUNC-0xd24b40 (P06-B19) — evidence: analysis.md (E2/E3/E5); R-state: R02+
+// Reconstruction of FUNC-0xd24b40 (P06-B19) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:611。智能体行为审计上报（540 指令）。授权门卫：r.GetKeyInfo(c, key)（duffzero
 // 128B 结果槽 0xd24bea → CALL 0xd24c11）成功（keyInfoErr==nil，TEST RAX @0xd24c93）时校验
 // BasicAuthorizations（Data 拷贝 96B @0xd24cb2；ptr 判 nil 放行 TEST RDX @0xd24cc3——勘误 c）：

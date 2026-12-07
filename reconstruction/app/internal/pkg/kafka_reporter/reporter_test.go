@@ -59,12 +59,14 @@ func TestGetWriterLazySingleton(t *testing.T) {
 	if got := w1.Addr.String(); !strings.Contains(got, "localhost:9092") { // 地址 0x10fc6e5(14B)
 		t.Fatalf("Writer.Addr.String() = %q, want it to contain %q", got, "localhost:9092")
 	}
-	// 其余字段零值默认（报告 E1：func1 未设置 Balancer/BatchSize/RequiredAcks/Async/Brokers 等）
+	// 其余字段零值默认（报告 E1：func1 未设置 Balancer/BatchSize/RequiredAcks/Async 等——
+	// 全部为 DEP-046 v0.4.47 Writer 既有字段，writer.go 字段表逐项核对；E1 原列 Brokers
+	// 非 v0.4.47 Writer 字段，勘误随 ISSUE-P07-007 登记，版本证据缺口另见 ISSUE-P07-002）
 	if w1.Async {
 		t.Fatal("Writer.Async = true, want zero value false (sync write, DWARF 全表比对)")
 	}
-	if len(w1.Brokers) != 0 {
-		t.Fatalf("Writer.Brokers = %v, want empty (Addr 单字段形态，asm 无 Brokers 写入)", w1.Brokers)
+	if w1.MaxAttempts != 0 {
+		t.Fatalf("Writer.MaxAttempts = %d, want zero (asm 无写入，零值默认)", w1.MaxAttempts)
 	}
 }
 
