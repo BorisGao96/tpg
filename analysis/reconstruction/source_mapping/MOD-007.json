@@ -1,0 +1,86 @@
+{
+  "module_id": "MOD-007",
+  "produced_by": "P07-B28 交付轮 (P07-B28/S-20261207-042)",
+  "package": "app/internal/pkg/kafka_reporter",
+  "source_file": "reconstruction/app/internal/pkg/kafka_reporter/reporter.go",
+  "partial_delivery_note": "MOD-007 共 5 函数（P06-B18 全量 F06 语义分析交付）；本批 5/5 全量交付（getWriter+Once 初始化体+fire-and-forget 入口+goroutine 体+recover 兜底），零占位零偏差；summary 如实调和：total=5==implemented=5==module_tasks rec 5==源码函数数 5（闭包链 func1/func1.1 折叠进 ReportAgentTools 源码体，DWARF id→源码折叠关系见 mappings notes 与 reporter.go 头注）；实现佐证：35/35 非样板 CALL 坐标逐字覆盖（实施轮脚本核对+复核轮独立 symtab 解析全对）+7 常量/2 funcval ELF 直读逐字一致+gofmt -l 零输出；EVIDENCE_CITATION_ERROR=ISSUE-P06-062（报告面 itab/zerobase 两址互换标注，源码注释已随动纠正，报告面本体属 P06 冻结面留后续整改轮）；测试 reporter_test.go=ART-P07-0054（编译/测试未跑——go.sum+DEP-082 阻塞，R07 属 P09 如实保留）；基础层收尾批：本批后基础层剩余=MOD-038 sse 40+log 包残量 3（function_master 口径，v22 先例裁决以 function_master 为准）+docs 1+httplib_filter 1",
+  "mappings": [
+    {
+      "function_id": "FUNC-0xdf16c0",
+      "file": "app/internal/pkg/kafka_reporter/reporter.go",
+      "symbol": "app/internal/pkg/kafka_reporter.getWriter",
+      "source_position": "reporter.go:18 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xdf16c0/analysis.md (E1/E2/E3/E5);analysis/function_reports/FUNC-0xdf16c0/disassembly.asm;analysis/function_reports/FUNC-0xdf16c0/evidence.json;analysis/function_reports/FUNC-0xdf16c0/pseudocode_ghidra.c",
+        "once 全局 0x22994c0/agentToolsWriter 0x2262b48（BSS symtab）；fast done 读 @0xdf16cf→doSlow CALL 0x47f080 @0xdf16e7→返回 @0xdf16ec",
+        "funcval 0x19c1280 ELF 直读内容=0xdf1b20 自证（Once 初始化体=下方 once.Do 闭包）"
+      ],
+      "placeholder": null,
+      "notes": "sync.Once 惰性单例；唯一调用方 ReportAgentTools.func1（DB 入边 1）；R07 编译属 P09 既有阻塞"
+    },
+    {
+      "function_id": "FUNC-0xdf1b20",
+      "file": "app/internal/pkg/kafka_reporter/reporter.go",
+      "symbol": "app/internal/pkg/kafka_reporter.getWriter.func1",
+      "source_position": "reporter.go:19 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xdf1b20/analysis.md (E1/E2/E3/E5);analysis/function_reports/FUNC-0xdf1b20/disassembly.asm;analysis/function_reports/FUNC-0xdf1b20/evidence.json;analysis/function_reports/FUNC-0xdf1b20/pseudocode_ghidra.c",
+        "makeNetAddr(\"tcp\",[\"localhost:9092\"]) CALL 0xde1e40 @0xdf1b66（network 0x10e937c,3B/地址 0x10fc6e5,0xe ELF 直读）；newobject(Writer 296B 0x10c23e0) @0xdf1b80",
+        "Writer 字段偏移三方一致：asm Addr[RAX]/[RAX+8]@0xdf1b85-0xdf1bad+Topic[RAX+0x10/0x18] ptr 0x1101629 len 0x12 @0xdf1bb1-0xdf1bc0+AATC[RAX+0xc0]=1 @0xdf1bc4 ≡ DWARF DIE 0x19f944 ≡ kafka-go v0.4.47 writer.go 字段序（复核轮逐字段数得）"
+      ],
+      "placeholder": null,
+      "notes": "Once 初始化体折叠为 reporter.go:57-74 once.Do 内联闭包（无捕获静态 funcval 形态保持）；唯一源码级折叠=未导出 makeNetAddr→公开 API kafka.TCP（复核轮上游 address.go:9 逐字证实 TCP 即 makeNetAddr(\"tcp\",…) 固定 network 形态，AGENTS §1 不拷贝上游源码）；其余 Writer 字段零值默认（DWARF 全表比对）"
+    },
+    {
+      "function_id": "FUNC-0xdf1720",
+      "file": "app/internal/pkg/kafka_reporter/reporter.go",
+      "symbol": "app/internal/pkg/kafka_reporter.ReportAgentTools",
+      "source_position": "reporter.go:29 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xdf1720/analysis.md (E1/E2/E3/E5);analysis/function_reports/FUNC-0xdf1720/disassembly.asm;analysis/function_reports/FUNC-0xdf1720/evidence.json;analysis/function_reports/FUNC-0xdf1720/pseudocode_ghidra.c",
+        "newobject(24B 闭包 0xfd7960) @0xdf1744→F=0xdf17c0 @0xdf1750+X0=msg 三字 @0xdf1758/0xdf1761/0xdf1782（WB1 @0xdf1775）→newproc @0xdf1786",
+        "唯一调用方 chat_service.(*service).Completions @0xdf5580（DB 入边 1）；fire-and-forget 调用即返回 @0xdf178b-0xdf1790"
+      ],
+      "placeholder": null,
+      "notes": "fire-and-forget 异步上报入口折叠为 reporter.go:87 go 字面量按值捕获 msg（goroutine 与调用方共享底层数组，调用方复用与否待 chat_service 批次核对=报告未决 2）；每调用一个 goroutine 无界创建（吞吐/资源风险注记=报告并发面）"
+    },
+    {
+      "function_id": "FUNC-0xdf17c0",
+      "file": "app/internal/pkg/kafka_reporter/reporter.go",
+      "symbol": "app/internal/pkg/kafka_reporter.ReportAgentTools.func1",
+      "source_position": "reporter.go:30 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xdf17c0/analysis.md (E1/E2/E3/E5);analysis/function_reports/FUNC-0xdf17c0/disassembly.asm;analysis/function_reports/FUNC-0xdf17c0/evidence.json;analysis/function_reports/FUNC-0xdf17c0/pseudocode_ghidra.c",
+        "17 非样板 CALL 全覆盖（复核轮独立 symtab 解析：zap.S 0xad1580/Infof 0xad4ce0/WithTimeout 0x53ea60/WriteMessages 0xdec880/Errorf 0xad4e20/Info 0xad4940 等）；defer 序 recover 先（funcval 0x19c1278 @0xdf180d+deferBits=1 @0xdf1815）cancel 后（deferBits=3 @0xdf18ab），双出口 LIFO cancel 先 @0xdf1996/0xdf19f6",
+        "七常量 ELF 直读：格式串 0x112f172,0x39/失败串 0x111d94c,0x26/成功串 gostr 0x1af5a40{ptr 0x1113158,31B}/topic 0x1101629,0x12 等逐字复核（复核轮 PT_LOAD 映射直读）"
+      ],
+      "placeholder": null,
+      "notes": "goroutine 体折叠为 reporter.go:87-117 go 字面量；WithTimeout 5s（0x12a05f200=5e9ns @0xdf188a）；Message 152B 仅设 Value@+0x40（DWARF DIE 0x19cc10）；FINDING：报告面 backgroundCtx itab/zerobase 两址互换标注（0x1b007b0=itab/0x2298dc0=zerobase，symtab 实测）=ISSUE-P06-062（源码注释 reporter.go:109 已随动纠正，行为代码零影响）"
+    },
+    {
+      "function_id": "FUNC-0xdf1a40",
+      "file": "app/internal/pkg/kafka_reporter/reporter.go",
+      "symbol": "app/internal/pkg/kafka_reporter.ReportAgentTools.func1.1",
+      "source_position": "reporter.go:31 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xdf1a40/analysis.md (E1/E2/E3/E5);analysis/function_reports/FUNC-0xdf1a40/disassembly.asm;analysis/function_reports/FUNC-0xdf1a40/evidence.json;analysis/function_reports/FUNC-0xdf1a40/pseudocode_ghidra.c",
+        "gorecover argp @0xdf1a52-0xdf1a57；iface tab 为 0 直返 @0xdf1a60-0xdf1a63；zap.S @0xdf1a73 先于 debug.Stack @0xdf1a80；Error 3 实参（MOV ECX,3 @0xdf1af6）@0xdf1b00",
+        "panic 前缀 gostr 0x1af1c60{ptr 0x1101ff9,19B} ELF 直读逐字"
+      ],
+      "placeholder": null,
+      "notes": "recover 兜底折叠为 reporter.go:103-107 defer 字面量；panic 吞掉后消息丢失无重试/死信（与入口未决 3 同源，如实注记）"
+    }
+  ],
+  "types_reconstructed": [],
+  "deviations_from_task_brief": [],
+  "summary": {
+    "total": 5,
+    "implemented": 5,
+    "placeholder": 0
+  }
+}
