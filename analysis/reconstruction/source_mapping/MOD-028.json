@@ -1,0 +1,231 @@
+{
+ "module_id": "MOD-028",
+ "produced_by": "P07-B35 repos 业务层放量批 (P07-B35/S-20261207-053)",
+ "package": "app/internal/web/repository/api_repo/sensitive_word_repo",
+ "source_file": "reconstruction/app/internal/web/repository/api_repo/sensitive_word_repo/repo_result.go",
+ "partial_delivery_note": "MOD-028 业务分母 19 函数单批全量交付收官（零占位零 Mock）：B35 放量批（B34 模板复用+外审复审双常设纪律首例=scoped build/vet+全依赖闭包 harness）。12 助手（init RiskTypeMap 装载+getTimeout/getUniSensitiveDomain/getSoSensitiveDomain 四内网环境域名表/buildPassthrough/buildUniSensitiveForm 双形态/getShortAnswer 五句读符切点（maxIdx 初值 0 勘误 j）/getAuthHeader 双 MD5+盐→HMAC-SHA1→base64 认证链/md5Encode/hashMacSha1）+7 (*repo) 方法（Check /v1/moderations/text+UniSensitive/UniSensitiveImage uni_sensitive_result+InterventionAnswer intervention_answer+GetResult 四遗留 key 路由+getApiResult mod_sensitiveword/Match+GetAiCloudImageResult aicloud /v1/verify/image）。HTTP=beego httplib 直用（本包 asm 独立判定）；本包四事实与 B34 形态相反（零 Retries 写/五方法 SetTransport 而 GetAiCloud 无 SetTimeout(10s,10s) 双 1e10/无 canceled 过滤/qs append 形态）。指针包装零结论（nm 穷举恰 20 T 符号无成对——外审逐函数取证纪律）。§12 七项等长脱敏（checkKeyVal 53B+legacyAPIKey×4 53B+aiCloud AK/SK 32B hex，复核字节级零残留验证）；报告面勘误 a..j 十条按 asm 直读落码+复核 P3 七条注释勘误随登记轮修正（R4J 先例）。实体包增量 sensitive_word_entity/types.go 5 类型（DWARF 全路径归属直证，受控重建命名）。测试 20 个（RFC 1321/2202 向量+标准库认证链复算+生产代理链打桩不触真实上游=ISSUE-P06-060 合规）；gofmt/scoped build/vet/test+-race 全绿（实施+复核+主会话三跑）；复核 19/19 asm 直证零 P1/P2；2 个 GENERATED type:.eq 不入分母沿先例；summary total=19/implemented=19/placeholder=0；R07=全模块构建仍 P09（DEP-082 在案）",
+ "mappings": [
+  {
+   "function_id": "FUNC-0xd4f1a0",
+   "file": "app/internal/web/repository/api_repo/sensitive_word_repo/repo_result.go",
+   "symbol": "app/internal/web/repository/api_repo/sensitive_word_repo.init",
+   "source_position": "repo_result.go (DWARF decl)",
+   "r_state": "R06",
+   "evidence": [
+    "analysis/function_reports/FUNC-0xd4f1a0/analysis.md;disassembly.asm;evidence.json;pseudocode_ghidra.c;metadata.json"
+   ],
+   "notes": "逐函数语义与 asm 坐标详见交付文件头注+函数头注释（复核 19/19 直证）"
+  },
+  {
+   "function_id": "FUNC-0xd47520",
+   "file": "app/internal/web/repository/api_repo/sensitive_word_repo/repo_result.go",
+   "symbol": "app/internal/web/repository/api_repo/sensitive_word_repo.getTimeout",
+   "source_position": "repo_result.go (DWARF decl)",
+   "r_state": "R06",
+   "evidence": [
+    "analysis/function_reports/FUNC-0xd47520/analysis.md;disassembly.asm;evidence.json;pseudocode_ghidra.c;metadata.json"
+   ],
+   "notes": "逐函数语义与 asm 坐标详见交付文件头注+函数头注释（复核 19/19 直证）"
+  },
+  {
+   "function_id": "FUNC-0xd47640",
+   "file": "app/internal/web/repository/api_repo/sensitive_word_repo/repo_result.go",
+   "symbol": "app/internal/web/repository/api_repo/sensitive_word_repo.GetRandomSensitiveAnswerReply",
+   "source_position": "repo_result.go (DWARF decl)",
+   "r_state": "R06",
+   "evidence": [
+    "analysis/function_reports/FUNC-0xd47640/analysis.md;disassembly.asm;evidence.json;pseudocode_ghidra.c;metadata.json"
+   ],
+   "notes": "逐函数语义与 asm 坐标详见交付文件头注+函数头注释（复核 19/19 直证）"
+  },
+  {
+   "function_id": "FUNC-0xd47760",
+   "file": "app/internal/web/repository/api_repo/sensitive_word_repo/repo_result.go",
+   "symbol": "app/internal/web/repository/api_repo/sensitive_word_repo.getUniSensitiveDomain",
+   "source_position": "repo_result.go (DWARF decl)",
+   "r_state": "R06",
+   "evidence": [
+    "analysis/function_reports/FUNC-0xd47760/analysis.md;disassembly.asm;evidence.json;pseudocode_ghidra.c;metadata.json"
+   ],
+   "notes": "逐函数语义与 asm 坐标详见交付文件头注+函数头注释（复核 19/19 直证）"
+  },
+  {
+   "function_id": "FUNC-0xd478e0",
+   "file": "app/internal/web/repository/api_repo/sensitive_word_repo/repo_result.go",
+   "symbol": "app/internal/web/repository/api_repo/sensitive_word_repo.getSoSensitiveDomain",
+   "source_position": "repo_result.go (DWARF decl)",
+   "r_state": "R06",
+   "evidence": [
+    "analysis/function_reports/FUNC-0xd478e0/analysis.md;disassembly.asm;evidence.json;pseudocode_ghidra.c;metadata.json"
+   ],
+   "notes": "逐函数语义与 asm 坐标详见交付文件头注+函数头注释（复核 19/19 直证）"
+  },
+  {
+   "function_id": "FUNC-0xd47ac0",
+   "file": "app/internal/web/repository/api_repo/sensitive_word_repo/repo_result.go",
+   "symbol": "app/internal/web/repository/api_repo/sensitive_word_repo.(*repo).Check",
+   "source_position": "repo_result.go (DWARF decl)",
+   "r_state": "R06",
+   "evidence": [
+    "analysis/function_reports/FUNC-0xd47ac0/analysis.md;disassembly.asm;evidence.json;pseudocode_ghidra.c;metadata.json"
+   ],
+   "notes": "逐函数语义与 asm 坐标详见交付文件头注+函数头注释（复核 19/19 直证）"
+  },
+  {
+   "function_id": "FUNC-0xd48960",
+   "file": "app/internal/web/repository/api_repo/sensitive_word_repo/repo_result.go",
+   "symbol": "app/internal/web/repository/api_repo/sensitive_word_repo.buildPassthrough",
+   "source_position": "repo_result.go (DWARF decl)",
+   "r_state": "R06",
+   "evidence": [
+    "analysis/function_reports/FUNC-0xd48960/analysis.md;disassembly.asm;evidence.json;pseudocode_ghidra.c;metadata.json"
+   ],
+   "notes": "逐函数语义与 asm 坐标详见交付文件头注+函数头注释（复核 19/19 直证）"
+  },
+  {
+   "function_id": "FUNC-0xd48ac0",
+   "file": "app/internal/web/repository/api_repo/sensitive_word_repo/repo_result.go",
+   "symbol": "app/internal/web/repository/api_repo/sensitive_word_repo.buildUniSensitiveForm",
+   "source_position": "repo_result.go (DWARF decl)",
+   "r_state": "R06",
+   "evidence": [
+    "analysis/function_reports/FUNC-0xd48ac0/analysis.md;disassembly.asm;evidence.json;pseudocode_ghidra.c;metadata.json"
+   ],
+   "notes": "逐函数语义与 asm 坐标详见交付文件头注+函数头注释（复核 19/19 直证）"
+  },
+  {
+   "function_id": "FUNC-0xd49160",
+   "file": "app/internal/web/repository/api_repo/sensitive_word_repo/repo_result.go",
+   "symbol": "app/internal/web/repository/api_repo/sensitive_word_repo.buildUniSensitiveImageForm",
+   "source_position": "repo_result.go (DWARF decl)",
+   "r_state": "R06",
+   "evidence": [
+    "analysis/function_reports/FUNC-0xd49160/analysis.md;disassembly.asm;evidence.json;pseudocode_ghidra.c;metadata.json"
+   ],
+   "notes": "逐函数语义与 asm 坐标详见交付文件头注+函数头注释（复核 19/19 直证）"
+  },
+  {
+   "function_id": "FUNC-0xd49800",
+   "file": "app/internal/web/repository/api_repo/sensitive_word_repo/repo_result.go",
+   "symbol": "app/internal/web/repository/api_repo/sensitive_word_repo.(*repo).UniSensitive",
+   "source_position": "repo_result.go (DWARF decl)",
+   "r_state": "R06",
+   "evidence": [
+    "analysis/function_reports/FUNC-0xd49800/analysis.md;disassembly.asm;evidence.json;pseudocode_ghidra.c;metadata.json"
+   ],
+   "notes": "逐函数语义与 asm 坐标详见交付文件头注+函数头注释（复核 19/19 直证）"
+  },
+  {
+   "function_id": "FUNC-0xd4aac0",
+   "file": "app/internal/web/repository/api_repo/sensitive_word_repo/repo_result.go",
+   "symbol": "app/internal/web/repository/api_repo/sensitive_word_repo.(*repo).UniSensitiveImage",
+   "source_position": "repo_result.go (DWARF decl)",
+   "r_state": "R06",
+   "evidence": [
+    "analysis/function_reports/FUNC-0xd4aac0/analysis.md;disassembly.asm;evidence.json;pseudocode_ghidra.c;metadata.json"
+   ],
+   "notes": "逐函数语义与 asm 坐标详见交付文件头注+函数头注释（复核 19/19 直证）"
+  },
+  {
+   "function_id": "FUNC-0xd4bd80",
+   "file": "app/internal/web/repository/api_repo/sensitive_word_repo/repo_result.go",
+   "symbol": "app/internal/web/repository/api_repo/sensitive_word_repo.(*repo).InterventionAnswer",
+   "source_position": "repo_result.go (DWARF decl)",
+   "r_state": "R06",
+   "evidence": [
+    "analysis/function_reports/FUNC-0xd4bd80/analysis.md;disassembly.asm;evidence.json;pseudocode_ghidra.c;metadata.json"
+   ],
+   "notes": "逐函数语义与 asm 坐标详见交付文件头注+函数头注释（复核 19/19 直证）"
+  },
+  {
+   "function_id": "FUNC-0xd4cb40",
+   "file": "app/internal/web/repository/api_repo/sensitive_word_repo/repo_result.go",
+   "symbol": "app/internal/web/repository/api_repo/sensitive_word_repo.(*repo).GetResult",
+   "source_position": "repo_result.go (DWARF decl)",
+   "r_state": "R06",
+   "evidence": [
+    "analysis/function_reports/FUNC-0xd4cb40/analysis.md;disassembly.asm;evidence.json;pseudocode_ghidra.c;metadata.json"
+   ],
+   "notes": "逐函数语义与 asm 坐标详见交付文件头注+函数头注释（复核 19/19 直证）"
+  },
+  {
+   "function_id": "FUNC-0xd4cda0",
+   "file": "app/internal/web/repository/api_repo/sensitive_word_repo/repo_result.go",
+   "symbol": "app/internal/web/repository/api_repo/sensitive_word_repo.getShortAnswer",
+   "source_position": "repo_result.go (DWARF decl)",
+   "r_state": "R06",
+   "evidence": [
+    "analysis/function_reports/FUNC-0xd4cda0/analysis.md;disassembly.asm;evidence.json;pseudocode_ghidra.c;metadata.json"
+   ],
+   "notes": "逐函数语义与 asm 坐标详见交付文件头注+函数头注释（复核 19/19 直证）"
+  },
+  {
+   "function_id": "FUNC-0xd4cf60",
+   "file": "app/internal/web/repository/api_repo/sensitive_word_repo/repo_result.go",
+   "symbol": "app/internal/web/repository/api_repo/sensitive_word_repo.(*repo).getApiResult",
+   "source_position": "repo_result.go (DWARF decl)",
+   "r_state": "R06",
+   "evidence": [
+    "analysis/function_reports/FUNC-0xd4cf60/analysis.md;disassembly.asm;evidence.json;pseudocode_ghidra.c;metadata.json"
+   ],
+   "notes": "逐函数语义与 asm 坐标详见交付文件头注+函数头注释（复核 19/19 直证）"
+  },
+  {
+   "function_id": "FUNC-0xd4dd20",
+   "file": "app/internal/web/repository/api_repo/sensitive_word_repo/repo_result.go",
+   "symbol": "app/internal/web/repository/api_repo/sensitive_word_repo.(*repo).GetAiCloudImageResult",
+   "source_position": "repo_result.go (DWARF decl)",
+   "r_state": "R06",
+   "evidence": [
+    "analysis/function_reports/FUNC-0xd4dd20/analysis.md;disassembly.asm;evidence.json;pseudocode_ghidra.c;metadata.json"
+   ],
+   "notes": "逐函数语义与 asm 坐标详见交付文件头注+函数头注释（复核 19/19 直证）"
+  },
+  {
+   "function_id": "FUNC-0xd4e880",
+   "file": "app/internal/web/repository/api_repo/sensitive_word_repo/repo_result.go",
+   "symbol": "app/internal/web/repository/api_repo/sensitive_word_repo.getAuthHeader",
+   "source_position": "repo_result.go (DWARF decl)",
+   "r_state": "R06",
+   "evidence": [
+    "analysis/function_reports/FUNC-0xd4e880/analysis.md;disassembly.asm;evidence.json;pseudocode_ghidra.c;metadata.json"
+   ],
+   "notes": "逐函数语义与 asm 坐标详见交付文件头注+函数头注释（复核 19/19 直证）"
+  },
+  {
+   "function_id": "FUNC-0xd4f040",
+   "file": "app/internal/web/repository/api_repo/sensitive_word_repo/repo_result.go",
+   "symbol": "app/internal/web/repository/api_repo/sensitive_word_repo.md5Encode",
+   "source_position": "repo_result.go (DWARF decl)",
+   "r_state": "R06",
+   "evidence": [
+    "analysis/function_reports/FUNC-0xd4f040/analysis.md;disassembly.asm;evidence.json;pseudocode_ghidra.c;metadata.json"
+   ],
+   "notes": "逐函数语义与 asm 坐标详见交付文件头注+函数头注释（复核 19/19 直证）"
+  },
+  {
+   "function_id": "FUNC-0xd4f0e0",
+   "file": "app/internal/web/repository/api_repo/sensitive_word_repo/repo_result.go",
+   "symbol": "app/internal/web/repository/api_repo/sensitive_word_repo.hashMacSha1",
+   "source_position": "repo_result.go (DWARF decl)",
+   "r_state": "R06",
+   "evidence": [
+    "analysis/function_reports/FUNC-0xd4f0e0/analysis.md;disassembly.asm;evidence.json;pseudocode_ghidra.c;metadata.json"
+   ],
+   "notes": "逐函数语义与 asm 坐标详见交付文件头注+函数头注释（复核 19/19 直证）"
+  }
+ ],
+ "types_reconstructed": [
+  "UniResult 216B（DWARF 0x17a58b；Result 匿名结构@0x48 含 Evidences json.RawMessage）",
+  "UniSensitiveAbilityStage 24B（0x17a8e8）",
+  "InterventionAnswerResult 56B（0x17a9b0；type:.eq 0xd4f2c0 可比较佐证）",
+  "RiskTypeMap 包级全局（POLITICS/PORN/VIOLENCE→1/2/3；装载后全 .text 零消费点如实登记）",
+  "sensitive_word_entity/types.go 5 类型：SensitiveWordResponse 72B（0x105af20）/RespImageFormat 232B（8+16+208 尺寸闭合）/ImageVerifyResponse 208B/ImageVerifyResponseBody 176B/ImageVerifyModelResponse 128B（type:.eq 0xd45840 佐证）——DWARF 全路径归属直证"
+ ],
+ "deviations_from_task_brief": [],
+ "summary": {
+  "total": 19,
+  "implemented": 19,
+  "placeholder": 0
+ }
+}
