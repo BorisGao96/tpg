@@ -11,7 +11,8 @@
 //     （0x1101629,18B ELF 逐字）、AllowAutoTopicCreation=true（[RAX+0xc0]=1 @0xdf1bc4）、
 //     Addr 经 kafka.TCP（makeNetAddr("tcp",…) CALL 0xde1e40 @0xdf1b66）→ Network()=="tcp"
 //     （0x10e937c,3B）且地址串含 "localhost:9092"（0x10fc6e5,14B ELF 逐字）；其余字段零值
-//     默认（报告 E1 DWARF 全表比对：Async=false、Brokers 空等）。
+//     默认（报告 E1 DWARF 全表比对：Async=false、MaxAttempts=0 等；E1 原列 Brokers 非
+//     v0.4.47 Writer 字段，勘误随 ISSUE-P07-007，版本证据缺口另见 ISSUE-P07-002）。
 //   - ReportAgentTools fire-and-forget（FUNC-0xdf1720）：newproc @0xdf1786 派生后立即 RET
 //     @0xdf1790——调用即返回，上报在后台 goroutine；无 broker 环境下 WriteMessages 报错走
 //     Errorf 路径（@0xdf1981），recover 兜底（func1.1）保证进程不因上报路径 panic 崩溃。
@@ -26,7 +27,9 @@
 //
 // §12 注记：本文件不含任何真实凭据/内网地址（localhost:9092 为 ELF 直读编译期常量）。
 //
-// 编译/运行验证属 P09（go.sum 未生成+DEP-082 内网模块，既有 BLOCK 口径）。
+// 编译/运行验证：R4S（S-20261207-054）起经 b35harness 全依赖闭包副本真实运行（build/vet/
+// test/-race 四跑全绿=本包交付以来首次编译与测试运行，ISSUE-P07-007 修复轮）；
+// 仓库树内编译仍属 P09（go.sum 未生成+DEP-082 内网模块，既有 BLOCK 口径不变）。
 package kafka_reporter
 
 import (

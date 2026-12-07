@@ -30,7 +30,8 @@
   "deviations_from_task_brief": [
     "伪源码 req.Request.Method 处置：二进制/上游亲读双证 beego 字段为未导出 req@16（无 Request 字段名——DWARF 直证），app 侧经导出 getter GetRequest() 访问；asm [R10+0x10]→[R11+0]/[R11+8] 与 GetRequest() 内联后机器形态一致——源码写 req.GetRequest().Method（简报伪源码为分析师对偏移读的简写，语义等价）",
     "LatencyRecord 字段数：P06 报告记 3 字段（Time/Api/Module）与 56B 自相矛盾（8+16+16=40≠56）；DWARF <167b33> 直证第 4 字段 Method string@40（栈布局 [0x100]/[0x108] 写入吻合）——重建含 Method",
-    "go-lego prometheus 包路径：symtab 直证 v.src.corp.qihoo.net/soweb/go-lego/prometheus（8 符号，无 /pkg 前缀；另有 prometheus/middlewares 1 符号）——本文件按证据路径 import；B22 交付面 log.go 的 import 写作 pkg/prometheus 与本证据不符（零触碰纪律未改 log.go 实现面，偏差留登记轮处置裁决）"
+    "go-lego prometheus 包路径：symtab 直证 v.src.corp.qihoo.net/soweb/go-lego/prometheus（8 符号，无 /pkg 前缀；另有 prometheus/middlewares 1 符号）——本文件按证据路径 import；B22 交付面 log.go 的 import 写作 pkg/prometheus 与本证据不符（零触碰纪律未改 log.go 实现面，偏差留登记轮处置裁决）",
+    "P07-B36/S-20261208-001：prometheus.go 文件尾纯追加 FilterChain 装配 28 行+import context 1 行（既有 98 行零字节改动）；新增函数 func1/func1.1 归属 MOD-037（P03 decl_file fork），登记于 MOD-037.json；本文件 mappings 仍为 PrometheusBuilder 1 条，ART-P07-0072 v2 重钉"
   ],
   "summary": {
     "total": 1,

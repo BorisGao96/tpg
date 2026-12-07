@@ -39,6 +39,7 @@
 package httplib_filter
 
 import (
+	"context"
 	"net/http"
 	"time"
 
@@ -94,5 +95,33 @@ func (builder *PrometheusBuilder) report(startTime, endTime time.Time, req *http
 	}
 	if _, err := prometheus.Wrapper.LatencyLog(lr); err != nil { // Wrapper 读 @0xd1db0e；CALL 0xcf9c60 @0xd1db2d；TEST RBX @0xd1db32
 		zap.S().Error("record prometheus latency error: ", err, builder.Api) // @0xd1db48；串 @0x1af42f0(33B)；convTstring @0x40fd20 @0xd1dbc5（装箱 Api）
+	}
+}
+
+// Reconstruction of FUNC-0xe2b3e0 (P06-B20) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// prometheus.go:25。FilterChain 方法本体无独立符号（全内联；-fm 方法值包装 FUNC-0xd257c0 GENERATED
+// 160B 不重建——沿 GENERATED 先例，其 0xd257f1 LEA RCX,[0xe2b3e0] 装本闭包 F 字段）；本闭包体
+// 91 指令（entry 0xe2b3e0，槽位 448B 含 int3 填充 27B；复核双工具实测 91 条非填充指令）。签名 = beego httplib.FilterChain 类型面
+// （client/httplib/filter.go:24 v2.1.6 亲读，AddFilters 形参同型）；闭包捕获类型 0x10034c0
+// {F;X0 next;X1 builder}（E5 直读：X0 装载 @0xe2b40a→[RSP+0x40]、X1 @0xe2b413→[RSP+0x50]）。
+// 出站打点过滤器：透传执行 next 前后计时，goroutine 异步上报（打点失败不影响主链路——report
+// 内部吞错，B14 口径；唯一调用入边经 FilterChains funcval 间接，beego 请求期）。
+func (builder *PrometheusBuilder) FilterChain(next httplib.Filter) httplib.Filter {
+	return func(ctx context.Context, req *httplib.BeegoHTTPRequest) (*http.Response, error) {
+		startTime := time.Now()     // 0xe2b420 CALL time.Now → wall/ext/loc [RSP+0x30]/[RSP+0x28]/[RSP+0x68]
+		resp, err := next(ctx, req) // 0xe2b434 MOV RDX,[RSP+0x40]（X0）→ 0xe2b439 MOV RSI,[RDX]（[[X0]]=next.fn）→ 0xe2b454 CALL RSI；实参 RAX/RBX/RCX 三参透传 @0xe2b43c-0xe2b44c
+		endTime := time.Now()       // 0xe2b465 CALL time.Now → [RSP+0x20]/[RSP+0x18]/[RSP+0x58]
+
+		// Reconstruction of FUNC-0xe2b5a0 (P06-B20) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+		// prometheus.go:34。func1.1 嵌套闭包体（29 指令，槽位 128B 含填充）：argp 重校准前导
+		// 0xe2b5ae-0xe2b5b5/0xe2b5f2-0xe2b5fd（开放编码 defer 形态）→ 捕获装载 9 字 @0xe2b5b7-0xe2b5d7（80B=8B F+9×8B，复核实测 9 条 mov）
+		// （闭包类型 0x1061580 80B E5 直读 {F;X0 builder;X1/X2 time.Time;X3 req;X4 resp}，与装配段
+		// 0xe2b485 F=0xe2b5a0 / 0xe2b4ad X0 / 0xe2b4b1-0xe2b535 X1/X2 / 0xe2b539 X3 / 0xe2b53d X4
+		// 逐偏移对齐）→ 0xe2b5e0 CALL report 0xd1d860（寄存器排布 RAX=builder、RBX/RCX/RDI=t0
+		// 三字、RSI/R8/R9=t1 三字、R10=req、R11=resp，与 B14 签名逐寄存器吻合）。
+		go func() {
+			builder.report(startTime, endTime, req, resp) // 0xe2b541 CALL runtime.newproc 派发（goroutine 隔离）
+		}()
+		return resp, err // 0xe2b546-0xe2b55a（RAX/RBX/RCX 恢复返回）
 	}
 }

@@ -1,0 +1,45 @@
+{
+  "module_id": "MOD-037",
+  "produced_by": "P07-B36 依赖补齐批（P07-B36/S-20261208-001，R4T 轮交付）",
+  "package": "app/internal/web/service/moderations_service（P03 归属；源码落位 app/internal/pkg/httplib_filter 沿 decl_file fork/B32 先例）",
+  "source_file": "reconstruction/app/internal/pkg/httplib_filter/prometheus.go",
+  "mappings": [
+    {
+      "function_id": "FUNC-0xe2b3e0",
+      "file": "app/internal/pkg/httplib_filter/prometheus.go",
+      "symbol": "app/internal/pkg/httplib_filter.(*PrometheusBuilder).FilterChain-fm.(*PrometheusBuilder).FilterChain.func1",
+      "source_position": "prometheus.go:25（DWARF decl 行；重建追加于文件尾，行号不逐行对齐沿仓库惯例）",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xe2b3e0/analysis.md (E2/E3/E5)",
+        "objdump/go tool objdump 双工具 0xe2b3e0..0xe2b5f8 定窗（复核 20+ 坐标独立对齐：time.Now ×2/next CALL *RSI/80B 闭包 newobject 0x1061580/funcval 0xe2b5a0 装配/newproc/返回恢复）",
+        "beego v2.1.6 client/httplib/filter.go:22/:24 Filter/FilterChain 类型面亲读（方法形状全等）",
+        "-fm 包装 FUNC-0xd257c0 0xd257f1 LEA 0xe2b3e0 内联归属直证"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xe2b5a0",
+      "file": "app/internal/pkg/httplib_filter/prometheus.go",
+      "symbol": "app/internal/pkg/httplib_filter.(*PrometheusBuilder).FilterChain-fm.(*PrometheusBuilder).FilterChain.func1.1",
+      "source_position": "prometheus.go:34（DWARF decl 行，全 29 条指令一致；重建追加于文件尾）",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xe2b5a0/analysis.md (E2/E5)",
+        "捕获装载 9 字 @0xe2b5b7-0xe2b5d7（builder/t0 三字/t1 三字/req/resp；复核 P2 勘误 10→9）",
+        "CALL 0xd1d860 builder.report 寄存器排布逐项（RAX=builder/RBX,RCX,RDI=t0/RSI,R8,R9=t1/R10=req/R11=resp）",
+        "func1 0xe2b485 LEA 0xe2b5a0 funcval 装配直证嵌套闭包形态"
+      ]
+    }
+  ],
+  "types_reconstructed": [],
+  "deviations_from_task_brief": [
+    "方法本体 (*PrometheusBuilder).FilterChain 无独立符号（全内联）：形状按 -fm 包装+两闭包+beego 类型面重建；-fm 包装 FUNC-0xd257c0 GENERATED 沿先例不重建",
+    "既有 prometheus.go 98 行零字节改动纪律：重建追加于文件尾（28 行+import context 1 行=29 插入/0 删除），DWARF decl 行号（25/34）与追加后行号不逐行对齐，沿仓库惯例",
+    "func1 指令数勘误：90→91（复核双工具实测，int3 填充 27B 不计）；func1.1 捕获装载字数勘误：10→9"
+  ],
+  "summary": {
+    "total": 2,
+    "implemented": 2,
+    "placeholder": 0
+  }
+}

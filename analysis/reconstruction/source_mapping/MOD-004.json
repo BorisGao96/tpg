@@ -32,5 +32,6 @@
   "accessor_convention": [
     "accessor_convention",
     "跨包消费方（cache.New / config.GetCnf）对未导出全局 configs.config(0x2261700) 的 DATA 读，统一经受控访问器 configs.GetConfig()（TODO_RECONSTRUCTION 五要素标注的重建命名，编译内联为等价直读）表达（B21 主会话裁定）；每次调用现读全局，热更新可见性与读侧无同步窗口（P10 候选）原样保留"
-  ]
+  ],
+  "package_globals_note": "P07-B36/S-20261208-001：Fallback sync.Map 全局真包增量 fallbacks.go（ART-P07-0085，零函数不入 mappings）——nm 全集 9 个（0x2265be0..0x2265ce0：KeyInfo/KeyInfoTimestamp/ModelConfig/ModelConfigTimestamp/ModelRoute/ModelRouteTimestamp/PromptTemplate/ModelGpuUsage/ModelGpuUsageTimestamp Fallback），B34 桩「7 个」漏计勘误；无 init 写入（唯一文本符号 GetCnf，27 处 lea 取址直证）；映射函数面 GetCnf 不变"
 }
