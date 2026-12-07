@@ -3,7 +3,7 @@
   "produced_by": "P07-B22 首批 (P07-B22-BATCH1)",
   "package": "app/internal/pkg/intid",
   "source_file": "reconstruction/app/internal/pkg/intid/intid.go",
-  "partial_delivery_note": "MOD-006 共 88 函数（P06-B15 全量 F06 语义分析交付）；本批为部分交付首例（3/88，intid 键读取器家族 string 族 3 成员），后续批次沿类型分族（string/int/int64/bool/float64/time.Time 六族+缺省行为分化，见 P06-B15 module_tasks 注记）续建；summary 如实调和：total=88（模块函数总数）/implemented=3（本批源码实现数）/placeholder=0；module_tasks reconstructed_function_count 同步 3/88；B23 首批续建（P07-B23/S-20261201-029）：+9 函数（string 族高入度 6 同构+ApiKeyShortString 截断+ParamMessageOuterString 双键路由+IsFlagInnerBool 谓词闭包），累计 12/88；summary 如实调和：implemented=12==module_tasks rec 12==源码函数数 12；后续批次按 AGENTS §8 放宽口径（87630ce）沿类型分族放量续建；B24 放量批续建（P07-B24/S-20261201-031）：+25 函数（string 描述符族 24 同构+PotVarString 键拼接分化 concatstring2），string 族 36=11+25 全量收尾；累计 37/88；summary 如实调和：implemented=37==module_tasks rec 37==源码函数数 37；剩余 51 沿类型分族续建（int 族 41+bool 族 8+float64 1+time.Time 1，函数名后缀机械分族）；B25 首批续建（P07-B25/S-20261201-033）：+9 函数（int 断言族 8 同构+HttpCodeInt 45 指令分化双路零值返 200；real_org 键名独立取证非 real_org_id），int 断言族首例批完成；累计 46/88；summary 如实调和：implemented=46==module_tasks rec 46==源码函数数 46；剩余 42 沿类型分族续建（int64 断言 28（0xf3a700，断言后同宽转 int）+bool 8（0xf3a500）+float64 1+time.Time 1+int 断言余 4，DWARF 细分已由 P06-B15 报告恢复）",
+  "partial_delivery_note": "MOD-006 共 88 函数（P06-B15 全量 F06 语义分析交付）；本批为部分交付首例（3/88，intid 键读取器家族 string 族 3 成员），后续批次沿类型分族（string/int/int64/bool/float64/time.Time 六族+缺省行为分化，见 P06-B15 module_tasks 注记）续建；summary 如实调和：total=88（模块函数总数）/implemented=3（本批源码实现数）/placeholder=0；module_tasks reconstructed_function_count 同步 3/88；B23 首批续建（P07-B23/S-20261201-029）：+9 函数（string 族高入度 6 同构+ApiKeyShortString 截断+ParamMessageOuterString 双键路由+IsFlagInnerBool 谓词闭包），累计 12/88；summary 如实调和：implemented=12==module_tasks rec 12==源码函数数 12；后续批次按 AGENTS §8 放宽口径（87630ce）沿类型分族放量续建；B24 放量批续建（P07-B24/S-20261201-031）：+25 函数（string 描述符族 24 同构+PotVarString 键拼接分化 concatstring2），string 族 36=11+25 全量收尾；累计 37/88；summary 如实调和：implemented=37==module_tasks rec 37==源码函数数 37；剩余 51 沿类型分族续建（int 族 41+bool 族 8+float64 1+time.Time 1，函数名后缀机械分族）；B25 首批续建（P07-B25/S-20261201-033）：+9 函数（int 断言族 8 同构+HttpCodeInt 45 指令分化双路零值返 200；real_org 键名独立取证非 real_org_id），int 断言族首例批完成；累计 46/88；summary 如实调和：implemented=46==module_tasks rec 46==源码函数数 46；剩余 42 沿类型分族续建（int64 断言 28（0xf3a700，断言后同宽转 int）+bool 8（0xf3a500）+float64 1+time.Time 1+int 断言余 4，DWARF 细分已由 P06-B15 报告恢复）；B26 放量批续建（P07-B26/S-20261207-037）：+28 函数（int64 断言族全量收尾：Cost 族 23+MMApi 族 5，描述符 0xf3a700 size=8/kind=6 ELF 直读，DWARF 返回 int、断言后同宽转 int；28 成员零分化——缺键/nil 与 ContextIsNil 路均返 0；mm_api_do_prcess_cost 原源码拼写错误键名如实保留——real_org 教训沿袭），int64 断言族 28/28 完成；累计 74/88；summary 如实调和：implemented=74==module_tasks rec 74==源码函数数 74；剩余 14 沿类型分族续建（bool 8（0xf3a500）+float64 1+time.Time 1+int 断言余 4，P06-B15 报告已备）",
   "mappings": [
     {
       "function_id": "FUNC-0xd17720",
@@ -649,13 +649,405 @@
       ],
       "placeholder": null,
       "notes": "int 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（int 描述符 0xf3a640 单值断言）→缺键/nil/失配均返 0；键名与函数名后缀不一致（real_org），键常量 ELF 直读为独立证据"
+    },
+    {
+      "function_id": "FUNC-0xd18ae0",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.InterfaceFirstWordCostInt",
+      "source_position": "intid.go:349 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd18ae0/analysis.md (E1/E2/E3/E5)",
+        "键常量 interface_first_word_cost（0x110a3b4,25B）ELF 直读",
+        "6 入边/2 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "int64 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（int64 描述符 0xf3a700 单值断言，DWARF 返回 int，断言后同宽转 int）→缺键/nil/失配均返 0"
+    },
+    {
+      "function_id": "FUNC-0xd18ba0",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.InterfaceCostInt",
+      "source_position": "intid.go:362 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd18ba0/analysis.md (E1/E2/E3/E5)",
+        "键常量 interface_cost（0x10fc23f,14B）ELF 直读",
+        "4 入边/2 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "int64 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（int64 描述符 0xf3a700 单值断言，DWARF 返回 int，断言后同宽转 int）→缺键/nil/失配均返 0"
+    },
+    {
+      "function_id": "FUNC-0xd18c60",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.GetModelParamCostInt",
+      "source_position": "intid.go:375 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd18c60/analysis.md (E1/E2/E3/E5)",
+        "键常量 get_model_param_cost（0x1103c8c,20B）ELF 直读",
+        "2 入边/2 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "int64 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（int64 描述符 0xf3a700 单值断言，DWARF 返回 int，断言后同宽转 int）→缺键/nil/失配均返 0"
+    },
+    {
+      "function_id": "FUNC-0xd18d20",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.OutputDelayCostInt",
+      "source_position": "intid.go:388 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd18d20/analysis.md (E1/E2/E3/E5)",
+        "键常量 output_delay_cost（0x10ffbc6,17B）ELF 直读",
+        "2 入边/2 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "int64 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（int64 描述符 0xf3a700 单值断言，DWARF 返回 int，断言后同宽转 int）→缺键/nil/失配均返 0"
+    },
+    {
+      "function_id": "FUNC-0xd18de0",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.WhitelistCostInt",
+      "source_position": "intid.go:401 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd18de0/analysis.md (E1/E2/E3/E5)",
+        "键常量 whitelist_cost（0x10fbdfb,14B）ELF 直读",
+        "2 入边/2 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "int64 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（int64 描述符 0xf3a700 单值断言，DWARF 返回 int，断言后同宽转 int）→缺键/nil/失配均返 0"
+    },
+    {
+      "function_id": "FUNC-0xd18ea0",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.ProcessPromptCostInt",
+      "source_position": "intid.go:414 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd18ea0/analysis.md (E1/E2/E3/E5)",
+        "键常量 process_prompt_cost（0x1101f61,19B）ELF 直读",
+        "2 入边/2 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "int64 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（int64 描述符 0xf3a700 单值断言，DWARF 返回 int，断言后同宽转 int）→缺键/nil/失配均返 0"
+    },
+    {
+      "function_id": "FUNC-0xd18f60",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.ProcessWebSearchCostInt",
+      "source_position": "intid.go:427 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd18f60/analysis.md (E1/E2/E3/E5)",
+        "键常量 process_web_search_cost（0x1107317,23B）ELF 直读",
+        "2 入边/2 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "int64 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（int64 描述符 0xf3a700 单值断言，DWARF 返回 int，断言后同宽转 int）→缺键/nil/失配均返 0"
+    },
+    {
+      "function_id": "FUNC-0xd19020",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.ProcessWebSearchIntentCostInt",
+      "source_position": "intid.go:440 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd19020/analysis.md (E1/E2/E3/E5)",
+        "键常量 process_web_search_intent_cost（0x111148d,30B）ELF 直读",
+        "2 入边/2 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "int64 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（int64 描述符 0xf3a700 单值断言，DWARF 返回 int，断言后同宽转 int）→缺键/nil/失配均返 0"
+    },
+    {
+      "function_id": "FUNC-0xd190e0",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.ProcessWebSearchSplitWordCostInt",
+      "source_position": "intid.go:453 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd190e0/analysis.md (E1/E2/E3/E5)",
+        "键常量 process_web_search_split_word_cost（0x1116cb2,34B）ELF 直读",
+        "2 入边/2 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "int64 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（int64 描述符 0xf3a700 单值断言，DWARF 返回 int，断言后同宽转 int）→缺键/nil/失配均返 0"
+    },
+    {
+      "function_id": "FUNC-0xd191a0",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.ProcessWebSearchSearchCostInt",
+      "source_position": "intid.go:466 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd191a0/analysis.md (E1/E2/E3/E5)",
+        "键常量 process_web_search_search_cost（0x1110e75,30B）ELF 直读",
+        "2 入边/2 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "int64 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（int64 描述符 0xf3a700 单值断言，DWARF 返回 int，断言后同宽转 int）→缺键/nil/失配均返 0"
+    },
+    {
+      "function_id": "FUNC-0xd19260",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.ProcessRetrievalCostInt",
+      "source_position": "intid.go:479 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd19260/analysis.md (E1/E2/E3/E5)",
+        "键常量 process_retrieval_cost（0x1105d5c,22B）ELF 直读",
+        "2 入边/2 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "int64 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（int64 描述符 0xf3a700 单值断言，DWARF 返回 int，断言后同宽转 int）→缺键/nil/失配均返 0"
+    },
+    {
+      "function_id": "FUNC-0xd19320",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.ProcessWebSearchAndRetrievalCostInt",
+      "source_position": "intid.go:491 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd19320/analysis.md (E1/E2/E3/E5)",
+        "键常量 process_web_search_and_retrieval_cost（0x111b2cf,37B）ELF 直读",
+        "2 入边/2 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "int64 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（int64 描述符 0xf3a700 单值断言，DWARF 返回 int，断言后同宽转 int）→缺键/nil/失配均返 0"
+    },
+    {
+      "function_id": "FUNC-0xd193e0",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.FreqLimitCostInt",
+      "source_position": "intid.go:504 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd193e0/analysis.md (E1/E2/E3/E5)",
+        "键常量 freq_limit_cost（0x10fcdd4,15B）ELF 直读",
+        "2 入边/2 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "int64 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（int64 描述符 0xf3a700 单值断言，DWARF 返回 int，断言后同宽转 int）→缺键/nil/失配均返 0"
+    },
+    {
+      "function_id": "FUNC-0xd194a0",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.ModelRedirectCostInt",
+      "source_position": "intid.go:517 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd194a0/analysis.md (E1/E2/E3/E5)",
+        "键常量 model_redirect_cost（0x1101f02,19B）ELF 直读",
+        "2 入边/2 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "int64 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（int64 描述符 0xf3a700 单值断言，DWARF 返回 int，断言后同宽转 int）→缺键/nil/失配均返 0"
+    },
+    {
+      "function_id": "FUNC-0xd19560",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.ParamValidateCostInt",
+      "source_position": "intid.go:530 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd19560/analysis.md (E1/E2/E3/E5)",
+        "键常量 param_validate_cost（0x1101f15,19B）ELF 直读",
+        "2 入边/2 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "int64 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（int64 描述符 0xf3a700 单值断言，DWARF 返回 int，断言后同宽转 int）→缺键/nil/失配均返 0"
+    },
+    {
+      "function_id": "FUNC-0xd19620",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.ModelDispatchCostInt",
+      "source_position": "intid.go:543 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd19620/analysis.md (E1/E2/E3/E5)",
+        "键常量 model_dispatch_cost（0x1101eef,19B）ELF 直读",
+        "2 入边/2 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "int64 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（int64 描述符 0xf3a700 单值断言，DWARF 返回 int，断言后同宽转 int）→缺键/nil/失配均返 0"
+    },
+    {
+      "function_id": "FUNC-0xd196e0",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.PreReportCostInt",
+      "source_position": "intid.go:556 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd196e0/analysis.md (E1/E2/E3/E5)",
+        "键常量 pre_report_cost（0x10fd2fc,15B）ELF 直读",
+        "2 入边/2 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "int64 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（int64 描述符 0xf3a700 单值断言，DWARF 返回 int，断言后同宽转 int）→缺键/nil/失配均返 0"
+    },
+    {
+      "function_id": "FUNC-0xd197a0",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.ReportCostInt",
+      "source_position": "intid.go:569 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd197a0/analysis.md (E1/E2/E3/E5)",
+        "键常量 report_cost（0x10f92cd,11B）ELF 直读",
+        "1 入边/1 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "int64 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（int64 描述符 0xf3a700 单值断言，DWARF 返回 int，断言后同宽转 int）→缺键/nil/失配均返 0"
+    },
+    {
+      "function_id": "FUNC-0xd19860",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.VectorCostInt",
+      "source_position": "intid.go:582 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd19860/analysis.md (E1/E2/E3/E5)",
+        "键常量 vector_cost（0x10f92d8,11B）ELF 直读",
+        "2 入边/2 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "int64 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（int64 描述符 0xf3a700 单值断言，DWARF 返回 int，断言后同宽转 int）→缺键/nil/失配均返 0"
+    },
+    {
+      "function_id": "FUNC-0xd19920",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.SensitiveInputCostInt",
+      "source_position": "intid.go:595 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd19920/analysis.md (E1/E2/E3/E5)",
+        "键常量 sensitive_input_cost（0x1103ca0,20B）ELF 直读",
+        "2 入边/2 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "int64 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（int64 描述符 0xf3a700 单值断言，DWARF 返回 int，断言后同宽转 int）→缺键/nil/失配均返 0"
+    },
+    {
+      "function_id": "FUNC-0xd199e0",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.ModelFirstWordCostInt",
+      "source_position": "intid.go:608 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd199e0/analysis.md (E1/E2/E3/E5)",
+        "键常量 model_first_word_cost（0x1105014,21B）ELF 直读",
+        "6 入边/2 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "int64 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（int64 描述符 0xf3a700 单值断言，DWARF 返回 int，断言后同宽转 int）→缺键/nil/失配均返 0"
+    },
+    {
+      "function_id": "FUNC-0xd19aa0",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.ModelCostInt",
+      "source_position": "intid.go:621 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd19aa0/analysis.md (E1/E2/E3/E5)",
+        "键常量 model_cost（0x10f820e,10B）ELF 直读",
+        "5 入边/2 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "int64 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（int64 描述符 0xf3a700 单值断言，DWARF 返回 int，断言后同宽转 int）→缺键/nil/失配均返 0"
+    },
+    {
+      "function_id": "FUNC-0xd19b60",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.ModelIntervalCostInt",
+      "source_position": "intid.go:634 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd19b60/analysis.md (E1/E2/E3/E5)",
+        "键常量 model_interval_cost（0x1102765,19B）ELF 直读",
+        "2 入边/2 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "int64 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（int64 描述符 0xf3a700 单值断言，DWARF 返回 int，断言后同宽转 int）→缺键/nil/失配均返 0"
+    },
+    {
+      "function_id": "FUNC-0xd1b5a0",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.MMApiTextSensiCostInt",
+      "source_position": "intid.go:1223 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd1b5a0/analysis.md (E1/E2/E3/E5)",
+        "键常量 mm_api_text_sensi_cost（0x1106494,22B）ELF 直读",
+        "1 入边/1 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "int64 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（int64 描述符 0xf3a700 单值断言，DWARF 返回 int，断言后同宽转 int）→缺键/nil/失配均返 0"
+    },
+    {
+      "function_id": "FUNC-0xd1b660",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.MMApiImgSensiCostInt",
+      "source_position": "intid.go:1249 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd1b660/analysis.md (E1/E2/E3/E5)",
+        "键常量 mm_api_img_sensi_cost（0x1105029,21B）ELF 直读",
+        "1 入边/1 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "int64 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（int64 描述符 0xf3a700 单值断言，DWARF 返回 int，断言后同宽转 int）→缺键/nil/失配均返 0"
+    },
+    {
+      "function_id": "FUNC-0xd1b720",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.MMApiModelCostInt",
+      "source_position": "intid.go:1262 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd1b720/analysis.md (E1/E2/E3/E5)",
+        "键常量 mm_api_model_cost（0x10ffbf9,17B）ELF 直读",
+        "2 入边/1 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "int64 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（int64 描述符 0xf3a700 单值断言，DWARF 返回 int，断言后同宽转 int）→缺键/nil/失配均返 0；组内 MM API 族唯一双调用点（UpdateLog.func1 两处）"
+    },
+    {
+      "function_id": "FUNC-0xd1b7e0",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.MMApiDoProcessCostInt",
+      "source_position": "intid.go:1275 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd1b7e0/analysis.md (E1/E2/E3/E5)",
+        "键常量 mm_api_do_prcess_cost（0x110503e,21B）ELF 直读（键名与函数名拼写不一致：mm_api_do_prcess_cost 为原源码拼写错误，独立取证）",
+        "1 入边/1 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "int64 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（int64 描述符 0xf3a700 单值断言，DWARF 返回 int，断言后同宽转 int）→缺键/nil/失配均返 0；键名 mm_api_do_prcess_cost 为原源码拼写错误（prcess 非 process），键常量 ELF 直读为独立证据"
+    },
+    {
+      "function_id": "FUNC-0xd1b8a0",
+      "file": "app/internal/pkg/intid/intid.go",
+      "symbol": "app/internal/pkg/intid.MMApiTotalCostInt",
+      "source_position": "intid.go:1301 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd1b8a0/analysis.md (E1/E2/E3/E5)",
+        "键常量 mm_api_total_cost（0x10ffc0a,17B）ELF 直读",
+        "1 入边/1 调用方（call_graph_determined v1.2 DETERMINED）"
+      ],
+      "placeholder": null,
+      "notes": "int64 断言族统一骨架：util.ContextIsNil→Get→panicdottypeE 失配（int64 描述符 0xf3a700 单值断言，DWARF 返回 int，断言后同宽转 int）→缺键/nil/失配均返 0"
     }
   ],
   "types_reconstructed": [],
   "deviations_from_task_brief": [],
   "summary": {
     "total": 88,
-    "implemented": 46,
+    "implemented": 74,
     "placeholder": 0
   }
 }

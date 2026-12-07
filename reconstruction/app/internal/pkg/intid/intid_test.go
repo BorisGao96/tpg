@@ -1,5 +1,5 @@
 // Behavior tests for the intid key-reader family (B22 batch-1 3/88 + B23 batch-1 9/88 + B24 string
-// 放量批 25/88 + B25 int 族 9/88, cumulative 46/88).
+// 放量批 25/88 + B25 int 族 9/88 + B26 int64 断言族 28/88, cumulative 74/88).
 // 语义依据（P06-B15 五件套 + GitHub 外审整改 P07-B22-R4/R5）：
 //
 //	B22 首批：analysis/function_reports/FUNC-0xd17720, FUNC-0xd1afa0, FUNC-0xd1b120/analysis.md
@@ -12,6 +12,14 @@
 //	FUNC-0xd1b420, FUNC-0xd1b4e0/analysis.md
 //	B25 int 族批：FUNC-0xd18660, FUNC-0xd187e0, FUNC-0xd1a520, FUNC-0xd1a5e0, FUNC-0xd1a760,
 //	FUNC-0xd1a820, FUNC-0xd1a8e0, FUNC-0xd1aa60, FUNC-0xd1aee0/analysis.md
+//	FUNC-0xd18ae0, FUNC-0xd18ba0, FUNC-0xd18c60, FUNC-0xd18d20,
+//	FUNC-0xd18de0, FUNC-0xd18ea0, FUNC-0xd18f60, FUNC-0xd19020,
+//	FUNC-0xd190e0, FUNC-0xd191a0, FUNC-0xd19260, FUNC-0xd19320,
+//	FUNC-0xd193e0, FUNC-0xd194a0, FUNC-0xd19560, FUNC-0xd19620,
+//	FUNC-0xd196e0, FUNC-0xd197a0, FUNC-0xd19860, FUNC-0xd19920,
+//	FUNC-0xd199e0, FUNC-0xd19aa0, FUNC-0xd19b60, FUNC-0xd1b5a0,
+//	FUNC-0xd1b660, FUNC-0xd1b720, FUNC-0xd1b7e0, FUNC-0xd1b8a0
+//	/analysis.md
 //
 // 断言语义（E5，asm 证据）：string/bool 单值断言失配 → runtime.panicdottypeE（0x40f940，
 // 抛 runtime.Error，不返回）——本测试以 recover 非 nil 断言该行为，并进一步
@@ -27,6 +35,10 @@
 // B25 覆盖：8 同构 int 成员并入 TestHomogeneousReaders（每成员 5 用例：正常取值/键缺/nil/
 // ContextIsNil→0/wrong-type panic；int 断言失配需存非 int 值，用 string 触发）；HttpCodeInt
 // 专项（缺键/nil/ContextIsNil 三路均缺省 200 而非 0、正常取值透传、wrong-type panic）。
+// B26 覆盖：28 同构 int64 成员并入 TestHomogeneousReaders int64Cases 表（每成员 5 用例：
+// 正常取值存 int64(42)——int 与 int64 为不同运行时类型，存 int 会触发 int64 断言失配 panic——
+// 键缺/nil/ContextIsNil→0/wrong-type panic 存 string 触发 int64 单值断言失配；零分化核验=
+// 28 成员缺键/nil 与 ContextIsNil 路均返 0）。
 //
 // §12 注记：本文件不含任何真实凭据/内网地址；mock 仅覆写 Get，其余接口方法
 // 由嵌入接口承接（测试路径不触达）。
@@ -319,6 +331,64 @@ func TestHomogeneousReaders(t *testing.T) {
 		if got := tc.fn(mockContext{store: map[string]any{tc.key: 42},
 			exist: map[string]bool{tc.key: true}}); got != 42 {
 			t.Fatalf("%s(int) = %d, want 42", tc.name, got)
+		}
+		if got := tc.fn(mockContext{store: map[string]any{}, exist: map[string]bool{}}); got != 0 {
+			t.Fatalf("%s(!exist) = %d, want 0", tc.name, got)
+		}
+		if got := tc.fn(mockContext{store: map[string]any{tc.key: nil},
+			exist: map[string]bool{tc.key: true}}); got != 0 {
+			t.Fatalf("%s(nil) = %d, want 0", tc.name, got)
+		}
+		if got := tc.fn(nil); got != 0 {
+			t.Fatalf("%s(ContextIsNil) = %d, want 0", tc.name, got)
+		}
+		wantPanic(t, tc.name+"(string)", func() {
+			_ = tc.fn(mockContext{store: map[string]any{tc.key: "42"},
+				exist: map[string]bool{tc.key: true}})
+		})
+	}
+	// B26 int64 断言族（28 同构成员，地址序）：断言目标 int64 描述符 0xf3a700（ELF kind=6/size=8），
+	// DWARF 返回 int，断言后同宽转 int（amd64 零指令）；缺省回退返回 0；正常取值必须存 int64
+	// （int 与 int64 为不同运行时类型，存 int 会触发断言失配 panic）；wrong-type 存 string 触发
+	// int64 单值断言失配 panic；mm_api_do_prcess_cost 为原源码拼写错误（ELF 直读自证，如实保留）。
+	int64Cases := []struct {
+		name string
+		key  string
+		fn   func(gin_core.Context) int
+	}{
+		{"InterfaceFirstWordCostInt", "interface_first_word_cost", InterfaceFirstWordCostInt},
+		{"InterfaceCostInt", "interface_cost", InterfaceCostInt},
+		{"GetModelParamCostInt", "get_model_param_cost", GetModelParamCostInt},
+		{"OutputDelayCostInt", "output_delay_cost", OutputDelayCostInt},
+		{"WhitelistCostInt", "whitelist_cost", WhitelistCostInt},
+		{"ProcessPromptCostInt", "process_prompt_cost", ProcessPromptCostInt},
+		{"ProcessWebSearchCostInt", "process_web_search_cost", ProcessWebSearchCostInt},
+		{"ProcessWebSearchIntentCostInt", "process_web_search_intent_cost", ProcessWebSearchIntentCostInt},
+		{"ProcessWebSearchSplitWordCostInt", "process_web_search_split_word_cost", ProcessWebSearchSplitWordCostInt},
+		{"ProcessWebSearchSearchCostInt", "process_web_search_search_cost", ProcessWebSearchSearchCostInt},
+		{"ProcessRetrievalCostInt", "process_retrieval_cost", ProcessRetrievalCostInt},
+		{"ProcessWebSearchAndRetrievalCostInt", "process_web_search_and_retrieval_cost", ProcessWebSearchAndRetrievalCostInt},
+		{"FreqLimitCostInt", "freq_limit_cost", FreqLimitCostInt},
+		{"ModelRedirectCostInt", "model_redirect_cost", ModelRedirectCostInt},
+		{"ParamValidateCostInt", "param_validate_cost", ParamValidateCostInt},
+		{"ModelDispatchCostInt", "model_dispatch_cost", ModelDispatchCostInt},
+		{"PreReportCostInt", "pre_report_cost", PreReportCostInt},
+		{"ReportCostInt", "report_cost", ReportCostInt},
+		{"VectorCostInt", "vector_cost", VectorCostInt},
+		{"SensitiveInputCostInt", "sensitive_input_cost", SensitiveInputCostInt},
+		{"ModelFirstWordCostInt", "model_first_word_cost", ModelFirstWordCostInt},
+		{"ModelCostInt", "model_cost", ModelCostInt},
+		{"ModelIntervalCostInt", "model_interval_cost", ModelIntervalCostInt},
+		{"MMApiTextSensiCostInt", "mm_api_text_sensi_cost", MMApiTextSensiCostInt},
+		{"MMApiImgSensiCostInt", "mm_api_img_sensi_cost", MMApiImgSensiCostInt},
+		{"MMApiModelCostInt", "mm_api_model_cost", MMApiModelCostInt},
+		{"MMApiDoProcessCostInt", "mm_api_do_prcess_cost", MMApiDoProcessCostInt},
+		{"MMApiTotalCostInt", "mm_api_total_cost", MMApiTotalCostInt},
+	}
+	for _, tc := range int64Cases {
+		if got := tc.fn(mockContext{store: map[string]any{tc.key: int64(42)},
+			exist: map[string]bool{tc.key: true}}); got != 42 {
+			t.Fatalf("%s(int64) = %d, want 42", tc.name, got)
 		}
 		if got := tc.fn(mockContext{store: map[string]any{}, exist: map[string]bool{}}); got != 0 {
 			t.Fatalf("%s(!exist) = %d, want 0", tc.name, got)

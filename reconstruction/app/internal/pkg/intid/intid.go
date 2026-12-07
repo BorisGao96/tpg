@@ -1,9 +1,10 @@
 // Reconstruction of app/internal/pkg/intid — MOD-006（P07-B22 首批 3 + P07-B23 首批 9 +
-// P07-B24 string 族放量 25 + P07-B25 int 族 9，累计 46/88 部分交付）。
+// P07-B24 string 族放量 25 + P07-B25 int 族 9 + P07-B26 int64 断言族 28，累计 74/88 部分交付）。
 // 模块共 88 函数（P06-B15 全量 F06 语义分析交付）；string 断言描述符 0xf3a4c0 全模块 36 例
 // 已全量重建（已映射 11 + B24 批 25），bool 族谓词 IsFlagInnerBool 已重建；int 断言描述符
-// 0xf3a640 自 B25 起 9 例（size=8/kind=2 ELF 直读），后续批次沿类型分族（int64/float64/
-// time.Time）续建。文件头随批标注。
+// 0xf3a640 B25 批 9 例（size=8/kind=2 ELF 直读），int64 断言描述符 0xf3a700 B26 批 28 例
+// （size=8/kind=6 ELF 直读，DWARF 返回 int、断言后同宽转 int），后续批次沿类型分族
+// （bool 余 8/float64 1/time.Time 1/int 断言余 4）续建。文件头随批标注。
 // 语义依据（P06-B15 五件套，逐函数坐标见函数头注释）：
 //
 //	B22 首批：FUNC-0xd17720, FUNC-0xd1afa0, FUNC-0xd1b120
@@ -17,13 +18,23 @@
 //	FUNC-0xd1b360, FUNC-0xd1b420, FUNC-0xd1b4e0（同上五件套口径）
 //	B25 int 族批：FUNC-0xd18660, FUNC-0xd187e0, FUNC-0xd1a520, FUNC-0xd1a5e0, FUNC-0xd1a760,
 //	FUNC-0xd1a820, FUNC-0xd1a8e0, FUNC-0xd1aa60, FUNC-0xd1aee0（同上五件套口径）
+//	FUNC-0xd18ae0, FUNC-0xd18ba0, FUNC-0xd18c60, FUNC-0xd18d20,
+//	FUNC-0xd18de0, FUNC-0xd18ea0, FUNC-0xd18f60, FUNC-0xd19020,
+//	FUNC-0xd190e0, FUNC-0xd191a0, FUNC-0xd19260, FUNC-0xd19320,
+//	FUNC-0xd193e0, FUNC-0xd194a0, FUNC-0xd19560, FUNC-0xd19620,
+//	FUNC-0xd196e0, FUNC-0xd197a0, FUNC-0xd19860, FUNC-0xd19920,
+//	FUNC-0xd199e0, FUNC-0xd19aa0, FUNC-0xd19b60, FUNC-0xd1b5a0,
+//	FUNC-0xd1b660, FUNC-0xd1b720, FUNC-0xd1b7e0, FUNC-0xd1b8a0
+//	（同上五件套口径）
 //
 // 家族统一骨架（P06-B15 定性）：util.ContextIsNil 前置闸 → itab fun[12]@+0x78 Get 槽
-// → panicdottypeE @0x40f940 失配 → 零值回退 → morestack @0x471de0。46 函数零占位；
+// → panicdottypeE @0x40f940 失配 → 零值回退 → morestack @0x471de0。74 函数零占位；
 // 分化实例（逐函数头注明）：ApiKeyShortString 断言后 len=min(len,16) 前缀视图截断（不拷贝）；
 // ParamMessageOuterString 双键路由（IsFlagInnerBool 谓词 → CMOVNZ 无分支选键）；
 // PotVarString 键拼接（"pot_"+potVal 经 runtime.concatstring2，家族唯一带业务实参）；
 // HttpCodeInt 缺键/nil 与 ContextIsNil 双路缺省返回 200（MOV EAX,0xc8，HTTP OK 缺省，int 族唯一）。
+// B26 int64 断言族 28 成员零分化（缺键/nil 与 ContextIsNil 路均返 0，无缺省例外）；
+// MMApiDoProcessCostInt 键名为原源码拼写错误 mm_api_do_prcess_cost（ELF 直读自证，如实保留）。
 //
 // 依赖：v.src.corp.qihoo.net/soweb/go-lego v1.12.38（DEP-082，gin-core）；app/internal/pkg/util
 // （MOD-009 ContextIsNil，B21 已重建）。不拷贝任何第三方上游源码（AGENTS §5.6）。
@@ -722,4 +733,480 @@ func RealOrgIdInt(c gin_core.Context) int {
 		return 0 // XOR EAX,EAX @0xd1af43
 	}
 	return v.(int) // 单值断言：CMP RAX,0xf3a640 @0xd1af35；失配 JNZ @0xd1af38 → panicdottypeE（0x40f940）@0xd1af60；取值 [RBX] @0xd1af3a
+}
+
+// Reconstruction of FUNC-0xd18ae0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:349。接口首字成本键读取器（47 指令，6 入边/2 调用方，B26 int64 断言族放量批
+// 28 同构成员之一）：断言目标 int64 描述符 0xf3a700（size=8/kind=6 ELF 直读），DWARF 返回 int（~r0）——
+// 断言后同宽转 int（amd64 零指令，源码形态 int(initTime.(int64)) 推断）；骨架与 B25 int 断言族一致
+// （ContextIsNil 前置闸→Get→零值回退→单值断言），键常量 "interface_first_word_cost"（0x110a3b4 len 0x19，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd18b38 → panicdottypeE @0xd18b60（0xf74b20 @0xd18b56）。
+func InterfaceFirstWordCostInt(c gin_core.Context) int {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd18b00；TEST AL,AL @0xd18b05
+		return 0 // 零值块 @0xd18b4b（XOR EAX,EAX）
+	}
+	v, exist := c.Get("interface_first_word_cost") // 键 0x110a3b4(25B) @0xd18b17/0xd18b1e；CALL RDX @0xd18b23
+	if !exist || v == nil {                        // TEST CL,CL @0xd18b25；TEST RAX,RAX @0xd18b29
+		return 0 // XOR EAX,EAX @0xd18b43
+	}
+	return int(v.(int64)) // 单值断言：CMP RAX,0xf3a700 @0xd18b35；失配 JNZ @0xd18b38 → panicdottypeE（0x40f940）@0xd18b60；取值 [RBX] @0xd18b3a；int64→int amd64 同宽零指令
+}
+
+// Reconstruction of FUNC-0xd18ba0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:362。接口成本键读取器（47 指令，4 入边/2 调用方，B26 int64 断言族放量批
+// 28 同构成员之一）：断言目标 int64 描述符 0xf3a700（size=8/kind=6 ELF 直读），DWARF 返回 int（~r0）——
+// 断言后同宽转 int（amd64 零指令，源码形态 int(initTime.(int64)) 推断）；骨架与 B25 int 断言族一致
+// （ContextIsNil 前置闸→Get→零值回退→单值断言），键常量 "interface_cost"（0x10fc23f len 0xe，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd18bf8 → panicdottypeE @0xd18c20（0xf74b20 @0xd18c16）。
+func InterfaceCostInt(c gin_core.Context) int {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd18bc0；TEST AL,AL @0xd18bc5
+		return 0 // 零值块 @0xd18c0b（XOR EAX,EAX）
+	}
+	v, exist := c.Get("interface_cost") // 键 0x10fc23f(14B) @0xd18bd7/0xd18bde；CALL RDX @0xd18be3
+	if !exist || v == nil {             // TEST CL,CL @0xd18be5；TEST RAX,RAX @0xd18be9
+		return 0 // XOR EAX,EAX @0xd18c03
+	}
+	return int(v.(int64)) // 单值断言：CMP RAX,0xf3a700 @0xd18bf5；失配 JNZ @0xd18bf8 → panicdottypeE（0x40f940）@0xd18c20；取值 [RBX] @0xd18bfa；int64→int amd64 同宽零指令
+}
+
+// Reconstruction of FUNC-0xd18c60 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:375。模型参数获取成本键读取器（47 指令，2 入边/2 调用方，B26 int64 断言族放量批
+// 28 同构成员之一）：断言目标 int64 描述符 0xf3a700（size=8/kind=6 ELF 直读），DWARF 返回 int（~r0）——
+// 断言后同宽转 int（amd64 零指令，源码形态 int(initTime.(int64)) 推断）；骨架与 B25 int 断言族一致
+// （ContextIsNil 前置闸→Get→零值回退→单值断言），键常量 "get_model_param_cost"（0x1103c8c len 0x14，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd18cb8 → panicdottypeE @0xd18ce0（0xf74b20 @0xd18cd6）。
+func GetModelParamCostInt(c gin_core.Context) int {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd18c80；TEST AL,AL @0xd18c85
+		return 0 // 零值块 @0xd18ccb（XOR EAX,EAX）
+	}
+	v, exist := c.Get("get_model_param_cost") // 键 0x1103c8c(20B) @0xd18c97/0xd18c9e；CALL RDX @0xd18ca3
+	if !exist || v == nil {                   // TEST CL,CL @0xd18ca5；TEST RAX,RAX @0xd18ca9
+		return 0 // XOR EAX,EAX @0xd18cc3
+	}
+	return int(v.(int64)) // 单值断言：CMP RAX,0xf3a700 @0xd18cb5；失配 JNZ @0xd18cb8 → panicdottypeE（0x40f940）@0xd18ce0；取值 [RBX] @0xd18cba；int64→int amd64 同宽零指令
+}
+
+// Reconstruction of FUNC-0xd18d20 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:388。输出延迟成本键读取器（47 指令，2 入边/2 调用方，B26 int64 断言族放量批
+// 28 同构成员之一）：断言目标 int64 描述符 0xf3a700（size=8/kind=6 ELF 直读），DWARF 返回 int（~r0）——
+// 断言后同宽转 int（amd64 零指令，源码形态 int(initTime.(int64)) 推断）；骨架与 B25 int 断言族一致
+// （ContextIsNil 前置闸→Get→零值回退→单值断言），键常量 "output_delay_cost"（0x10ffbc6 len 0x11，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd18d78 → panicdottypeE @0xd18da0（0xf74b20 @0xd18d96）。
+func OutputDelayCostInt(c gin_core.Context) int {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd18d40；TEST AL,AL @0xd18d45
+		return 0 // 零值块 @0xd18d8b（XOR EAX,EAX）
+	}
+	v, exist := c.Get("output_delay_cost") // 键 0x10ffbc6(17B) @0xd18d57/0xd18d5e；CALL RDX @0xd18d63
+	if !exist || v == nil {                // TEST CL,CL @0xd18d65；TEST RAX,RAX @0xd18d69
+		return 0 // XOR EAX,EAX @0xd18d83
+	}
+	return int(v.(int64)) // 单值断言：CMP RAX,0xf3a700 @0xd18d75；失配 JNZ @0xd18d78 → panicdottypeE（0x40f940）@0xd18da0；取值 [RBX] @0xd18d7a；int64→int amd64 同宽零指令
+}
+
+// Reconstruction of FUNC-0xd18de0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:401。白名单成本键读取器（47 指令，2 入边/2 调用方，B26 int64 断言族放量批
+// 28 同构成员之一）：断言目标 int64 描述符 0xf3a700（size=8/kind=6 ELF 直读），DWARF 返回 int（~r0）——
+// 断言后同宽转 int（amd64 零指令，源码形态 int(initTime.(int64)) 推断）；骨架与 B25 int 断言族一致
+// （ContextIsNil 前置闸→Get→零值回退→单值断言），键常量 "whitelist_cost"（0x10fbdfb len 0xe，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd18e38 → panicdottypeE @0xd18e60（0xf74b20 @0xd18e56）。
+func WhitelistCostInt(c gin_core.Context) int {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd18e00；TEST AL,AL @0xd18e05
+		return 0 // 零值块 @0xd18e4b（XOR EAX,EAX）
+	}
+	v, exist := c.Get("whitelist_cost") // 键 0x10fbdfb(14B) @0xd18e17/0xd18e1e；CALL RDX @0xd18e23
+	if !exist || v == nil {             // TEST CL,CL @0xd18e25；TEST RAX,RAX @0xd18e29
+		return 0 // XOR EAX,EAX @0xd18e43
+	}
+	return int(v.(int64)) // 单值断言：CMP RAX,0xf3a700 @0xd18e35；失配 JNZ @0xd18e38 → panicdottypeE（0x40f940）@0xd18e60；取值 [RBX] @0xd18e3a；int64→int amd64 同宽零指令
+}
+
+// Reconstruction of FUNC-0xd18ea0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:414。提示词处理成本键读取器（47 指令，2 入边/2 调用方，B26 int64 断言族放量批
+// 28 同构成员之一）：断言目标 int64 描述符 0xf3a700（size=8/kind=6 ELF 直读），DWARF 返回 int（~r0）——
+// 断言后同宽转 int（amd64 零指令，源码形态 int(initTime.(int64)) 推断）；骨架与 B25 int 断言族一致
+// （ContextIsNil 前置闸→Get→零值回退→单值断言），键常量 "process_prompt_cost"（0x1101f61 len 0x13，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd18ef8 → panicdottypeE @0xd18f20（0xf74b20 @0xd18f16）。
+func ProcessPromptCostInt(c gin_core.Context) int {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd18ec0；TEST AL,AL @0xd18ec5
+		return 0 // 零值块 @0xd18f0b（XOR EAX,EAX）
+	}
+	v, exist := c.Get("process_prompt_cost") // 键 0x1101f61(19B) @0xd18ed7/0xd18ede；CALL RDX @0xd18ee3
+	if !exist || v == nil {                  // TEST CL,CL @0xd18ee5；TEST RAX,RAX @0xd18ee9
+		return 0 // XOR EAX,EAX @0xd18f03
+	}
+	return int(v.(int64)) // 单值断言：CMP RAX,0xf3a700 @0xd18ef5；失配 JNZ @0xd18ef8 → panicdottypeE（0x40f940）@0xd18f20；取值 [RBX] @0xd18efa；int64→int amd64 同宽零指令
+}
+
+// Reconstruction of FUNC-0xd18f60 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:427。网络搜索处理成本键读取器（47 指令，2 入边/2 调用方，B26 int64 断言族放量批
+// 28 同构成员之一）：断言目标 int64 描述符 0xf3a700（size=8/kind=6 ELF 直读），DWARF 返回 int（~r0）——
+// 断言后同宽转 int（amd64 零指令，源码形态 int(initTime.(int64)) 推断）；骨架与 B25 int 断言族一致
+// （ContextIsNil 前置闸→Get→零值回退→单值断言），键常量 "process_web_search_cost"（0x1107317 len 0x17，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd18fb8 → panicdottypeE @0xd18fe0（0xf74b20 @0xd18fd6）。
+func ProcessWebSearchCostInt(c gin_core.Context) int {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd18f80；TEST AL,AL @0xd18f85
+		return 0 // 零值块 @0xd18fcb（XOR EAX,EAX）
+	}
+	v, exist := c.Get("process_web_search_cost") // 键 0x1107317(23B) @0xd18f97/0xd18f9e；CALL RDX @0xd18fa3
+	if !exist || v == nil {                      // TEST CL,CL @0xd18fa5；TEST RAX,RAX @0xd18fa9
+		return 0 // XOR EAX,EAX @0xd18fc3
+	}
+	return int(v.(int64)) // 单值断言：CMP RAX,0xf3a700 @0xd18fb5；失配 JNZ @0xd18fb8 → panicdottypeE（0x40f940）@0xd18fe0；取值 [RBX] @0xd18fba；int64→int amd64 同宽零指令
+}
+
+// Reconstruction of FUNC-0xd19020 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:440。网络搜索意图处理成本键读取器（47 指令，2 入边/2 调用方，B26 int64 断言族放量批
+// 28 同构成员之一）：断言目标 int64 描述符 0xf3a700（size=8/kind=6 ELF 直读），DWARF 返回 int（~r0）——
+// 断言后同宽转 int（amd64 零指令，源码形态 int(initTime.(int64)) 推断）；骨架与 B25 int 断言族一致
+// （ContextIsNil 前置闸→Get→零值回退→单值断言），键常量 "process_web_search_intent_cost"（0x111148d len 0x1e，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd19078 → panicdottypeE @0xd190a0（0xf74b20 @0xd19096）。
+func ProcessWebSearchIntentCostInt(c gin_core.Context) int {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd19040；TEST AL,AL @0xd19045
+		return 0 // 零值块 @0xd1908b（XOR EAX,EAX）
+	}
+	v, exist := c.Get("process_web_search_intent_cost") // 键 0x111148d(30B) @0xd19057/0xd1905e；CALL RDX @0xd19063
+	if !exist || v == nil {                             // TEST CL,CL @0xd19065；TEST RAX,RAX @0xd19069
+		return 0 // XOR EAX,EAX @0xd19083
+	}
+	return int(v.(int64)) // 单值断言：CMP RAX,0xf3a700 @0xd19075；失配 JNZ @0xd19078 → panicdottypeE（0x40f940）@0xd190a0；取值 [RBX] @0xd1907a；int64→int amd64 同宽零指令
+}
+
+// Reconstruction of FUNC-0xd190e0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:453。网络搜索分词处理成本键读取器（47 指令，2 入边/2 调用方，B26 int64 断言族放量批
+// 28 同构成员之一）：断言目标 int64 描述符 0xf3a700（size=8/kind=6 ELF 直读），DWARF 返回 int（~r0）——
+// 断言后同宽转 int（amd64 零指令，源码形态 int(initTime.(int64)) 推断）；骨架与 B25 int 断言族一致
+// （ContextIsNil 前置闸→Get→零值回退→单值断言），键常量 "process_web_search_split_word_cost"（0x1116cb2 len 0x22，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd19138 → panicdottypeE @0xd19160（0xf74b20 @0xd19156）。
+func ProcessWebSearchSplitWordCostInt(c gin_core.Context) int {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd19100；TEST AL,AL @0xd19105
+		return 0 // 零值块 @0xd1914b（XOR EAX,EAX）
+	}
+	v, exist := c.Get("process_web_search_split_word_cost") // 键 0x1116cb2(34B) @0xd19117/0xd1911e；CALL RDX @0xd19123
+	if !exist || v == nil {                                 // TEST CL,CL @0xd19125；TEST RAX,RAX @0xd19129
+		return 0 // XOR EAX,EAX @0xd19143
+	}
+	return int(v.(int64)) // 单值断言：CMP RAX,0xf3a700 @0xd19135；失配 JNZ @0xd19138 → panicdottypeE（0x40f940）@0xd19160；取值 [RBX] @0xd1913a；int64→int amd64 同宽零指令
+}
+
+// Reconstruction of FUNC-0xd191a0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:466。网络搜索检索处理成本键读取器（47 指令，2 入边/2 调用方，B26 int64 断言族放量批
+// 28 同构成员之一）：断言目标 int64 描述符 0xf3a700（size=8/kind=6 ELF 直读），DWARF 返回 int（~r0）——
+// 断言后同宽转 int（amd64 零指令，源码形态 int(initTime.(int64)) 推断）；骨架与 B25 int 断言族一致
+// （ContextIsNil 前置闸→Get→零值回退→单值断言），键常量 "process_web_search_search_cost"（0x1110e75 len 0x1e，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd191f8 → panicdottypeE @0xd19220（0xf74b20 @0xd19216）。
+func ProcessWebSearchSearchCostInt(c gin_core.Context) int {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd191c0；TEST AL,AL @0xd191c5
+		return 0 // 零值块 @0xd1920b（XOR EAX,EAX）
+	}
+	v, exist := c.Get("process_web_search_search_cost") // 键 0x1110e75(30B) @0xd191d7/0xd191de；CALL RDX @0xd191e3
+	if !exist || v == nil {                             // TEST CL,CL @0xd191e5；TEST RAX,RAX @0xd191e9
+		return 0 // XOR EAX,EAX @0xd19203
+	}
+	return int(v.(int64)) // 单值断言：CMP RAX,0xf3a700 @0xd191f5；失配 JNZ @0xd191f8 → panicdottypeE（0x40f940）@0xd19220；取值 [RBX] @0xd191fa；int64→int amd64 同宽零指令
+}
+
+// Reconstruction of FUNC-0xd19260 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:479。检索处理成本键读取器（47 指令，2 入边/2 调用方，B26 int64 断言族放量批
+// 28 同构成员之一）：断言目标 int64 描述符 0xf3a700（size=8/kind=6 ELF 直读），DWARF 返回 int（~r0）——
+// 断言后同宽转 int（amd64 零指令，源码形态 int(initTime.(int64)) 推断）；骨架与 B25 int 断言族一致
+// （ContextIsNil 前置闸→Get→零值回退→单值断言），键常量 "process_retrieval_cost"（0x1105d5c len 0x16，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd192b8 → panicdottypeE @0xd192e0（0xf74b20 @0xd192d6）。
+func ProcessRetrievalCostInt(c gin_core.Context) int {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd19280；TEST AL,AL @0xd19285
+		return 0 // 零值块 @0xd192cb（XOR EAX,EAX）
+	}
+	v, exist := c.Get("process_retrieval_cost") // 键 0x1105d5c(22B) @0xd19297/0xd1929e；CALL RDX @0xd192a3
+	if !exist || v == nil {                     // TEST CL,CL @0xd192a5；TEST RAX,RAX @0xd192a9
+		return 0 // XOR EAX,EAX @0xd192c3
+	}
+	return int(v.(int64)) // 单值断言：CMP RAX,0xf3a700 @0xd192b5；失配 JNZ @0xd192b8 → panicdottypeE（0x40f940）@0xd192e0；取值 [RBX] @0xd192ba；int64→int amd64 同宽零指令
+}
+
+// Reconstruction of FUNC-0xd19320 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:491。网络搜索+检索处理成本键读取器（47 指令，2 入边/2 调用方，B26 int64 断言族放量批
+// 28 同构成员之一）：断言目标 int64 描述符 0xf3a700（size=8/kind=6 ELF 直读），DWARF 返回 int（~r0）——
+// 断言后同宽转 int（amd64 零指令，源码形态 int(initTime.(int64)) 推断）；骨架与 B25 int 断言族一致
+// （ContextIsNil 前置闸→Get→零值回退→单值断言），键常量 "process_web_search_and_retrieval_cost"（0x111b2cf len 0x25，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd19378 → panicdottypeE @0xd193a0（0xf74b20 @0xd19396）。
+func ProcessWebSearchAndRetrievalCostInt(c gin_core.Context) int {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd19340；TEST AL,AL @0xd19345
+		return 0 // 零值块 @0xd1938b（XOR EAX,EAX）
+	}
+	v, exist := c.Get("process_web_search_and_retrieval_cost") // 键 0x111b2cf(37B) @0xd19357/0xd1935e；CALL RDX @0xd19363
+	if !exist || v == nil {                                    // TEST CL,CL @0xd19365；TEST RAX,RAX @0xd19369
+		return 0 // XOR EAX,EAX @0xd19383
+	}
+	return int(v.(int64)) // 单值断言：CMP RAX,0xf3a700 @0xd19375；失配 JNZ @0xd19378 → panicdottypeE（0x40f940）@0xd193a0；取值 [RBX] @0xd1937a；int64→int amd64 同宽零指令
+}
+
+// Reconstruction of FUNC-0xd193e0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:504。频率限制成本键读取器（47 指令，2 入边/2 调用方，B26 int64 断言族放量批
+// 28 同构成员之一）：断言目标 int64 描述符 0xf3a700（size=8/kind=6 ELF 直读），DWARF 返回 int（~r0）——
+// 断言后同宽转 int（amd64 零指令，源码形态 int(initTime.(int64)) 推断）；骨架与 B25 int 断言族一致
+// （ContextIsNil 前置闸→Get→零值回退→单值断言），键常量 "freq_limit_cost"（0x10fcdd4 len 0xf，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd19438 → panicdottypeE @0xd19460（0xf74b20 @0xd19456）。
+func FreqLimitCostInt(c gin_core.Context) int {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd19400；TEST AL,AL @0xd19405
+		return 0 // 零值块 @0xd1944b（XOR EAX,EAX）
+	}
+	v, exist := c.Get("freq_limit_cost") // 键 0x10fcdd4(15B) @0xd19417/0xd1941e；CALL RDX @0xd19423
+	if !exist || v == nil {              // TEST CL,CL @0xd19425；TEST RAX,RAX @0xd19429
+		return 0 // XOR EAX,EAX @0xd19443
+	}
+	return int(v.(int64)) // 单值断言：CMP RAX,0xf3a700 @0xd19435；失配 JNZ @0xd19438 → panicdottypeE（0x40f940）@0xd19460；取值 [RBX] @0xd1943a；int64→int amd64 同宽零指令
+}
+
+// Reconstruction of FUNC-0xd194a0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:517。模型重定向成本键读取器（47 指令，2 入边/2 调用方，B26 int64 断言族放量批
+// 28 同构成员之一）：断言目标 int64 描述符 0xf3a700（size=8/kind=6 ELF 直读），DWARF 返回 int（~r0）——
+// 断言后同宽转 int（amd64 零指令，源码形态 int(initTime.(int64)) 推断）；骨架与 B25 int 断言族一致
+// （ContextIsNil 前置闸→Get→零值回退→单值断言），键常量 "model_redirect_cost"（0x1101f02 len 0x13，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd194f8 → panicdottypeE @0xd19520（0xf74b20 @0xd19516）。
+func ModelRedirectCostInt(c gin_core.Context) int {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd194c0；TEST AL,AL @0xd194c5
+		return 0 // 零值块 @0xd1950b（XOR EAX,EAX）
+	}
+	v, exist := c.Get("model_redirect_cost") // 键 0x1101f02(19B) @0xd194d7/0xd194de；CALL RDX @0xd194e3
+	if !exist || v == nil {                  // TEST CL,CL @0xd194e5；TEST RAX,RAX @0xd194e9
+		return 0 // XOR EAX,EAX @0xd19503
+	}
+	return int(v.(int64)) // 单值断言：CMP RAX,0xf3a700 @0xd194f5；失配 JNZ @0xd194f8 → panicdottypeE（0x40f940）@0xd19520；取值 [RBX] @0xd194fa；int64→int amd64 同宽零指令
+}
+
+// Reconstruction of FUNC-0xd19560 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:530。参数校验成本键读取器（47 指令，2 入边/2 调用方，B26 int64 断言族放量批
+// 28 同构成员之一）：断言目标 int64 描述符 0xf3a700（size=8/kind=6 ELF 直读），DWARF 返回 int（~r0）——
+// 断言后同宽转 int（amd64 零指令，源码形态 int(initTime.(int64)) 推断）；骨架与 B25 int 断言族一致
+// （ContextIsNil 前置闸→Get→零值回退→单值断言），键常量 "param_validate_cost"（0x1101f15 len 0x13，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd195b8 → panicdottypeE @0xd195e0（0xf74b20 @0xd195d6）。
+func ParamValidateCostInt(c gin_core.Context) int {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd19580；TEST AL,AL @0xd19585
+		return 0 // 零值块 @0xd195cb（XOR EAX,EAX）
+	}
+	v, exist := c.Get("param_validate_cost") // 键 0x1101f15(19B) @0xd19597/0xd1959e；CALL RDX @0xd195a3
+	if !exist || v == nil {                  // TEST CL,CL @0xd195a5；TEST RAX,RAX @0xd195a9
+		return 0 // XOR EAX,EAX @0xd195c3
+	}
+	return int(v.(int64)) // 单值断言：CMP RAX,0xf3a700 @0xd195b5；失配 JNZ @0xd195b8 → panicdottypeE（0x40f940）@0xd195e0；取值 [RBX] @0xd195ba；int64→int amd64 同宽零指令
+}
+
+// Reconstruction of FUNC-0xd19620 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:543。模型分发成本键读取器（47 指令，2 入边/2 调用方，B26 int64 断言族放量批
+// 28 同构成员之一）：断言目标 int64 描述符 0xf3a700（size=8/kind=6 ELF 直读），DWARF 返回 int（~r0）——
+// 断言后同宽转 int（amd64 零指令，源码形态 int(initTime.(int64)) 推断）；骨架与 B25 int 断言族一致
+// （ContextIsNil 前置闸→Get→零值回退→单值断言），键常量 "model_dispatch_cost"（0x1101eef len 0x13，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd19678 → panicdottypeE @0xd196a0（0xf74b20 @0xd19696）。
+func ModelDispatchCostInt(c gin_core.Context) int {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd19640；TEST AL,AL @0xd19645
+		return 0 // 零值块 @0xd1968b（XOR EAX,EAX）
+	}
+	v, exist := c.Get("model_dispatch_cost") // 键 0x1101eef(19B) @0xd19657/0xd1965e；CALL RDX @0xd19663
+	if !exist || v == nil {                  // TEST CL,CL @0xd19665；TEST RAX,RAX @0xd19669
+		return 0 // XOR EAX,EAX @0xd19683
+	}
+	return int(v.(int64)) // 单值断言：CMP RAX,0xf3a700 @0xd19675；失配 JNZ @0xd19678 → panicdottypeE（0x40f940）@0xd196a0；取值 [RBX] @0xd1967a；int64→int amd64 同宽零指令
+}
+
+// Reconstruction of FUNC-0xd196e0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:556。预上报成本键读取器（47 指令，2 入边/2 调用方，B26 int64 断言族放量批
+// 28 同构成员之一）：断言目标 int64 描述符 0xf3a700（size=8/kind=6 ELF 直读），DWARF 返回 int（~r0）——
+// 断言后同宽转 int（amd64 零指令，源码形态 int(initTime.(int64)) 推断）；骨架与 B25 int 断言族一致
+// （ContextIsNil 前置闸→Get→零值回退→单值断言），键常量 "pre_report_cost"（0x10fd2fc len 0xf，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd19738 → panicdottypeE @0xd19760（0xf74b20 @0xd19756）。
+func PreReportCostInt(c gin_core.Context) int {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd19700；TEST AL,AL @0xd19705
+		return 0 // 零值块 @0xd1974b（XOR EAX,EAX）
+	}
+	v, exist := c.Get("pre_report_cost") // 键 0x10fd2fc(15B) @0xd19717/0xd1971e；CALL RDX @0xd19723
+	if !exist || v == nil {              // TEST CL,CL @0xd19725；TEST RAX,RAX @0xd19729
+		return 0 // XOR EAX,EAX @0xd19743
+	}
+	return int(v.(int64)) // 单值断言：CMP RAX,0xf3a700 @0xd19735；失配 JNZ @0xd19738 → panicdottypeE（0x40f940）@0xd19760；取值 [RBX] @0xd1973a；int64→int amd64 同宽零指令
+}
+
+// Reconstruction of FUNC-0xd197a0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:569。上报成本键读取器（47 指令，1 入边/1 调用方，调用位 chat_service 1，B26 int64 断言族放量批
+// 28 同构成员之一）：断言目标 int64 描述符 0xf3a700（size=8/kind=6 ELF 直读），DWARF 返回 int（~r0）——
+// 断言后同宽转 int（amd64 零指令，源码形态 int(initTime.(int64)) 推断）；骨架与 B25 int 断言族一致
+// （ContextIsNil 前置闸→Get→零值回退→单值断言），键常量 "report_cost"（0x10f92cd len 0xb，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd197f8 → panicdottypeE @0xd19820（0xf74b20 @0xd19816）。
+func ReportCostInt(c gin_core.Context) int {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd197c0
+		return 0 // 零值块 @0xd1980b（XOR EAX,EAX）
+	}
+	v, exist := c.Get("report_cost") // 键 0x10f92cd(11B) @0xd197d7/0xd197de；CALL RDX @0xd197e3
+	if !exist || v == nil {          // TEST CL,CL @0xd197e5；TEST RAX,RAX @0xd197e9
+		return 0 // XOR EAX,EAX @0xd19803
+	}
+	return int(v.(int64)) // 单值断言：CMP RAX,0xf3a700 @0xd197f5；失配 JNZ @0xd197f8 → panicdottypeE（0x40f940）@0xd19820；int64→int amd64 同宽零指令
+}
+
+// Reconstruction of FUNC-0xd19860 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:582。向量成本键读取器（47 指令，2 入边/2 调用方，调用位 chat_service 1+middleware 1，B26 int64 断言族放量批
+// 28 同构成员之一）：断言目标 int64 描述符 0xf3a700（size=8/kind=6 ELF 直读），DWARF 返回 int（~r0）——
+// 断言后同宽转 int（amd64 零指令，源码形态 int(initTime.(int64)) 推断）；骨架与 B25 int 断言族一致
+// （ContextIsNil 前置闸→Get→零值回退→单值断言），键常量 "vector_cost"（0x10f92d8 len 0xb，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd198b8 → panicdottypeE @0xd198e0（0xf74b20 @0xd198d6）。
+func VectorCostInt(c gin_core.Context) int {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd19880
+		return 0 // 零值块 @0xd198cb（XOR EAX,EAX）
+	}
+	v, exist := c.Get("vector_cost") // 键 0x10f92d8(11B) @0xd19897/0xd1989e；CALL RDX @0xd198a3
+	if !exist || v == nil {          // TEST CL,CL @0xd198a5；TEST RAX,RAX @0xd198a9
+		return 0 // XOR EAX,EAX @0xd198c3
+	}
+	return int(v.(int64)) // 单值断言：CMP RAX,0xf3a700 @0xd198b5；失配 JNZ @0xd198b8 → panicdottypeE（0x40f940）@0xd198e0；int64→int amd64 同宽零指令
+}
+
+// Reconstruction of FUNC-0xd19920 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:595。敏感输入成本键读取器（47 指令，2 入边/2 调用方，调用位 chat_service 1+middleware 1，B26 int64 断言族放量批
+// 28 同构成员之一）：断言目标 int64 描述符 0xf3a700（size=8/kind=6 ELF 直读），DWARF 返回 int（~r0）——
+// 断言后同宽转 int（amd64 零指令，源码形态 int(initTime.(int64)) 推断）；骨架与 B25 int 断言族一致
+// （ContextIsNil 前置闸→Get→零值回退→单值断言），键常量 "sensitive_input_cost"（0x1103ca0 len 0x14，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd19978 → panicdottypeE @0xd199a0（0xf74b20 @0xd19996）。
+func SensitiveInputCostInt(c gin_core.Context) int {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd19940
+		return 0 // 零值块 @0xd1998b（XOR EAX,EAX）
+	}
+	v, exist := c.Get("sensitive_input_cost") // 键 0x1103ca0(20B) @0xd19957/0xd1995e；CALL RDX @0xd19963
+	if !exist || v == nil {                   // TEST CL,CL @0xd19965；TEST RAX,RAX @0xd19969
+		return 0 // XOR EAX,EAX @0xd19983
+	}
+	return int(v.(int64)) // 单值断言：CMP RAX,0xf3a700 @0xd19975；失配 JNZ @0xd19978 → panicdottypeE（0x40f940）@0xd199a0；int64→int amd64 同宽零指令
+}
+
+// Reconstruction of FUNC-0xd199e0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:608。模型首字成本键读取器（47 指令，6 入边/2 调用方，调用位 chat_service 4+middleware 2，B26 int64 断言族放量批
+// 28 同构成员之一）：断言目标 int64 描述符 0xf3a700（size=8/kind=6 ELF 直读），DWARF 返回 int（~r0）——
+// 断言后同宽转 int（amd64 零指令，源码形态 int(initTime.(int64)) 推断）；骨架与 B25 int 断言族一致
+// （ContextIsNil 前置闸→Get→零值回退→单值断言），键常量 "model_first_word_cost"（0x1105014 len 0x15，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd19a38 → panicdottypeE @0xd19a60（0xf74b20 @0xd19a56）。
+func ModelFirstWordCostInt(c gin_core.Context) int {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd19a00
+		return 0 // 零值块 @0xd19a4b（XOR EAX,EAX）
+	}
+	v, exist := c.Get("model_first_word_cost") // 键 0x1105014(21B) @0xd19a17/0xd19a1e；CALL RDX @0xd19a23
+	if !exist || v == nil {                    // TEST CL,CL @0xd19a25；TEST RAX,RAX @0xd19a29
+		return 0 // XOR EAX,EAX @0xd19a43
+	}
+	return int(v.(int64)) // 单值断言：CMP RAX,0xf3a700 @0xd19a35；失配 JNZ @0xd19a38 → panicdottypeE（0x40f940）@0xd19a60；int64→int amd64 同宽零指令
+}
+
+// Reconstruction of FUNC-0xd19aa0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:621。模型成本键读取器（47 指令，5 入边/2 调用方，调用位 chat_service 3+middleware 2，B26 int64 断言族放量批
+// 28 同构成员之一）：断言目标 int64 描述符 0xf3a700（size=8/kind=6 ELF 直读），DWARF 返回 int（~r0）——
+// 断言后同宽转 int（amd64 零指令，源码形态 int(initTime.(int64)) 推断）；骨架与 B25 int 断言族一致
+// （ContextIsNil 前置闸→Get→零值回退→单值断言），键常量 "model_cost"（0x10f820e len 0xa，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd19af8 → panicdottypeE @0xd19b20（0xf74b20 @0xd19b16）。
+func ModelCostInt(c gin_core.Context) int {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd19ac0
+		return 0 // 零值块 @0xd19b0b（XOR EAX,EAX）
+	}
+	v, exist := c.Get("model_cost") // 键 0x10f820e(10B) @0xd19ad7/0xd19ade；CALL RDX @0xd19ae3
+	if !exist || v == nil {         // TEST CL,CL @0xd19ae5；TEST RAX,RAX @0xd19ae9
+		return 0 // XOR EAX,EAX @0xd19b03
+	}
+	return int(v.(int64)) // 单值断言：CMP RAX,0xf3a700 @0xd19af5；失配 JNZ @0xd19af8 → panicdottypeE（0x40f940）@0xd19b20；int64→int amd64 同宽零指令
+}
+
+// Reconstruction of FUNC-0xd19b60 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:634。模型间隔成本键读取器（47 指令，2 入边/2 调用方，调用位 chat_service 1+middleware 1，B26 int64 断言族放量批
+// 28 同构成员之一）：断言目标 int64 描述符 0xf3a700（size=8/kind=6 ELF 直读），DWARF 返回 int（~r0）——
+// 断言后同宽转 int（amd64 零指令，源码形态 int(initTime.(int64)) 推断）；骨架与 B25 int 断言族一致
+// （ContextIsNil 前置闸→Get→零值回退→单值断言），键常量 "model_interval_cost"（0x1102765 len 0x13，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd19bb8 → panicdottypeE @0xd19be0（0xf74b20 @0xd19bd6）。
+func ModelIntervalCostInt(c gin_core.Context) int {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd19b80
+		return 0 // 零值块 @0xd19bcb（XOR EAX,EAX）
+	}
+	v, exist := c.Get("model_interval_cost") // 键 0x1102765(19B) @0xd19b97/0xd19b9e；CALL RDX @0xd19ba3
+	if !exist || v == nil {                  // TEST CL,CL @0xd19ba5；TEST RAX,RAX @0xd19ba9
+		return 0 // XOR EAX,EAX @0xd19bc3
+	}
+	return int(v.(int64)) // 单值断言：CMP RAX,0xf3a700 @0xd19bb5；失配 JNZ @0xd19bb8 → panicdottypeE（0x40f940）@0xd19be0；int64→int amd64 同宽零指令
+}
+
+// Reconstruction of FUNC-0xd1b5a0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:1223。MM API 文本敏感成本键读取器（47 指令，1 入边/1 调用方，B26 int64 断言族放量批
+// 28 同构成员之一）：断言目标 int64 描述符 0xf3a700（size=8/kind=6 ELF 直读），DWARF 返回 int（~r0）——
+// 断言后同宽转 int（amd64 零指令，源码形态 int(initTime.(int64)) 推断）；骨架与 B25 int 断言族一致
+// （ContextIsNil 前置闸→Get→零值回退→单值断言），键常量 "mm_api_text_sensi_cost"（0x1106494 len 0x16，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd1b5f8 → panicdottypeE @0xd1b620。
+func MMApiTextSensiCostInt(c gin_core.Context) int {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd1b5c0；TEST AL,AL @0xd1b5c5
+		return 0 // 零值块 @0xd1b60b（XOR EAX,EAX）
+	}
+	v, exist := c.Get("mm_api_text_sensi_cost") // 键 0x1106494(22B) @0xd1b5d7/0xd1b5de；CALL RDX @0xd1b5e3
+	if !exist || v == nil {                     // TEST CL,CL @0xd1b5e5；TEST RAX,RAX @0xd1b5e9
+		return 0 // XOR EAX,EAX @0xd1b603
+	}
+	return int(v.(int64)) // 单值断言：CMP RAX,0xf3a700 @0xd1b5f5；失配 JNZ @0xd1b5f8 → panicdottypeE（0x40f940）@0xd1b620；取值 [RBX] @0xd1b5fa；int64→int amd64 同宽零指令
+}
+
+// Reconstruction of FUNC-0xd1b660 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:1249。MM API 图片敏感成本键读取器（47 指令，1 入边/1 调用方，B26 int64 断言族放量批
+// 28 同构成员之一）：断言目标 int64 描述符 0xf3a700（size=8/kind=6 ELF 直读），DWARF 返回 int（~r0）——
+// 断言后同宽转 int（amd64 零指令，源码形态 int(initTime.(int64)) 推断）；骨架与 B25 int 断言族一致
+// （ContextIsNil 前置闸→Get→零值回退→单值断言），键常量 "mm_api_img_sensi_cost"（0x1105029 len 0x15，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd1b6b8 → panicdottypeE @0xd1b6e0。
+func MMApiImgSensiCostInt(c gin_core.Context) int {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd1b680；TEST AL,AL @0xd1b685
+		return 0 // 零值块 @0xd1b6cb（XOR EAX,EAX）
+	}
+	v, exist := c.Get("mm_api_img_sensi_cost") // 键 0x1105029(21B) @0xd1b697/0xd1b69e；CALL RDX @0xd1b6a3
+	if !exist || v == nil {                    // TEST CL,CL @0xd1b6a5；TEST RAX,RAX @0xd1b6a9
+		return 0 // XOR EAX,EAX @0xd1b6c3
+	}
+	return int(v.(int64)) // 单值断言：CMP RAX,0xf3a700 @0xd1b6b5；失配 JNZ @0xd1b6b8 → panicdottypeE（0x40f940）@0xd1b6e0；取值 [RBX] @0xd1b6ba；int64→int amd64 同宽零指令
+}
+
+// Reconstruction of FUNC-0xd1b720 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:1262。MM API 模型成本键读取器（47 指令，2 入边/1 调用方，B26 int64 断言族放量批
+// 28 同构成员之一）：断言目标 int64 描述符 0xf3a700（size=8/kind=6 ELF 直读），DWARF 返回 int（~r0）——
+// 断言后同宽转 int（amd64 零指令，源码形态 int(initTime.(int64)) 推断）；组内 MM API 族唯一双调用点（UpdateLog.func1 两处）；骨架与 B25 int 断言族一致
+// （ContextIsNil 前置闸→Get→零值回退→单值断言），键常量 "mm_api_model_cost"（0x10ffbf9 len 0x11，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd1b778 → panicdottypeE @0xd1b7a0。
+func MMApiModelCostInt(c gin_core.Context) int {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd1b740；TEST AL,AL @0xd1b745
+		return 0 // 零值块 @0xd1b78b（XOR EAX,EAX）
+	}
+	v, exist := c.Get("mm_api_model_cost") // 键 0x10ffbf9(17B) @0xd1b757/0xd1b75e；CALL RDX @0xd1b763
+	if !exist || v == nil {                // TEST CL,CL @0xd1b765；TEST RAX,RAX @0xd1b769
+		return 0 // XOR EAX,EAX @0xd1b783
+	}
+	return int(v.(int64)) // 单值断言：CMP RAX,0xf3a700 @0xd1b775；失配 JNZ @0xd1b778 → panicdottypeE（0x40f940）@0xd1b7a0；取值 [RBX] @0xd1b77a；int64→int amd64 同宽零指令
+}
+
+// Reconstruction of FUNC-0xd1b7e0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:1275。MM API 处理执行成本键读取器（47 指令，1 入边/1 调用方，B26 int64 断言族放量批
+// 28 同构成员之一）：断言目标 int64 描述符 0xf3a700（size=8/kind=6 ELF 直读），DWARF 返回 int（~r0）——
+// 断言后同宽转 int（amd64 零指令，源码形态 int(initTime.(int64)) 推断）；键名 mm_api_do_prcess_cost 为原源码拼写错误（prcess 非 process，ELF 直读自证，如实保留）；骨架与 B25 int 断言族一致
+// （ContextIsNil 前置闸→Get→零值回退→单值断言），键常量 "mm_api_do_prcess_cost"（0x110503e len 0x15，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd1b838 → panicdottypeE @0xd1b860。
+func MMApiDoProcessCostInt(c gin_core.Context) int {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd1b800；TEST AL,AL @0xd1b805
+		return 0 // 零值块 @0xd1b84b（XOR EAX,EAX）
+	}
+	v, exist := c.Get("mm_api_do_prcess_cost") // 键 0x110503e(21B) @0xd1b817/0xd1b81e；CALL RDX @0xd1b823
+	if !exist || v == nil {                    // TEST CL,CL @0xd1b825；TEST RAX,RAX @0xd1b829
+		return 0 // XOR EAX,EAX @0xd1b843
+	}
+	return int(v.(int64)) // 单值断言：CMP RAX,0xf3a700 @0xd1b835；失配 JNZ @0xd1b838 → panicdottypeE（0x40f940）@0xd1b860；取值 [RBX] @0xd1b83a；int64→int amd64 同宽零指令
+}
+
+// Reconstruction of FUNC-0xd1b8a0 (P06-B15) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// intid.go:1301。MM API 总成本键读取器（47 指令，1 入边/1 调用方，B26 int64 断言族放量批
+// 28 同构成员之一）：断言目标 int64 描述符 0xf3a700（size=8/kind=6 ELF 直读），DWARF 返回 int（~r0）——
+// 断言后同宽转 int（amd64 零指令，源码形态 int(initTime.(int64)) 推断）；骨架与 B25 int 断言族一致
+// （ContextIsNil 前置闸→Get→零值回退→单值断言），键常量 "mm_api_total_cost"（0x10ffc0a len 0x11，ELF 直读逐字一致）；
+// 断言失配 JNZ @0xd1b8f8 → panicdottypeE @0xd1b920。
+func MMApiTotalCostInt(c gin_core.Context) int {
+	if util.ContextIsNil(c) { // CALL 0xd174c0 @0xd1b8c0；TEST AL,AL @0xd1b8c5
+		return 0 // 零值块 @0xd1b90b（XOR EAX,EAX）
+	}
+	v, exist := c.Get("mm_api_total_cost") // 键 0x10ffc0a(17B) @0xd1b8d7/0xd1b8de；CALL RDX @0xd1b8e3
+	if !exist || v == nil {                // TEST CL,CL @0xd1b8e5；TEST RAX,RAX @0xd1b8e9
+		return 0 // XOR EAX,EAX @0xd1b903
+	}
+	return int(v.(int64)) // 单值断言：CMP RAX,0xf3a700 @0xd1b8f5；失配 JNZ @0xd1b8f8 → panicdottypeE（0x40f940）@0xd1b920；取值 [RBX] @0xd1b8fa；int64→int amd64 同宽零指令
 }
