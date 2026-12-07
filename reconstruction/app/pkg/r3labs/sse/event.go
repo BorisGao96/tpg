@@ -67,7 +67,7 @@ type EventStreamReader struct {
 	scanner *bufio.Scanner // +0x00；rtype 0xfc17a0 size=8（ELF 直读），无其他字段
 }
 
-// Reconstruction of FUNC-0xd2f200 (P06-B16) — evidence: analysis.md (E2/E5); R-state: R01
+// Reconstruction of FUNC-0xd2f200 (P06-B16) — evidence: analysis.md (E2/E5); R-state: R06
 // event.go:35。SSE 事件流读取器工厂（93 指令；唯一入边 (*Client).SubscribeWithContext.func1
 // @0xd2d240）：bufio.NewScanner 内联（newobject(Scanner 类型 0x10966a0,size 128) CALL 0x412380
 // @0xd2f22e；r={tab,data}@+0x00/+0x08 @0xd2f238/0xd2f25d（写屏障 wb1 CALL 0x473ca0 @0xd2f24b）；
@@ -96,7 +96,7 @@ func NewEventStreamReader(eventStream io.Reader, maxBufferSize int) *EventStream
 
 	scanner.Buffer(make([]byte, initBufferSize), maxBufferSize) // makeslice(uint8 elem 0xf3a800) CALL @0xd2f2a7；内联 Buffer：守卫 [sc+0x78] @0xd2f2b1→gopanic @0xd2f36c；buf{array@+0x38 @0xd2f2e1,len@+0x40 @0xd2f2c0,cap@+0x48 @0xd2f2c4}；maxTokenSize=max @0xd2f2ea
 	scanner.Split(func(data []byte, atEOF bool) (advance int, token []byte, err error) {
-		// Reconstruction of FUNC-0xd31e80 (P06-B16) — evidence: analysis.md (E2/E4/E5); R-state: R01
+		// Reconstruction of FUNC-0xd31e80 (P06-B16) — evidence: analysis.md (E2/E4/E5); R-state: R06
 		// event.go:40。scanner.split 分词闭包（74 指令，static funcval 0x19bfcd0 无捕获——ELF
 		// .rodata 直读 8B 仅代码指针 0xd31e80 自证；入边 0，由 bufio.(*Scanner).Scan 经接口
 		// 间接调用；唯一业务出边 containsDoubleNewline @0xd31ece）。bufio.SplitFunc 契约三段
@@ -123,7 +123,7 @@ func NewEventStreamReader(eventStream io.Reader, maxBufferSize int) *EventStream
 	}
 }
 
-// Reconstruction of FUNC-0xd2f3a0 (P06-B16) — evidence: analysis.md (E2/E3); R-state: R01
+// Reconstruction of FUNC-0xd2f3a0 (P06-B16) — evidence: analysis.md (E2/E3); R-state: R06
 // event.go:67。SSE 事件终结符定位（124 指令；唯一入边 = 分词闭包 FUNC-0xd31e80 @0xd31ece）：
 // 五路双换行序列全部为栈上立即数构造（编译器对小 []byte 字面量免分配，ELF .rodata 无对应
 // 串对象——钉扎以 asm 立即数为准），bytes.Index CALL 0x51a3a0 ×5 取各索引后折叠出最早出现
@@ -163,7 +163,7 @@ func containsDoubleNewline(data []byte) (int, int) {
 	return minPos, nlen // RAX=minPos，RBX=nlen（MOV RBX,RCX @0xd2f559）；RET @0xd2f561
 }
 
-// Reconstruction of FUNC-0xd2f5a0 (P06-B16) — evidence: analysis.md (E2/E3/E5); R-state: R01
+// Reconstruction of FUNC-0xd2f5a0 (P06-B16) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // event.go:102。单事件读取 + 错误归一化（85 指令；唯一入边 (*Client).readLoop @0xd2dae0，
 // 单 goroutine 消费约束成立）：scanner.Scan CALL 0x5a9120 @0xd2f5c0 真分支返回 token 三字组
 // {+0x20/+0x28/+0x30} + nil err @0xd2f69c-0xd2f6b9。假分支三出口：Err()==nil（Err 内联把

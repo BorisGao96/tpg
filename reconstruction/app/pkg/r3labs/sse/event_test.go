@@ -73,7 +73,8 @@ func TestReadEventSplitting(t *testing.T) {
 	}
 }
 
-// 行风格字节保真：CRLF/LF 行尾原样保留（FUNC-0xd2f3a0 报告：事件文本行风格不归一）。
+// 分隔符消费：CRLF/LF 两式双换行终结符（\r\n\r\n、\n\n）均被识别且被 advance 整体消费，
+// 事件载荷不含行尾字节（FUNC-0xd2f3a0 报告：五路终结符按行风格各自匹配，不归一）。
 func TestReadEventLineEndingFidelity(t *testing.T) {
 	r := NewEventStreamReader(strings.NewReader("ev1\r\n\r\nev2\n\n"), 4096)
 	got1, err := r.ReadEvent()
