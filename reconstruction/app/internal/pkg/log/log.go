@@ -191,11 +191,26 @@ func New(module string) *zap.Logger {
 	cfg.Filename = filename // [0xc8]/[0xd0] 覆写 @0xd1c265/0xd1c272
 
 	opt := logger.WithFileRotationPConfig(cfg) // 96B 按值传参 @0xd1c28f；CALL 0xade500 @0xd1c298
-	opts := []logger.Option{                   // 切片 [0xa8..0xc8) len=4 @0xd1c2ec
-		logger.WithInfoLevel(),           // funcval 0x19c0990（New.WithInfoLevel.func1，logger.go:56，置 level=Info）
-		opt,                              // 上一行返回值
-		logger.WithDisableGlobalLogger(), // funcval 0x19c0988（func2，logger.go:145）
-		logger.WithDisableConsole(),      // funcval 0x19c0980（func3，logger.go:139）
+	opts := []logger.Option{                   // 切片 [0xa8..0xc8) len=4 @0xd1c2ec（3 个 Option 闭包折叠，逐函数坐标头注见各元素上方——B32 补齐，实现面不变）
+		// Reconstruction of FUNC-0xd1c4a0 (P06-B18) — evidence: analysis.md (E1/E2/E3); R-state: R06（B32 折叠点头注补齐）
+		// New.WithInfoLevel.func1 @0xd1c4a0，2 指令（body 4B，NOSPLIT 叶）：opt 首字节
+		// （option+0）清零=InfoLevel(0)（MOV byte ptr [RAX],0x0 @0xd1c4a0；RET @0xd1c4a3）；
+		// 无捕获静态 funcval{code} .rodata 0x19c0990→0xd1c4a0 直读自证（B22 交付时折叠为
+		// 对 go-lego 公开 API 的调用，不入业务分母）。
+		logger.WithInfoLevel(), // funcval 0x19c0990（logger.go:56）；经 0xd1c2af 入 opts 第 1 元素
+		opt,                    // 上一行返回值
+		// Reconstruction of FUNC-0xd1c4c0 (P06-B18) — evidence: analysis.md (E1/E2/E3); R-state: R06（B32 折叠点头注补齐）
+		// New.WithDisableGlobalLogger.func2 @0xd1c4c0，2 指令（body 5B，NOSPLIT 叶）：option+0x31
+		// 字节置 1=禁用全局 logger 挂接（MOV byte ptr [RAX+0x31],0x1 @0xd1c4c0；RET @0xd1c4c4；
+		// 0x31 布尔字段名推断级，字节写直接证据）；无捕获静态 funcval .rodata 0x19c0988→0xd1c4c0
+		// 直读自证。
+		logger.WithDisableGlobalLogger(), // funcval 0x19c0988（logger.go:145）；经 0xd1c2c6 入 opts 第 3 元素
+		// Reconstruction of FUNC-0xd1c4e0 (P06-B18) — evidence: analysis.md (E1/E2/E3); R-state: R06（B32 折叠点头注补齐）
+		// New.WithDisableConsole.func3 @0xd1c4e0，2 指令（body 5B，NOSPLIT 叶）：option+0x30
+		// 字节置 1=禁用控制台输出（MOV byte ptr [RAX+0x30],0x1 @0xd1c4e0；RET @0xd1c4e4；
+		// 0x30 布尔字段名推断级，字节写直接证据——与 func2 的 0x31 相邻并排）；无捕获静态
+		// funcval .rodata 0x19c0980→0xd1c4e0 直读自证。
+		logger.WithDisableConsole(), // funcval 0x19c0980（logger.go:139）；经 0xd1c2d5 入 opts 第 4 元素
 	}
 	newLog, err := logger.NewJSONLogger(opts...) // CALL 0xade660 @0xd1c2f4
 	if err != nil {

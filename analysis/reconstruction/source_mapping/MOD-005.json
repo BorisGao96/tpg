@@ -1,0 +1,40 @@
+{
+  "module_id": "MOD-005",
+  "produced_by": "P07-B32 实施轮（基础层残量小收尾批：log 3 + docs 1 + httplib_filter 1；session id 待登记轮补记）",
+  "package": "app/internal/pkg/httplib_filter",
+  "source_file": "reconstruction/app/internal/pkg/httplib_filter/prometheus.go",
+  "mappings": [
+    {
+      "function_id": "FUNC-0xd1d860",
+      "file": "app/internal/pkg/httplib_filter/prometheus.go",
+      "symbol": "app/internal/pkg/httplib_filter.(*PrometheusBuilder).report",
+      "source_position": "prometheus.go:40 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd1d860/analysis.md (E2/E3/E5)",
+        "asm 170 指令逐坐标：resp==nil 哨兵 status=-1（TEST R11 @0xd1d8b1/MOV RDX,-1 @0xd1d8bc）否则 resp.StatusCode（[R11+0x10] @0xd1d8b6）；method=[R10+0x10]→Method@0 @0xd1d8cb/0xd1d8cf/0xd1d8da（beego req@16，GetRequest 内联）；QPSRecord 栈构造 [0x110..0x14f]（Times=1.0 @0xd1d8e3 0x3ff0000000000000 直证）；QpsCountLog CALL 0xcf9940 @0xd1d991 + TEST RBX @0xd1d996；zap.S @0xad1580 @0xd1d9ac + Error @0xad4a40 @0xd1da60（消息串 @0x1af42e0 29B；convT 类型 0x1056760 @0xd1da1d）；endTime.Sub(startTime) CALL 0x4d7c40 @0xd1da89；LatencyRecord 栈构造 [0xd8..0x110)（Time @0xd1dab2）；LatencyLog CALL 0xcf9c60 @0xd1db2d + TEST RBX @0xd1db32；zap.S @0xd1db48 + Error @0xd1dbf6（消息串 @0x1af42f0 33B；convTstring @0x40fd20 @0xd1dbc5 装箱 Api）",
+        "go-lego 打点契约 DWARF/symtab 直证（B32）：(*prom).QpsCountLog(p,r QPSRecord)(ret,err) @0xcf9940 与 (*prom).LatencyLog(p,r LatencyRecord)(ret,err) @0xcf9c60（DWARF <7fbdf4>/<7fbef2>，与两处 CALL 目标逐一吻合）；QPSRecord 64B{Times@0,Api@8,Module@24,Method@40,Code@56}（<167a72>）、LatencyRecord 56B{Time@0,Api@8,Module@24,Method@40}（<167b33>）；Wrapper 全局 @0x22623b0（symtab D 符号）",
+        "beego API-shape 亲读核对（B32，上游 v2.1.6 httplib.go:115）：BeegoHTTPRequest url@0/req@16/params@24/files@32/setting@40（208B）与二进制 DWARF 同字段序同偏移逐字段吻合；http.Request.Method stdlib 首字段@0"
+      ],
+      "placeholder": null,
+      "notes": "唯一入边 FilterChain.func1.1 @0xe2b5e0（出站过滤器链请求完成后触发；FilterChain 注册位属本模块其他函数，P06 报告未决 3，本批仅证调用入边）。两打点 ret 丢弃、err 经 TEST RBX 判空。运行性披露：包 import DEP-082 私有模块（go-lego）——模块内编译/测试/scoped vet 全阻塞（终态失败文本=go-lego 不可达，与 log 包同口径）；本批权衡后仅交付实现面+静态检查（gofmt 零输出+AST 解析 clean），不写测试文件——report 的可断言语义（打点副作用）全部落在 go-lego Wrapper 内部，无上游 API 无法设计非伪造断言（P06 报告未决 1），且测试文件在依赖齐备前连类型检查都不可达（AGENTS §6.3）；与 kafka_reporter B28 先例（写测试+BLOCK 披露）差异及理由随 B32 报告留复核裁量"
+    }
+  ],
+  "types_reconstructed": [
+    {
+      "type": "PrometheusBuilder（32B，DWARF @0x16ed8a：Api string@0/Module string@16）",
+      "file": "app/internal/pkg/httplib_filter/prometheus.go",
+      "note": "report 方法载体；FilterChain 装配函数不在本组范围（P06 报告未决 2/3）"
+    }
+  ],
+  "deviations_from_task_brief": [
+    "伪源码 req.Request.Method 处置：二进制/上游亲读双证 beego 字段为未导出 req@16（无 Request 字段名——DWARF 直证），app 侧经导出 getter GetRequest() 访问；asm [R10+0x10]→[R11+0]/[R11+8] 与 GetRequest() 内联后机器形态一致——源码写 req.GetRequest().Method（简报伪源码为分析师对偏移读的简写，语义等价）",
+    "LatencyRecord 字段数：P06 报告记 3 字段（Time/Api/Module）与 56B 自相矛盾（8+16+16=40≠56）；DWARF <167b33> 直证第 4 字段 Method string@40（栈布局 [0x100]/[0x108] 写入吻合）——重建含 Method",
+    "go-lego prometheus 包路径：symtab 直证 v.src.corp.qihoo.net/soweb/go-lego/prometheus（8 符号，无 /pkg 前缀；另有 prometheus/middlewares 1 符号）——本文件按证据路径 import；B22 交付面 log.go 的 import 写作 pkg/prometheus 与本证据不符（零触碰纪律未改 log.go 实现面，偏差留登记轮处置裁决）"
+  ],
+  "summary": {
+    "total": 1,
+    "implemented": 1,
+    "placeholder": 0
+  }
+}

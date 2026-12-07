@@ -1,6 +1,6 @@
 {
   "module_id": "MOD-008",
-  "produced_by": "P07-B22 首批 (P07-B22-BATCH1)",
+  "produced_by": "P07-B22 首批 (P07-B22-BATCH1)；P07-B32 实施轮增补 3 行 Option 闭包折叠映射（FUNC-0xd1c4a0/c0/e0，R06，log.go 折叠点头注同步补齐，实现面不变；session id 待登记轮补记）",
   "package": "app/internal/pkg/log",
   "source_file": "reconstruction/app/internal/pkg/log/log.go",
   "mappings": [
@@ -63,6 +63,45 @@
       "notes": "compiler-generated defer closure；reconstructed as defer func literal inside log.New（沿 MOD-003 Del.func1/Incr.func1 折叠先例），无独立映射行对应的独立源码函数"
     },
     {
+      "function_id": "FUNC-0xd1c4a0",
+      "file": "app/internal/pkg/log/log.go",
+      "symbol": "app/internal/pkg/log.New.WithInfoLevel.func1",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd1c4a0/analysis.md (E1/E2/E3)",
+        "无捕获静态 funcval 0x19c0990（.rodata 直读内容=0xd1c4a0 自证）；2 指令 body 4B（NOSPLIT 叶）",
+        "字节写语义：opt 首字节（option+0）清零=InfoLevel(0)（MOV byte ptr [RAX],0x0 @0xd1c4a0；RET @0xd1c4a3）；经 0xd1c2af 入 New 的 opts 第 1 元素"
+      ],
+      "placeholder": null,
+      "notes": "THIRD_PARTY Option 闭包（DWARF 归属第三方 go-lego pkg/logger/logger.go:56，DEP-082）：B22 已折叠为 logger.WithInfoLevel() 公开 API 调用（不入业务分母，不拷贝第三方源码，沿 cache 闭包折叠先例）；B32 补齐折叠点逐函数坐标头注（log.go opts 切片元素上方，实现面不变）"
+    },
+    {
+      "function_id": "FUNC-0xd1c4c0",
+      "file": "app/internal/pkg/log/log.go",
+      "symbol": "app/internal/pkg/log.New.WithDisableGlobalLogger.func2",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd1c4c0/analysis.md (E1/E2/E3)",
+        "无捕获静态 funcval 0x19c0988（.rodata 直读内容=0xd1c4c0 自证）；2 指令 body 5B（NOSPLIT 叶）",
+        "字节写语义：option+0x31 字节置 1=禁用全局 logger 挂接（MOV byte ptr [RAX+0x31],0x1 @0xd1c4c0；RET @0xd1c4c4；0x31 布尔字段名推断级，字节写直接证据）；经 0xd1c2c6 入 opts 第 3 元素"
+      ],
+      "placeholder": null,
+      "notes": "THIRD_PARTY Option 闭包（DWARF 归属第三方 go-lego pkg/logger/logger.go:145，DEP-082）：B22 已折叠为 logger.WithDisableGlobalLogger() 公开 API 调用（不入业务分母）；B32 补齐折叠点逐函数坐标头注（实现面不变）"
+    },
+    {
+      "function_id": "FUNC-0xd1c4e0",
+      "file": "app/internal/pkg/log/log.go",
+      "symbol": "app/internal/pkg/log.New.WithDisableConsole.func3",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd1c4e0/analysis.md (E1/E2/E3)",
+        "无捕获静态 funcval 0x19c0980（.rodata 直读内容=0xd1c4e0 自证）；2 指令 body 5B（NOSPLIT 叶）",
+        "字节写语义：option+0x30 字节置 1=禁用控制台输出（MOV byte ptr [RAX+0x30],0x1 @0xd1c4e0；RET @0xd1c4e4；0x30 布尔字段名推断级，与 func2 的 0x31 相邻并排，字节写直接证据）；经 0xd1c2d5 入 opts 第 4 元素"
+      ],
+      "placeholder": null,
+      "notes": "THIRD_PARTY Option 闭包（DWARF 归属第三方 go-lego pkg/logger/logger.go:139，DEP-082）：B22 已折叠为 logger.WithDisableConsole() 公开 API 调用（不入业务分母）；B32 补齐折叠点逐函数坐标头注（实现面不变）"
+    },
+    {
       "function_id": "FUNC-0xd1c460",
       "file": "app/internal/pkg/log/log.go",
       "symbol": "app/internal/pkg/log.init",
@@ -82,8 +121,8 @@
     "ISSUE-P06-059：log.New 双检锁读侧无锁（原程序并发嫌疑，P06-B18 发现并登记 DATA_RACE_SUSPECT）——用户已裁决按同步语义处置；重建取读侧加锁形态（首查移入 mmux 临界区），缓存命中行为与原程序一致，属显式登记的行为偏差而非忠实复刻；三处引用：源码 New 函数头注释、本 notes、function_progress notes（P06 报告冻结面不改动）"
   ],
   "summary": {
-    "total": 5,
-    "implemented": 5,
+    "total": 8,
+    "implemented": 8,
     "placeholder": 0
   }
 }

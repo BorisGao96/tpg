@@ -1,0 +1,33 @@
+{
+  "module_id": "MOD-002",
+  "produced_by": "P07-B32 实施轮（基础层残量小收尾批：log 3 + docs 1 + httplib_filter 1；session id 待登记轮补记）",
+  "package": "app/docs",
+  "source_file": "reconstruction/app/docs/docs.go",
+  "mappings": [
+    {
+      "function_id": "FUNC-0x962940",
+      "file": "app/docs/docs.go",
+      "symbol": "app/docs.init.0",
+      "source_position": "docs.go:5057 (DWARF；swag 生成文件行号口径)",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0x962940/analysis.md (E1/E2/E5)",
+        "asm 15 指令逐坐标：RDI=[0x2241760] SwaggerInfo @0x96294e → [RDI+0x68]/[RDI+0x70] InfoInstanceName 字段读（InstanceName getter 内联，无分支）@0x962955 → itab 0x1af6500 @0x96295d → CALL swag.Register 0x961a20 @0x962964",
+        "SwaggerInfo 全局 @0x2241760（8B 指针）→ 静态复合字面量 @0x22542c0（.data ELF 直读，B32 十字段解码：Version=\"1.0\"/Host=\"api.360.cn\"/BasePath=\"/v1\"/Schemes len=0 cap=0/Title=\"API 接口文档\"/Description 402B/InfoInstanceName=\"swagger\"/SwaggerTemplate 215,746B/LeftDelim=\"{{\"/RightDelim=\"}}\"——RightDelim 为 B32 补全，P06 报告字段表未列）",
+        "二进制 swag.Spec DWARF @0xf75c7（168B 十字段）与上游 v1.16.3 spec.go 逐字段名+偏移吻合（B32 API-shape 亲读核对）；InstanceName() 上游为无分支 getter，与 asm 内联形态吻合"
+      ],
+      "placeholder": null,
+      "notes": "SwaggerTemplate 走受控占位：原值 215,746B（ELF .rodata 0x1183126 直读；P06 报告记 215,490B 与字面量 len 直读不符，以直读为准）§12 扫描 4 处 token 形状串命中（公网 CDN 示例图片文件名×3 + qihoo 系内部存储域名示例 URL×1），沿 configs.go 惯例留空+TODO_RECONSTRUCTION 显式占位待 P10 提取裁决，不伪造模板内容；注册语义（InstanceName/Register 路径）不受影响。真实测试：交付字节（gofmt 后终态）经隔离模块副本（module docsharness，stdlib+公开依赖图，仅 swag v1.16.3 require）go test -count=1 2/2 PASS 含 -race 零 DATA RACE，副本与仓库文件 sha256 逐字节对账一致（docs.go 19bb6dd8/docs_test.go 7f3047e6）；模块内 go test ./app/docs 阻塞=go-lego 图遍历不可达（机制定性：easyjson v0.7.7=go1.12/testify v1.8.0=yaml.v3 v3.0.1 无 go 指令均 unpruned → pre-1.17 全图遍历以主模块 require 面为根 → go-lego v1.12.38 不可达），失败文本随 B32 交付报告登记，解除条件=go-lego 可解析（P09 既有 BLOCK 口径）"
+    }
+  ],
+  "types_reconstructed": [],
+  "deviations_from_task_brief": [
+    "SwaggerTemplate 处置：任务简报预设零命中则全量落码——实际 4 处形状串命中（含内网存储域名示例），按简报预设的命中分支走受控占位路径（简报内两分支均有处置规则，非偏差）；模板实际长度 215,746B 与 P06 报告 215,490B 不符，以 ELF 字面量直读为准（报告侧测量偏差登记，不改冻结面）",
+    "RightDelim=\"}}\"（Spec+152）为 B32 ELF 直读补全——P06 报告字段表止于 LeftDelim；上游客定重构核对引用（v1.16.3 spec.go）与之吻合"
+  ],
+  "summary": {
+    "total": 1,
+    "implemented": 1,
+    "placeholder": 0
+  }
+}
