@@ -33,7 +33,6 @@ import (
 	"unicode/utf8"
 
 	"go.uber.org/zap" // DEP-068 v1.24.0
-	"go.uber.org/zap/zapcore"
 
 	gin_core "v.src.corp.qihoo.net/soweb/go-lego/gin-core" // DEP-082 v1.12.38（包名含连字符，别名引用沿 MOD-009 先例）
 	"v.src.corp.qihoo.net/soweb/go-lego/pkg/logger"        // DEP-082
@@ -115,9 +114,10 @@ func NewLogger(c gin_core.Context) *zap.SugaredLogger {
 // （模板 0x1b01e80+0x00=0x3ff0000000000000）、Api:args[0]、Module:"Error Log"
 // （0x10f6fe3,9B）、Method:intid.ModelString(c)、Code:200（模板 +0x38=0xc8）})，
 // 64B QPSRecord 模板 .data 0x1b01e80–0x1b01ebf 直读；返回值 (ret, err) 丢弃（未决 1）。
-// 随后 log := NewLogger(c)；log.Log(ErrorLevel, "", args...)——convTslice 装箱
-// @0xd1c020，level 2=ErrorLevel，无 template，args 整体作为 fmtArgs（zap 侧；
-// 内部方法 log(level, template, fmtArgs) 的公开导出形态为 SugaredLogger.Log）。
+// 随后 log := NewLogger(c)；二进制直呼 zap 内部 log(ErrorLevel=2, "", args...)——convTslice
+// 装箱 @0xd1c020，无 template，args 整体作为 fmtArgs（zap.(*SugaredLogger).log symtab 在案；
+// zap v1.24.0 无导出 Log——源码公开等价形态 Error(args...)=s.log(ErrorLevel,"",args,nil)
+// @sugar.go:141-143，语义恒等；ISSUE-P07-005 整改勘误）。
 // 字段语义注记：指标按 (api, model) 分维计数，"Error Log" 是 module 标签值；
 // Code=200 为指标看板约定（P06 报告未决 3，推断）。QpsCountLog 内部并发安全性不在
 // 本组范围（未决 2，P10 审查候选线索）。
@@ -133,8 +133,8 @@ func Error(c gin_core.Context, args ...interface{}) {
 			})
 		}
 	}
-	log := NewLogger(c)                      // CALL 0xd1b960 @0xd1bff6
-	log.Log(zapcore.ErrorLevel, "", args...) // convTslice @0xd1c020 → CALL zap.(*SugaredLogger).log @0xd1c060（公开 API Log 为内部 log 方法的导出形态）
+	log := NewLogger(c) // CALL 0xd1b960 @0xd1bff6
+	log.Error(args...)  // convTslice @0xd1c020 → CALL zap.(*SugaredLogger).log @0xd1c060（level 2=ErrorLevel 无 template；zap v1.24.0 无导出 Log，Error(args...)=s.log(ErrorLevel,"",args,nil) @sugar.go:141-143 语义恒等——ISSUE-P07-005 整改）
 }
 
 // Reconstruction of FUNC-0xd1c0c0 (P06-B18) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06

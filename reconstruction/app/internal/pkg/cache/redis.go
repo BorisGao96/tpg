@@ -132,8 +132,8 @@ func redisConnect(cfg configs.RedisConfig) (*redis.Client, error) {
 	if rt <= 0 {
 		rt = 600 // 兜底常量 0x258=600（ms）
 	}
-	opt.DialTimeout = dt * time.Millisecond
-	opt.ReadTimeout = rt * time.Millisecond
+	opt.DialTimeout = time.Duration(dt) * time.Millisecond
+	opt.ReadTimeout = time.Duration(rt) * time.Millisecond
 	client := redis.NewClient(opt)           // CALL 0x9ab460；Ping 经 client 内嵌 cmdable（client+0x8 @0xa5decd）
 	err := client.Ping(context.TODO()).Err() // StatusCmd 错误槽 baseCmd.err tab@+0x28/data@+0x30（0xa5dee7/0xa5def0）
 	if err != nil {

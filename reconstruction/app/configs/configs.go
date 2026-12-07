@@ -17,7 +17,6 @@ import (
 	"context"
 	"encoding/json" // ConfigExtCnfFile.Tools = json.RawMessage
 	"flag"
-	"os"
 	"time"
 
 	"github.com/fsnotify/fsnotify"           // DEP-008 v1.7.0
