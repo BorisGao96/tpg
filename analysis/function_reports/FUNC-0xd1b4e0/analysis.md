@@ -18,15 +18,19 @@
 ## 语义（伪源码重建；asm+反编译+ELF 直读三方一致，E5）
 ```go
 func intid.MMApiMidString(c gin_core.Context) string {
+    if util.ContextIsNil(c) {        // CALL util.ContextIsNil @0x00d1b500；TEST AL,AL 0x00d1b505；JNZ 0x00d1b507 → 独立零值块
+        return ""                  // XOR EAX,EAX @0x00d1b551；XOR EBX,EBX @0x00d1b553
+    }
     apiMid, exist := c.Get("mm_api_mid")   // itab fun[12]@+0x78 间接调用：itab 装载 0x00d1b50e → CALL RDX 0x00d1b523；key@0x00d1b517 len 0xa；DWARF：apiMid(iface)@1214、exist(bool)@1215
     if !exist || apiMid == nil {     // TEST CL,CL 0x00d1b525；TEST RAX,RAX 0x00d1b529；任一为零 → 空串
         return ""                 // XOR EAX,EAX @0x00d1b547；XOR EBX,EBX @0x00d1b549
     }
-    // ContextIsNil(c) 前置闸：CALL util.ContextIsNil @0x00d1b500；TEST AL,AL 0x00d1b505，AL 真 → 空串（XOR EAX,EAX @0x00d1b551；XOR EBX,EBX @0x00d1b553）
     return apiMid.(string)            // 单值断言：CMP RAX,0xf3a4c0 @0x00d1b535，失配 JNZ 0x00d1b538 → panicdottypeE @0x00d1b565
     // 取值：RAX=[RBX] @0x00d1b53a（ptr）、RBX=[RBX+8] @0x00d1b53d（len）
 }
 ```
+
+- 勘误（S-20261207-040，B27 外审复审整改，ART-P06-2410 v2）：v1 伪源码块把 c.Get 置于 ContextIsNil 闸注释之前，与本报告汇编（CALL ContextIsNil @0x00d1b500 → CALL RDX Get @0x00d1b523，asm 行 15<23）及 pseudocode_ghidra.c 反编译输出（gate first）矛盾；B27 外审复审（对象 dcc7167）点名 FUNC-0xd1a9a0 同型缺陷（R3Y 3 份/R4C 5 份整改后的残留尾量），按 R3L 同类全量扫经验机械排查定位本报告属同型 14 份之一，同轮以汇编为准重排为前置 if 块。重建源码（gate first，原交付轮落地）与本报告及汇编一致，源码零改动。
 
 - 参数 c 为 gin-core.Context 接口（RAX=itab/RBX=data，DWARF 参数类型 DIE <0x16a1d3>）；prologue 后 spill：0x00d1b4f2（MOV qword ptr [RSP + 0x30],RBX）、0x00d1b4f7（MOV qword ptr [RSP + 0x28],RAX）（Int 族与 String 族顺序相反，纯调度差异）。
 - `c.Get`：RDX=[RSP+0x28](itab) @ 0x00d1b509 → RDX=[RDX+0x78](fun[12]=Get；槽位 (0x78-0x18)/8=12，与在案 FUNC-0xe19080 分析/ART-P06-094 itab 解码一致) @ 0x00d1b50e；RAX=[RSP+0x30](data) @ 0x00d1b512；RBX=key VA、ECX=len；CALL RDX @ 0x00d1b523；返回 eface（RAX=类型描述符，RBX=data）+bool(CL)。
