@@ -37,7 +37,7 @@ import (
 
 	gin_core "v.src.corp.qihoo.net/soweb/go-lego/gin-core" // DEP-082 v1.12.38（包名含连字符，别名引用沿 MOD-009 先例）
 	"v.src.corp.qihoo.net/soweb/go-lego/pkg/logger"        // DEP-082
-	"v.src.corp.qihoo.net/soweb/go-lego/pkg/prometheus"    // DEP-082
+	"v.src.corp.qihoo.net/soweb/go-lego/prometheus"        // DEP-082（包路径无 /pkg 前缀——symtab 精确路径直证，ISSUE-P07-003 R4N 勘误；B22 误书 pkg/prometheus）
 
 	"app/internal/pkg/intid"
 	"app/internal/pkg/util"
