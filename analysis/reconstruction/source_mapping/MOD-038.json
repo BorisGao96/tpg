@@ -1,9 +1,9 @@
 {
   "module_id": "MOD-038",
-  "produced_by": "P07-B29 首例批 (P07-B29/S-20261207-044)",
+  "produced_by": "P07-B29 首例批 (P07-B29/S-20261207-044)；P07-B30 子族放量批 (P07-B30/S-20261207-046)",
   "package": "app/pkg/r3labs/sse",
   "source_file": "reconstruction/app/pkg/r3labs/sse/event.go",
-  "partial_delivery_note": "MOD-038 共 40 函数（P06-B16 全量 F06 语义分析交付，非均一族：client 11/server 12/stream 8/event 4/event_log 3/http 2）；本批为部分交付首例（event.go 叶子子族 4/40，含 EventStreamReader 类型重建——scanner *bufio.Scanner 单字段 @+0x00，rtype 0xfc17a0 size=8 ELF 复核；Event 结构体本批未触及留后续子族批次）；summary 如实调和：total=40/implemented=4/placeholder=0；module_tasks reconstructed_function_count 同步 4/40；实现佐证：19 位点非样板 CALL 坐标逐字覆盖（实施轮）+复核轮独立 ELF 直读（funcval/type size/io.EOF/Canceled/gopanic gostr 五串）+symtab/nm 符号交叉+全 .text E8 入边直呼扫描（0xd31e80 直呼入边=0 纯 funcval 间接）+scoped go vet exit 0（stdlib-only 编译级确证）+gofmt -l 零输出；打回修复轮 2 项（Scanner 非导出字段→Bytes()/Err() 公开 API 内联折叠；errorReader 接收器错配→传指针）+复核轮 2 项措辞瑕疵随动纠正（Err() 双装载注记/五路互斥论证措辞）；测试 event_test.go=ART-P07-0057（未编译未运行，P09 阻塞如实保留）；后续子族放量候选=event_log 3/stream 8/client 11/server 12/http 2 按依赖序",
+  "partial_delivery_note": "MOD-038 共 40 函数（P06-B16 全量 F06 语义分析交付，非均一族：client 11/server 12/stream 8/event 4/event_log 3/http 2）；两批部分交付：B29 首例（event.go 叶子子族 4/40+EventStreamReader 类型）+B30 子族放量（event_log 3+stream 8+http 2=13/40，累计 17/40）。B30 新面：五类型重建（Event 144B/EventLog 命名 slice []*Event/Stream 136B/Subscriber 40B/Server 80B——DWARF DIE+rtype 直读双验，无凭记忆补全）+server.go 受控占位三方法（getStream/CreateStream/RemoveStream 显式 panic 前向，configs.go 惯例，签名按调用点装配核对，server 子族批次整体替换，R 状态保持未重建）；summary 如实调和：total=40/implemented=17/placeholder=0；module_tasks reconstructed_function_count 同步 17/40；实现佐证：13 函数非样板 CALL 554 处坐标引用全对账（实施轮）+独立对抗复核 10 项全 PASS（五类型 rtype 独立直读/DWARF 逐字段/高危 5 函数 asm 全对照含哨兵链路亲证 sub.quit=chan *Subscriber/占位合规含 go build rc=0/测试质量/§12 独立复扫/语义铁律 14 处抽验）；报告面勘误三处随动（见 deviations）；测试 3 文件 17 例（声明未运行，P09 go.sum+DEP-082 阻塞如实保留+server 子族依赖两层披露）；gofmt 零输出+scoped go vet exit 0（stdlib-only 编译级确证）+§12 零命中；go.mod 零改动（纯 stdlib）；后续子族=client 11/server 12（依赖 stream 已建；server 子族须整体替换三占位）",
   "mappings": [
     {
       "function_id": "FUNC-0xd2f200",
@@ -60,15 +60,220 @@
       ],
       "placeholder": null,
       "notes": "源码级折叠：asm 对 Scanner 非导出字段 token/err 直读=公开 API Bytes()/Err() 内联后机器形态（沿 kafka.TCP≡makeNetAddr 折叠先例）；Err() stdlib 归一行为（s.err==io.EOF→nil）复合语义四出口与 asm 逐出口吻合（复核轮 stdlib 源码独立推演）；唯一入边 (*Client).readLoop @0xd2dae0"
+    },
+    {
+      "function_id": "FUNC-0xd2f6e0",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*EventLog).Add",
+      "source_position": "event_log.go:16 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd2f6e0/analysis.md (EE2/E3/E4/E5);analysis/function_reports/FUNC-0xd2f6e0/disassembly.asm;analysis/function_reports/FUNC-0xd2f6e0/evidence.json;analysis/function_reports/FUNC-0xd2f6e0/pseudocode_ghidra.c"
+        ],
+        "四门空事件判定 CMP [ev+0x20/0x38/0x50/0x68] @0xd2f6f7-0xd2f711（Comment 不参与门）、全零 JE @0xd2f812；ID=itoa(len(*e)) 无条件覆盖：FormatInt CALL @0xd2f728、stringtoslicebyte @0xd2f735、ID 三字组回写 @0xd2f73f/0xd2f743/0xd2f760；time.Now 盖戳 CALL @0xd2f764；growslice(elem=*Event 0xf815e0 ELF 直读) CALL @0xd2f7b8；尾写 @0xd2f807"
+      ],
+      "placeholder": null,
+      "notes": "Event.ID 为 []byte（DWARF <172dfc> ID@0x18 直证非 string）；锁语义=EventLog 命名 slice 单泵所有权（confinement）非互斥"
+    },
+    {
+      "function_id": "FUNC-0xd2f840",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*EventLog).Clear",
+      "source_position": "event_log.go:27 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd2f840/analysis.md (EE2/E3);analysis/function_reports/FUNC-0xd2f840/disassembly.asm;analysis/function_reports/FUNC-0xd2f840/evidence.json;analysis/function_reports/FUNC-0xd2f840/pseudocode_ghidra.c"
+        ],
+        "0 业务 CALL（仅 wb1 写屏障样板）：*e=nil 整表弃用"
+      ],
+      "placeholder": null,
+      "notes": "零调用方保留 API（观察项：AutoReplay 开+流长期存活时日志单调增长，批次 P10 候选）"
+    },
+    {
+      "function_id": "FUNC-0xd2f8a0",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*EventLog).Replay",
+      "source_position": "event_log.go:32 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd2f8a0/analysis.md (EE2/E5);analysis/function_reports/FUNC-0xd2f8a0/disassembly.asm;analysis/function_reports/FUNC-0xd2f8a0/evidence.json;analysis/function_reports/FUNC-0xd2f8a0/pseudocode_ghidra.c"
+        ],
+        "Atoi CALL @0xd2f8f9、err 直弃（RAX 直用 @0xd2f903 无 err 检查——非数字 ID 归 0 全量重放 quirk，测试钉扎）；eventid 比较 CMP [s+0x18] JG @0xd2f907（ID 数值>=订阅者 eventid 才补投）；chansend1 裸阻塞 @0xd2f92a（观察项：慢订阅者阻塞泵）；边界 CMP 实为对 e.len @0xd2f90e/0xd2f917"
+      ],
+      "placeholder": null,
+      "notes": "sub.quit=str.deregister 路由链的补投面：Replay 经 addSubscriber 装配的 connection 投递（64 缓冲）"
+    },
+    {
+      "function_id": "FUNC-0xd313e0",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*Stream).run",
+      "source_position": "stream.go:50 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd313e0/analysis.md (EE2/E3/E5);analysis/function_reports/FUNC-0xd313e0/disassembly.asm;analysis/function_reports/FUNC-0xd313e0/evidence.json;analysis/function_reports/FUNC-0xd313e0/pseudocode_ghidra.c"
+        ],
+        "go 语句两级编译形态：newobject(包装 {F;X0;X1} 0x1002480 size=24) CALL @0xd313fa、F=run.func2 0xd31460 @0xd313ff-0xd31406、X0=静态 funcval 0x19bfcc8（.rodata 直读 8B=0xd317a0 无捕获自证）@0xd31409-0xd31410、X1=str @0xd31431、newproc CALL @0xd31435"
+      ],
+      "placeholder": null,
+      "notes": "源码形态铁证=funcval 无捕获 ⇒ go func(str *Stream){...}(str) 参数形（捕获形为 2 字堆 funcval 无蹦床，本地 go1.24.9/1.21.5 双形编译实验互证；go1.21.5 命名 run.func2 / 1.24.9 命名 gowrap1）"
+    },
+    {
+      "function_id": "FUNC-0xd317a0",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*Stream).run.func1",
+      "source_position": "stream.go:51 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd317a0/analysis.md (EE2/E3/E5);analysis/function_reports/FUNC-0xd317a0/disassembly.asm;analysis/function_reports/FUNC-0xd317a0/evidence.json;analysis/function_reports/FUNC-0xd317a0/pseudocode_ghidra.c"
+        ],
+        "351 指令泵主体：selectgo(ncases=4) CALL @0xd31889、四 scase 装载 @0xd317c5-0xd3186d；quit case 收尾 subscribers=subscribers[:0]（len-only 复位 @0xd31a7c，ptr/cap 保留）、XCHG 计数清零 @0xd31a79；deregister idx=-1 仍触发 OnUnsubscribe @0xd31ac0→0xd31cac（观察项①，测试钉扎）；AutoReplay 门 @0xd318b5/0xd319a4；广播循环 chansend1 裸阻塞 @0xd31dc1-0xd31df8（观察项②）"
+      ],
+      "placeholder": null,
+      "notes": "并发模型=subscribers/Eventlog 归泵单线程所有，跨 goroutine 交接全经 register/deregister/event/quit 四 channel（confinement 代替互斥）"
+    },
+    {
+      "function_id": "FUNC-0xd31460",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*Stream).run.func2",
+      "source_position": "stream.go:51 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd31460/analysis.md (EE2/E3);analysis/function_reports/FUNC-0xd31460/disassembly.asm;analysis/function_reports/FUNC-0xd31460/evidence.json;analysis/function_reports/FUNC-0xd31460/pseudocode_ghidra.c"
+        ],
+        "23 指令 go 语句蹦床：g._panic.argp 跨 go 边界重定位 @0xd3146e-0xd3149f、X0 funcval 解引用后 CALL RBX @0xd31485"
+      ],
+      "placeholder": null,
+      "notes": "编译器生成形态（newproc 需无参 funcval 而闭包需接收者，{F;X0;X1} 包装桥接）——go 源级语义天然涵盖"
+    },
+    {
+      "function_id": "FUNC-0xd31e20",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*Stream).run.func1.1",
+      "source_position": "stream.go:69 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd31e20/analysis.md (EE2/E3);analysis/function_reports/FUNC-0xd31e20/disassembly.asm;analysis/function_reports/FUNC-0xd31e20/evidence.json;analysis/function_reports/FUNC-0xd31e20/pseudocode_ghidra.c"
+        ],
+        "25 指令 OnUnsubscribe go 蹦床：argp @0xd31e2e、X0 funcval 解引用后 CALL RDI @0xd31e4d"
+      ],
+      "placeholder": null,
+      "notes": "与 addSubscriber.func1 同构蹦床（逐指令同型）"
+    },
+    {
+      "function_id": "FUNC-0xd314c0",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*Stream).close",
+      "source_position": "stream.go:91 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd314c0/analysis.md (EE2/E3);analysis/function_reports/FUNC-0xd314c0/disassembly.asm;analysis/function_reports/FUNC-0xd314c0/evidence.json;analysis/function_reports/FUNC-0xd314c0/pseudocode_ghidra.c"
+        ],
+        "sync.Once.Do 内联快路径：receiver nil 防护 TEST byte [RAX],AL @0xd314ce、done 读 [str+0x20] @0xd314e7、慢路径 doSlow CALL 0x47f080 @0xd314f7（栈上 funcval {F=close.func1,捕获 str} @0xd314f2）"
+      ],
+      "placeholder": null,
+      "notes": "Once 是重复 close panic 的唯一防线（入边 ×2：(*Server).Close/(*Server).RemoveStream）"
+    },
+    {
+      "function_id": "FUNC-0xd31520",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*Stream).close.func1",
+      "source_position": "stream.go:92 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd31520/analysis.md (EE2/E3);analysis/function_reports/FUNC-0xd31520/disassembly.asm;analysis/function_reports/FUNC-0xd31520/evidence.json;analysis/function_reports/FUNC-0xd31520/pseudocode_ghidra.c"
+        ],
+        "13 指令：捕获解引用 [RDX+0x8] @0xd3152e、closechan CALL @0xd31536"
+      ],
+      "placeholder": null,
+      "notes": "close(quit) 使泵 select quit case 就绪→全订阅者清算与泵退出"
+    },
+    {
+      "function_id": "FUNC-0xd31560",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*Stream).addSubscriber",
+      "source_position": "stream.go:107 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd31560/analysis.md (EE2/E3/E5);analysis/function_reports/FUNC-0xd31560/disassembly.asm;analysis/function_reports/FUNC-0xd31560/evidence.json;analysis/function_reports/FUNC-0xd31560/pseudocode_ghidra.c"
+        ],
+        "原子计数+1 LOCK XADD @0xd31586；makechan(connection,64 缓冲) @0xd31592-0xd31597；Subscriber 装配序 eventid/quit/connection/URL @0xd315b2-0xd315f5；sub.quit=str.deregister @0xd315bb（断开信号路由泵的关键，跨函数语义要点）；isAutoStream 门 removed(缓冲 1) @0xd315fe；register 移交 @0xd3163e-0xd31647（channel 通信即内存发布点）；OnSubscribe go @0xd3167e-0xd316f1"
+      ],
+      "placeholder": null,
+      "notes": "计数时序观察项：+1 先于泵 append，非事务性（语义时序非内存竞争，P10 候选）"
+    },
+    {
+      "function_id": "FUNC-0xd31740",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*Stream).addSubscriber.func1",
+      "source_position": "stream.go:123 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd31740/analysis.md (EE2/E3);analysis/function_reports/FUNC-0xd31740/disassembly.asm;analysis/function_reports/FUNC-0xd31740/evidence.json;analysis/function_reports/FUNC-0xd31740/pseudocode_ghidra.c"
+        ],
+        "25 指令 OnSubscribe go 蹦床：argp @0xd3174e/0xd31787、CALL RDI @0xd3176d"
+      ],
+      "placeholder": null,
+      "notes": "包装 {F;X0;X1 string;X2} 0x1026ec0 size=40 ELF 直读"
+    },
+    {
+      "function_id": "FUNC-0xd2f980",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*Server).ServeHTTP",
+      "source_position": "http.go:16 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd2f980/analysis.md (EE2/E3/E4/E5);analysis/function_reports/FUNC-0xd2f980/disassembly.asm;analysis/function_reports/FUNC-0xd2f980/evidence.json;analysis/function_reports/FUNC-0xd2f980/pseudocode_ghidra.c"
+        ],
+        "587 指令（本批最大）：Flusher 断言 assertI2I2 @0xd2f9cc、SSE 三必需头+len 立即数 0x11/0x8/0xa、服务器级 Headers mapiterinit @0xd2fc82（Headers map[string]string DWARF 直证非 http.Header）、Query.Get mapaccess1 @0xd2fe23、getStream @0xd2fe64、AutoStream [s+0x1a] @0xd2fe76、CreateStream @0xd2fe93、Last-Event-ID Atoi @0xd2fece、addSubscriber @0xd2fef3、func1 包装 newobject(0x1060cc0 size=56) @0xd2ff07、WriteHeader 200 @0xd2ffcf-0xd2ffd4、主循环 chanrecv2 @0xd300ad（!ok→RET @0xd30459 无 stdout 输出）、哨兵判定 [ev+0x38]+[ev+0x80] @0xd300ce/0xd300d5、TTL [s+0x8] @0xd300f6、Data 空 JZ @0xd3018f→0xd3030b（Event/Retry 写出嵌 Data 非空分支——报告面修正②）、':' 透传 0x3a 栈字节 @0xd301a6、五格式 Fprintf+Fprint @0xd303a7"
+      ],
+      "placeholder": null,
+      "notes": "18 个 wire 常量 ELF 逐字核对（P3-2 修正计数）；ID 字段不写出行（无 id: 格式——17/18 常量穷举枚举直证）；三方法 getStream/CreateStream/RemoveStream 为 server.go 受控占位（server 子族批次整体替换）"
+    },
+    {
+      "function_id": "FUNC-0xd30660",
+      "file": "app/pkg/r3labs/sse",
+      "symbol": "app/pkg/r3labs/sse.(*Server).ServeHTTP.func1",
+      "source_position": "http.go:61 (DWARF)",
+      "r_state": "R06",
+      "evidence": [
+        [
+          "analysis/function_reports/FUNC-0xd30660/analysis.md (EE2/E3/E5);analysis/function_reports/FUNC-0xd30660/disassembly.asm;analysis/function_reports/FUNC-0xd30660/evidence.json;analysis/function_reports/FUNC-0xd30660/pseudocode_ghidra.c"
+        ],
+        "59 指令断开监听：funcval 包装 {F;X0 r;X1 sub;X2 s;X3 stream;X4 streamID} 0x1060cc0 size=56 ELF 直读 @0xd2ff07；r.Context().Done() @0xd306cd（tab nil 回退 backgroundCtx 常量内联）、<-done chanrecv1 @0xd306d1、sub.quit<-sub @0xd306e0-0xd306e8（发送值=&sub、通道 chan *Subscriber 类型自洽——简报疑点亲证：报告面「*Subscriber 塞 chan *Event」措辞有误）、<-removed @0xd30700、AutoStream&&!AutoReplay&&count==0 门 @0xd3070a-0xd30714（subscriberCount 裸读 MOVSXD @0xd3071b 非原子，func1 报告未决 1 原样保留）、RemoveStream @0xd30730"
+      ],
+      "placeholder": null,
+      "notes": "哨兵链路消费端=泵 deregister case→close(sub.connection)→主循环 ok=false 退出（「ev data empty」路径仅对应发布侧空事件，本包无发送方）"
     }
   ],
   "types_reconstructed": [
-    "EventStreamReader{scanner *bufio.Scanner} @+0x00（rtype 0xfc17a0 size=8 ELF 复核 ⇒ 单字段；Ghidra DWARF 派生引用 paVar2->scanner/self->scanner 字段名旁证）"
+    "EventStreamReader{scanner *bufio.Scanner} @+0x00（rtype 0xfc17a0 size=8 ELF 复核 ⇒ 单字段；Ghidra DWARF 派生引用 paVar2->scanner/self->scanner 字段名旁证）",
+    "Event @+0x00..0x80（DWARF <172dfc> byte_size=144，rtype 0x1bb020 size=144 kind=25 ELF 直读）：timestamp time.Time@0/ID []byte@0x18（非 string，DWARF 直证）/Data@0x30/Event@0x48/Retry@0x60/Comment@0x78；decl_file 缺失（readelf 直证），落 event.go=B29 预留位（逻辑归属，披露级）",
+    "EventLog —— 命名 slice 类型 []*Event（DWARF go_kind=23 Slice+go_elem=*Event 直证，rtype 0xa0240 size=24）：非 struct 包 slice；方法带指针接收器（Add/Clear/Replay），体内 len(*e)/*e",
+    "Stream @+0x00..0x88（DWARF <17364b> byte_size=136，rtype 0x1f64c0 直读）：ID string@0/event chan *Event@0x10/quit chan struct{}@0x18/quitOnce sync.Once@0x20/register+deregister chan *Subscriber@0x30/0x38/subscribers []*Subscriber@0x40/Eventlog EventLog@0x58（值类型非指针，asm LEA [str+0x58] 同证）/subscriberCount int32@0x70（三处访问全原子）/AutoReplay@0x74/isAutoStream@0x75/OnSubscribe@0x78/OnUnsubscribe@0x80；0x76-0x77 对齐填充",
+    "Subscriber @+0x00..0x20（DWARF <173377> byte_size=40，rtype 0x1a7f60）：quit chan *Subscriber@0（addSubscriber 装配为 str.deregister——func1 断开信号路由泵的关键跨函数语义）/connection chan *Event@8（64 缓冲）/removed chan struct{}@0x10/eventid int@0x18/URL *net/url.URL@0x20",
+    "Server @+0x00..0x50（DWARF <17346a> byte_size=80）：Headers map[string]string@0（DWARF typedef 直证非 http.Header）/EventTTL time.Duration@8/BufferSize int@0x10/EncodeBase64@0x18/SplitData@0x19/AutoStream@0x1a/AutoReplay@0x1b/OnSubscribe@0x20/OnUnsubscribe@0x28/streams map[string]*Stream@0x30/muStreams sync.RWMutex@0x38（24B 恰收尾 0x50，11 成员连续无隐藏字段）"
   ],
-  "deviations_from_task_brief": [],
+  "deviations_from_task_brief": [
+    "server.go 受控占位（简报未明示的裁量，登记轮已裁定接受）：ServeHTTP/func1 编译依赖 (*Server).getStream/CreateStream/RemoveStream（server 子族 12 函数留后续批），以显式 panic 前向占位落于 server.go（configs.go TODO_RECONSTRUCTION 惯例，签名按调用点实参装配逐字核对）；三函数 R 状态保持未重建，server 子族批次整体替换占位体",
+    "报告面勘误三处（一切以 ELF/asm 为准，报告只是证据面）：①哨兵判定实为 [ev+0x38]==0&&[ev+0x80]==0（报告面 0x78 为 Comment.ptr 之误）；②Event/Retry 写出嵌于 Data 非空分支内（Data 空 JZ @0xd3018f→0xd3030b 直达 Comment 检查；报告面伪源码置顶层与 asm 控制流不符）；③run 泵闭包为无捕获参数形 go func(str *Stream){}(str)（funcval 0x19bfcc8 .rodata 8B 无捕获自证+本地双形编译实验互证；报告面 func1(str) 直呼形不成立）",
+    "DWARF 类型 DIE 不携带 decl_file 属性（readelf 直证）：五类型落位文件为披露级裁量——Event→event.go（B29 预留位）、Subscriber/Stream→stream.go、EventLog→event_log.go、Server→server.go（逻辑归属+上游交叉核对旁证级，源码头注如实披露）",
+    "P3 三项登记轮随动纠正（独立复核发现，主会话 Edit）：①stream.go 对齐填充注 0x76-0x78→0x76-0x77（多写一字节）；②http.go §12 常量计数 14→18（3 头键+3 头值+4 错误+5 格式+stream+Last-Event-ID+ev data empty）；③六个折叠闭包补 B29 惯例「Reconstruction of…R-state: R06」头注行（含三单行蹦床的上方头注）"
+  ],
   "summary": {
     "total": 40,
-    "implemented": 4,
+    "implemented": 17,
     "placeholder": 0
   }
 }

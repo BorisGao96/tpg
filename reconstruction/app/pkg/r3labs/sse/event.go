@@ -19,7 +19,8 @@
 // （类型描述符 0xfc17a0 rtype.size=8 ⇒ 无其他字段；逐字段证据坐标见类型注释段）。
 // Event 事件结构体本批 4 函数签名与实现均未触及（ReadEvent 返回 ([]byte, error)，DWARF 原型 +
 // RTTI 签名 "func (*EventStreamReader) ReadEvent() ([]uint8, error)"；data:/id:/event:/retry:
-// 字段级解析在 (*Client).processEvent）——不建，留待 client/stream 子族批次。
+// 字段级解析在 (*Client).processEvent）——P07-B30 批已按 DWARF <172dfc> 全表落位（见下方
+// Event 类型声明；落位依据与披露语见该类型注释）。
 //
 // 模块上下文（MOD-038，40 函数）：文件构成 client 11/server 12/stream 8/event 4/event_log 3/
 // http 2，本批为 event.go 子族全量。包路径保留上游名 github.com/r3labs/sse 的目录形态
@@ -46,6 +47,7 @@ import (
 	"bytes"
 	"context"
 	"io"
+	"time"
 )
 
 // EventStreamReader —— SSE 事件流读取器（类型重建，本批核心新面）。
@@ -65,6 +67,33 @@ import (
 //	    （0xf81640，ReadEvent pseudocode 头 "Golang method in type"）。
 type EventStreamReader struct {
 	scanner *bufio.Scanner // +0x00；rtype 0xfc17a0 size=8（ELF 直读），无其他字段
+}
+
+// Event —— SSE 事件结构体（类型重建，P07-B30 批核心新面；B29 头注预留位落位）。
+//
+// 字段表（DWARF 结构 DIE <172dfc> byte_size=144 全表直证，rtype 0x1bb020；简报面「ID 偏移与
+// 全 size 待独立核实」结论：ID@0x18 []byte（非 string——DWARF <0x779ae>=[]uint8，且 Add 的
+// stringtoslicebyte 三字组存储 @0xd2f735-0xd2f760 直证）、全 size=144B=24(time.Time)+24×5
+// ([]byte)；跨函数消费面：EventLog.Add/Replay 以 ev.ID 做重放定位（@0xd2f73f/0xd2f8e4）、
+// ServeHTTP 推流循环读 Data/Event/Retry/Comment/timestamp）：
+//
+//	timestamp time.Time @+0x00（wall/ext/loc；写侧 Add @0xd2f76e-0xd2f790，读侧 TTL 过滤 @0xd30127-0xd3012e）
+//	ID        []byte    @+0x18
+//	Data      []byte    @+0x30
+//	Event     []byte    @+0x48
+//	Retry     []byte    @+0x60
+//	Comment   []byte    @+0x78
+//
+// 落位披露：DWARF 类型 DIE 不携带 decl_file 属性（readelf 直证：structure_type abbrev 仅
+// name/byte_size/go_kind/go_runtime_type 四属性，本构建 readelf 2.34 不解 DWARF5 行表文件面），
+// 落 event.go 依据=B29 本文件头注预留位+上游同名包交叉核对（旁证级）；非 DWARF 直证，如实披露。
+type Event struct {
+	timestamp time.Time // +0x00
+	ID        []byte    // +0x18
+	Data      []byte    // +0x30
+	Event     []byte    // +0x48
+	Retry     []byte    // +0x60
+	Comment   []byte    // +0x78
 }
 
 // Reconstruction of FUNC-0xd2f200 (P06-B16) — evidence: analysis.md (E2/E5); R-state: R06
