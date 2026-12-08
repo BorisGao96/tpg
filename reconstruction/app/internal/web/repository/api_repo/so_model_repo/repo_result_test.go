@@ -635,7 +635,8 @@ func TestGetResultAgentTable(t *testing.T) {
 }
 
 // TestGetResultFunc1EmptyChoicesOnce — func1.1 空 Choices 守卫（0xd51478 len==0 ||
-// 0xd514b4 efaceeq ""）：once 信号后丢弃 + isFirst 条件日志（asm 0xd51522 读 isChinese 槽）。
+// 0xd514b4 efaceeq ""）：once 信号后丢弃 + isFirst 条件日志（asm 0xd51522 经 ctx+0x30
+// spill 0x130 读 isFirst 指针——R5D 外审勘误归位，非 isChinese）。
 func TestGetResultFunc1EmptyChoicesOnce(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 		w.Header().Set("Content-Type", "text/event-stream")
@@ -1031,10 +1032,12 @@ func TestGetResultNotStreamFunc1ReadAllErr(t *testing.T) {
 	}
 }
 
-// TestGetResultConnectedFlagGate — 连接标志双门（0xd5048b CMP [RSP+0x205] +
-// 0xd504a9 ContextIsNil）：订阅成功（读循环建立→connected 保持 true）后 QpsCountLog
-// 打点面在 harness 桩 Wrapper=nil 下零副作用——本用例仅验证主链不 panic 且终态到达。
-func TestGetResultConnectedFlagGate(t *testing.T) {
+// TestGetResultIsFirstEmptyContentGate — Empty Content 双门（0xd5048b CMP [RSP+0x205] +
+// 0xd504a9 ContextIsNil）：门控变量=isFirst 复用（R5F 复核 P1-2 勘误：单变量身兼首片标志
+// 与本门控，无独立 connected；订阅走首片分支后 isFirst=false→门不再开）。本用例有数据
+// 事件（isFirst 已清零）仅验证主链不 panic 且终态到达——打点面在 harness 桩 Wrapper=nil
+// 下零副作用不可观测，不写伪造断言。
+func TestGetResultIsFirstEmptyContentGate(t *testing.T) {
 	useBrokenConfig(t)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 		w.Header().Set("Content-Type", "text/event-stream")
@@ -1055,7 +1058,8 @@ func TestGetResultConnectedFlagGate(t *testing.T) {
 		t.Fatalf("GetResult = %v/%d, want nil/0", err, code)
 	}
 	collectReply(t, replyChan)
-	// 主链成功即证明三布尔标志生命周期管理（0xd4ff9b/0xd4ffe5 区置位→出口清零）无 panic。
+	// 主链成功即证明布尔标志生命周期管理（isFirst@0x205 置位→首事件清零；isChinese@0x206
+	// 初值 false）无 panic。
 }
 
 // 编译期面：repo 字面量构造等价形态（chat_service.New 装配表 FUNC-0xdf4ca0 直证
