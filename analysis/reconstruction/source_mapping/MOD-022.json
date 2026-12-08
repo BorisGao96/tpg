@@ -1,0 +1,100 @@
+{
+  "module_id": "MOD-022",
+  "produced_by": "P07-B37 首波（P07-B37/S-20261208-002，R4U 轮交付；37 函数依赖序分波第一波）",
+  "package": "app/internal/web/repository/api_repo/openai_model_repo",
+  "source_file": "reconstruction/app/internal/web/repository/api_repo/openai_model_repo/repo_result.go",
+  "mappings": [
+    {
+      "function_id": "FUNC-0xd33ae0",
+      "file": "app/internal/web/repository/api_repo/openai_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/openai_model_repo.glob..func1",
+      "source_position": "repo_result.go:171-176（modelTransport var 装配体；decl :50）",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd33ae0/analysis.md (E2/E5)",
+        "DefaultTransport 断言 itab 0x1af7200/Clone/tls.Config newobject +[RAX+0xa0]=1/funcval 0x19c1270（复核字节级=0xd33ba0）"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xd33ba0",
+      "file": "app/internal/web/repository/api_repo/openai_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/openai_model_repo.hostsFirstDialContext",
+      "source_position": "repo_result.go:182-195（decl :62）",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd33ba0/analysis.md (E2/E3/E5)",
+        "SplitHostPort/lookupLocalHosts CALL/concatstring3+4（[ip]:port IPv6）/双路径 CALL 0x55e240",
+        "defaultDialer ELF 直读 @0x2253840（Timeout 30s+KeepAlive 30s，复核 P1 字段身份 DWARF 权威修正）"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xd33d80",
+      "file": "app/internal/web/repository/api_repo/openai_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/openai_model_repo.lookupLocalHosts",
+      "source_position": "repo_result.go:200-223（decl :73）",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd33d80/analysis.md (E2/E3/E5)",
+        "ReadFile /etc/hosts @0x10f7fb6/genSplit/'#' 注释行/Fields/len>=2/EqualFold 首列返回/panicSliceAlen 守卫"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xd33f40",
+      "file": "app/internal/web/repository/api_repo/openai_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/openai_model_repo.(*repo).getDomain",
+      "source_position": "repo_result.go:229-242（decl :107）",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd33f40/analysis.md (E2/E3/E5)",
+        "IsPrivateBool/admManageApi [r+0x10]/GetModelRoute fun[2] itab 直读 0xd23c00/mapaccess2 键=modelType（scene 死参沿报告未决 1）/ApiKeyString 双调用点/env.active 兜底/三路汇入 \"\""
+      ]
+    },
+    {
+      "function_id": "FUNC-0xd36e80",
+      "file": "app/internal/web/repository/api_repo/openai_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/openai_model_repo.(*repo).getFreeEndpoint",
+      "source_position": "repo_result.go:250-293（decl :288）",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd36e80/analysis.md (E2/E3/E5)",
+        "19 坐标（复核 10+ 独立对齐）：内联 makemap/GetCnf duffcopy/log.Error EDI=1,2/\"default\" 回退/json Marshal+Unmarshal/len==6 oneapi memequal/OrganizationId mapassign_faststr+wbMove 去重/rand.Intn(2)"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xd375c0",
+      "file": "app/internal/web/repository/api_repo/openai_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/openai_model_repo.removeImageMarkdown",
+      "source_position": "repo_result.go:299-309（decl :338）",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd375c0/analysis.md (E2/E5)",
+        "模式串 !\\[.*?\\]\\(.*?\\) 15B @0x10fd824 ELF 直读/MustCompile/ReplaceAllString/word 0x5b21+byte 0x21 双守卫"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xd40920",
+      "file": "app/internal/web/repository/api_repo/openai_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/openai_model_repo.init",
+      "source_position": "repo_result.go:165-176（modelTransport var 装配语义；decl :57；显式空 init 与纯 var 装配在 16 指令 asm 下不可区分——var 形态沿 MOD-008 先例，未决披露）",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd40920/analysis.md (E2/E5)",
+        "CALL 0xd33ae0/MOV [0x2262b38] 写全局/init 16 指令只写 modelTransport（defaultDialer 静态 .data 互证）"
+      ]
+    }
+  ],
+  "types_reconstructed": [],
+  "deviations_from_task_brief": [
+    "包骨架：Repo 接口按 itab 0x1b06ae8 fun[0..8] 九方法直证声明（字母序 DeleteFile..UploadFile+fun[9]=unreachableMethod=i()）；GetEmbeddingResult 缩口披露（bert_model_entity 包未交付，签名类型不可引用）随嵌入方法波次补入+var _ Repo 断言",
+    "defaultDialer 双重勘误：实施 ELF 直读推翻报告推断 B（零值 Dialer→Timeout 30s+第二 30s）；复核 P1 再勘误字段身份（+0x40=KeepAlive 非 FallbackDelay，二进制自身 DWARF 权威 FallbackDelay@+0x38=0）——落码+测试三重钉扎已修正",
+    "init 装载语义：显式空 init() 与纯 var 装配在 16 指令 asm 下不可区分，按 MOD-008 log.go:79 先例落 var 形态（未编造空 init），DWARF decl_line :57 归集行为头注披露",
+    "波次规划：37 函数=首波 7+后续 30（GetResult 族 11/非流式与上传等大方法族/文件族 15），尾注块全列；FUNC-0xd409c0 GENERATED type:.eq 不入分母不落源码；复核 P2 勘误 d40960 96B（非 64B）",
+    "getDomain scene 死参（报告未决 1 沿例）：路由键=modelType，scene 全程零读取，签名按 DWARF 原型保留"
+  ],
+  "summary": {
+    "total": 37,
+    "implemented": 7,
+    "placeholder": 0,
+    "wave": "1/3+（首波 7；GetResult 族 11→大方法族→文件族 15 待续）"
+  }
+}
