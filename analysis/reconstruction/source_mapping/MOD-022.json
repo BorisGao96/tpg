@@ -90,7 +90,7 @@
       "r_state": "R06",
       "evidence": [
         "analysis/function_reports/FUNC-0xd340c0/analysis.md (E2/E3/E5)；复核 objdump 独立对齐（第二波 30+ 坐标 GetResult/185 func1/逐闭包 funcval 装配点）",
-        "errno 五岔 10100/10101/10102/10104/10105；scene→so_model 改写；ascend/responsibility 双改写；Zhinaoextra-* TrimPrefix 透传；Header.Clone 内联深拷贝；StopBackOff/超时缺省 600；SubscribeWithContext 中继+end 终态无条件"
+        "errno 五岔 0x2794=10132/0x2795=10133/0x2796=10134/0x2798=10136/0x2799=10137（R4W 勘误轮修正：初版 10100 族系 FUNC-0xd340c0 报告面十六进制换算误差带入——10100=0x2774≠0x2794，报告 analysis.md:109 同行自相矛盾；主会话三证裁定：asm 六坐标 0xd349d7/0xd357fe/0xd35bbc/0xd35d5d/0xd35ea7/0xd3608f 直读 0x2794 族+调用方 FUNC-0xe034e0 errCode==10133→HTTP429 特判（10101 无归宿）+code 表语义（10133=使用人数过多/10136=敏感词策略/10104=score 参数/10105=knowledge_id 属他系统））；scene→so_model 改写；ascend/responsibility 双改写；Zhinaoextra-* TrimPrefix 透传；Header.Clone 内联深拷贝；StopBackOff/超时缺省 600；SubscribeWithContext 中继+end 终态无条件"
       ]
     },
     {
@@ -202,6 +202,58 @@
         "analysis/function_reports/FUNC-0xd36c20/analysis.md (E2/E3/E5)；复核 objdump 独立对齐（第二波 30+ 坐标 GetResult/185 func1/逐闭包 funcval 装配点）",
         "Body 装配"
       ]
+    },
+    {
+      "function_id": "FUNC-0xd376c0",
+      "file": "app/internal/web/repository/api_repo/openai_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/openai_model_repo.(*repo).GetResultNotStream",
+      "source_position": "repo_result.go:350（重建 L707 起；decl 行 addr2line 口径；追加于对应波次块，行号不逐行对齐沿仓库惯例）",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd376c0/{analysis.md,disassembly.asm,evidence.json}；复核独立取证全链（FilterChain funcval/growslice/typedslicecopy 坐标+beego v2.1.6 上游亲读+类型描述符字节亲读）",
+        "beego httplib 装配面：NewBeegoRequestWithCtx@0xd08240/SetTransport 内联[req+0x58/60]/AddFilters(pb.FilterChain)（外审重点核验项；报告伪源码直 append 不可编译勘误）；Body []byte 显式转换（0xf293e0=[]uint8）；saes 覆写零 useSaes 门控勘误；errno 族 10132×4/10133×2/10134×2/10135/10136/10137；S12 运行时 FormatInt(\"429\")；reply.Usage 三字段；Header.Clone 内联；defer 闭包 FUNC-0xd3ae40 折叠（go1.21.5 探针字节级同形）"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xd3ae40",
+      "file": "app/internal/web/repository/api_repo/openai_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/openai_model_repo.(*repo).GetResultNotStream.func1",
+      "source_position": "repo_result.go:428（折叠：defer resp.Body.Close() 方法值编译件，重建 L780 defer 语句；funcval{0xd3ae40,Body.tab,Body.data} @0xd38c19-0xd38c50+deferprocStack@0xd38c50；go1.21.5 探针字节级一致）",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd3ae40/{analysis.md,disassembly.asm}；22 指令方法值编译件（morestack+panic-argp 样板），B28/B35 折叠先例"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xd3c860",
+      "file": "app/internal/web/repository/api_repo/openai_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/openai_model_repo.(*repo).UploadFile",
+      "source_position": "repo_result.go:598（重建 L909 起；decl 行 addr2line 口径；追加于对应波次块）",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd3c860/{analysis.md,disassembly.asm,evidence.json}；复核 ELF objdump 原始字节独立取证",
+        "裸 net/http Moonshot 直连（零 beego/sse 边）：new http.Client@0xd3cd35/NewRequestWithContext \"POST\" https://api.moonshot.cn/v1/files 32B@0x11148a5/client.Do@0xd3d097；purpose 死参+multipart purpose=\"file-extract\" 硬编码；Authorization=Add/Content-Type=Set 双形态；errno 族 0x2a31..0x2a35=10801..10805（复核 P1-1 勘误：初版 10769 族系报告面十六进制换算误差——ELF 七坐标+code.go:266-270+算术三证随轮修正）；串头勘误判 11e（0x1af5700 双 ReadAll 共用 vs 0x1af56f0 Do——报告面写反按 asm 修正）；moonshotAuthorization 58B 等长脱敏（§12 红线，ISSUE-P06-060 第六处）；两 defer 闭包折叠（FUNC-0xd3d900 :633/L945、FUNC-0xd3d8a0 :642/L937）"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xd3d900",
+      "file": "app/internal/web/repository/api_repo/openai_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/openai_model_repo.(*repo).UploadFile.func1",
+      "source_position": "repo_result.go:633（折叠：非 200 分支 defer res.Body.Close() 方法值编译件，重建 L945 defer 语句；funcval @0xd3d0de-0xd3d115）",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd3d900/{analysis.md,disassembly.asm}；22 指令；go1.21.5 探针字节级一致"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xd3d8a0",
+      "file": "app/internal/web/repository/api_repo/openai_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/openai_model_repo.(*repo).UploadFile.func2",
+      "source_position": "repo_result.go:642（折叠：200 分支 defer res.Body.Close() 方法值编译件，重建 L937 defer 语句；funcval @0xd3d4be-0xd3d4f2）",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd3d8a0/{analysis.md,disassembly.asm}；22 指令；go1.21.5 探针字节级一致"
+      ]
     }
   ],
   "types_reconstructed": [],
@@ -211,12 +263,13 @@
     "init 装载语义：显式空 init() 与纯 var 装配在 16 指令 asm 下不可区分，按 MOD-008 log.go:79 先例落 var 形态（未编造空 init），DWARF decl_line :57 归集行为头注披露",
     "波次规划：37 函数=首波 7+后续 30（GetResult 族 11/非流式与上传等大方法族/文件族 15），尾注块全列；FUNC-0xd409c0 GENERATED type:.eq 不入分母不落源码；复核 P2 勘误 d40960 96B（非 64B）",
     "getDomain scene 死参（报告未决 1 沿例）：路由键=modelType，scene 全程零读取，签名按 DWARF 原型保留",
-    "第二波（R4V/S-20261208-003）：GetResult 装配面裁定=r3labs/sse 非 beego httplib（任务简报面与 asm 不符——1458 指令零 httplib 调用边、sse NewClient+SubscribeWithContext 双边，复核 objdump 全窗独立证实）；client.go 6 闭包按 DWARF decl_file（sse client.go:31/37/43）折叠进 sse.NewClient opts 字面量；四处 asm 勘误（报告面缺载/口径差）逐项登记并经复核证实"
+    "第二波（R4V/S-20261208-003）：GetResult 装配面裁定=r3labs/sse 非 beego httplib（任务简报面与 asm 不符——1458 指令零 httplib 调用边、sse NewClient+SubscribeWithContext 双边，复核 objdump 全窗独立证实）；client.go 6 闭包按 DWARF decl_file（sse client.go:31/37/43）折叠进 sse.NewClient opts 字面量；四处 asm 勘误（报告面缺载/口径差）逐项登记并经复核证实",
+    "第三波（R4W/S-20261208-004）：装配面三氏族齐一（流式=r3labs/sse/非流式=beego httplib/上传=裸 net/http Moonshot 直连）；FilterChain 落位=GetResultNotStream client.AddFilters(pb.FilterChain)（外审指定核验项，asm funcval+growslice+typedslicecopy 与 beego v2.1.6 上游 AddFilters 内联体逐字对齐，报告伪源码直 append 不可编译）；两 P1 errno 换算族勘误随轮修正（GetResult 10100→10132 族+UploadFile 10769→10801 族——同源=报告面 hex/十进制同行矛盾（0x2794≠10100、0x2a31≠10769），实施轮判 10f 与复核轮 P1-1 双独立抓出，主会话三证裁定（asm 坐标直读/调用方特判/code 表语义），测试与源码同错互证教训在案——报告面十进制不复核不可转录）；moonshotAuthorization 58B 静态凭据 §12 等长脱敏落码+ISSUE-P06-060 第六处登记（轮换+P10 门禁同口径）；判 11e 串头勘误（报告面 Do/ReadAll 写反）"
   ],
   "summary": {
     "total": 37,
-    "implemented": 18,
+    "implemented": 23,
     "placeholder": 0,
-    "wave": "2/3+（首波 7+第二波 11；大方法族/文件族待续）"
+    "wave": "3/3+（首波 7+第二波 11+第三波 5；嵌入/图片 2+文件族余量 12 待续）"
   }
 }

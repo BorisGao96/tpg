@@ -1,47 +1,62 @@
 // P07-B37 测试面（repo_result.go 语义测试，同包白盒）。首波：传输/助手族 7 函数；
-// 第二波追加：GetResult 族 11 函数（流式中继/错误分类/闭包装配面，文件尾）。
+// 第二波追加：GetResult 族 11 函数（流式中继/错误分类/闭包装配面，文件尾）；
+// 第三波追加：GetResultNotStream 双函数（非流式主路径/错误 11 出口/Content 三岔清洗）+
+// UploadFile 三函数（multipart 往返/凭据脱敏面/http.DefaultTransport 注入面）。
 // 语义依据：analysis/function_reports/FUNC-0xd33ae0, FUNC-0xd33ba0, FUNC-0xd33d80,
 // FUNC-0xd33f40, FUNC-0xd36e80, FUNC-0xd375c0, FUNC-0xd40920（首波）+ FUNC-0xd340c0,
 // FUNC-0xd361e0, FUNC-0xd36be0, FUNC-0xd36ba0, FUNC-0xd36b60, FUNC-0xd40960, FUNC-0xd36e00,
-// FUNC-0xd36d80, FUNC-0xd36d00, FUNC-0xd36c80, FUNC-0xd36c20（第二波）五件套（E2/E5 坐标逐断言
-// 落点见用例注释）+ repo_result.go 函数头注。
+// FUNC-0xd36d80, FUNC-0xd36d00, FUNC-0xd36c80, FUNC-0xd36c20（第二波）+ FUNC-0xd376c0,
+// FUNC-0xd3ae40, FUNC-0xd3c860, FUNC-0xd3d900, FUNC-0xd3d8a0（第三波）五件套（E2/E5 坐标
+// 逐断言落点见用例注释）+ repo_result.go 函数头注。
 //
 // 运行性披露（沿 b34/b35 repo_result_test.go 先例）：本包 import DEP-082 gin-core（类型面）、
 // go-lego pkg/env（harness 桩补齐，见 repo_result.go 头注判 5/6a）——在仓库现行树内不可编译
-// （登记轮处置）；本文件经隔离 harness（依赖补齐副本 /tmp/b35harness）真实运行。断言不依赖
-// harness 桩的任何非二进制行为，唯二例外：
+// （登记轮处置）；本文件经隔离 harness（依赖补齐副本 /tmp/b37w3）真实运行。断言不依赖
+// harness 桩的任何非二进制行为，唯三例外：
 //  1. env.ActiveOverride——go-lego env 访问器在二进制中被全量内联，测试无法经真实注入点
 //     选择环境名，harness 桩提供注入面（仅影响 env.Active() 返回值，不影响被测代码路径）；
 //  2. useConfig/useBrokenConfig 经 configs.GetConfig().ConfigExt.CnfFile 注入临时配置文件
-//     （config.GetCnf 生产读取链真跑，b35 先例同口径）。
+//     （config.GetCnf 生产读取链真跑，b35 先例同口径）；
+//  3. useTransport 经 http.DefaultTransport 包级全局注入 RoundTripper——UploadFile 的
+//     new(http.Client) Transport 零值即读取该全局（生产同面读取点），注入使 Moonshot 硬编码
+//     端点（https://api.moonshot.cn/v1/files，常量不可注入）在本地面板被拦截，零 DNS/TCP
+//     外联（ISSUE-P06-060 纪律）；生产代码路径零改动。
 //
 // 测试纪律：
 //   - mockContext 嵌入 gin_core.Context 仅覆写被测路径触达的方法（Get/Set/Request/ClientIP）；
 //     util.ContextIsNil 对本类型走 reflect 链（无 "ctx" 指针字段 → false）。
 //   - intid 键读取器契约：is_private 缺省 true（私有语义）、api-key 为 string 断言键。
-//   - 本波 7 函数零真实上游出站（ISSUE-P06-060 禁令）：hosts 拨号族仅连本地通配监听/
-//     环回拒绝端口；getDomain 的 admManageApi 以接口嵌入桩返回受控路由表；getFreeEndpoint
-//     全链本地配置往返，零 HTTP。
+//   - 本波函数零真实上游出站（ISSUE-P06-060 禁令）：GetResultNotStream 经 fakeAdmRepo 把
+//     路由指向 httptest 本地环回；UploadFile 经判 3 注入面拦截；零 api.moonshot.cn 出站。
 //   - lookupLocalHosts/hostsvFirstDialContext 的 hosts 命中用例依赖本机 /etc/hosts 含
 //     localhost 映射（Linux 通用形态）；IPv6 括号拼接分支是否覆盖取决于本机映射形态，
 //     不作强制断言（repo_result.go 头注判 8 披露）。
 //   - 覆盖主路径+错误分支+缺省回退+panic 边界（rand.Intn(2) 对 len(ApiKey)=0 的
 //     panicIndex——报告风险点钉扎）+init 装载断言；removeImageMarkdown 表驱动含报告
 //     未决 1 的跨行钉扎。
+//   - GetResultNotStream 黑盒不可达出口如实披露（不伪造）：S9 429 文本分支（需传输错误
+//     文案含 "Too Many Requests"——本地传输错误面不含）、context canceled 免日志分支
+//     （显式 cancel 不可外部注入）、resp.Body==nil 分支（http.Client 对真实响应恒装配
+//     非零 Body）——三者语义面以 S12 Code=="429"/读体错误/Body 判空邻近出口钉扎补位。
 //
-// §12 注记：本文件不含真实凭据/内网地址字面量。
+// §12 注记：本文件不含真实凭据/内网地址字面量；moonshotAuthorization 断言仅钉长度与前缀
+// 形状（58B/"Bearer " 前缀），真实值不落盘。
 package openai_model_repo
 
 import (
+	"bytes" // UploadFile multipart 往返体解析
 	"context"
 	"encoding/json"
 	"fmt"
 	"io"
+	"mime"           // Content-Type boundary 解析（multipart 往返断言）
+	"mime/multipart" // UploadFile 表单回读
 	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings" // Wrap 前缀/传输错误包含断言
 	"testing"
 	"time"
 
@@ -429,13 +444,14 @@ func assertOnceSignal(t *testing.T, replySig chan struct{}) {
 func sseData(payload string) string { return "data: " + payload + "\n\n" }
 
 // TestGetResultRouteNotFound — FUNC-0xd340c0 路由缺失门（0xd34200 TEST RBX → 0xd34871 错误块）：
-// err 文案 0x1116397 "未找到业务模型路由配置"（33B UTF-8）+ 10100（0x2794 @0xd349d7）。
+// err 文案 0x1116397 "未找到业务模型路由配置"（33B UTF-8）+ 10132（0x2794 @0xd349d7；R4W 勘误：
+// 初版 10100 系报告面十六进制换算误差，0x2794=10132）。
 func TestGetResultRouteNotFound(t *testing.T) {
 	r := &repo{admManageApi: &fakeAdmRepo{route: map[string]map[string]string{}}}
 	err, code := r.GetResult(newMockContext().withPrivate(true).withKey("k"), "m1",
 		json.RawMessage("{}"), make(chan struct{}, 1), make(chan *sse.Event, 4))
-	if code != 10100 {
-		t.Fatalf("code = %d, want 10100（0x2794 路由缺失）", code)
+	if code != 10132 {
+		t.Fatalf("code = %d, want 10132（0x2794 路由缺失）", code)
 	}
 	if err == nil || err.Error() != "未找到业务模型路由配置" {
 		t.Fatalf("err = %v, want 未找到业务模型路由配置（0x1116397 ELF 直读）", err)
@@ -597,9 +613,10 @@ func TestGetResultStreamEmptyChoicesOnce(t *testing.T) {
 }
 
 // TestGetResultErrorClassification — FUNC-0xd340c0 错误分类五岔（err→errno 映射逐面钉扎）：
-// 429→10101（0x2795）/400+content_filter→10104+third_risk（0x2798）/400+Message→10105（0x2799）/
-// 400+不可解析→10102（0x2796）/其余→10100（0x2794）。返回 err 文案面：10101=全量 sse 消息、
-// 10102/10104/10105=TrimPrefix 后 body。
+// 429→10133（0x2795）/400+content_filter→10136+third_risk（0x2798）/400+Message→10137（0x2799）/
+// 400+不可解析→10134（0x2796）/其余→10132（0x2794）。返回 err 文案面：10133=全量 sse 消息、
+// 10134/10136/10137=TrimPrefix 后 body。（R4W 勘误：初版 1010x 系报告面十六进制换算误差，
+// 0x2794 族=10132 族——调用方 FUNC-0xe034e0 以 10133→429 特判交叉印证。）
 func TestGetResultErrorClassification(t *testing.T) {
 	cases := []struct {
 		name       string
@@ -610,13 +627,13 @@ func TestGetResultErrorClassification(t *testing.T) {
 		extraCheck func(t *testing.T, ctx *mockContext)
 	}{
 		{
-			name: "GpuBusy429", status: 429, body: "busy", wantCode: 10101,
+			name: "GpuBusy429", status: 429, body: "busy", wantCode: 10133,
 			wantErr: "could not connect to stream: Too Many Requests busy",
 		},
 		{
 			name: "ContentFilter400", status: 400,
 			body:     `{"error":{"code":"content_filter","message":"blocked"}}`,
-			wantCode: 10104,
+			wantCode: 10136,
 			wantErr:  `{"error":{"code":"content_filter","message":"blocked"}}`,
 			extraCheck: func(t *testing.T, ctx *mockContext) {
 				if ctx.store["third_risk"] != true {
@@ -627,14 +644,14 @@ func TestGetResultErrorClassification(t *testing.T) {
 		{
 			name: "ErrorMessage400", status: 400,
 			body:     `{"error":{"code":"any","message":"bad input"}}`,
-			wantCode: 10105,
+			wantCode: 10137,
 			wantErr:  `{"error":{"code":"any","message":"bad input"}}`,
 		},
 		{
-			name: "Unparseable400", status: 400, body: "not-json", wantCode: 10102, wantErr: "not-json",
+			name: "Unparseable400", status: 400, body: "not-json", wantCode: 10134, wantErr: "not-json",
 		},
 		{
-			name: "Default500", status: 500, body: "oops", wantCode: 10100,
+			name: "Default500", status: 500, body: "oops", wantCode: 10132,
 			wantErr: "could not connect to stream: Internal Server Error oops",
 		},
 	}
@@ -735,4 +752,573 @@ func TestGetResultClientHeaderNilTolerant(t *testing.T) {
 		t.Fatalf("终局 = %d message/%+v, want 0/{end ok}", len(messages), endEv)
 	}
 	assertOnceSignal(t, replySig)
+}
+
+// ── P07-B37 第三波测试面（GetResultNotStream 双函数 + UploadFile 三函数）──────────────────
+//
+// 出站纪律（ISSUE-P06-060）：GetResultNotStream 经 fakeAdmRepo 路由至 httptest 本地环回
+// （beego getResponse 生产链真跑，modelTransport/hostsFirstDialContext 与 wave-2 同面）；
+// UploadFile 端点硬编码 api.moonshot.cn 不可注入，经 http.DefaultTransport 全局注入拦截
+// （文件头披露 3）。错误码族按 asm 直读 10132 族钉扎（repo_result.go 头注判 10f——
+// wave-1 GetResult 已交付码值分叉留主会话裁定，本套件不代断言其正误）。
+
+// withKV — 第三波消费键通用注入（messages_outer/datasets，intid 键读取器契约）。
+func (m *mockContext) withKV(key string, value any) *mockContext {
+	m.store[key] = value
+	m.exist[key] = true
+	return m
+}
+
+// TestGetResultNotStreamRouteNotFound — FUNC-0xd376c0 路由缺失门（0xd377f2 TEST RBX →
+// 0xd38371）：err 文案 0x1116397 "未找到业务模型路由配置" + 10132（0x2794 @0xd384ec，
+// 头注判 10f）。零 HTTP 出站（错误闸在请求构造前）。
+func TestGetResultNotStreamRouteNotFound(t *testing.T) {
+	r := &repo{admManageApi: &fakeAdmRepo{route: map[string]map[string]string{}}}
+	reply, err, code := r.GetResultNotStream(newMockContext().withPrivate(true).withKey("k"), "m1", json.RawMessage("{}"))
+	if code != 10132 {
+		t.Fatalf("code = %d, want 10132（0x2794 路由缺失，判 10f）", code)
+	}
+	if err == nil || err.Error() != "未找到业务模型路由配置" {
+		t.Fatalf("err = %v, want 未找到业务模型路由配置（0x1116397 ELF 直读）", err)
+	}
+	if reply != nil {
+		t.Fatalf("reply = %v, want nil（0xd384c0 双零串返回槽）", reply)
+	}
+}
+
+// TestGetResultNotStreamSuccessRoundTrip — FUNC-0xd376c0 主链（S1-S8+S11+S13+S14）：
+// beego POST 装配面（判 10b/10c/10d）+ Content string 清洗 + reply 重组面（判 10h：
+// Usage cache 对零回填、Id 拼接、Messages/Context 注入）+ Context 侧写面。
+func TestGetResultNotStreamSuccessRoundTrip(t *testing.T) {
+	useBrokenConfig(t) // GetCnf err 路径：saasApiKey=""/useSaes=false/timeout=600（0xd379d8 区直落）——saes 覆写不触发
+	var gotMethod string
+	var gotHeader http.Header
+	var gotBody []byte
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		gotMethod = req.Method
+		gotHeader = req.Header
+		gotBody, _ = io.ReadAll(req.Body)
+		w.Header().Set("Channel-Id", "ch-9") // S12 default 分支读取面（成功路径不触达）
+		io.WriteString(w, `{"choices":[{"message":{"role":"assistant","content":"hello ![x](y) world"},"finish_reason":"stop","index":0,"logprobs":null}],"created":123,"id":"resp-1","model":"upstream-m","object":"chat.completion","usage":{"completion_tokens":7,"prompt_tokens":5,"total_tokens":12,"prompt_cache_hit_tokens":99,"prompt_cache_miss_tokens":3}}`)
+	}))
+	defer srv.Close()
+	r := &repo{admManageApi: &fakeAdmRepo{route: map[string]map[string]string{
+		"m1": {"key-a": srv.URL},
+	}}}
+	modelParam := json.RawMessage(`{"model":"m1","messages":[{"role":"user","content":"hi"}],"stream":false}`)
+	ctx := newMockContext().withPrivate(true).withKey("key-a").withRequestID("req-1").withOrg(42).withModel("m1").
+		withKV("messages_outer", `{"a":1}`).withKV("datasets", `{"d":2}`)
+	ctx.header = http.Header{
+		"Zhinaoextra-Trace": []string{"v1", "v2"}, // 透传仅取首值 vv[0]（0xd3897e）
+		"X-Ignored":         []string{"no"},
+	}
+	reply, err, code := r.GetResultNotStream(ctx, "m1", modelParam)
+	if err != nil || code != 0 {
+		t.Fatalf("GetResultNotStream = %v/%d, want nil/0（成功出口 @0xd3ab1b）", err, code)
+	}
+
+	// 装配面：POST + body 原样透传（client.Body 0xd08580）+ 四头（判 10d）
+	if gotMethod != http.MethodPost {
+		t.Fatalf("method = %s, want POST（NewBeegoRequestWithCtx 0xd37ca9）", gotMethod)
+	}
+	if string(gotBody) != string(modelParam) {
+		t.Fatalf("body = %q, want %q（非 responsibility 原样透传 @0xd37b77）", gotBody, modelParam)
+	}
+	if gotHeader.Get("Content-Type") != "application/json" {
+		t.Fatalf("Content-Type = %q, want application/json（0xd37d33 Canonical+mapassign）", gotHeader.Get("Content-Type"))
+	}
+	if got, want := gotHeader.Get("Authorization"), "Bearer key-a"; got != want {
+		t.Fatalf("Authorization = %q, want %q（0xd37df2 concatstring2；useBrokenConfig 下 saes 覆写不触发）", got, want)
+	}
+	if got, want := gotHeader.Get("360GPT-Organization"), "42"; got != want {
+		t.Fatalf("360GPT-Organization = %q, want %q（0xd37f12 FormatInt）", got, want)
+	}
+	if got, want := gotHeader.Get("u-request-id"), "req-1"; got != want {
+		t.Fatalf("u-request-id = %q, want %q（0xd3802a）", got, want)
+	}
+	// Zhinaoextra 透传（判 10d）：剥前缀取首值；非前缀键不透传
+	if got, want := gotHeader.Get("Trace"), "v1"; got != want {
+		t.Fatalf("Trace = %q, want %q（vv[0] 首值 0xd3897e；第二值 v2 不透传）", got, want)
+	}
+	if gotHeader.Get("X-Ignored") != "" {
+		t.Fatalf("X-Ignored = %q, want 不透传（HasPrefix 未命中 0xd38905 JZ）", gotHeader.Get("X-Ignored"))
+	}
+
+	// reply 重组面
+	if reply == nil {
+		t.Fatal("reply nil")
+	}
+	var out openai_model_entity.OpenaiNotStreamResponse
+	if err := json.Unmarshal(reply, &out); err != nil {
+		t.Fatalf("reply 不可解析: %v（body=%q）", err, reply)
+	}
+	if out.Id != "req-1|resp-1" {
+		t.Fatalf("Id = %q, want req-1|resp-1（concatstring3 @0xd3a8b4）", out.Id)
+	}
+	if out.Model != "m1" {
+		t.Fatalf("Model = %q, want m1（RequestModelString 取请求模型 @0xd3a8d9）", out.Model)
+	}
+	if out.Created != 123 {
+		t.Fatalf("Created = %d, want 123（+0x18 透传 @0xd3a91b）", out.Created)
+	}
+	if out.Object != "" {
+		t.Fatalf("Object = %q, want 零值（重组不回填 @0xd3a913-0xd3aa03 零写入）", out.Object)
+	}
+	if len(out.Choices) != 1 {
+		t.Fatalf("Choices 数 = %d, want 1（append 式清洗循环 @0xd3a442）", len(out.Choices))
+	}
+	if got, want := out.Choices[0].Message.Content, "hello  world"; got != want {
+		t.Fatalf("Content = %q, want %q（string 三岔 @0xd3a2ba + removeImageMarkdown @0xd3a2eb）", got, want)
+	}
+	if out.Choices[0].Message.Role != "assistant" || out.Choices[0].FinishReason != "stop" || out.Choices[0].Index != 0 {
+		t.Fatalf("Choices[0] 其余字段 = %+v, want 直拷保留（0xd3a326-0xd3a43a 逐槽）", out.Choices[0])
+	}
+	// 判 10h：Usage 三字段回填 + cache 对零值（asm 0xd3a987-0xd3a9a3 仅 24B 拷贝）
+	if out.Usage.PromptTokens != 5 || out.Usage.CompletionTokens != 7 || out.Usage.TotalTokens != 12 {
+		t.Fatalf("Usage = %+v, want 5/7/12（三字段装配）", out.Usage)
+	}
+	if out.Usage.PromptCacheHitTokens != 0 || out.Usage.PromptCacheMissTokens != 0 {
+		t.Fatalf("Usage cache 对 = %d/%d, want 0/0（asm 零回填直证，判 10h 勘误报告面 Usage 整体拷贝）",
+			out.Usage.PromptCacheHitTokens, out.Usage.PromptCacheMissTokens)
+	}
+	if string(out.Messages) != `{"a":1}` {
+		t.Fatalf("Messages = %q, want {\"a\":1}（ParamMessageOuterString json.Valid 通过注入 @0xd3a7f8）", out.Messages)
+	}
+	if string(out.Context) != `{"d":2}` {
+		t.Fatalf("Context = %q, want {\"d\":2}（ResponseDatasetsInfoString 注入 @0xd3a854）", out.Context)
+	}
+
+	// Context 侧写面
+	if ctx.store["dst_url"] != srv.URL {
+		t.Fatalf("dst_url = %v, want %v（0xd3783d Set）", ctx.store["dst_url"], srv.URL)
+	}
+	if ctx.store["real_model"] != "m1" {
+		t.Fatalf("real_model = %v, want m1（0xd3795d Set）", ctx.store["real_model"])
+	}
+	if ctx.store["prompt_tokens"] != 5 || ctx.store["completion_tokens"] != 7 || ctx.store["total_tokens"] != 12 {
+		t.Fatalf("Usage 面板 = %v/%v/%v, want 5/7/12（三 JLE 门 Set @0xd3aa14/0xd3aa59/0xd3aaa0）",
+			ctx.store["prompt_tokens"], ctx.store["completion_tokens"], ctx.store["total_tokens"])
+	}
+	if _, ok := ctx.store["model_cost"].(int64); !ok {
+		t.Fatalf("model_cost = %v, want int64（0xd38ed2 Set）", ctx.store["model_cost"])
+	}
+	if _, ok := ctx.store["third_risk"]; ok {
+		t.Fatalf("third_risk = %v, want 未置（FinishReason=stop 不命中 0xd3a513）", ctx.store["third_risk"])
+	}
+}
+
+// TestGetResultNotStreamContentUnionTypes — S13 Content iface 三岔/内层循环（0xd3a25a-0xd3ad54）：
+// []interface{} 元素 string 直拼 / map[string]interface{} 仅 string 值拼接 / 其余类型跳过
+// （comma-ok 语义 0xd3ad07-0xd3ad1b，非 panic）。
+func TestGetResultNotStreamContentUnionTypes(t *testing.T) {
+	useBrokenConfig(t)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		// content = ["a", {"k1":"b","k2":123,"k3":["nested"]}, 456, {"only-map"}]
+		// 期望 input = "a" + "b"（唯一 string 值）→ removeImageMarkdown 原样 "ab"；单 map 元素
+		// 无 string 值贡献空段。456/嵌套数组跳过（hash 未命中 0xd3ac33 JNZ→0xd3ac9c）。
+		io.WriteString(w, `{"choices":[{"message":{"role":"a","content":["a",{"k1":"b","k2":123,"k3":["nested"]},456,{"x":1}]},"finish_reason":"stop"}],"created":1,"id":"u","usage":{"prompt_tokens":0}}`)
+	}))
+	defer srv.Close()
+	r := &repo{admManageApi: &fakeAdmRepo{route: map[string]map[string]string{"m1": {"key-a": srv.URL}}}}
+	reply, err, code := r.GetResultNotStream(newMockContext().withPrivate(true).withKey("key-a"), "m1", json.RawMessage("{}"))
+	if err != nil || code != 0 {
+		t.Fatalf("GetResultNotStream = %v/%d, want nil/0", err, code)
+	}
+	var out openai_model_entity.OpenaiNotStreamResponse
+	if err := json.Unmarshal(reply, &out); err != nil {
+		t.Fatalf("reply 不可解析: %v", err)
+	}
+	if got, want := out.Choices[0].Message.Content, "ab"; got != want {
+		t.Fatalf("Content = %q, want %q（[]interface{} 拼接+map string 值+非 string 跳过）", got, want)
+	}
+}
+
+// TestGetResultNotStreamErrorClassification — FUNC-0xd376c0 错误 11 出口黑盒可达面（判 10f）：
+// 发送失败默认 10132 / Wrap 10134 / 二次 Unmarshal 10134 / 上游 Code=429→10133 /
+// content_filter→10136+third_risk / 空 Message→10135 / Message 非空→10137 / 读体错误 10132。
+// 黑盒不可达出口（S9 429 文本/canceled 免日志/Body nil）见文件头披露。
+func TestGetResultNotStreamErrorClassification(t *testing.T) {
+	t.Run("SendErrDefault10132", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {}))
+		srv.Close() // 端口释放：dial 拒绝（传输错误文案不含 429 文本/canceled——S9 默认岔）
+		r := &repo{admManageApi: &fakeAdmRepo{route: map[string]map[string]string{"m1": {"key-a": srv.URL}}}}
+		_, err, code := r.GetResultNotStream(newMockContext().withPrivate(true).withKey("key-a"), "m1", json.RawMessage("{}"))
+		if code != 10132 {
+			t.Fatalf("code = %d, want 10132（0x2794 @0xd3a17c 默认分类）", code)
+		}
+		if err == nil || !strings.Contains(err.Error(), "connection refused") {
+			t.Fatalf("err = %v, want 含 connection refused（errors.New(err.Error()) 透传）", err)
+		}
+	})
+	t.Run("UnmarshalWrap10134", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+			io.WriteString(w, "not-json")
+		}))
+		defer srv.Close()
+		r := &repo{admManageApi: &fakeAdmRepo{route: map[string]map[string]string{"m1": {"key-a": srv.URL}}}}
+		_, err, code := r.GetResultNotStream(newMockContext().withPrivate(true).withKey("key-a"), "m1", json.RawMessage("{}"))
+		if code != 10134 {
+			t.Fatalf("code = %d, want 10134（0x2796 @0xd39baa Wrap 分支）", code)
+		}
+		if err == nil || !strings.HasPrefix(err.Error(), "unmarshal openai not stream response err: ") {
+			t.Fatalf("err = %v, want Wrap 前缀（0xa57240 @0xd39b80；40B @0x11201ef）", err)
+		}
+	})
+	t.Run("SecondUnmarshalFail10134", func(t *testing.T) {
+		// 首次 Unmarshal 成功（error 字段被忽略）且 Choices 空，二次 Unmarshal 失败
+		// （error 为数组）→ errors.New(body 原文) 10134（0xd3921b）。
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+			io.WriteString(w, `{"choices":[],"error":[]}`)
+		}))
+		defer srv.Close()
+		r := &repo{admManageApi: &fakeAdmRepo{route: map[string]map[string]string{"m1": {"key-a": srv.URL}}}}
+		_, err, code := r.GetResultNotStream(newMockContext().withPrivate(true).withKey("key-a"), "m1", json.RawMessage("{}"))
+		if code != 10134 {
+			t.Fatalf("code = %d, want 10134（0x2796 @0xd3921b）", code)
+		}
+		if err == nil || err.Error() != `{"choices":[],"error":[]}` {
+			t.Fatalf("err = %v, want body 原文（errors.New(string(body)) 双转换 @0xd39109/0xd39177）", err)
+		}
+	})
+	t.Run("UpstreamCode429Pin", func(t *testing.T) {
+		// 判 10g：Code=="429" 比较系运行时 FormatInt(0x1ad,10)——10133 @0xd39a12。
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+			io.WriteString(w, `{"error":{"code":"429"}}`)
+		}))
+		defer srv.Close()
+		r := &repo{admManageApi: &fakeAdmRepo{route: map[string]map[string]string{"m1": {"key-a": srv.URL}}}}
+		_, err, code := r.GetResultNotStream(newMockContext().withPrivate(true).withKey("key-a"), "m1", json.RawMessage("{}"))
+		if code != 10133 {
+			t.Fatalf("code = %d, want 10133（0x2795 @0xd39a12 上游业务码分类）", code)
+		}
+		if err == nil || err.Error() != `{"error":{"code":"429"}}` {
+			t.Fatalf("err = %v, want body 原文", err)
+		}
+	})
+	t.Run("ContentFilter10136", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+			io.WriteString(w, `{"error":{"code":"content_filter","message":"blocked"}}`)
+		}))
+		defer srv.Close()
+		ctx := newMockContext().withPrivate(true).withKey("key-a")
+		r := &repo{admManageApi: &fakeAdmRepo{route: map[string]map[string]string{"m1": {"key-a": srv.URL}}}}
+		_, err, code := r.GetResultNotStream(ctx, "m1", json.RawMessage("{}"))
+		if code != 10136 {
+			t.Fatalf("code = %d, want 10136（0x2798 @0xd39471 内容风控）", code)
+		}
+		if ctx.store["third_risk"] != true {
+			t.Fatalf("third_risk = %v, want true（0xd39317 Set 静态 0x2212ac8）", ctx.store["third_risk"])
+		}
+		if err == nil || err.Error() != `{"error":{"code":"content_filter","message":"blocked"}}` {
+			t.Fatalf("err = %v, want body 原文", err)
+		}
+	})
+	t.Run("EmptyMessage10135", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+			io.WriteString(w, `{"error":{"code":"x"}}`)
+		}))
+		defer srv.Close()
+		r := &repo{admManageApi: &fakeAdmRepo{route: map[string]map[string]string{"m1": {"key-a": srv.URL}}}}
+		_, err, code := r.GetResultNotStream(newMockContext().withPrivate(true).withKey("key-a"), "m1", json.RawMessage("{}"))
+		if code != 10135 {
+			t.Fatalf("code = %d, want 10135（0x2797 @0xd39831 空 Message）", code)
+		}
+		if err == nil || err.Error() != `{"error":{"code":"x"}}` {
+			t.Fatalf("err = %v, want body 原文", err)
+		}
+	})
+	t.Run("MessageWithChannel10137", func(t *testing.T) {
+		// default 岔（0xd394c9-0xd396a7）：Channel-Id 响应头读取（0xd394e1）仅入日志，
+		// code/err 不可观测——路径触达性由 code 钉扎（0x2799 @0xd3969b）。
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+			w.Header().Set("Channel-Id", "ch-1")
+			io.WriteString(w, `{"error":{"code":"x","message":"m"}}`)
+		}))
+		defer srv.Close()
+		r := &repo{admManageApi: &fakeAdmRepo{route: map[string]map[string]string{"m1": {"key-a": srv.URL}}}}
+		_, err, code := r.GetResultNotStream(newMockContext().withPrivate(true).withKey("key-a"), "m1", json.RawMessage("{}"))
+		if code != 10137 {
+			t.Fatalf("code = %d, want 10137（0x2799 @0xd3969b Message 非空）", code)
+		}
+		if err == nil || err.Error() != `{"error":{"code":"x","message":"m"}}` {
+			t.Fatalf("err = %v, want body 原文", err)
+		}
+	})
+	t.Run("ReadBodyErr10132", func(t *testing.T) {
+		// Content-Length 谎报 + 提前断流 → io.ReadAll unexpected EOF（0xd38c92 TEST RDI 岔）。
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+			w.Header().Set("Content-Length", "100")
+			io.WriteString(w, "hi")
+			panic(http.ErrAbortHandler) // 断连：服务端 panic 走 ErrAbortHandler 静默断开
+		}))
+		defer srv.Close()
+		r := &repo{admManageApi: &fakeAdmRepo{route: map[string]map[string]string{"m1": {"key-a": srv.URL}}}}
+		_, err, code := r.GetResultNotStream(newMockContext().withPrivate(true).withKey("key-a"), "m1", json.RawMessage("{}"))
+		if code != 10132 {
+			t.Fatalf("code = %d, want 10132（0x2794 @0xd38df1 读体错误）", code)
+		}
+		if err == nil || !strings.Contains(err.Error(), "EOF") {
+			t.Fatalf("err = %v, want 含 EOF（errors.New(err.Error()) @0xd38d4c）", err)
+		}
+	})
+}
+
+// TestGetResultNotStreamResponsibilityAndSaes — S4 改写门（useSaes 门控 0xd37a60）与 S7 saes
+// 覆写门（无 useSaes 门控 0xd38a73-0xd38aa9，判 10e 勘误）分叉钉扎。
+func TestGetResultNotStreamResponsibilityAndSaes(t *testing.T) {
+	respModel := "360gpt-turbo-32k-responsibility"
+	t.Run("RewriteAndOverwrite", func(t *testing.T) {
+		useConfig(t, map[string]any{
+			"saas_apikey":                   "saas-test-key",
+			"use_ascend_safety_reply_model": true,
+		})
+		var gotHeader http.Header
+		var gotBody []byte
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+			gotHeader = req.Header
+			gotBody, _ = io.ReadAll(req.Body)
+			io.WriteString(w, `{"choices":[{"message":{"role":"a","content":"ok"},"finish_reason":"stop"}],"created":1,"id":"r","usage":{}}`)
+		}))
+		defer srv.Close()
+		r := &repo{admManageApi: &fakeAdmRepo{route: map[string]map[string]string{
+			respModel: {"key-a": srv.URL},
+		}}}
+		modelParam := json.RawMessage(`{"model":"360gpt-turbo-32k-responsibility","messages":[],"stream":false}`)
+		_, err, code := r.GetResultNotStream(newMockContext().withPrivate(true).withKey("key-a").withModel(respModel), respModel, modelParam)
+		if err != nil || code != 0 {
+			t.Fatalf("GetResultNotStream = %v/%d, want nil/0", err, code)
+		}
+		if got, want := gotHeader.Get("Authorization"), "Bearer saas-test-key"; got != want {
+			t.Fatalf("Authorization = %q, want %q（S7 覆写 @0xd38ac5）", got, want)
+		}
+		var p openai_model_entity.OpenaiModelParams
+		if err := json.Unmarshal(gotBody, &p); err != nil {
+			t.Fatalf("重写体不可解析: %v（body=%q）", err, gotBody)
+		}
+		if p.Model != "responsibility" {
+			t.Fatalf("body.model = %q, want responsibility（S4 改写 @0xd37b38）", p.Model)
+		}
+	})
+	t.Run("SaesOverwriteWithoutUseSaes", func(t *testing.T) {
+		// 判 10e asm 裁定钉扎：SaasApikey 非空 + useSaes=false + responsibility 模型 →
+		// Authorization 仍覆写（S7 双条件无 useSaes）；S4 请求体不重写（useSaes 门控）。
+		useConfig(t, map[string]any{
+			"saas_apikey":                   "saas-test-key",
+			"use_ascend_safety_reply_model": false,
+		})
+		var gotHeader http.Header
+		var gotBody []byte
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+			gotHeader = req.Header
+			gotBody, _ = io.ReadAll(req.Body)
+			io.WriteString(w, `{"choices":[{"message":{"role":"a","content":"ok"},"finish_reason":"stop"}],"created":1,"id":"r","usage":{}}`)
+		}))
+		defer srv.Close()
+		r := &repo{admManageApi: &fakeAdmRepo{route: map[string]map[string]string{
+			respModel: {"key-a": srv.URL},
+		}}}
+		modelParam := json.RawMessage(`{"model":"360gpt-turbo-32k-responsibility","messages":[],"stream":false}`)
+		if _, err, code := r.GetResultNotStream(newMockContext().withPrivate(true).withKey("key-a").withModel(respModel), respModel, modelParam); err != nil || code != 0 {
+			t.Fatalf("GetResultNotStream = %v/%d, want nil/0", err, code)
+		}
+		if got, want := gotHeader.Get("Authorization"), "Bearer saas-test-key"; got != want {
+			t.Fatalf("Authorization = %q, want %q（判 10e：S7 无 useSaes 门控——报告面勘误行为钉扎）", got, want)
+		}
+		if !strings.Contains(string(gotBody), `"model":"360gpt-turbo-32k-responsibility"`) {
+			t.Fatalf("body = %q, want model 未重写（S4 useSaes=false 门控 @0xd37a63 JZ）", gotBody)
+		}
+	})
+}
+
+// TestGetResultNotStreamTokenGates — Usage 零值三 JLE 门（0xd3aa12/0xd3aa57/0xd3aa9c）：
+// 全零 usage 不落 prompt/completion/total_tokens 键。
+func TestGetResultNotStreamTokenGates(t *testing.T) {
+	useBrokenConfig(t)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		io.WriteString(w, `{"choices":[{"message":{"role":"a","content":"ok"},"finish_reason":"stop"}],"created":1,"id":"r","usage":{"prompt_tokens":0,"completion_tokens":0,"total_tokens":0}}`)
+	}))
+	defer srv.Close()
+	r := &repo{admManageApi: &fakeAdmRepo{route: map[string]map[string]string{"m1": {"key-a": srv.URL}}}}
+	ctx := newMockContext().withPrivate(true).withKey("key-a")
+	if _, err, code := r.GetResultNotStream(ctx, "m1", json.RawMessage("{}")); err != nil || code != 0 {
+		t.Fatalf("GetResultNotStream = %v/%d, want nil/0", err, code)
+	}
+	for _, key := range []string{"prompt_tokens", "completion_tokens", "total_tokens"} {
+		if _, ok := ctx.store[key]; ok {
+			t.Fatalf("%s 已写入, want 零值门跳过（JLE 0xd3aa12）", key)
+		}
+	}
+}
+
+// roundTripFunc / failFile / strFile — UploadFile 测试注入面（文件头披露 3）：new(http.Client)
+// Transport 零值读取 http.DefaultTransport 全局（生产同面），注入拦截硬编码 Moonshot 端点，
+// 零外联；failFile 实现 multipart.File 四方法，Read 恒错误（CopyBuffer 错误岔驱动）；
+// strFile 为 *strings.Reader 的 multipart.File 适配（补 Close）。
+type roundTripFunc func(req *http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(req *http.Request) (*http.Response, error) { return f(req) }
+
+type failFile struct{ err error }
+
+func (f *failFile) Read([]byte) (int, error)          { return 0, f.err }
+func (f *failFile) ReadAt([]byte, int64) (int, error) { return 0, f.err }
+func (f *failFile) Seek(int64, int) (int64, error)    { return 0, f.err }
+func (f *failFile) Close() error                      { return nil }
+
+type strFile struct{ *strings.Reader }
+
+func (f *strFile) Close() error { return nil }
+
+func useTransport(t *testing.T, rt http.RoundTripper) {
+	t.Helper()
+	old := http.DefaultTransport
+	http.DefaultTransport = rt
+	t.Cleanup(func() { http.DefaultTransport = old })
+}
+
+// TestMoonshotAuthorizationRedaction — §12 脱敏常量保形钉扎：58B（=0x3a @0x112fa40）+
+// "Bearer " 前缀形状（真实值不落盘，长度/前缀可测——敏感词包 checkKeyVal 先例口径）。
+func TestMoonshotAuthorizationRedaction(t *testing.T) {
+	if len(moonshotAuthorization) != 58 {
+		t.Fatalf("moonshotAuthorization len = %d, want 58（0x3a @0x3cf6a 立即数 MOV qword [..+8],0x3a）", len(moonshotAuthorization))
+	}
+	if !strings.HasPrefix(moonshotAuthorization, "Bearer ") {
+		t.Fatalf("moonshotAuthorization = %q, want \"Bearer \" 前缀保形（ELF 前 12B 直读形状）", moonshotAuthorization)
+	}
+	if strings.Contains(moonshotAuthorization, "sk-") {
+		t.Fatal("moonshotAuthorization 含 sk- 形体——§12 红线（真实值不得落盘）")
+	}
+}
+
+// TestUploadFileMultipartRoundTrip — FUNC-0xd3c860 主链（判 11a-11d）：DefaultTransport 注入
+// 拦截请求面（method/URL/Authorization/Content-Type boundary/multipart 表单 purpose=file-extract
+// + file 字段内容与基名）+ 200 分支读体返回（0xd3d670）。
+func TestUploadFileMultipartRoundTrip(t *testing.T) {
+	var gotReq *http.Request
+	var gotBody []byte
+	useTransport(t, roundTripFunc(func(req *http.Request) (*http.Response, error) {
+		gotReq = req
+		gotBody, _ = io.ReadAll(req.Body)
+		resp := &http.Response{
+			StatusCode: 200,
+			Header:     http.Header{"X-Probe": []string{"1"}},
+			Body:       io.NopCloser(strings.NewReader(`{"id":"file-123","filename":"data.csv"}`)),
+			Request:    req,
+		}
+		return resp, nil
+	}))
+	fileHeader := &multipart.FileHeader{Filename: "/tmp/upload/data.csv"}
+	fileInfo := &strFile{strings.NewReader("col1,col2\nv1,v2\n")}
+	r := &repo{}
+	reply, err, code := r.UploadFile(newMockContext(), "chat", fileInfo, fileHeader) // purpose 形参死值（判 11b），传 "chat" 佐证不入请求体
+	if err != nil || code != 0 {
+		t.Fatalf("UploadFile = %v/%d, want nil/0（200 分支 0xd3d670）", err, code)
+	}
+	if string(reply) != `{"id":"file-123","filename":"data.csv"}` {
+		t.Fatalf("reply = %q, want 响应体原样（RawMessage 返回 @0xd3d670-0xd3d680）", reply)
+	}
+	if gotReq == nil {
+		t.Fatal("上游请求未被拦截——DefaultTransport 注入面失效")
+	}
+	if gotReq.Method != http.MethodPost {
+		t.Fatalf("method = %s, want POST（NewRequestWithContext 0xd3cd4a）", gotReq.Method)
+	}
+	if got, want := gotReq.URL.String(), "https://api.moonshot.cn/v1/files"; got != want {
+		t.Fatalf("URL = %q, want %q（32B @0x11148a5 ELF 直读）", got, want)
+	}
+	if got, want := gotReq.Header.Get("Authorization"), moonshotAuthorization; got != want {
+		t.Fatalf("Authorization = %q, want 脱敏常量原值（Header.Add @0xd3cf29）", got)
+	}
+	ct := gotReq.Header.Get("Content-Type")
+	mediaType, params, err := mime.ParseMediaType(ct)
+	if err != nil || mediaType != "multipart/form-data" {
+		t.Fatalf("Content-Type = %q, want multipart/form-data（Header.Set + FormDataContentType @0xd3cfa0）", ct)
+	}
+	if params["boundary"] == "" {
+		t.Fatalf("boundary 缺失（randomBoundary 0x746c80）")
+	}
+	form, err := multipart.NewReader(bytes.NewReader(gotBody), params["boundary"]).ReadForm(1 << 20)
+	if err != nil {
+		t.Fatalf("multipart 回读失败: %v", err)
+	}
+	if got := form.Value["purpose"]; len(got) != 1 || got[0] != "file-extract" {
+		t.Fatalf("purpose 字段 = %v, want [file-extract]（WriteField @0xd3ca19 硬编码；入参 purpose 死值不入体）", got)
+	}
+	files := form.File["file"]
+	if len(files) != 1 {
+		t.Fatalf("file 字段数 = %d, want 1（CreateFormFile @0xd3ca4c）", len(files))
+	}
+	if files[0].Filename != "data.csv" {
+		t.Fatalf("filename = %q, want data.csv（filepath.Base @0xd3ca2d 剥目录）", files[0].Filename)
+	}
+	fh, err := files[0].Open()
+	if err != nil {
+		t.Fatalf("file 打开失败: %v", err)
+	}
+	content, err := io.ReadAll(fh)
+	if err != nil {
+		t.Fatalf("file 读取失败: %v", err)
+	}
+	if string(content) != "col1,col2\nv1,v2\n" {
+		t.Fatalf("file 内容 = %q, want CopyBuffer 直拷原文（0x481180 @0xd3ca98）", content)
+	}
+}
+
+// TestUploadFileErrorBranches — FUNC-0xd3c860 错误码族（判 11e/11f 勘误串头钉扎）：
+// Do 错误 10804（do request error 串）/读体错误 10805（get response error 串，200 分支）/
+// 非 200 10805（not-200 52B 含尾空格文案）/CopyBuffer 错误 10801（零 HTTP 触达证明）。
+func TestUploadFileErrorBranches(t *testing.T) {
+	t.Run("DoError10804", func(t *testing.T) {
+		useTransport(t, roundTripFunc(func(req *http.Request) (*http.Response, error) {
+			return nil, fmt.Errorf("boom")
+		}))
+		r := &repo{}
+		_, err, code := r.UploadFile(newMockContext(), "", &strFile{strings.NewReader("x")}, &multipart.FileHeader{Filename: "f.txt"})
+		if code != 10804 {
+			t.Fatalf("code = %d, want 10804（0x2a34 @0xd3d801）", code)
+		}
+		if err == nil || !strings.HasPrefix(err.Error(), "file upload request upload interface do request error: ") {
+			t.Fatalf("err = %v, want Wrap 前缀（53B @0x112c299，判 11e 勘误串面）", err)
+		}
+	})
+	t.Run("ReadBodyErr10805", func(t *testing.T) {
+		useTransport(t, roundTripFunc(func(req *http.Request) (*http.Response, error) {
+			return &http.Response{StatusCode: 200, Body: io.NopCloser(&failFile{err: fmt.Errorf("broken")}), Request: req}, nil
+		}))
+		r := &repo{}
+		_, err, code := r.UploadFile(newMockContext(), "", &strFile{strings.NewReader("x")}, &multipart.FileHeader{Filename: "f.txt"})
+		if code != 10805 {
+			t.Fatalf("code = %d, want 10805（0x2a35 @0xd3d62c 200 分支读体错误）", code)
+		}
+		if err == nil || !strings.HasPrefix(err.Error(), "file upload request upload interface get response error: ") {
+			t.Fatalf("err = %v, want Wrap 前缀（55B @0x112dcd6，判 11e 勘误串面）", err)
+		}
+	})
+	t.Run("Non200ReadBody10805", func(t *testing.T) {
+		useTransport(t, roundTripFunc(func(req *http.Request) (*http.Response, error) {
+			return &http.Response{StatusCode: 429, Body: io.NopCloser(strings.NewReader("rate limited")), Request: req}, nil
+		}))
+		r := &repo{}
+		_, err, code := r.UploadFile(newMockContext(), "", &strFile{strings.NewReader("x")}, &multipart.FileHeader{Filename: "f.txt"})
+		if code != 10805 {
+			t.Fatalf("code = %d, want 10805（0x2a35 @0xd3d420 非 200 分支）", code)
+		}
+		if err == nil || err.Error() != "file retrieve request upload interface code not 200 " {
+			t.Fatalf("err = %q, want 52B 含尾空格文案（0x112b8eb fundamental，同址复用 log/fundamental）", err)
+		}
+	})
+	t.Run("CopyBufferErr10801ZeroHTTP", func(t *testing.T) {
+		useTransport(t, roundTripFunc(func(req *http.Request) (*http.Response, error) {
+			t.Fatal("CopyBuffer 错误路径不应触达 HTTP（0xd3cb9a 返回先于 client 构造）")
+			return nil, nil
+		}))
+		r := &repo{}
+		_, err, code := r.UploadFile(newMockContext(), "", &failFile{err: fmt.Errorf("disk sad")}, &multipart.FileHeader{Filename: "f.txt"})
+		if code != 10801 {
+			t.Fatalf("code = %d, want 10801（0x2a31 @0xd3cb9a）", code)
+		}
+		if err == nil || !strings.HasPrefix(err.Error(), "copy file info to part2 error: ") {
+			t.Fatalf("err = %v, want Wrap 前缀（29B @0x11105dd）", err)
+		}
+	})
 }

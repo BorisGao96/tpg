@@ -1,7 +1,8 @@
 // Reconstruction of app/internal/web/repository/api_repo/openai_model_repo
-// — MOD-022（P07-B37 首波实施轮，传输/助手族 7 函数 + Repo 接口/repo 载体包骨架类型面，
-// repos 业务层放量批第四例）。深度 R02..R06：真实源码实现 + 包级真实行为测试（repo_result_test.go）。
-// 本波后续波次将在同一文件续建（函数-波次规划见文件尾注释块）。
+// — MOD-022（P07-B37 第一/二/三波实施轮：传输/助手族 7 函数 + Repo 接口/repo 载体包骨架
+// 类型面，repos 业务层放量批第四例；第二波 GetResult 流式族 11 函数；第三波非流式主路径
+// GetResultNotStream 双函数 + UploadFile 三函数）。深度 R02..R06：真实源码实现 + 包级真实
+// 行为测试（repo_result_test.go）。本波后续波次将在同一文件续建（函数-波次规划见文件尾注释块）。
 //
 // 语义依据（P06-B17 五件套，逐函数坐标见各函数头注释）：
 //
@@ -96,40 +97,147 @@
 //     重新 MustCompile（非包级缓存正则——功能正确、重复编译开销，性能观察如实登记）；替换串
 //     零串；三段清洗=完整图片语法删除 + 残留 "![" 两字节前缀（0x5b21 小端立即数，len>=2 先行）
 //     切除 + 残留 "!"（0x21）单字节前缀切除；panicSliceB 两处为编译器下标守卫（len 已先判，
-//     静态不可达）。GetResultNotStream @0xd3a2eb 唯一入边（后续波次消费点）。
+//     静态不可达）。GetResultNotStream @0xd3a2eb 唯一入边（第三波已消费）。
+//
+//  10. GetResultNotStream（FUNC-0xd376c0，14208B 槽位/2444 指令，本模块最大业务函数；闭包
+//     FUNC-0xd3ae40=defer#2 方法值编译件，repo_result.go:428）逐项判定（全部本包 asm 独立
+//     复核，非转抄报告模板）：
+//     (a) beego httplib 直用（sensitive_word_repo 同面独立复核）：NewBeegoRequestWithCtx
+//     @0xd08240/Body @0xd08580/getResponse @0xd09920 调用边 symtab 直证；Response() 单行
+//     包装内联后直呼 getResponse（asm CALL 0xd09920 @0xd38bd8）。
+//     (b) setting.Transport 写入裁定为 SetTransport 内联：asm 直写 [req+0x58/0x60] iface 双字
+//     （itab RoundTripper 0x1af7200 @0xd37cf1 + 全局 [0x2262b38] @0xd37cea）零 CALL——
+//     beego v2.1.6 SetTransport 为单行字段写 setter（httplib.go 亲读），必内联；直接字段
+//     源码形态不可编译（BeegoHTTPRequest.setting 非导出）。
+//     (c) FilterChain 装配裁定（外审重点核验项）：asm 0xd3812e-0xd382c8 = 方法值 funcval
+//     装配（newobject 0xfd9fe0 写 0xd257c0 + 捕获 pb @0xd381c8）+ pb 两字段（Api=domain
+//     @0xd38158/Module="openai_not_stream" 17B @0x11001af）+ AddFilters 内联体（读
+//     [req+0x88/0x90/0x98]=setting.FilterChains、growslice 0x4556e0 容量分支 @0xd381f8/
+//     0xd38211、typedslicecopy 0x418c60 @0xd38268、写回+写屏障）——与 beego v2.1.6 上游
+//     httplib.go AddFilters 单行 append setter 逐字对齐（模块缓存亲读）。源码裁定
+//     `client.AddFilters(pb.FilterChain)`（adm_manage_api_repo/sensitive_word_repo 两先例
+//     同形裁定）；报告伪源码 `client.setting.FilterChains = append(...)` 不可编译（跨包
+//     访问非导出字段），按 asm+上游证据裁定勘误。
+//     (d) 四请求头 + Zhinaoextra 透传 + saes 覆写形态与 sensitive_word_repo 逐字同形：
+//     GetRequest().Header[CanonicalMIMEHeaderKey(key)] = []string{value}（mapassign_faststr
+//     0x417e60 ×5，req 指针链 [client+0x10]+0x38 逐点重载×4——源码逐语句 GetRequest() 形态
+//     直证）；透传循环双 memequal（0xd388d6/0xd3892e）=HasPrefix+TrimPrefix 内联形（wave-1
+//     GetResult 同形），vv[0] 仅首值；入站头 h 经 Header.Clone 内联展开（nv 累计+makeslice+
+//     makemap hint=len(h)+sv[:n:n]，@0xd38536-0xd387fd，wave-1 同形）。
+//     (e) saes 覆写条件勘误（asm 直读修正报告伪源码）：0xd38a73-0xd38aa9 仅双条件
+//     modelType memequal(31B) + saesApiKey len TEST——零 useSaes 复测（对照 S4 改写分支
+//     0xd37a60 明确 TEST R8B useSaes）。源码落 `modelType == "360gpt-turbo-32k-responsibility"
+//     && saesApiKey != ""`（wave-1 GetResult Saas 覆写同形）；报告伪代码多写的 useSaes &&
+//     不落码。语义分叉披露：cfg.SaasApikey 非空且 useSaes=false 时二进制仍覆写 Authorization。
+//     (f) 错误码族（asm 立即数逐个复核，共 11 装载点）：0x2794=10132×4（路由缺失 @0xd384ec/
+//     读体错误 @0xd38df1/Body 空 @0xd39cf1/发送默认 @0xd3a17c）、0x2795=10133×2（S12
+//     Code=="429" @0xd39a12/S9 429 文本 @0xd39f93）、0x2796=10134×2（双 Unmarshal 失败
+//     @0xd3921b/0xd39baa）、0x2797=10135 @0xd39831、0x2798=10136 @0xd39471、0x2799=10137
+//     @0xd3969b——十进制换算与报告面一致；与 wave-1 GetResult 初版已交付码值（10100/10101/
+//     10102/10104/10105）相差 0x20 偏移，该分叉系 FUNC-0xd340c0 报告面十六进制换算误差
+//     带入（其 asm 同为 0x2794 族=10132 族，GetResult asm @0xd349d7/0xd357fe/0xd35bbc/
+//     0xd35d5d/0xd35ea7/0xd3608f 直证；chat_service 侧 10133→HTTP429 映射 B13 交叉印证）。
+//     本函数按 asm 落 10132 族；GetResult 码值勘误经主会话独立复核（同三证）裁定成立，
+//     已随 R4W 轮修正 GetResult 五返回点+头注+wave-2 测试断言（详见其头注 R4W 勘误块）。
+//     (g) S12 Code=="429" 比较系运行时 strconv.FormatInt(http.StatusTooManyRequests, 10)
+//     调用（0x48d160 @0xd3926f，EAX=0x1ad/EBX=0xa）——编译器不折叠，源码按调用形态落码
+//     非字面量 "429"。S9 429 文本同源 http.StatusText(0x1ad)（0x7b6660 @0xd39d6c）。
+//     (h) reply.Usage 逐字段装配（asm 直读修正报告伪源码 Usage: response.Usage 整体拷贝）：
+//     @0xd3a987-0xd3a9a3 仅拷 Completion/Prompt/Total 三字段（24B）——Usage 结构后两字段
+//     PromptCacheHitTokens/PromptCacheMissTokens 不回填（duffzero 后零值）。源码按组合
+//     字面量三字段落码。
+//     (i) 超时/责任模型配置三字段与 wave-1 GetResult 同槽：GetCnf 副本基 0xb98，ConstCfg
+//     +0xf8=248 mapaccess2("openai_model_not_stream_timeout" 31B，缺省 600，v>0 才采纳
+//     @0xd37a11 JG)、SaasApikey +0x1a0=416（CMOV len 归一化 @0xd37a3a）、
+//     UseAscendSafetyReplyModel +0x1b1=433——configs.Config 字段偏移逐一吻合。
+//     (j) S10 Body 空日志文案 ELF 直读全文勘误：0x1af55f0 → "get openai not stream response
+//     body empty"（41B @0x112157b），报告面截断作 "…b…"。
+//     (k) 闭包谱系：defer#2 = `defer resp.Body.Close()` 方法值编译件 FUNC-0xd3ae40（funcval
+//     {0xd3ae40, Body.tab, Body.data} @0xd38c19-0xd38c50，repo_result.go:428，22 指令，
+//     fun[0]=Close 单方法 itab 槽 + panic-argp 编译器样板）——折叠落码 defer 语句（B28/B35
+//     折叠先例）；defer#1 = defer cancel()（deferprocStack @0xd37c6f，14 出口统一
+//     deferreturn）。
+//
+//  11. UploadFile（FUNC-0xd3c860，4160B 槽位/730 指令；闭包 FUNC-0xd3d900/0xd3d8a0=两分支
+//     defer res.Body.Close() 方法值编译件，repo_result.go:633/642）：
+//     (a) 传输面=裸 net/http（asm 独立裁定，非转抄报告）：new(http.Client) @0xd3cd35 +
+//     http.NewRequestWithContext(context.Background(), "POST",
+//     "https://api.moonshot.cn/v1/files" 32B @0x11148a5, payload) @0xd3cd79(0x7a0980) +
+//     client.Do(0x761960) @0xd3d097——零 NewBeegoRequestWithCtx/AddFilters/sse 调用边；
+//     与流式（r3labs/sse）/非流式（beego httplib）三分天下，Moonshot 文件链路直连不经
+//     getDomain 路由池。
+//     (b) purpose 形参编译期死值（入口 spill 仅 RBX/RCX/R8/R9/R10，RDI/RSI 零 spill 零读取
+//     ——按 DWARF 原型保留形参）；multipart 字段 purpose 硬编码 "file-extract"
+//     （0x10fa761/12B @0xd3ca19）——入参 purpose 不入请求体。
+//     (c) multipart 面：multipart.NewWriter(payload)（randomBoundary 0x746c80 @0xd3c97a，
+//     w/boundary 双赋值内联）+ WriteField("purpose","file-extract") @0xd3ca19 +
+//     CreateFormFile("file", filepath.Base(fileHeader.Filename)) @0xd3ca4c + io.CopyBuffer
+//     (0x481180 @0xd3ca98，buf nil) + Close(0x747820 @0xd3cbe6)。
+//     (d) 头部两形态（asm 直读）：Authorization = Header.Add（Canonical 0x741300 @0xd3cee0 +
+//     mapassign 0x417e60 @0xd3cefa + growslice append @0xd3cf29——append 追加形）；
+//     Content-Type = Header.Set（[1]string newobject 0xf4d800 @0xd3cfec + mapassign
+//     @0xd3d044——单值覆写形），值=writer.FormDataContentType()（0x746be0 @0xd3cfa0）。
+//     (e) 串头分配勘误（asm 直读修正报告面）：Do 错误分支 log 串头 0x1af56f0→"file upload
+//     request upload interface do request error "（54B @0x112d114）+ Wrap msg
+//     0x112c299/53B → 10804 @0xd3d801；两条 ReadAll 错误路径（200/非 200 分支）共用
+//     0x1af5700→"file upload request upload interface get response error "（56B
+//     @0x112e899）+ Wrap msg 0x112dcd6/55B → 10805（@0xd3d25a/@0xd3d62c）——报告面
+//     「非 200 读错=0x1af56f0、Do=0x1af5700」恰好写反，按 asm 坐标 0xd3d1aa/0xd3d57c
+//     （0x1af5700）与 0xd3d751（0x1af56f0）修正。非 200 成功读体分支：log 串头
+//     0x1af5710 与 errors.New msg 0x112b8eb/52B 同址复用（52B 含尾空格，"file retrieve
+//     request upload interface code not 200 "）→ 10805 @0xd3d420。
+//     (f) 错误码族：10801（CopyBuffer @0xd3cb9a）/10802（writer.Close @0xd3ccea）/10803
+//     （NewRequestWithContext @0xd3ce7a）/10804（Do @0xd3d801）/10805（两 ReadAll
+//     @0xd3d25a/0xd3d62c + 非 200 @0xd3d420）；成功 0（200 分支读体成功 @0xd3d670）。
+//     R4W 复核 P1 勘误：初版 10769..10773 系 FUNC-0xd3c860 报告面十六进制换算误差带入
+//     （10769=0x2a11≠0x2a31，报告 analysis.md 多行「10769…code 0x2a31」同行自相矛盾，
+//     evidence.json 仅钉 hex 正确；本波任务简报同样携带该误差）——对抗复核三证独立裁定
+//     （ELF objdump 七坐标 0x2a31..0x2a35 直读/code.go:266-270 早已登记 10801..10805 全表
+//     无 1076x 段/0x2a31=10801 算术）后随轮修正七返回点+判 11f 本块+测试断言。
 //
 // ── §12 注记：本文件无凭据形字面量、无内网地址字面量。"/etc/hosts" 为系统配置路径非内网
 // 端点；"oneapi"/"default" 为渠道/路由键业务字面量；正则/日志文案全量 ELF 直读入源。
+// UploadFile 的 Authorization 值（二进制内嵌 58B "Bearer sk-…" @0x112fa40/0x3a）按凭据红线
+// 等长脱敏落码（moonshotAuthorization 常量，长度/前缀形状可测、真实值不落盘）——字节保真
+// 让位于凭据红线，密钥处置登记 issue 跟踪；https://api.moonshot.cn/v1/files 为上游业务端点
+// 如实落码。
 //
-// 依赖：app/internal/pkg/{cache,config,intid,log}、app/internal/web/repository/api_repo/
-// {adm_manage_api_repo,openai_model_repo/openai_model_entity}、app/pkg/r3labs/sse（Repo 签名
-// 面，MOD-038 已交付）、gin-core（DEP-082 类型面）、go-lego pkg/env（B35 判 6a 同机制）、
-// 标准库 net/net-http/crypto-tls/encoding-json/math-rand/mime-multipart/os/regexp/strings/time。
+// 依赖：app/internal/pkg/{cache,config,httplib_filter,intid,log}、app/internal/web/repository/
+// api_repo/{adm_manage_api_repo,openai_model_repo/openai_model_entity}、app/pkg/r3labs/sse
+// （Repo 签名面，MOD-038 已交付）、gin-core（DEP-082 类型面）、go-lego pkg/env（B35 判 6a
+// 同机制）、go-lego prometheus（Wrapper 0x22623b0）、beego v2.1.6 client/httplib（DEP-003，
+// GetResultNotStream 判 10）、标准库 bytes/context/crypto-tls/encoding-json/fmt/io/math-rand/
+// mime-multipart/net/net-http/net-textproto/os/path-filepath/regexp/strconv/strings/time。
 // go.mod/go.sum 零改动；不新增任何第三方依赖。
 package openai_model_repo
 
 import (
-	"bytes" // GetResult bytes.NewBuffer（newobject 0x100a7e0 @0xd34699 直证）
+	"bytes" // GetResult bytes.NewBuffer（newobject 0x100a7e0 @0xd34699 直证）；GetResultNotStream/UploadFile payload 同型（0xd3c96c）
 	"context"
 	"crypto/tls" // glob..func1（tls.Config newobject 0x10c5320 直证）
 	"encoding/json"
-	"fmt"       // GetResult Sprintf（0x5001c0 @0xd35666/0xd35906/0xd35a7a 直证）
+	"fmt"       // GetResult Sprintf（0x5001c0 @0xd35666/0xd35906/0xd35a7a 直证）；GetResultNotStream "%s gpu busy"（0xd39de6/0xd398cf）
+	"io"        // GetResultNotStream io.ReadAll 0x481b20 @0xd38c8d；UploadFile CopyBuffer 0x481180 @0xd3ca98
 	"math/rand" // getFreeEndpoint rand.Intn(2) 0x671c20
 	"mime/multipart"
-	"net"      // hostsFirstDialContext DialContext 0x55e240/SplitHostPort 0x571620；defaultDialer
-	"net/http" // glob..func1 Clone 0x7bbaa0/DefaultTransport 0x22426d0
-	"os"       // lookupLocalHosts ReadFile 0x4f6520
-	"regexp"   // removeImageMarkdown MustCompile 0x61b740
-	"strconv"  // GetResult FormatInt 0x48d160 @0xd345cd（基数 10）
-	"strings"  // IndexByteString 0x407c80/genSplit 0x511740/TrimSpace/Index/Fields/EqualFold
-	"sync"     // GetResult once（newobject sync.Once 0xfe7620 @0xd34160 直证）
-	"time"     // defaultDialer 30s 静态初值（ELF 30000000000 直读）
+	"net"           // hostsFirstDialContext DialContext 0x55e240/SplitHostPort 0x571620；defaultDialer
+	"net/http"      // glob..func1 Clone 0x7bbaa0/DefaultTransport 0x22426d0；UploadFile NewRequestWithContext 0x7a0980/Client.do 0x761960
+	"net/textproto" // GetResultNotStream CanonicalMIMEHeaderKey 0x741300 @0xd37d40（四头+透传+saes 覆写）
+	"os"            // lookupLocalHosts ReadFile 0x4f6520
+	"path/filepath" // UploadFile filepath.Base 0x53a420 @0xd3ca2d
+	"regexp"        // removeImageMarkdown MustCompile 0x61b740
+	"strconv"       // GetResult FormatInt 0x48d160 @0xd345cd（基数 10）；GetResultNotStream S12 FormatInt(0x1ad,10) @0xd3926f
+	"strings"       // IndexByteString 0x407c80/genSplit 0x511740/TrimSpace/Index/Fields/EqualFold；GetResultNotStream Index 0x515200/HasPrefix/TrimPrefix
+	"sync"          // GetResult once（newobject sync.Once 0xfe7620 @0xd34160 直证）
+	"time"          // defaultDialer 30s 静态初值（ELF 30000000000 直读）
 
-	"github.com/pkg/errors"                // DEP-039 v0.9.1（GetResult fundamental itab 0x1af6520+callers 0xa58220 直证）
-	backoff "gopkg.in/cenkalti/backoff.v1" // DEP-076 v1.1.0（GetResult StopBackOff itab 0x1afc4e0 直证）
+	"github.com/beego/beego/v2/client/httplib" // DEP-003 v2.1.6（GetResultNotStream：NewBeegoRequestWithCtx 0xd08240/Body 0xd08580/Response→getResponse 0xd09920；头注判 10）
+	"github.com/pkg/errors"                    // DEP-039 v0.9.1（GetResult fundamental itab 0x1af6520+callers 0xa58220/Wrap 0xa57240 直证）
+	backoff "gopkg.in/cenkalti/backoff.v1"     // DEP-076 v1.1.0（GetResult StopBackOff itab 0x1afc4e0 直证）
 
 	"app/internal/pkg/cache"
 	"app/internal/pkg/config"
+	"app/internal/pkg/httplib_filter" // GetResultNotStream PrometheusBuilder{Api,Module}（newobject 0xff3100 @0xd38153）+FilterChain 方法值（0xd257c0/闭包 0xfd9fe0）
 	"app/internal/pkg/intid"
 	"app/internal/pkg/log"
 	"app/internal/web/repository/api_repo/adm_manage_api_repo"
@@ -138,7 +246,7 @@ import (
 
 	gin_core "v.src.corp.qihoo.net/soweb/go-lego/gin-core" // DEP-082（仅 Context 类型面）
 	"v.src.corp.qihoo.net/soweb/go-lego/pkg/env"           // getDomain env.active 全局（头注判 5 兜底键）
-	"v.src.corp.qihoo.net/soweb/go-lego/prometheus"        // DEP-082（GetResult QpsCountLog 0xcf9940/func1 LatencyLog 0xcf9c60，Wrapper @0x22623b0）
+	"v.src.corp.qihoo.net/soweb/go-lego/prometheus"        // DEP-082（GetResult QpsCountLog 0xcf9940/func1 LatencyLog 0xcf9c60，Wrapper @0x22623b0；GetResultNotStream LatencyLog @0xd38fab/QpsCountLog @0xd3a6a0/0xd3a775）
 )
 
 // Repo — OpenAI 模型上游服务仓储接口（B37 首波 R4V 勘误：临时不完整声明）。
@@ -259,14 +367,20 @@ func (r *repo) getDomain(c gin_core.Context, scene string, modelType string) str
 
 // Reconstruction of FUNC-0xd340c0 (P06-B17) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:122。OpenAI 流式对话主入口（1458 指令/8480B 槽位，本模块最大函数；复核 P3 勘误：1450 系报告口径，objdump 实测 1458）：路由解析
-// getDomain（空→10100）→ sse 客户端装配（6 个 opts 闭包：Method=POST/四头/Body，连接复用
+// getDomain（空→10132）→ sse 客户端装配（6 个 opts 闭包：Method=POST/四头/Body，连接复用
 // modelTransport——TLS 不校验+hosts 优先拨号）→ Zhinaoextra-* 头透传（剥前缀取首值）→
 // responsibility 模型 Saas 态覆写 Authorization+改写请求体 model 字段 → 关闭自动重连
 // （StopBackOff）、超时取 ConstCfg["openai_model_stream_timeout"]（缺省 600s）→ 订阅流
-// （每事件经 func1 中继 replyChan，终态补发 "end"/"ok"）→ 错误分类 429→10101 /
-// 400+content_filter→10104 / 400+Message→10105 / 400+不可解析→10102 / 其余→10100。
-// errno 映射（asm 五处立即数钉扎）：0x2794=10100（路由缺失/默认）、0x2795=10101、
-// 0x2796=10102、0x2798=10104、0x2799=10105；错误对象统一 pkg/errors.fundamental{msg,
+// （每事件经 func1 中继 replyChan，终态补发 "end"/"ok"）→ 错误分类 429→10133 /
+// 400+content_filter→10136 / 400+Message→10137 / 400+不可解析→10134 / 其余→10132。
+// errno 映射（asm 五处立即数钉扎；R4W 勘误轮修正：0x2794=10132（路由缺失/默认）、
+// 0x2795=10133、0x2796=10134、0x2798=10136、0x2799=10137——初版 10100 族系 FUNC-0xd340c0
+// 报告面十六进制换算误差带入（10100=0x2774≠0x2794，报告 analysis.md:109 同行自相矛盾）；
+// R4W 实施轮判 10f 抓出，主会话独立复核三证裁定：①本函数 asm 六坐标直读（0xd349d7/
+// 0xd357fe/0xd35bbc/0xd35d5d/0xd35ea7/0xd3608f 全为 0x2794 族）；②调用方 FUNC-0xe034e0
+// 流式分派以 errCode==0x2795(10133)→HTTP429 特判（@0xe03c9a 区，10101 无归宿）；
+// ③code 表语义（10133=使用人数过多/10136=命中外部模型敏感词策略；10104=score 参数/
+// 10105=knowledge_id 属他系统）。错误对象统一 pkg/errors.fundamental{msg,
 // callers()}（itab 0x1af6520）。cancel 在全部 6 个返回点显式调用（0xd3581d/0xd35bdb/
 // 0xd35ec6/0xd360ae/0xd360f9/0xd35d7c，无 deferreturn——[RSP+0x207] 编译器武装标志）。
 // asm 直读勘误报告面三点：①首片分支含 c.Set("model_first_word_cost",ms)（0xd36517 键
@@ -288,7 +402,7 @@ func (r *repo) GetResult(c gin_core.Context, modelType string, modelParam json.R
 	if api == "" {                          // 0xd34200 TEST RBX → 0xd34871
 		apikeyShort := intid.ApiKeyShortString(c)                                    // 0xd1ad60 @0xd34881
 		log.Error(c, "request openai api route not found :", modelType, apikeyShort) // 串头 0x1af5540→36B ELF 直读；EDI=3 @0xd34967
-		return errors.New("未找到业务模型路由配置"), 10100                                      // msg 33B@0x1116397；fundamental itab 0x1af6520 + callers @0xd3496c；0x2794 @0xd349d7
+		return errors.New("未找到业务模型路由配置"), 10132                                      // msg 33B@0x1116397；fundamental itab 0x1af6520 + callers @0xd3496c；0x2794 @0xd349d7（R4W 勘误 10100→10132）
 	}
 	c.Set("dst_url", api)              // 键 7B@0x10f4231；convTstring @0xd34219；Set fun[43]（itab+0x170）@0xd3424b
 	cfg, err := config.GetCnf()        // 0xd17160 @0xd34273 + 双 512B duffcopy（0xd3428d/0xd342b0）——GetCnf 调用点 #1（saas 面）
@@ -480,7 +594,7 @@ func (r *repo) GetResult(c gin_core.Context, modelType string, modelParam json.R
 	if strings.Index(msg, http.StatusText(http.StatusTooManyRequests)) >= 0 { // 0x1ad @0xd355e7 → StatusText 0x7b6660 @0xd355ec；Index 0x515200 @0xd35607；JL 0xd35841
 		log.Error(c, fmt.Sprintf("%s gpu busy", modelType), err.Error()) // 格式串 11B@0x10f9367 ELF 直读；Sprintf @0xd35666；Error 再调 @0xd3568f；EDI=2 @0xd35759
 		cancel()                                                         // @0xd3581d
-		return errors.New(err.Error()), 10101                            // Error 三调 @0xd35772；callers @0xd35784；0x2795 @0xd357fe——GPU 过载分类
+		return errors.New(err.Error()), 10133                            // Error 三调 @0xd35772；callers @0xd35784；0x2795 @0xd357fe——GPU 过载分类（R4W 勘误 10101→10133，调用方 0xe034e0 以 10133→429 特判）
 	}
 	if strings.Index(err.Error(), http.StatusText(http.StatusBadRequest)) >= 0 { // Error 再调 @0xd35855；0x190 @0xd35867 → StatusText @0xd3586c；Index @0xd35887；JL 0xd35c09
 		body := strings.TrimPrefix(err.Error(), fmt.Sprintf("could not connect to stream: %s ", http.StatusText(http.StatusBadRequest))) // Error 再调 @0xd358a9；格式串 32B@0x1114885 @0xd358ea；Sprintf @0xd35906；memequal+切片 @0xd3590b-0xd35985（越界 panicSliceB 守卫 0xd3611c）
@@ -488,23 +602,23 @@ func (r *repo) GetResult(c gin_core.Context, modelType string, modelParam json.R
 		if err2 := json.Unmarshal([]byte(body), &er); err2 != nil {                                                                      // stringtoslicebyte @0xd359c2 + Unmarshal @0xd359d6（*0xf15560）
 			log.Error(c, "unmarshal openai stream response err", err2.Error(), body) // 串头 0x1af5570→36B；err2.Error() @0xd35ef0；EDI=3 @0xd35fd6
 			cancel()                                                                 // @0xd360ae
-			return errors.New(string([]byte(body))), 10102                           // stringtoslicebyte @0xd35ff3 + slicebytetostring @0xd36000 双转换（源码 []byte 往返直证，语义透明保留）；callers @0xd36015；0x2796 @0xd3608f
+			return errors.New(string([]byte(body))), 10134                           // stringtoslicebyte @0xd35ff3 + slicebytetostring @0xd36000 双转换（源码 []byte 往返直证，语义透明保留）；callers @0xd36015；0x2796 @0xd3608f（R4W 勘误 10102→10134）
 		}
 		if er.Error.Code == "content_filter" { // len==0xe @0xd359f1 + 三段立即数 @0xd359ff-0xd35a2d（"content_"/"filt"/"er"）
 			c.Set("third_risk", true)                                        // 键 10B@0x10f8218；true 静态 0x2212ac8；bool 0xf3a500 @0xd35a64
 			log.Error(c, fmt.Sprintf("hit azure content management policy")) // 格式串 35B@0x1118f00；Sprintf @0xd35a7a（零实参）；EDI=1 @0xd35b00
 			cancel()                                                         // @0xd35bdb
-			return errors.New(string([]byte(body))), 10104                   // 双转换 @0xd35b20/0xd35b2d；callers @0xd35b42；0x2798 @0xd35bbc——内容风控分类
+			return errors.New(string([]byte(body))), 10136                   // 双转换 @0xd35b20/0xd35b2d；callers @0xd35b42；0x2798 @0xd35bbc——内容风控分类（R4W 勘误 10104→10136，code 表 10136=命中外部模型敏感词策略）
 		}
 		if er.Error.Message != "" { // [RDX+0x18] Message.len @0xd35bfe
 			log.Error(c, "unmarshal openai stream response is error message ", body) // 串头 0x1af5580→50B；EDI=2 @0xd35e28
 			cancel()                                                                 // @0xd35ec6
-			return errors.New(body), 10105                                           // body 直传（无双转换）；callers @0xd35e2d；0x2799 @0xd35ea7
+			return errors.New(body), 10137                                           // body 直传（无双转换）；callers @0xd35e2d；0x2799 @0xd35ea7（R4W 勘误 10105→10137）
 		}
 	}
 	log.Error(c, "request openai err:", err.Error()) // 串头 0x1af5590→19B；Error 再调 @0xd35cd1；EDI=2 @0xd35cb8
 	cancel()                                         // @0xd35d7c
-	return errors.New(err.Error()), 10100            // callers @0xd35ce3；0x2794 @0xd35d5d——默认分类
+	return errors.New(err.Error()), 10132            // callers @0xd35ce3；0x2794 @0xd35d5d——默认分类（R4W 勘误 10100→10132）
 }
 
 // getFreeEndpoint 前插入边界（GetResult 族 decl 序：122/189/191/213/249 + client.go:31/37/43
@@ -577,10 +691,278 @@ func removeImageMarkdown(input string) string {
 	return result
 }
 
-// ── 函数-波次规划（MOD-022 其余 30 函数，37 业务分母余量；沿 B35 指针包装零结论登记风格，
-// 仅列清单不下结论；后续波次在同一文件按 DWARF decl 序续建）─────────────────────────────
+// Reconstruction of FUNC-0xd376c0 (P06-B17) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// repo_result.go:350。OpenAI 非流式对话主路径（2444 指令/14208B 槽位，本模块最大业务函数；
+// 判定全链见头注判 10，逐项 asm 独立复核）：路由解析 getDomain（空→10132）→ 配置三字段
+// （超时 map 键 openai_model_not_stream_timeout 缺省 600/saesApiKey/useSaes，判 10i）→
+// responsibility 双条件参数改写（Model="responsibility"，仅 useSaes 门控）→ WithTimeout+
+// defer cancel → beego httplib POST（SetTransport=modelTransport 判 10b + 四头 + AddFilters
+// PrometheusBuilder 判 10c）→ 入站头 Clone+Zhinaoextra-* 透传 + saes Authorization 覆写
+// （无 useSaes 门控，判 10e）→ getResponse 错误分类（429 文本→10133/context canceled 免日志/
+// 其余→10132）→ Body 空 10132（判 10j）/ReadAll 错误 10132 → 双 Unmarshal 错误闸（Wrap
+// 10134；Choices 空时四岔 10133/10136+third_risk/10135/10137）→ Choices 清洗循环（Content
+// iface 三岔抽取 + removeImageMarkdown + FinishReason==content_filter 置标）→ QpsCountLog
+// prompt/completion token 对 → reply 逐字段重组（Id=requestId|resp.Id、Model=RequestModelString、
+// Usage 三字段不回填 cache 对、Messages/Context=RawMessage 注入，判 10h）返回 (reply,nil,0)。
+func (r *repo) GetResultNotStream(c gin_core.Context, modelType string, modelParam json.RawMessage) (json.RawMessage, error, int) {
+	prefix := "openai_model"                            // 0xd3774b/0xd377da（12B @0x10fa73d ELF 直读）
+	if modelType == "360gpt-turbo-32k-responsibility" { // 0xd37740 CMP len,0x1f + 0xd3776e memequal（31B @0x1112a14）
+		prefix = "so_model" // 0xd377a4（8B @0x10f5b77）——getDomain scene 死参同形（getDomain 头注判 5）
+	}
+	domain := r.getDomain(c, prefix, modelType) // 0xd377ed CALL 0xd33f40（prefix 经 RDI/RSI 传参）
+	if domain == "" {                           // 0xd377f2 TEST RBX → 0xd38371
+		apikeyShort := intid.ApiKeyShortString(c)                                    // 0xd1ad60 @0xd38381
+		log.Error(c, "request openai api route not found :", modelType, apikeyShort) // 串头 0x1af5540→36B ELF 直读；EDI=3 @0xd38467
+		return nil, errors.New("未找到业务模型路由配置"), 10132                                 // msg 33B@0x1116397；fundamental itab 0x1af6520 + callers @0xd3846c；0x2794 @0xd384ec（判 10f）
+	}
+	c.Set("dst_url", domain)                                        // 键 7B@0x10f4231；convTstring @0xd3780b；Set fun+0x170 @0xd3783d
+	log.NewLogger(c).Info("request openai not stream api ", domain) // NewLogger @0xd3784f；串头 0x1af55d0→30B；zap Info EDI=2 @0xd378d4
+	start := time.Now()                                             // 0x4d8300 @0xd378d9 → [RSP+0x358/0x360/0x630]
+	apikeyShort := intid.ApiKeyShortString(c)                       // 0xd1ad60 @0xd37906
+	c.Set("real_model", modelType)                                  // 键 10B@0x10f8222；convTstring @0xd3792b；Set @0xd3795d
+	cfg, err := config.GetCnf()                                     // 0xd17160 @0xd3797a + 双 512B duffcopy（0xd37994/0xd379ca）——副本基 0xb98（判 10i）
+	timeout := 600                                                  // 0x258 @0xd379db/0xd37a13
+	var saesApiKey string                                           // 副本 +0x1a0=416 槽；err!=nil 零值直落 @0xd379d8-0xd379e5
+	var useSaes bool                                                // 副本 +0x1b1=433（MOVZX @0xd37a28）
+	if err == nil {                                                 // 0xd379d3 TEST RAX → err!=nil 直落 0xd37a47
+		if v, ok := cfg.ConstCfg["openai_model_not_stream_timeout"]; ok && v > 0 { // mapaccess2_faststr（0xf8c440 map[string]int）键 31B@0x111309e @0xd37a02；JG @0xd37a11
+			timeout = v
+		}
+		saesApiKey = cfg.SaasApikey             // +0x1a0 装配 @0xd37a18-0xd37a43（len==0 归一化 CMOV，wave-1 同形）
+		useSaes = cfg.UseAscendSafetyReplyModel // +0x1b1 MOVZX @0xd37a28
+	}
+	if useSaes && modelType == "360gpt-turbo-32k-responsibility" { // 0xd37a60 TEST R8B（useSaes 门控）+ 0xd37a8f memequal 复核
+		p := &openai_model_entity.OpenaiModelParams{} // newobject 0x10b8300 @0xd37ae0
+		json.Unmarshal(modelParam, p)                 // 0xd37b0f（err 忽略，报告面如实）
+		p.Model = "responsibility"                    // 14B@0x10fc691 @0xd37b38（写屏障慢路 0xd37b2d）
+		modelParam, _ = json.Marshal(p)               // convT 0x40fac0 @0xd37b49 + Marshal 0x521c60 @0xd37b58（err 忽略）
+	}
+	log.NewLogger(c).Info("get openai model params:", string(modelParam))                                                                               // NewLogger @0xd37ba0；串头 0x1af5550→24B；slicebytetostring @0xd37bef；Info EDI=2 @0xd37c28
+	ctx, cancel := context.WithTimeout(context.Background(), time.Duration(timeout)*time.Second)                                                        // :385 同构 @0xd37c4a（IMUL 0x3b9aca00 @0xd37c35；backgroundCtx itab 0x1b007b0 + zerobase）
+	defer cancel()                                                                                                                                      // defer#1：deferprocStack @0xd37c6f（[RSP+0x3d0]，14 出口统一 deferreturn 0x43be40）
+	client := httplib.NewBeegoRequestWithCtx(ctx, domain, "POST")                                                                                       // 0xd08240 @0xd37ca9（"POST" 4B@0x10e9ef7）
+	client.Body([]byte(modelParam))                                                                                                                     // 0xd08580 @0xd37ce5（convTslice 0x40fdc0 @0xd37cce + iface 类型字 []uint8 0xf293e0 @0xd37cd3——RawMessage 定义类型不过 beego Body 的 case []byte 判定，源码显式 []byte 转换；rtype 身份 MOD-038/B10/B13 三独立批一致裁定+本轮 kind=0x17/size=24 描述符直读吻合）
+	client.SetTransport(modelTransport)                                                                                                                 // 判 10b：单行 setter 内联——itab 0x1af7200 @0xd37cf1 + 全局 [0x2262b38] @0xd37cea → setting.Transport [req+0x58/0x60] @0xd37cf8/0xd37d1d（写屏障慢路 0xd37d05）
+	client.GetRequest().Header[textproto.CanonicalMIMEHeaderKey("Content-Type")] = []string{"application/json"}                                         // 0xd37d21-0xd37ddf：req 指针链 [client+0x10]+0x38 + Canonical 0x741300 @0xd37d40 + [1]string 0xf4d800 + mapassign 0x417e60 @0xd37da0
+	client.GetRequest().Header[textproto.CanonicalMIMEHeaderKey("Authorization")] = []string{"Bearer " + intid.ApiKeyString(c)}                         // ApiKeyString @0xd37df2 + concatstring2 @0xd37e0b（"Bearer "@0x10f3cdc）+ Canonical @0xd37e45 + mapassign @0xd37ec0
+	client.GetRequest().Header[textproto.CanonicalMIMEHeaderKey("360GPT-Organization")] = []string{strconv.FormatInt(int64(intid.RealOrgIdInt(c)), 10)} // RealOrgIdInt @0xd37f12 + FormatInt @0xd37f20（EBX=0xa）+ Canonical @0xd37f5a + mapassign @0xd37fd4
+	client.GetRequest().Header[textproto.CanonicalMIMEHeaderKey("u-request-id")] = []string{intid.RequestIdString(c)}                                   // RequestIdString @0xd3802a + Canonical @0xd38064 + mapassign @0xd380e0
+	pb := &httplib_filter.PrometheusBuilder{Api: domain, Module: "openai_not_stream"}                                                                   // 判 10c：newobject 0xff3100 @0xd38153 + Api 装配 @0xd38158 + Module 17B@0x11001af @0xd38192
+	client.AddFilters(pb.FilterChain)                                                                                                                   // 方法值 funcval{0xd257c0, pb} @0xd3812e-0xd381c8（newobject 0xfd9fe0 + 捕获写屏障）+ AddFilters 内联体：[req+0x88/0x90/0x98] 读 @0xd381dc-0xd381ee + growslice 0x4556e0 容量分支 @0xd381f8/0xd38211 + typedslicecopy 0x418c60 @0xd38268 + 写回 @0xd3827d-0xd382c1
+	h := c.Header()                                                                                                                                     // fun+0xb0 @0xd382e0；nil 直落 0xd38805
+	if h != nil {                                                                                                                                       // 0xd382e2 TEST RAX
+		h2 := h.Clone()         // net/http Header.Clone 编译器全量内联展开（nv 累计循环 @0xd38536-0xd3857c + makeslice(string,Σ) @0xd3858b + makemap hint=len(h) @0xd38612 + 逐键 typedslicecopy/sv[:n:n] @0xd386f6/0xd38740——wave-1 GetResult 同形）
+		for k, vv := range h2 { // 0xd38845 mapiterinit（0x1085600 map[string][]string）
+			if strings.HasPrefix(k, "Zhinaoextra-") && len(vv) > 0 { // 前缀 12B@0x10fa755：双 memequal 0xd388d6/0xd3892e（第二段=TrimPrefix 内联）+ len>0 TEST @0xd3890d
+				client.GetRequest().Header[textproto.CanonicalMIMEHeaderKey(strings.TrimPrefix(k, "Zhinaoextra-"))] = []string{vv[0]} // k[12:] 切片守卫 @0xd38964 JC 0xd3adae；vv[0] 首值 @0xd3897e-0xd3898e；Canonical+mapassign @0xd389a9/0xd38a23
+			}
+		}
+	}
+	if modelType == "360gpt-turbo-32k-responsibility" && saesApiKey != "" { // 判 10e：0xd38a73 len 0x1f + 0xd38a91 memequal + 0xd38a9e TEST [RSP+0x260]——零 useSaes 复测（报告面勘误）
+		client.GetRequest().Header[textproto.CanonicalMIMEHeaderKey("Authorization")] = []string{"Bearer " + saesApiKey} // concatstring2 @0xd38ac5 + Canonical @0xd38b00 + mapassign @0xd38b80——覆写前值
+	}
+	resp, err := client.Response() // getResponse 0xd09920 @0xd38bd8（Response() 单行包装内联，判 10a）
+	if err != nil {                // 0xd38be0 TEST RBX → 0xd39d3e
+		msg := err.Error()                                                        // itab fun[0]=Error @0xd39d55
+		if strings.Index(msg, http.StatusText(http.StatusTooManyRequests)) >= 0 { // StatusText 0x7b6660 @0xd39d6c（0x1ad）+ Index 0x515200 @0xd39d87（判 10g）
+			log.Error(c, fmt.Sprintf("%s gpu busy", modelType), err.Error()) // 格式串 11B@0x10f9367 + Sprintf @0xd39de6；Error 再调 @0xd39e0f；EDI=2 @0xd39ed9
+			return nil, errors.New(err.Error()), 10133                       // Error 三调 @0xd39ef2；callers @0xd39f04；0x2795 @0xd39f93（判 10f）——GPU 过载分类
+		}
+		if strings.Index(err.Error(), "context canceled") < 0 { // 0xd3a000 Index（16B @0x10fde88）——Error 再调 @0xd39ff2 非 msg 复用；JGE @0xd3a008 免日志
+			log.Error(c, "get openai not stream error:", err.Error()) // 串头 0x1af55e0→28B ELF 直读；Error 再调 @0xd3a022；EDI=2 @0xd3a0c2
+		}
+		return nil, errors.New(err.Error()), 10132 // Error 四调 @0xd3a0db；callers @0xd3a0ed；0x2794 @0xd3a17c（判 10f）——默认分类（context canceled 静默路径同码）
+	}
+	if resp.Body == nil { // +0x40 tab TEST @0xd38bed → 0xd39c32
+		log.Error(c, "get openai not stream response body empty")   // 判 10j：串头 0x1af55f0→41B @0x112157b ELF 全文直读（报告面截断 "b…" 勘误）；EDI=1 @0xd39c6e
+		return nil, errors.New("model body error body null"), 10132 // fundamental msg 26B@0x110bf31 @0xd39c73-0xd39c94；0x2794 @0xd39cf1（判 10f）
+	}
+	defer resp.Body.Close()            // defer#2：方法值编译件 FUNC-0xd3ae40（repo_result.go:428）——funcval{0xd3ae40, Body.tab, Body.data} @0xd38c19-0xd38c30 + deferprocStack @0xd38c50（判 10k）
+	body, err := io.ReadAll(resp.Body) // convI2I io.Reader 0xfa5aa0 @0xd38c80 + ReadAll 0x481b20 @0xd38c8d
+	if err != nil {                    // 0xd38c92 TEST RDI
+		log.Error(c, "get openai not stream response read body err", resp.StatusCode) // [2]any：串头 0x1af5600→44B + StatusCode +0x10 int 装箱 0xf3a640 @0xd38cf7；EDI=2 @0xd38d33
+		return nil, errors.New(err.Error()), 10132                                    // Error @0xd38d4c；callers @0xd38d60；0x2794 @0xd38df1（判 10f）
+	}
+	c.Set("model_cost", time.Now().Sub(start).Milliseconds()) // Now @0xd38e56 + Sub(start) @0xd38e73 + 魔除 0x431bde82d7b634db + convT64 @0xd38ea0；键 10B@0x10f820e；Set @0xd38ed2
+	prometheus.Wrapper.LatencyLog(prometheus.LatencyRecord{   // Wrapper 全局 [0x22623b0] @0xd38ef6；CALL 0xcf9c60 @0xd38fab；56B 记录寄存器装配 @0xd38efd-0xd38f9c（wave-1 同形）
+		Time:   time.Now().Sub(start), // 二次 Sub @0xd38ed4-0xd38ef1（源级重算直证）
+		Api:    modelType,             // +0x08/+0x10 @0xd38f29/0xd38f41
+		Module: "Not Stream Res",      // 14B@0x10fc2a1 @0xd38f49-0xd38f58（ELF 直读）
+		Method: apikeyShort,           // +0x28/+0x30 @0xd38f64/0xd38f74
+	})
+	response := &openai_model_entity.OpenaiNotStreamResponse{} // newobject 0x107e860 @0xd38fb7
+	if err := json.Unmarshal(body, response); err != nil {     // 0xf15620 @0xd38fe6；JNZ @0xd38fee → 0xd39a5e
+		log.Error(c, "unmarshal openai not stream response is error message ", string(body), err.Error()) // 串头 0x1af5620→54B；EDI=3 @0xd39b5a
+		return nil, errors.Wrap(err, "unmarshal openai not stream response err"), 10134                   // Wrap 0xa57240 @0xd39b80（40B @0x11201ef）；0x2796 @0xd39baa（判 10f）
+	}
+	if len(response.Choices) == 0 { // +0x8 TEST @0xd39000 → 0xd3901d
+		errorResponse := &openai_model_entity.OpenaiNotStreamErrorResponse{} // newobject 0xfc75a0 @0xd39024
+		if err := json.Unmarshal(body, errorResponse); err != nil {          // 0xf15560 @0xd39062
+			log.Error(c, "unmarshal openai not stream response is error message ", string(body), err.Error()) // 同 54B 串头；EDI=3 @0xd39160
+			return nil, errors.New(string(body)), 10134                                                       // slicebytetostring 双调 @0xd39109/0xd39177（源级 []byte→string 往返直证）；callers @0xd3918c；0x2796 @0xd3921b（判 10f）
+		}
+		switch {
+		case errorResponse.Error.Code == strconv.FormatInt(http.StatusTooManyRequests, 10): // 判 10g：FormatInt 0x48d160 @0xd3926f（EAX=0x1ad/EBX=0xa——运行时调用非编译期常量）+ len/memequal @0xd39280-0xd39291
+			log.Error(c, fmt.Sprintf("%s gpu busy", modelType)) // Sprintf 单参 @0xd398cf（"%s gpu busy" 11B）；EDI=1 @0xd39957
+			return nil, errors.New(string(body)), 10133         // 0x2795 @0xd39a12（判 10f）——上游业务码 429 分类
+		case errorResponse.Error.Code == "content_filter": // len==0xe @0xd392a6 + 三段立即数 @0xd392b4-0xd392dc（"content_"/"filt"/"er"）
+			c.Set("third_risk", true)                                        // 键 10B@0x10f8218；true 静态 0x2212ac8；bool 0xf3a500 @0xd39317
+			log.Error(c, fmt.Sprintf("hit azure content management policy")) // 零实参 Sprintf @0xd3932d（35B @0x1118f00）；EDI=1 @0xd393b2
+			return nil, errors.New(string(body)), 10136                      // 0x2798 @0xd39471（判 10f）——内容风控分类
+		case errorResponse.Error.Message == "": // +0x18 TEST JZ @0xd394be → 0xd396e5
+			log.Error(c, "unmarshal openai not stream response empty", string(body)) // 42B@0x1122711；EDI=2
+			return nil, errors.New(string(body)), 10135                              // 0x2797 @0xd39831（判 10f）
+		default:
+			channelId := resp.Header.Get("Channel-Id")                                                                  // Header@resp+0x38 @0xd394d1 + Get 0x73ebc0 @0xd394e1（10B @0x10f86aa）
+			log.Error(c, "unmarshal openai not stream response is error message ", string(body), " channel:"+channelId) // concatstring2 @0xd3958c（" channel:" 9B@0x10f73e5）；EDI=3 @0xd395xx 区（0xd397c0 区汇入）
+			return nil, errors.New(string(body)), 10137                                                                 // 0x2799 @0xd3969b（判 10f）
+		}
+	}
+	var choices []openai_model_entity.OpenaiNotStreamResponseChoices // 追加式（growslice elem 144B）——nil 起始 @0xd39010-0xd39016 四寄存器清零
+	for i := range response.Choices {                                // 循环头 @0xd3a206（JGE @0xd3a223 → S14）
+		ch := response.Choices[i] // duffcopy 144B（0x4746c2）@0xd3a251
+		var input string
+		switch v := ch.Message.Content.(type) { // 类型三岔 @0xd3a25a-0xd3a2e5：itab hash dword @+0x10 直读（0x778cdb8=string/0xd99de76=[]interface{}，类型字 0xf3a4c0/0xf29fe0）
+		case string:
+			input = v // 直取 @0xd3a2ba-0xd3a2ce
+		case []interface{}:
+			for _, it := range v { // 内层循环 0xd3ab74-0xd3acb7（16B iface 步长）
+				switch e := it.(type) { // 元素二岔 @0xd3aba0/0xd3ac33（hash 0x778cdb8/0x38a195a4，类型字 0xf3a4c0/0xf8c800）
+				case string:
+					input += e // concatstring2 @0xd3abcb
+				case map[string]interface{}:
+					for _, mv := range e { // hiter 二次迭代 0x4141c0/0x414460 @0xd3ac85/0xd3acd7
+						if s, ok := mv.(string); ok { // comma-ok @0xd3ad07-0xd3ad1b（双失败路径均跳过——非 panic 断言）
+							input += s // concatstring2 @0xd3ad30
+						}
+					}
+				}
+			}
+		}
+		ch.Message.Content = removeImageMarkdown(input) // 0xd375c0 @0xd3a2eb + convTstring 回装 @0xd3a366-0xd3a37a（重组其余字段直拷 @0xd3a326-0xd3a43a）
+		choices = append(choices, ch)                   // growslice 0x4556e0（0x1042320）@0xd3a480 + typedmemmove 0x418b20 @0xd3a4d3 + duffcopy 回写 @0xd3a50a
+		if ch.FinishReason == "content_filter" {        // len==0xe @0xd3a513 + 三段立即数 @0xd3a52e-0xd3a560
+			c.Set("third_risk", true) // @0xd3a597
+		}
+	}
+	prometheus.Wrapper.QpsCountLog(prometheus.QPSRecord{ // #1 CALL 0xcf9940 @0xd3a6a0；64B 模板 0x1b01f00..0x1b01f30 duffcopy（Module 模板承载）
+		Times:  float64(response.Usage.PromptTokens), // +0x58 CVTSI2SD @0xd3a5e2
+		Api:    modelType,                            // +0x08/+0x10 @0xd3a62c/0xd3a644
+		Module: "Token Usage NotStream",              // 模板 21B @0x1105110（ELF 直读）
+		Method: apikeyShort,                          // +0x28/+0x30 @0xd3a654/0xd3a664
+		Code:   1,                                    // [RSP+0x7b8]=1 @0xd3a66c——prompt 侧 Code=1
+	})
+	prometheus.Wrapper.QpsCountLog(prometheus.QPSRecord{ // #2 CALL 0xcf9940 @0xd3a775
+		Times:  float64(response.Usage.CompletionTokens), // +0x50 CVTSI2SD @0xd3a6bb
+		Api:    modelType,                                // @0xd3a705/0xd3a725
+		Module: "Token Usage NotStream",                  // 模板复拷
+		Method: apikeyShort,                              // @0xd3a726/0xd3a73d
+		Code:   0,                                        // [RSP+0x778]=0 @0xd3a745——completion 侧 Code=0
+	})
+	var paramMsg []byte
+	if s := intid.ParamMessageOuterString(c); s != "" && json.Valid([]byte(s)) { // 三调形态 @0xd3a78a/0xd3a7ac/0xd3a7e6（编译器零 CSE）+ json.Valid 0x52b3a0 @0xd3a7c5；不合法/空 → nil
+		paramMsg = []byte(s) // stringtoslicebyte 0x4599c0 @0xd3a7f3
+	}
+	var datasets []byte
+	if s := intid.ResponseDatasetsInfoString(c); s != "" { // 双调 @0xd3a820/0xd3a842
+		datasets = []byte(s) // stringtoslicebyte @0xd3a84f
+	}
+	id := intid.RequestIdString(c) // 0xd17720 @0xd3a880
+	if response.Id != "" {         // +0x28 TEST @0xd3a891
+		id = id + "|" + response.Id // concatstring3 0x459520 @0xd3a8b4（"|"@0x1aede20 1B）——Id 改写为 requestId|resp.Id
+	}
+	reply := openai_model_entity.OpenaiNotStreamResponse{ // 栈 168B duffzero（0x474374）@0xd3a90a + 逐槽装配 @0xd3a913-0xd3aa03
+		Choices: choices,                     // [RSP+0x538/0x308/0x310] → +0x00..0x10
+		Created: response.Created,            // +0x18 → reply+0x18 @0xd3a91b
+		Id:      id,                          // → +0x20 @0xd3a927
+		Model:   intid.RequestModelString(c), // 0xd17960 @0xd3a8d9 → +0x30 @0xd3a947
+		Usage: openai_model_entity.OpenaiNotStreamResponseUsage{ // 判 10h：asm 仅三字拷贝 @0xd3a987-0xd3a9a3——cache 对字段零回填（零值）
+			CompletionTokens: response.Usage.CompletionTokens, // +0x50
+			PromptTokens:     response.Usage.PromptTokens,     // +0x58
+			TotalTokens:      response.Usage.TotalTokens,      // +0x60
+		},
+		Messages: json.RawMessage(paramMsg), // → +0x78 @0xd3a9ab-0xd3a9c3
+		Context:  json.RawMessage(datasets), // → +0x90 @0xd3a9cb-0xd3aa03；Object 不回填（零值）
+	}
+	if response.Usage.PromptTokens > 0 { // +0x58 JLE @0xd3aa12
+		c.Set("prompt_tokens", response.Usage.PromptTokens) // 键 13B@0x10faed6；int 装箱 0xf3a640 @0xd3aa14
+	}
+	if response.Usage.CompletionTokens > 0 { // +0x50 JLE @0xd3aa57
+		c.Set("completion_tokens", response.Usage.CompletionTokens) // 键 17B@0x10ff599 @0xd3aa59
+	}
+	if response.Usage.TotalTokens > 0 { // +0x60 JLE @0xd3aa9c
+		c.Set("total_tokens", response.Usage.TotalTokens) // 键 12B@0x10f9d71 @0xd3aaa0
+	}
+	replyJson, _ := json.Marshal(reply) // convT 0x40fac0 @0xd3aae6 + Marshal 0x521c60 @0xd3aaf5（err 忽略）
+	return replyJson, nil, 0            // [RSP+0x688/0x690/0x698] 装配 @0xd3ab04-0xd3ab0a；err=nil errCode=0 @0xd3ab12-0xd3ab1b
+}
+
+// 第四波插入边界（decl 序：GetEmbeddingResult:525 / GetImagesGenerationsResult:561 属第四波，
+// 前置 bert_model_entity 包交付；本注释仅为登记定位锚，无源码语义）。
+
+// Reconstruction of FUNC-0xd3c860 (P06-B17) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// repo_result.go:598。multipart 文件上传 → Moonshot /v1/files（730 指令，判定链见头注判 11）：
+// 裸 net/http 传输（判 11a）+ purpose 死参（判 11b）+ multipart 四件套（判 11c）+ Add/Set
+// 双头形态（判 11d）+ 三错误码分支串头勘误（判 11e）。凭据 §12 等长脱敏见
+// moonshotAuthorization 常量注。闭包 FUNC-0xd3d900/0xd3d8a0 = 两分支 defer res.Body.Close()
+// 方法值编译件（repo_result.go:633/642，判 11 尾注）。
+func (r *repo) UploadFile(c gin_core.Context, purpose string, fileInfo multipart.File, fileHeader *multipart.FileHeader) (json.RawMessage, error, int) {
+	log.NewLogger(c).Info("get moonshot file upload params : ", fileHeader.Filename) // NewLogger @0xd3c8da；串头 0x1af56b0→34B；FileHeader.Filename@+0 解引 @0xd3c91f；convTstring @0xd3c929；Info EDI=2 @0xd3c960
+	payload := new(bytes.Buffer)                                                     // newobject 0x100a7e0 @0xd3c96c
+	writer := multipart.NewWriter(payload)                                           // randomBoundary 0x746c80 @0xd3c97a + newobject 0x100bda0（w=iface{0x1af6e60,payload}/boundary 双赋值内联 @0xd3c998-0xd3c9fd）
+	writer.WriteField("purpose", "file-extract")                                     // 0x747760 @0xd3ca19（7B@0x10f468a/12B@0x10fa761——purpose 形参死值不入体，判 11b）
+	part2, err := writer.CreateFormFile("file", filepath.Base(fileHeader.Filename))  // Base 0x53a420 @0xd3ca2d + CreateFormFile 0x747260 @0xd3ca4c（"file" 4B@0x10e9eeb）
+	if _, err := io.CopyBuffer(part2, fileInfo, nil); err != nil {                   // convI2I io.Reader 0xfa5aa0 @0xd3ca70 + CopyBuffer 0x481180 @0xd3ca98（buf nil）
+		log.Error(c, "copy file info to part2 error ", err.Error())          // 串头 0x1af56c0→30B 含尾空格；EDI=2 @0xd3cb52
+		return nil, errors.Wrap(err, "copy file info to part2 error"), 10801 // Wrap 0xa57240 @0xd3cb70（29B @0x11105dd）；0x2a31 @0xd3cb9a（判 11f）
+	}
+	if err := writer.Close(); err != nil { // 0x747820 @0xd3cbe6
+		log.Error(c, "file upload writer close error ", err.Error())          // 串头 0x1af56d0→31B；EDI=2 @0xd3cca0
+		return nil, errors.Wrap(err, "file upload writer close error"), 10802 // Wrap（30B @0x1111c49）@0xd3ccc0；0x2a32 @0xd3ccea（判 11f）
+	}
+	client := new(http.Client)                                                                                        // newobject 0x103e120 @0xd3cd35——Transport 零值 → http.DefaultTransport 全局读取面
+	req, err := http.NewRequestWithContext(context.Background(), "POST", "https://api.moonshot.cn/v1/files", payload) // 0x7a0980 @0xd3cd79（URL 32B@0x11148a5 ELF 直读；判 11a 直连不经路由池）
+	if err != nil {
+		log.Error(c, "file upload request upload interface new request error ", err.Error())          // 串头 0x1af56e0→55B；EDI=2 @0xd3ce32
+		return nil, errors.Wrap(err, "file upload request upload interface new request error"), 10803 // Wrap（54B @0x112d14a）@0xd3ce50；0x2a33 @0xd3ce7a（判 11f）
+	}
+	req.Header.Add("Authorization", moonshotAuthorization)       // 判 11d：Canonical @0xd3cee0 + mapassign @0xd3cefa + growslice append @0xd3cf29（Add 追加形）；凭据 §12 脱敏——二进制原文 "Bearer sk-…" 58B @0x112fa40 不落盘
+	req.Header.Set("Content-Type", writer.FormDataContentType()) // FormDataContentType 0x746be0 @0xd3cfa0 + Canonical @0xd3cfd3 + [1]string 0xf4d800 @0xd3cfec + mapassign @0xd3d044（Set 单值覆写形，判 11d）
+	res, err := client.Do(req)                                   // 0x761960 @0xd3d097
+	if err != nil {                                              // 0xd3d0a0 TEST RBX → 0xd3d710
+		log.Error(c, "file upload request upload interface do request error ", err.Error())          // 判 11e：串头 0x1af56f0→54B @0x112d114（报告面误植 0x1af5700，勘误）；EDI=2 @0xd3d7b9
+		return nil, errors.Wrap(err, "file upload request upload interface do request error"), 10804 // Wrap（53B @0x112c299）@0xd3d7d7；0x2a34 @0xd3d801（判 11f）
+	}
+	if res.StatusCode == 200 { // CMP [res+0x10],0xc8 @0xd3d0b1 → 0xd3d49f
+		defer res.Body.Close()            // defer（200 分支）：方法值编译件 FUNC-0xd3d8a0（repo_result.go:642）——funcval{0xd3d8a0, Body.tab, Body.data} @0xd3d4be-0xd3d4d5 + deferprocStack @0xd3d4f2
+		body, err := io.ReadAll(res.Body) // convI2I @0xd3d520 + ReadAll @0xd3d52d
+		if err != nil {                   // 0xd3d532 TEST RDI
+			log.Error(c, "file upload request upload interface get response error ", err.Error())          // 判 11e：串头 0x1af5700→56B @0x112e899；EDI=2 @0xd3d5e4
+			return nil, errors.Wrap(err, "file upload request upload interface get response error"), 10805 // Wrap（55B @0x112dcd6）@0xd3d602；0x2a35 @0xd3d62c（判 11f）
+		}
+		return body, nil, 0 // [RSP+0x1f0/0x1f8/0x200] 三字返回 @0xd3d670-0xd3d680；deferreturn @0xd3d69a
+	}
+	defer res.Body.Close()            // defer（非 200 分支）：方法值编译件 FUNC-0xd3d900（repo_result.go:633）——funcval{0xd3d900, Body.tab, Body.data} @0xd3d0de-0xd3d0f5 + deferprocStack @0xd3d115
+	body, err := io.ReadAll(res.Body) // convI2I @0xd3d140 + ReadAll @0xd3d154
+	if err != nil {                   // 0xd3d160 TEST RDI
+		log.Error(c, "file upload request upload interface get response error ", err.Error())          // 判 11e：同 0x1af5700/56B（报告面误植 0x1af56f0，勘误）；EDI=2 @0xd3d212
+		return nil, errors.Wrap(err, "file upload request upload interface get response error"), 10805 // Wrap 同 0x112dcd6 @0xd3d230；0x2a35 @0xd3d25a（判 11f）
+	}
+	log.Error(c, "file retrieve request upload interface code not 200 ", http.StatusText(res.StatusCode), string(body)) // 串头 0x1af5710→52B（与 fundamental msg 0x112b8eb 同址复用）；StatusText 0x7b6660 @0xd3d2b7；slicebytetostring @0xd3d345；EDI=3 @0xd3d397
+	return nil, errors.New("file retrieve request upload interface code not 200 "), 10805                               // fundamental callers @0xd3d3a0 + msg 52B @0x112b8eb @0xd3d3c1；0x2a35 @0xd3d420（判 11f）
+}
+
+// moonshotAuthorization — UploadFile Authorization 头值（二进制内嵌字面量 @0x112fa40/0x3a=58B，
+// "Bearer sk-" 前缀形状 ELF 直读核对）。§12 凭据红线等长脱敏：占位串保形 58 字节（"Bearer "
+// 前缀保留 + REDACTED_TOKEN 形体，真实值不落盘不可还原）——字节保真让位于凭据红线，密钥处置
+// 登记-issue 跟踪（敏感词包 checkKeyVal 等长脱敏先例同口径）。
+const moonshotAuthorization = "Bearer REDACTED_TOKEN_S12_0X112FA40_______________________" // §12：真实 58B @0x112fa40 已脱敏
+
+// ── 函数-波次规划（MOD-022 全量 37 业务函数分母：第一/二/三波已交付 23 函数（R06 落码），
+// 余 14 函数第四波；沿 B35 指针包装零结论登记风格，仅列清单不下结论；后续波次在同一文件按
+// DWARF decl 序续建）─────────────────────────────
 //
-// GetResult 族（SSE 流式，11 函数）：
+// GetResult 族（SSE 流式，11 函数）【第二波已交付】：
 //	FUNC-0xd340c0 (*repo).GetResult            8480B  repo_result.go:122
 //	FUNC-0xd361e0 (*repo).GetResult.func1      2432B  repo_result.go:189
 //	FUNC-0xd36be0 (*repo).GetResult.func1.1      64B  repo_result.go:191
@@ -592,17 +974,18 @@ func removeImageMarkdown(input string) string {
 //	FUNC-0xd36c80 (*repo).GetResult.ClientRequestHeader.func6   128B  sse client.go:37
 //	FUNC-0xd36c20 (*repo).GetResult.ClientRequestBody.func7      96B  sse client.go:43
 //	FUNC-0xd40960 (*repo).GetResult.ClientRequestMethodPost.func2 96B sse client.go:31（复核 P2 勘误：64B 系笔误，function_master/nm -S 均为 96B 槽位/78B 实体）
-// 非流式（2 函数）：
+// 非流式（2 函数）【第三波已交付；func1=defer resp.Body.Close() 方法值编译件，判 10k 折叠】：
 //	FUNC-0xd376c0 (*repo).GetResultNotStream   14208B  repo_result.go:350
-//	FUNC-0xd3ae40 (*repo).GetResultNotStream.func1  96B
+//	FUNC-0xd3ae40 (*repo).GetResultNotStream.func1  96B  repo_result.go:428
 // 嵌入/图片（2 函数；GetEmbeddingResult 前置 bert_model_entity 包交付，随批补入 Repo 接口
-// 第 9 方法并补 `var _ Repo` 断言——头注判 1）：
+// 第 9 方法并补 `var _ Repo` 断言——头注判 1）【第四波】：
 //	FUNC-0xd3aea0 (*repo).GetEmbeddingResult    3328B  repo_result.go:525
 //	FUNC-0xd3bba0 (*repo).GetImagesGenerationsResult 3264B  repo_result.go:561
-// 文件族（15 函数）：
+// 文件族（15 函数；UploadFile 三件套第三波已交付，func1/func2=两分支 defer res.Body.Close()
+// 方法值编译件判 11 折叠；余 12 函数第四波）：
 //	FUNC-0xd3c860 (*repo).UploadFile            4160B  repo_result.go:598
-//	FUNC-0xd3d900 (*repo).UploadFile.func1         96B
-//	FUNC-0xd3d8a0 (*repo).UploadFile.func2         96B
+//	FUNC-0xd3d900 (*repo).UploadFile.func1         96B  repo_result.go:633
+//	FUNC-0xd3d8a0 (*repo).UploadFile.func2         96B  repo_result.go:642
 //	FUNC-0xd3d960 (*repo).ListFiles             2816B  repo_result.go:651
 //	FUNC-0xd3e4c0 (*repo).ListFiles.func1          96B
 //	FUNC-0xd3e460 (*repo).ListFiles.func2          96B
