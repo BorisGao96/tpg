@@ -124,17 +124,18 @@
   "types_reconstructed": [
     "SecurityTraceStruct (24B: FinalAction string@0x0, FinalRiskLevel int@0x10; goresym 0xfee7e0=BuildSecurityTrace newobject rtype asm 互证; DWARF typedef 0x173dcd)",
     "ContentSecurityTraceStruct (120B/8 字段: SensitivePos@0x0..SensitiveLabel@0x68; goresym 0x107ef20; DWARF 0x173e6a; SensitiveSuggest@0x20/RiskLevel@0x30 为 asm 消费坐标)",
-    "BehaviorSecurityTraceStruct (16B: PreTool@0x0/PostTool@0x8 双指针 omitempty; goresym 0xfee740/0xfee730 双条目; DWARF 0x174014)",
-    "BehaviorSecurityItemTraceStruct (88B/5 字段: Action@0x0/HitInfo@0x10/RiskType[]string@0x20/RiskLevel@0x38/Payload@0x40; goresym 0x1056920/0x1059ae0 双条目; DWARF 0x174132; Payload 类型 []openai_model_entity.Message DWARF 全路径直证→跨包 import)",
-    "CompletionTraceStruct (1336B/109 字段@0x0..0x530+尾填充至 0x538; goresym 0x10d7800/0x10da600 双条目; DWARF 0x17427c; 非 3 函数触及——包定义类型按包类型面全量交付，4 个 type:.eq GENERATED 行佐证; 三轨迹指针 ContentSecurity@0x268/BehaviorSecurity@0x270/Security@0x278 回指本包+omitempty)",
+    "BehaviorSecurityTraceStruct (16B: PreTool@0x0/PostTool@0x8 双指针 omitempty; goresym 0xfee740 单描述符（同 VA 重复收录 2 条；复核 P2-1 勘误 0xfee730 零命中为 0xfee740 前零填充）; DWARF 0x174014)",
+    "BehaviorSecurityItemTraceStruct (88B/5 字段: Action@0x0/HitInfo@0x10/RiskType[]string@0x20/RiskLevel@0x38/Payload@0x40; goresym 0x1056920 单描述符（同 VA 重复收录 3 条；复核 P2-1 勘误 0x1059ae0 零命中非法 rtype 头）; DWARF 0x174132; Payload 类型 []openai_model_entity.Message DWARF 全路径直证→跨包 import)",
+    "CompletionTraceStruct (1336B/109 字段@0x0..0x530+尾填充至 0x538; goresym 0x10d7800 单条目（复核 P2-1 勘误 0x10da600 零命中非法 rtype 头）; DWARF 0x17427c; 非 3 函数触及——包定义类型按包类型面全量交付，4 个 type:.eq GENERATED 行佐证; 三轨迹指针 ContentSecurity@0x268/BehaviorSecurity@0x270/Security@0x278 回指本包+omitempty)",
     "ReplyResponse (24B: Code@0x0/Message@0x8; goresym struct VA 0xfee880; DWARF 0x174c8e; 非函数触及面按包类型面交付)"
   ],
   "deviations_from_task_brief": [
     "包类型面全量口径：CompletionTraceStruct/ReplyResponse 非 3 函数触及，但属包定义类型（DWARF typedef 全路径穷举恰 6 类型无遗漏+type:.eq GENERATED 佐证），沿 bert_model_entity「本批交付即全量」先例全量交付，头注如实披露非函数触及",
-    "DWARF 新揭示 5 个源级内联助手（securityAction:209/securityActionBehaviorItem:216/securityRiskLevel:232/securityRiskLevelBehaviorItem:239/minSecurityRiskLevel:255，DW_AT_inline=1 无符号/槽位）按源级结构落码（8 函数），行距与 decl_line 间距吻合；三报告伪代码为内联展开单函数形态，行为逐坐标等价",
+    "DWARF 新揭示 5 个源级内联助手（securityAction:209/securityActionBehaviorItem:216/securityRiskLevel:232/securityRiskLevelBehaviorItem:239/minSecurityRiskLevel:255，DW_AT_inline=1 无符号/槽位）按源级结构落码（8 函数；复核 P3-1/P3-2 口径：abstract DIE 无 decl_file 属性、param.go 归属由内联副本 call_file=2 间接支撑，原行距不复原——类型面占前部行号本不可复原；三报告伪代码为内联展开单函数形态，行为逐坐标等价",
     "报告面勘误 1 条（落文件头注，不改 analysis/）：FUNC-0xd321c0 报告 6 候选白名单记包级 var candidates——asm 每调用栈上物化+包无 init → 函数局部数组字面量",
     "Payload 字段跨包 import openai_model_entity.Message（DWARF 全路径直证；偏离 stdlib-only 预估，in-module 编译）",
-    "原 param.go:183 行无调用/代码证据，重建取 var sens, pre, post string 声明形态填充行距（行为等价，头注披露）；类型节原始物理布局无行级证据，类型按全字段证据交付不行使行位声明"
+    "原 param.go:183 行无调用/代码证据，重建取 var sens, pre, post string 声明形态填充行距（行为等价，头注披露）；类型节原始物理布局无行级证据，类型按全字段证据交付不行使行位声明",
+    "复核 P2-1 勘误（注记引用面，类型内容零缺陷）：初版 3 处 goresym「双条目并存」VA 引证不成立（0xfee730/0x1059ae0/0x10da600 全表零命中、ELF 直读非合法 rtype 头/零填充；实为同 VA 重复收录行误读）——param.go/MOD-034.json 同步改为单 VA+重复条目说明"
   ],
   "summary": {
     "total": 7,

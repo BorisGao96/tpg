@@ -98,8 +98,9 @@ type ContentSecurityTraceStruct struct {
 	SensitiveLabel     string `json:"sensitive_label"`      // +0x68
 }
 
-// BehaviorSecurityTraceStruct — 行为安全审计结果（goresym VA 0xfee740/0xfee730 双条目并存，
-// Types 表同型多描述符形态；DWARF struct 0x174014，16B）。BuildSecurityTrace 的 behavior
+// BehaviorSecurityTraceStruct — 行为安全审计结果（goresym VA 0xfee740（Types 表同 VA 重复
+// 收录 2 条，单描述符；复核 P2-1 勘误：初版记 0xfee730 双条目并存——该值全表零命中、ELF 直读
+// 为 0xfee740 前零填充）；DWARF struct 0x174014，16B）。BuildSecurityTrace 的 behavior
 // 参数面：PreTool @+0x0（[RBX] @0xd31fcb）、PostTool @+0x8（[RBX+0x8] @0xd3200c）；两指针
 // omitempty tag goresym 直证。
 type BehaviorSecurityTraceStruct struct {
@@ -107,8 +108,9 @@ type BehaviorSecurityTraceStruct struct {
 	PostTool *BehaviorSecurityItemTraceStruct `json:"post_tool,omitempty"` // +0x08
 }
 
-// BehaviorSecurityItemTraceStruct — 行为安全单条审计项（goresym VA 0x1056920/0x1059ae0 双
-// 条目并存；DWARF struct 0x174132，88B）。PreTool/PostTool 元素类型；Action @+0x0/+0x8
+// BehaviorSecurityItemTraceStruct — 行为安全单条审计项（goresym VA 0x1056920（Types 表同 VA
+// 重复收录 3 条，单描述符；复核 P2-1 勘误：初版记 0x1059ae0 双条目并存——该值全表零命中、
+// 非合法 rtype 头）；DWARF struct 0x174132，88B）。PreTool/PostTool 元素类型；Action @+0x0/+0x8
 // （0xd31fd3/0xd31fd6）、RiskLevel @+0x38（0xd320b0/0xd320d3）为 asm 消费坐标；Payload 引用
 // openai_model_entity.Message（DWARF 全路径直证，跨包 import）。
 type BehaviorSecurityItemTraceStruct struct {
@@ -119,7 +121,8 @@ type BehaviorSecurityItemTraceStruct struct {
 	Payload   []openai_model_entity.Message `json:"payload"`    // +0x40（24B 切片头）
 }
 
-// CompletionTraceStruct — 完成链路审计大实体（goresym VA 0x10d7800/0x10da600 双条目并存；
+// CompletionTraceStruct — 完成链路审计大实体（goresym VA 0x10d7800（单条目；复核 P2-1 勘误：
+// 初版记 0x10da600 双条目并存——该值全表零命中、非合法 rtype 头）；
 // DWARF struct 0x17427c，1336B，109 字段，末字段 @0x530 + 尾填充至 0x538）。非本批 3 函数
 // 触及面——由 GENERATED type:.eq（FUNC-0xd325e0，5280B 槽位）佐证包内定义且在二进制内被
 // 值比较（比较方在消费包，非本包）；本批按包类型面全量交付。109 字段表 goresym tag 与
@@ -284,9 +287,11 @@ func selectSecurityAction(actions []string) string {
 	return "" // @0xd322dc-0xd322e8
 }
 
-// DWARF 源级助手（本包 5 函数 DWARF decl_file=param.go、DW_AT_inline=1、无 pclntab 符号/
-// 槽位——被 BuildSecurityTrace/selectSecurityAction 调用点整体内联；原行号 DWARF decl_line
-// 直证，落码行距按 decl_line 间距复原）。
+// DWARF 源级助手（本包 5 函数 DW_AT_inline=1、无 pclntab 符号/槽位——被
+// BuildSecurityTrace/selectSecurityAction 调用点整体内联；abstract DIE 无 DW_AT_decl_file
+// 属性，param.go 归属由内联副本 DW_AT_call_file=2（=param.go）间接支撑（复核 P3-2 口径）；
+// 原行号 DWARF decl_line 直证，按源级结构落码、原行距不复原（复核 P3-1 口径——类型面占前部，
+// 行号本不可复原；183 行无证据已见头注披露）。
 
 // securityAction — param.go:209。内容安全动作读取：nil → ""；SensitiveSuggest @+0x20。
 // 内联展开（call_line 184）：TEST RAX,RAX @0xd31fb2；MOV [RAX+0x20]/[RAX+0x28] @0xd31fb7/0xd31fbb。
