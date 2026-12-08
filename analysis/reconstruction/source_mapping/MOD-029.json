@@ -210,9 +210,10 @@
     "GetResult 4 opts（openai 六 opts）：Authorization/360GPT-Organization 两头缺失独立直证（asm opts 装配点恰 4 槽）；sid 键（非 u-request-id）；无 [DONE] 特判（asm 全链零 \"[DON\" 立即数）",
     "GetResultNotStream 无 10140 出口（0x279c 全区间零装载）；HTTP op 用 http.DefaultTransport 直写（非 modelTransport）；Id=捕获 requestId 无 \"|\" 拼接；GetModelConfig 实参=api 拼接串",
     "Usage 五值字段映射（报告未决 3 落定）：PromptCacheHitTokens=RealPrefixCacheLength（键串 @0x1107aa3 与 c.Set 同串互证）/PromptCacheMissTokens=In-Real（SUB @0xd536c3）——按交付面字段表+键串证据裁定",
-    "报告面勘误 2 条（E2 实证裁定，不改 analysis/）：①FUNC-0xd50ba0 空守卫日志分支条件实读 isChinese 槽（[RSP+0x130]，语义=最近事件是否全中文）非报告面 *isFirst；②FUNC-0xd4f680 proxy_model Set=InnerModel 原值（mod_glm 改写只写 api 不回写 innerModelType，CMOVNZ 副本直证）非报告面「改写后值」",
+    "报告面勘误 2 条（E2 实证裁定，不改 analysis/）：①FUNC-0xd50ba0 空守卫日志分支条件实读首片标志指针（[RSP+0x130]=ctx+0x30=isFirst——R5F 勘误归位）；②FUNC-0xd4f680 proxy_model Set=InnerModel 原值（mod_glm 改写只写 api 不回写 innerModelType，CMOVNZ 副本直证）非报告面「改写后值」",
     "4 个 sse 工厂闭包（decl_file=sse client.go:31/37/37/43 分叉）折叠入 GetResult 体内 sse.NewClient opts 字面量（B17 openai_model_repo 同型 FUNC-0xd40960 判定+MOD-038 无工厂方法交付面）",
-    "so_model_entity 在 DWARF 无 CU（bert_model_entity 同形）：goresym runtime 描述符权威+ELF rtype 直读复核；SoModelParams/SoModel10BParams 为 chat_service 装配面请求体类型（13 函数 asm 零消费、goresym 字段链直证全集），按 B36 全集重建口径交付"
+    "so_model_entity 在 DWARF 无 CU（bert_model_entity 同形）：goresym runtime 描述符权威+ELF rtype 直读复核；SoModelParams/SoModel10BParams 为 chat_service 装配面请求体类型（13 函数 asm 零消费、goresym 字段链直证全集），按 B36 全集重建口径交付",
+    "R5F 对抗复核勘误（ELF 直读独立取证，随轮整改）：①P1-1=func1 isChinese 初值相反（0xd4ffdd movb $0 → false 非 true；0x205=isFirst/0x206=isChinese 槽位初版写反——objdump 闭包指针重放 d502a2/d502b2 LEA→ctx 0x530/0x538+func1 spill d50c09→0x138/d50c4e→0x130 双证）+测试期望翻转；②P1-2=Empty Content 门控为单变量 isFirst 复用（0xd5048b CMP [RSP+0x205] 与 0xd5117f 清零同一变量）非独立 connected；③P2-1=errno 坐标 0xd4f876→0xd4f8b7/0xd4f8d3 双落点；④P2-2=正则上界 U+9FFF 鿿（0x10fd392 字节序 e4b880-2d-e9bfbf，U+9FA5 龥 rodata 零命中）非 U+9FA5——报告面转抄错未字节复核；⑤P3=3 处串长 off-by-one（35B/42B/23B）+空守卫注释归属勘误"
   ],
   "summary": {
     "total": 14,

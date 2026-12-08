@@ -530,7 +530,7 @@ func TestGetResultErrorClassification(t *testing.T) {
 }
 
 // TestGetResultFunc1Cleaning — func1 数据清洗闭环（0xd50dba-0xd50e91）：<br>→\n、
-// isChinese 门全角逗号替换、"data: " 前缀剥除、中文正则回写（跨事件状态闭环——
+// isChinese 门全角逗号替换、"data: " 前缀剥除、中文正则回写（上界 U+9FFF @0x10fd392；初值 false——R5F P1-1/P2-2 勘误；跨事件状态闭环——
 // 非中文首片置 isChinese=false 后次片不替换逗号）。
 func TestGetResultFunc1Cleaning(t *testing.T) {
 	var gotBodies []string
@@ -569,17 +569,17 @@ func TestGetResultFunc1Cleaning(t *testing.T) {
 	// （首层 "data: " 来自 sseData 包装的 payload 前缀；payload 自身再带一层 "data: "——
 	// 剥除对象为 payload 内前缀）。wait：payload="data: data: line1..."，processEvent 剥
 	// "data: " 得 "data: line1<br>next,x"，func1 再剥 "data: " 得 "line1\nnext,x"；
-	// isChinese 初值 true → 逗号被替换为全角。
+	// isChinese 初值 false（R5F 复核 P1-1 勘误：0xd4ffdd movb $0 → 首事件不做全角替换）。
 	var resp1 openai_model_entity.OpenaiResponse
 	if err := json.Unmarshal(messages[0].Data, &resp1); err != nil {
 		t.Fatalf("msg0 不可解析: %v", err)
 	}
-	if got := resp1.Choices[0].Delta.Content; got != "data: line1\nnext，x" {
+	if got := resp1.Choices[0].Delta.Content; got != "data: line1\nnext,x" {
 		// 剥除链：sseData wire 前缀 + func1 HasPrefix 剥一层（0xd50e4b 单层直证）——payload 自带一层
-		// "data: " 保留。<br>→\n（0xd50de0）+ isChinese 初值 true 全角替换（0xd50e13）。
-		t.Fatalf("片 1 content = %q, want data: line1\\nnext，x", got)
+		// "data: " 保留。<br>→\n（0xd50de0）；isChinese 初值 false（0xd4ffdd）→ 逗号不替换（0xd50e13 跳过）。
+		t.Fatalf("片 1 content = %q, want data: line1\\nnext,x", got)
 	}
-	// 片 2：正则检测到非中文 → isChinese=false；逗号不替换。
+	// 片 2：正则检测到非中文（事件 1 已回写 false）→ 逗号不替换保持。
 	var resp2 openai_model_entity.OpenaiResponse
 	if err := json.Unmarshal(messages[1].Data, &resp2); err != nil {
 		t.Fatalf("msg1 不可解析: %v", err)
@@ -593,7 +593,7 @@ func TestGetResultFunc1Cleaning(t *testing.T) {
 		t.Fatalf("msg2 不可解析: %v", err)
 	}
 	if got := resp3.Choices[0].Delta.Content; got != "中文内容" {
-		t.Fatalf("片 3 content = %q, want 中文内容（`^[一-龥]{0,}$` @0x10fd392 命中）", got)
+		t.Fatalf("片 3 content = %q, want 中文内容（`^[一-鿿]{0,}$` @0x10fd392 命中（上界 U+9FFF——R5F P2-2 勘误））", got)
 	}
 }
 

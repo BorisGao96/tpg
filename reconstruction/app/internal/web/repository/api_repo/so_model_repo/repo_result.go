@@ -41,7 +41,7 @@
 //     同 key 双调用双查询（0xd4f540/0xd4f5aa/0xd4f5f7 三处 Value()）——源码形态如实保留。
 //
 //  4. GetResult（FUNC-0xd4f680，866 指令/5386B，本模块最大函数）逐项判定（本包 asm 独立
-//     复核）：路由解析 getDomain（domain 空→10140 @0xd4f876/0x279c）→ api=domain+"?model="+
+//     复核）：路由解析 getDomain（domain 空→10140 @0xd4f8b7+0xd4f8d3/0x279c）→ api=domain+"?model="+
 //     modelType（path 非空改四段拼接）→ admManageApi.GetModelConfig（err 直返透传）→
 //     InnerModel 替换链（mod_glm 域+内层含 "-"→"-"→"_" 改写）→ QpsCountLog("Model Usage")
 //     → sse 客户端装配（4 个 opts 闭包：Header.func3/func4、Body.func5、静态
@@ -52,17 +52,19 @@
 //     @0xd501ea JG）→ WithTimeout → func1 17 槽捕获（144B duffzero 0x474379）→
 //     SubscribeWithContext → model_cost/model_interval_cost 回写 → 连接标志&&ContextIsNil
 //     双门 QpsCountLog("Empty Content") → replyChan←{end,ok} → 错误分类 429→10143 /
-//     canceled 免日志 / 其余→10141。errno（asm 立即数亲手换算）：0x279c=10140 @0xd4f876/
+//     canceled 免日志 / 其余→10141。errno（asm 立即数亲手换算）：0x279c=10140 @0xd4f8b7/
 //     0xd4f8d3、0x279f=10143 @0xd5087c、0x279d=10141 @0xd50a47——code.go:60-63 在案。
 //
 //  5. func1（SSE 回调，FUNC-0xd50ba0，733 指令；17 槽捕获布局以父装配+本函数读取双证：
-//     +0x08 r/+0x10 c.tab/+0x18/+0x20 modelType/+0x28 &isFirst/+0x30 &isChinese/+0x38
+//     +0x08 r/+0x10 c.tab/+0x18/+0x20 modelType/+0x28 &isChinese/+0x30 &isFirst/+0x38
 //     &sTime/+0x40/+0x48 apikeyShort/+0x50 &modelWordMaxIntervalCost/+0x58 created/
 //     +0x60/+0x68 requestId/+0x70 &modelConfig/+0x78 once/+0x80 replySig/+0x88 replyChan）：
 //     Comment→Set("infer_pod_ip")（Event.Comment@0x78 fork 特有）→ utf8.Valid(msg.Data)
 //     失败→QpsCountLog("Error Content") → "<br>"→"\n" → isChinese 门 ","→"，"（全角逗号
-//     EF BC 8C @0x10e9961）→ regexp `^[一-龥]{0,}$` 回写 isChinese（先替换后检测——上一
-//     事件状态影响本次替换，跨事件可变状态闭环）→ "data: " 前缀剥除 → isFirst 双计时
+//     EF BC 8C @0x10e9961）→ regexp `^[一-鿿]{0,}$`（上界 U+9FFF
+//     @0x10fd392 ELF 直读字节序 e4b880-2d-e9bfbf——R5F 复核 P2-2 勘误：初版误落 U+9FA5 龥，rodata 零命中）
+//     回写 isChinese（初值 false @0xd4ffdd——R5F P1-1 勘误；先替换后检测——上一事件状态影响
+//     本次替换，跨事件可变状态闭环，首事件不做全角替换）→ "data: " 前缀剥除 → isFirst 双计时
 //     （首片 model_first_word_cost+First Res+First Res KToken（PromptTokensInt/1000+1，
 //     除零 panicdivide 守卫；-1 特判取负 @0xd51089）；次片 Every Res+maxInterval 更新）
 //     → RequestModelString → choices 初值 {Delta.Content=data} → modelConfig.StreamJson
@@ -260,7 +262,7 @@ func (r *repo) getDomain(c gin_core.Context, scene string, modelType string) (st
 // StopBackOff → 超时 so_model_stream_timeout（缺省 600）→ func1 订阅（17 槽捕获）→
 // model_cost/model_interval_cost 回写 + 连接标志双门 Empty Content 打点 → 终态 end/ok →
 // 错误分类 429→10143/canceled 免日志/其余→10141。
-// errno 映射（asm 立即数逐个复核）：0x279c=10140 @0xd4f876/0xd4f8d3（路由缺失）、
+// errno 映射（asm 立即数逐个复核）：0x279c=10140 @0xd4f8b7/0xd4f8d3（路由缺失；R5F P2-1 勘误）、
 // 0x279f=10143 @0xd5087c（429 文本）、0x279d=10141 @0xd50a47（默认）——code.go:60-63 在案。
 // 闭包谱系：func1（:149，17 槽捕获 144B 见其头注）+func1.1（:196）/func1.2（:233）（once
 // 信号折叠）+ClientRequestHeader.func3/func4、ClientRequestBody.func5、
@@ -272,7 +274,7 @@ func (r *repo) GetResult(c gin_core.Context, modelType string, modelParam json.R
 	domain, path := r.getDomain(c, "so_model", modelType)             // 0xd4f7f9 CALL 0xd4f380（"so_model" 8B @0x10f5b77 ELF 直读）
 	if domain == "" {                                                 // 0xd4f800 TEST RBX → 0xd4f8e1
 		log.Error(c, "get model type domain err,not exist")             // 串头 0x1af4310→35B ELF 直读；EDI=1 @0xd4f83d
-		return errors.New("get model type domain err,not exist"), 10140 // msg 35B@0x11188b6；fundamental itab 0x1af6520 + callers @0xd4f84a；0x279c @0xd4f876/0xd4f8d3
+		return errors.New("get model type domain err,not exist"), 10140 // msg 35B@0x11188b6；fundamental itab 0x1af6520 + callers @0xd4f84a；0x279c @0xd4f8b7/0xd4f8d3（R5F P2-1 勘误：双落点 movq+mov）
 	}
 	api := domain + "?model=" + modelType // 0xd4f925 concatstring3（"?model=" 7B @0x10f4270）
 	if path != "" {                       // 0xd4f932 TEST RSI
@@ -337,11 +339,10 @@ func (r *repo) GetResult(c gin_core.Context, modelType string, modelParam json.R
 		func(c *sse.Client) { c.Body = body }, // 0xd51ba0：[RAX+0x98] 写
 	)
 	client.ReconnectStrategy = &backoff.StopBackOff{}    // StopBackOff itab 0x1afc4e0 → client+0x18 @0xd4ff6c + zerobase 0x2298dc0 → client+0x20 @0xd4ff90（关闭 sse 自动重连）
-	connected := true                                    // [RSP+0x205]=1 @0xd4ff9b（连接标志：订阅后被 0xd5048b 复查——头注判 4 三布尔标志之一）
+	isFirst := true                                      // [RSP+0x205]=1 @0xd4ff9b（首片标志：func1 首事件清零 @0xd5117f；订阅后 0xd5048b 复查=Empty Content 门控变量——R5F 复核 P1-2 勘误：二进制无双变量，0x205 单变量身兼首片标志与 Empty Content 门控，无独立 connected）
 	sTime := time.Now()                                  // 0xd4ffa3 → [RSP+0x3a0..0x3b8]（func1 首片基准，指针捕获/回写）
 	sTime2 := time.Now()                                 // 0xd4ffc0 → [RSP+0x288/0x280/0x340]（订阅耗时基准）
-	isFirst := true                                      // [RSP+0x206]=1 @0xd4ffe5 区（func1 首事件清零——闭包指针捕获）
-	isChinese := true                                    // [RSP+0x205]=1 @0xd4ff9b 区（func1 每事件经中文正则回写——asm 0xd50de5 读/0xd50e44 写双证；初值 1=首事件先按中文处理）
+	isChinese := false                                   // [RSP+0x206]=0 @0xd4ffdd（R5F 复核 P1-1 勘误：ELF 直读初值 false 非 true——首事件不做全角逗号替换，经正则回写后次事件生效；func1 每事件经中文正则回写——asm 0xd50de5 读/0xd50e44 写双证）
 	created := intid.CreatedInt(c)                       // 0xd187e0 @0xd4fff5
 	requestId := intid.RequestIdString(c)                // 0xd17720 @0xd50012
 	apikeyShort := intid.ApiKeyShortString(c)            // 0xd1ad60 @0xd50037
@@ -355,7 +356,7 @@ func (r *repo) GetResult(c gin_core.Context, modelType string, modelParam json.R
 	})
 	timeout := 600                               // :178（0x258 @0xd501b8/0xd501ec 双落点）
 	if cfg, err := config.GetCnf(); err == nil { // GetCnf 调用点 @0xd5015a + 双 duffcopy；err!=nil 直落 600（0xd501b3 JZ）
-		if v, ok := cfg.TimeoutConfig["so_model_stream_timeout"]; ok && v >= 1 { // mapaccess2_faststr（0xf8c440 map[string]int）；键 22B @0x1107b2d @0xd501ce；v>=1 JG @0xd501e7
+		if v, ok := cfg.TimeoutConfig["so_model_stream_timeout"]; ok && v >= 1 { // mapaccess2_faststr（0xf8c440 map[string]int）；键 23B @0x1107b2d @0xd501ce；v>=1 JG @0xd501e7
 			timeout = v
 		}
 	}
@@ -367,8 +368,8 @@ func (r *repo) GetResult(c gin_core.Context, modelType string, modelParam json.R
 		// SubscribeWithContext.func1 select 内同步 CALL RCX @0xd2d752——与 GetResult 同
 		// goroutine，MOD-038 FUNC-0xd2d240）。闭包捕获布局（GetResult 装配坐标→偏移）：
 		// +0x00 code=0xd50ba0（LEA @0xd50253）/+0x08 r（@0xd5026a）/+0x10/+0x18 c
-		// （@0xd5027a/0xd50272）/+0x20/+0x28 modelType（@0xd5029a/0xd5028a）/+0x30 &isChinese
-		// （LEA [RSP+0x205] @0xd502b2——asm 0xd50e3c byte 写/0xd50de5 byte 读实证此序）/
+		// （@0xd5027a/0xd50272）/+0x20/+0x28 modelType（@0xd5029a/0xd5028a）/+0x28 &isChinese
+		// （LEA [RSP+0x206] @0xd502a2→store ctx+0x28=0x530；func1 spill 0xd50c09→0x138；逗号门 0xd50e3c 读/0xd50e44 写）
 		// +0x38 &sTime（LEA [RSP+0x3a0] @0xd502c2——0xd50ec1 读+0xd5114b 写直证）/+0x40/+0x48
 		// apikeyShort（@0xd502e2/0xd502d2）/+0x50 &modelWordMaxIntervalCost（LEA [RSP+0x228]
 		// @0xd502f2）/+0x58 created（@0xd5030a）/+0x60/+0x68 requestId（@0xd50322/0xd50312）/
@@ -389,7 +390,7 @@ func (r *repo) GetResult(c gin_core.Context, modelType string, modelParam json.R
 		if isChinese {                                              // 0xd50ded CMP byte [RDX],0（先按上一事件状态决定替换——跨事件状态闭环，头注判 5）
 			data = strings.Replace(data, ",", "，", -1) // 0xd50e13（"," 1B @0x1aed9f8→"，" 3B @0x10e9961=EF BC 8C）
 		}
-		isChinese = regexp.MustCompile(`^[一-龥]{0,}$`).MatchString(data) // 0xd50e37 CALL 0x61c200（模式 15B @0x10fd392=`^[一-龥]{0,}$` ELF 直读）；0xd50e44 byte 写回——"是否全中文"判定（报告未决 2 如实记录：空串/全中文=true，含非中文=false）
+		isChinese = regexp.MustCompile(`^[一-鿿]{0,}$`).MatchString(data) // 0xd50e37 CALL 0x61c200（模式 15B @0x10fd392=`^[一-鿿]{0,}$` ELF 直读）；0xd50e44 byte 写回——"是否全中文"判定（报告未决 2 如实记录：空串/全中文=true，含非中文=false）
 		if strings.HasPrefix(data, "data: ") {                          // 0xd50e4b len==6 + 0xd50e69 memequal（"data: " 6B @0x10f299e）
 			data = data[6:] // 0xd50e80 区截断（panicSliceB 守卫 0xd51b01）
 		}
@@ -439,8 +440,8 @@ func (r *repo) GetResult(c gin_core.Context, modelType string, modelParam json.R
 			}
 			if len(resp.Choices) == 0 || resp.Choices[0].Delta.Content == "" { // 0xd51478 len==0 / 0xd514b4 efaceeq（与 "" @0x1af1490 16 零字节）
 				once.Do(func() { replySig <- struct{}{} }) // FUNC-0xd51b60（func1.1，repo_result.go:196，13 指令/64B 槽位——折叠：funcval {0xd51b60, replySig} 栈装配 @0xd514d9-0xd514f0，doSlow 0x47f080 @0xd5150e；闭包体 chansend1 0x40a4e0 @0xd51b77，捕获 chan [RDX+8] @0xd51b6e）
-				if isFirst {                               // 0xd51522 CMP byte [isChinese]? 否——[RSP+0x130]=isChinese 槽复判（asm 0xd51522 读 isChinese 槽；报告面 "*isFirst 区条件"——E2 实证读的是 isChinese 指针，语义=最近事件是否全中文）
-					log.Error(c, "request so model err choices empty ", string(msg.Data)) // 串头 0x1af4340→34B ELF 直读（含尾空格）；EDI=2 @0xd515b6
+				if isFirst {                               // 0xd51522 CMP byte [RCX],0——[RSP+0x130]=ctx+0x30 槽=isFirst 指针复判（R5F 复核 P3 勘误：初版注释误记 isChinese；语义=首片标志在空守卫路径的复判，报告面 "*isFirst 区条件" 归位）
+					log.Error(c, "request so model err choices empty ", string(msg.Data)) // 串头 0x1af4340→35B ELF 直读（含尾空格）；EDI=2 @0xd515b6
 				}
 				return // 0xd515c5——空守卫：不回写事件
 			}
@@ -481,7 +482,7 @@ func (r *repo) GetResult(c gin_core.Context, modelType string, modelParam json.R
 	err = client.SubscribeWithContext(ctx, string(modelParam), handler) // CALL 0xd2d140 @0xd503b5（stream 实参 0xd5038a slicebytetostring(modelParam)——stream/body 同源，client.go:106 fork 特有）
 	c.Set("model_cost", time.Now().Sub(sTime2).Milliseconds())          // Now @0xd503ca + Sub(sTime2) @0xd503e7 + 魔除 + convT64 @0xd5040d；键 10B@0x10f820e；Set @0xd50445
 	c.Set("model_interval_cost", modelWordMaxIntervalCost)              // 键 19B@0x1102765；[RSP+0x228] 回读 @0xd50448 + convT64 @0xd50450；Set @0xd50488
-	if connected && !util.ContextIsNil(c) {                             // 0xd5048b CMP byte [RSP+0x205],0 + 0xd504a9 CALL 0xd174c0
+	if isFirst && !util.ContextIsNil(c) {                               // 0xd5048b CMP byte [RSP+0x205],0（isFirst 槽=0x205：订阅期从未走首片分支=无数据事件）+ 0xd504a9 CALL 0xd174c0——R5F 复核 P1-2 勘误：单变量门控非 connected
 		prometheus.Wrapper.QpsCountLog(prometheus.QPSRecord{ // CALL 0xcf9940 @0xd50554
 			Times:  1.0,             // 0x1af0e78
 			Api:    modelType,       // @0xd504f3-0xd5050b
@@ -633,7 +634,7 @@ func (r *repo) GetResultNotStream(c gin_core.Context, modelType string, modelPar
 	})
 	response := &so_model_entity.SoModelNotStreamResponse{} // newobject 0x106a120 @0xd52acf
 	if err := json.Unmarshal(res, response); err != nil {   // 0xf1d460 @0xd52b04；JNZ @0xd52b0c → 0xd52c25
-		log.Error(c, "unmarshal so model not stream response err", err.Error(), string(res)) // 串头 0x1af4360→41B；EDI=3 @0xd52d20
+		log.Error(c, "unmarshal so model not stream response err", err.Error(), string(res)) // 串头 0x1af4360→42B；EDI=3 @0xd52d20
 		return nil, errors.New(err.Error()), 10142                                           // Error 二调 @0xd52d39；callers @0xd52d4b；0x279e @0xd52dbe
 	}
 	if response.InputTokenNum < response.RealPrefixCacheLength { // +0x30 vs +0x58 @0xd52b20
