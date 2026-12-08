@@ -254,6 +254,160 @@
       "evidence": [
         "analysis/function_reports/FUNC-0xd3d8a0/{analysis.md,disassembly.asm}；22 指令；go1.21.5 探针字节级一致"
       ]
+    },
+    {
+      "function_id": "FUNC-0xd3aea0",
+      "file": "app/internal/web/repository/api_repo/openai_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/openai_model_repo.(*repo).GetEmbeddingResult",
+      "source_position": "repo_result.go:525（重建 L992 起；decl 行 addr2line 口径；追加于对应波次块）",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd3aea0/{analysis.md,disassembly.asm,evidence.json}；复核独立取证（错误码三方对账全量坐标 objdump 重放+传输面逐方法复核+E8 入边扫描+GOROOT stdlib/beego 上游亲读）",
+        "P07-B37 第四波/S-20261208-005：R06_IMPLEMENTED 落位（repo_result.go ART-P07-0091 v4+test ART-P07-0092 v4+bert_model_entity 新包 ART-P07-0094/0095，MOD-022 主体 37/37 收批；GetEmbeddingResult 560 指令=beego httplib+零 SetTransport（asm 全文零 0x2262b38/0x1af7200 读——beego 缺省传输，与流式/非流式/上传四氏族并立）+SetTimeout(5s,5s) 单常量 0x12a05f200 双存 [req+0x38]/[req+0x40]（上游 setting.go 布局亲读）+AddFilters(pb.FilterChain)（NewPrometheusBuilder 简写勘误——httplib_filter 无该构造函数）+apiBase 绑定序勘误（getFreeEndpoint 返回序 Channel,ApiBase,ApiKey，Channel 首返回零保存）+错误码 0x27df=10207/0x27e0=10208/0x27e1=10209（hex 亲手换算+code.go:107-109 核对零勘误）+三错误路径回 *response 零值 72B；签名 (c,model,input interface{})→(bert_model_entity.OpenaiEmbeddingsResponse, error, int) 三源（DWARF 原型+from_rtti_method+goresym Func 0xfb7dc0——R4X 复核 P3 勘误：初版 0xfac840 不存在）"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xd3bba0",
+      "file": "app/internal/web/repository/api_repo/openai_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/openai_model_repo.(*repo).GetImagesGenerationsResult",
+      "source_position": "repo_result.go:561（重建 L1031 起）",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd3bba0/{analysis.md,disassembly.asm,evidence.json}；复核独立取证（错误码三方对账全量坐标 objdump 重放+传输面逐方法复核+E8 入边扫描+GOROOT stdlib/beego 上游亲读）",
+        "P07-B37 第四波/S-20261208-005：R06_IMPLEMENTED 落位（MOD-022 主体 37/37 收批；GetImagesGenerationsResult 536 指令=beego httplib POST+SetTransport(modelTransport)+WithTimeout+ConstCfg[\"openai_model_images_generations_timeout\" 39B]（缺省 600，JG 门）+返回 res 原样 json.RawMessage 零 Unmarshal；报告勘误 2 条：open-coded defer cancel 三出口（funcval [RSP+0x780]+武装标志 [RSP+0x207]，10702 出口 Wrap 先于 cancel——显式调用不可编译为此序）+Sprintf 真双调用（0xd3c400 log/0xd3c54c Wrap msg，编译器零 CSE）；报告未决 4 落定：getFreeEndpoint maxToken 实参=0 编译期常量（XOR R8D,R8D @0xd3bcf5）；错误码 0x29cd=10701（429 文本特判）/0x29ce=10702（hex 亲手换算+code.go:264-265 核对零勘误）"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xd3d960",
+      "file": "app/internal/web/repository/api_repo/openai_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/openai_model_repo.(*repo).ListFiles",
+      "source_position": "repo_result.go:651（重建 L1136 起）",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd3d960/{analysis.md,disassembly.asm,evidence.json}；复核独立取证（错误码三方对账全量坐标 objdump 重放+传输面逐方法复核+E8 入边扫描+GOROOT stdlib/beego 上游亲读）",
+        "P07-B37 第四波/S-20261208-005：R06_IMPLEMENTED 落位（MOD-022 主体 37/37 收批；文件族裸 net/http Moonshot 直连（UploadFile 判 11a 同面独立复核非套模板：new(http.Client) 零值+context.Background+NewRequestWithContext 0x7a0980+client.Do 0x761960，零 beego/sse 边）；Authorization=Header.Add(moonshotAuthorization) 与 UploadFile 共用同 58B @0x112fa40 脱敏常量（五调用点同址直证）；错误码族 hex 亲手换算+code.go:271-282 核对零勘误；两 defer res.Body.Close() 方法值闭包折叠（B28/B35/R4W 先例）；copy-paste 遗留串 ELF 直读忠实落码；ListFiles 482 指令 GET /v1/files+错误码 0x2a36=10806/0x2a37=10807/0x2a38=10808；★签名勘误（var _ Repo 断言拦截）：ListFiles 二参形态 (c, purpose string)——DWARF 原型+from_rtti_method 双源直证，FUNC-0xd3d960 报告身份表/伪码漏载 purpose（asm RDI/RSI 零 spill=编译期死参，UploadFile 判 11b 同形）；接口字母序+实现+断言三处一致"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xd3e4c0",
+      "file": "app/internal/web/repository/api_repo/openai_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/openai_model_repo.(*repo).ListFiles.func1",
+      "source_position": "repo_result.go:672（折叠：非 200 分支 defer res.Body.Close() 方法值编译件）",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd3e4c0/{analysis.md,disassembly.asm,evidence.json}；复核独立取证（错误码三方对账全量坐标 objdump 重放+传输面逐方法复核+E8 入边扫描+GOROOT stdlib/beego 上游亲读）",
+        "P07-B37 第四波/S-20261208-005：R06_IMPLEMENTED 落位（MOD-022 主体 37/37 收批；文件族裸 net/http Moonshot 直连（UploadFile 判 11a 同面独立复核非套模板：new(http.Client) 零值+context.Background+NewRequestWithContext 0x7a0980+client.Do 0x761960，零 beego/sse 边）；Authorization=Header.Add(moonshotAuthorization) 与 UploadFile 共用同 58B @0x112fa40 脱敏常量（五调用点同址直证）；错误码族 hex 亲手换算+code.go:271-282 核对零勘误；两 defer res.Body.Close() 方法值闭包折叠（B28/B35/R4W 先例）；copy-paste 遗留串 ELF 直读忠实落码；ListFiles.func1（:672）=非 200 分支 defer res.Body.Close() 方法值编译件折叠"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xd3e460",
+      "file": "app/internal/web/repository/api_repo/openai_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/openai_model_repo.(*repo).ListFiles.func2",
+      "source_position": "repo_result.go:681（折叠：200 分支 defer 闭包）",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd3e460/{analysis.md,disassembly.asm,evidence.json}；复核独立取证（错误码三方对账全量坐标 objdump 重放+传输面逐方法复核+E8 入边扫描+GOROOT stdlib/beego 上游亲读）",
+        "P07-B37 第四波/S-20261208-005：R06_IMPLEMENTED 落位（MOD-022 主体 37/37 收批；文件族裸 net/http Moonshot 直连（UploadFile 判 11a 同面独立复核非套模板：new(http.Client) 零值+context.Background+NewRequestWithContext 0x7a0980+client.Do 0x761960，零 beego/sse 边）；Authorization=Header.Add(moonshotAuthorization) 与 UploadFile 共用同 58B @0x112fa40 脱敏常量（五调用点同址直证）；错误码族 hex 亲手换算+code.go:271-282 核对零勘误；两 defer res.Body.Close() 方法值闭包折叠（B28/B35/R4W 先例）；copy-paste 遗留串 ELF 直读忠实落码；ListFiles.func2（:681）=200 分支 defer res.Body.Close() 方法值编译件折叠"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xd3e520",
+      "file": "app/internal/web/repository/api_repo/openai_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/openai_model_repo.(*repo).RetrieveFile",
+      "source_position": "repo_result.go:690（重建 L1176 起）",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd3e520/{analysis.md,disassembly.asm,evidence.json}；复核独立取证（错误码三方对账全量坐标 objdump 重放+传输面逐方法复核+E8 入边扫描+GOROOT stdlib/beego 上游亲读）",
+        "P07-B37 第四波/S-20261208-005：R06_IMPLEMENTED 落位（MOD-022 主体 37/37 收批；文件族裸 net/http Moonshot 直连（UploadFile 判 11a 同面独立复核非套模板：new(http.Client) 零值+context.Background+NewRequestWithContext 0x7a0980+client.Do 0x761960，零 beego/sse 边）；Authorization=Header.Add(moonshotAuthorization) 与 UploadFile 共用同 58B @0x112fa40 脱敏常量（五调用点同址直证）；错误码族 hex 亲手换算+code.go:271-282 核对零勘误；两 defer res.Body.Close() 方法值闭包折叠（B28/B35/R4W 先例）；copy-paste 遗留串 ELF 直读忠实落码；RetrieveFile 493 指令 GET /v1/files/{id}+错误码 0x2a39=10809（NewRequest 与 Do 共用）/0x2a3b=10811（0x2a3a=10810 全族跳号系二进制事实，code.go 在案零消费）"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xd3f0c0",
+      "file": "app/internal/web/repository/api_repo/openai_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/openai_model_repo.(*repo).RetrieveFile.func1",
+      "source_position": "repo_result.go:708（折叠：非 200 分支 defer 闭包）",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd3f0c0/{analysis.md,disassembly.asm,evidence.json}；复核独立取证（错误码三方对账全量坐标 objdump 重放+传输面逐方法复核+E8 入边扫描+GOROOT stdlib/beego 上游亲读）",
+        "P07-B37 第四波/S-20261208-005：R06_IMPLEMENTED 落位（MOD-022 主体 37/37 收批；文件族裸 net/http Moonshot 直连（UploadFile 判 11a 同面独立复核非套模板：new(http.Client) 零值+context.Background+NewRequestWithContext 0x7a0980+client.Do 0x761960，零 beego/sse 边）；Authorization=Header.Add(moonshotAuthorization) 与 UploadFile 共用同 58B @0x112fa40 脱敏常量（五调用点同址直证）；错误码族 hex 亲手换算+code.go:271-282 核对零勘误；两 defer res.Body.Close() 方法值闭包折叠（B28/B35/R4W 先例）；copy-paste 遗留串 ELF 直读忠实落码；RetrieveFile.func1（:708）=非 200 分支 defer 闭包折叠"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xd3f060",
+      "file": "app/internal/web/repository/api_repo/openai_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/openai_model_repo.(*repo).RetrieveFile.func2",
+      "source_position": "repo_result.go:717（折叠：200 分支 defer 闭包）",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd3f060/{analysis.md,disassembly.asm,evidence.json}；复核独立取证（错误码三方对账全量坐标 objdump 重放+传输面逐方法复核+E8 入边扫描+GOROOT stdlib/beego 上游亲读）",
+        "P07-B37 第四波/S-20261208-005：R06_IMPLEMENTED 落位（MOD-022 主体 37/37 收批；文件族裸 net/http Moonshot 直连（UploadFile 判 11a 同面独立复核非套模板：new(http.Client) 零值+context.Background+NewRequestWithContext 0x7a0980+client.Do 0x761960，零 beego/sse 边）；Authorization=Header.Add(moonshotAuthorization) 与 UploadFile 共用同 58B @0x112fa40 脱敏常量（五调用点同址直证）；错误码族 hex 亲手换算+code.go:271-282 核对零勘误；两 defer res.Body.Close() 方法值闭包折叠（B28/B35/R4W 先例）；copy-paste 遗留串 ELF 直读忠实落码；RetrieveFile.func2（:717）=200 分支 defer 闭包折叠"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xd3f120",
+      "file": "app/internal/web/repository/api_repo/openai_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/openai_model_repo.(*repo).DeleteFile",
+      "source_position": "repo_result.go:727（重建 L1218 起）",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd3f120/{analysis.md,disassembly.asm,evidence.json}；复核独立取证（错误码三方对账全量坐标 objdump 重放+传输面逐方法复核+E8 入边扫描+GOROOT stdlib/beego 上游亲读）",
+        "P07-B37 第四波/S-20261208-005：R06_IMPLEMENTED 落位（MOD-022 主体 37/37 收批；文件族裸 net/http Moonshot 直连（UploadFile 判 11a 同面独立复核非套模板：new(http.Client) 零值+context.Background+NewRequestWithContext 0x7a0980+client.Do 0x761960，零 beego/sse 边）；Authorization=Header.Add(moonshotAuthorization) 与 UploadFile 共用同 58B @0x112fa40 脱敏常量（五调用点同址直证）；错误码族 hex 亲手换算+code.go:271-282 核对零勘误；两 defer res.Body.Close() 方法值闭包折叠（B28/B35/R4W 先例）；copy-paste 遗留串 ELF 直读忠实落码；DeleteFile 493 指令 DELETE /v1/files/{id}+错误码 0x2a3c=10812/0x2a3d=10813/0x2a3e=10814+Do 错误日志 copy-paste 遗留串 ELF 直读忠实落码（\"file delete request retrieve interface do request error \" 56B @0x112e8d1——retrieve 族串，同函数 wrap 为正确 delete 族）"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xd3fcc0",
+      "file": "app/internal/web/repository/api_repo/openai_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/openai_model_repo.(*repo).DeleteFile.func1",
+      "source_position": "repo_result.go:745（折叠：非 200 分支 defer 闭包）",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd3fcc0/{analysis.md,disassembly.asm,evidence.json}；复核独立取证（错误码三方对账全量坐标 objdump 重放+传输面逐方法复核+E8 入边扫描+GOROOT stdlib/beego 上游亲读）",
+        "P07-B37 第四波/S-20261208-005：R06_IMPLEMENTED 落位（MOD-022 主体 37/37 收批；文件族裸 net/http Moonshot 直连（UploadFile 判 11a 同面独立复核非套模板：new(http.Client) 零值+context.Background+NewRequestWithContext 0x7a0980+client.Do 0x761960，零 beego/sse 边）；Authorization=Header.Add(moonshotAuthorization) 与 UploadFile 共用同 58B @0x112fa40 脱敏常量（五调用点同址直证）；错误码族 hex 亲手换算+code.go:271-282 核对零勘误；两 defer res.Body.Close() 方法值闭包折叠（B28/B35/R4W 先例）；copy-paste 遗留串 ELF 直读忠实落码；DeleteFile.func1（:745）=非 200 分支 defer 闭包折叠"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xd3fc60",
+      "file": "app/internal/web/repository/api_repo/openai_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/openai_model_repo.(*repo).DeleteFile.func2",
+      "source_position": "repo_result.go:754（折叠：200 分支 defer 闭包）",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd3fc60/{analysis.md,disassembly.asm,evidence.json}；复核独立取证（错误码三方对账全量坐标 objdump 重放+传输面逐方法复核+E8 入边扫描+GOROOT stdlib/beego 上游亲读）",
+        "P07-B37 第四波/S-20261208-005：R06_IMPLEMENTED 落位（MOD-022 主体 37/37 收批；文件族裸 net/http Moonshot 直连（UploadFile 判 11a 同面独立复核非套模板：new(http.Client) 零值+context.Background+NewRequestWithContext 0x7a0980+client.Do 0x761960，零 beego/sse 边）；Authorization=Header.Add(moonshotAuthorization) 与 UploadFile 共用同 58B @0x112fa40 脱敏常量（五调用点同址直证）；错误码族 hex 亲手换算+code.go:271-282 核对零勘误；两 defer res.Body.Close() 方法值闭包折叠（B28/B35/R4W 先例）；copy-paste 遗留串 ELF 直读忠实落码；DeleteFile.func2（:754）=200 分支 defer 闭包折叠"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xd3fd20",
+      "file": "app/internal/web/repository/api_repo/openai_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/openai_model_repo.(*repo).RetrieveFileContent",
+      "source_position": "repo_result.go:764（重建 L1261 起）",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd3fd20/{analysis.md,disassembly.asm,evidence.json}；复核独立取证（错误码三方对账全量坐标 objdump 重放+传输面逐方法复核+E8 入边扫描+GOROOT stdlib/beego 上游亲读）",
+        "P07-B37 第四波/S-20261208-005：R06_IMPLEMENTED 落位（MOD-022 主体 37/37 收批；文件族裸 net/http Moonshot 直连（UploadFile 判 11a 同面独立复核非套模板：new(http.Client) 零值+context.Background+NewRequestWithContext 0x7a0980+client.Do 0x761960，零 beego/sse 边）；Authorization=Header.Add(moonshotAuthorization) 与 UploadFile 共用同 58B @0x112fa40 脱敏常量（五调用点同址直证）；错误码族 hex 亲手换算+code.go:271-282 核对零勘误；两 defer res.Body.Close() 方法值闭包折叠（B28/B35/R4W 先例）；copy-paste 遗留串 ELF 直读忠实落码；RetrieveFileContent 490 指令 GET /v1/files/{id}/content（concatstring3 \"/content\" 8B @0x10f6057）+错误码 0x2a3f=10815/0x2a40=10816/0x2a41=10817+非 200 分支 ReadAll wrap copy-paste 遗留串（RetrieveFile 49B retrieve 族 @0x11294b2）ELF 直读忠实落码"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xd408c0",
+      "file": "app/internal/web/repository/api_repo/openai_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/openai_model_repo.(*repo).RetrieveFileContent.func1",
+      "source_position": "repo_result.go:782（折叠：非 200 分支 defer 闭包）",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd408c0/{analysis.md,disassembly.asm,evidence.json}；复核独立取证（错误码三方对账全量坐标 objdump 重放+传输面逐方法复核+E8 入边扫描+GOROOT stdlib/beego 上游亲读）",
+        "P07-B37 第四波/S-20261208-005：R06_IMPLEMENTED 落位（MOD-022 主体 37/37 收批；文件族裸 net/http Moonshot 直连（UploadFile 判 11a 同面独立复核非套模板：new(http.Client) 零值+context.Background+NewRequestWithContext 0x7a0980+client.Do 0x761960，零 beego/sse 边）；Authorization=Header.Add(moonshotAuthorization) 与 UploadFile 共用同 58B @0x112fa40 脱敏常量（五调用点同址直证）；错误码族 hex 亲手换算+code.go:271-282 核对零勘误；两 defer res.Body.Close() 方法值闭包折叠（B28/B35/R4W 先例）；copy-paste 遗留串 ELF 直读忠实落码；RetrieveFileContent.func1（:782）=非 200 分支 defer 闭包折叠"
+      ]
+    },
+    {
+      "function_id": "FUNC-0xd40860",
+      "file": "app/internal/web/repository/api_repo/openai_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/openai_model_repo.(*repo).RetrieveFileContent.func2",
+      "source_position": "repo_result.go:791（折叠：200 分支 defer 闭包）",
+      "r_state": "R06",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd40860/{analysis.md,disassembly.asm,evidence.json}；复核独立取证（错误码三方对账全量坐标 objdump 重放+传输面逐方法复核+E8 入边扫描+GOROOT stdlib/beego 上游亲读）",
+        "P07-B37 第四波/S-20261208-005：R06_IMPLEMENTED 落位（MOD-022 主体 37/37 收批；文件族裸 net/http Moonshot 直连（UploadFile 判 11a 同面独立复核非套模板：new(http.Client) 零值+context.Background+NewRequestWithContext 0x7a0980+client.Do 0x761960，零 beego/sse 边）；Authorization=Header.Add(moonshotAuthorization) 与 UploadFile 共用同 58B @0x112fa40 脱敏常量（五调用点同址直证）；错误码族 hex 亲手换算+code.go:271-282 核对零勘误；两 defer res.Body.Close() 方法值闭包折叠（B28/B35/R4W 先例）；copy-paste 遗留串 ELF 直读忠实落码；RetrieveFileContent.func2（:791）=200 分支 defer 闭包折叠"
+      ]
     }
   ],
   "types_reconstructed": [],
@@ -264,12 +418,13 @@
     "波次规划：37 函数=首波 7+后续 30（GetResult 族 11/非流式与上传等大方法族/文件族 15），尾注块全列；FUNC-0xd409c0 GENERATED type:.eq 不入分母不落源码；复核 P2 勘误 d40960 96B（非 64B）",
     "getDomain scene 死参（报告未决 1 沿例）：路由键=modelType，scene 全程零读取，签名按 DWARF 原型保留",
     "第二波（R4V/S-20261208-003）：GetResult 装配面裁定=r3labs/sse 非 beego httplib（任务简报面与 asm 不符——1458 指令零 httplib 调用边、sse NewClient+SubscribeWithContext 双边，复核 objdump 全窗独立证实）；client.go 6 闭包按 DWARF decl_file（sse client.go:31/37/43）折叠进 sse.NewClient opts 字面量；四处 asm 勘误（报告面缺载/口径差）逐项登记并经复核证实",
-    "第三波（R4W/S-20261208-004）：装配面三氏族齐一（流式=r3labs/sse/非流式=beego httplib/上传=裸 net/http Moonshot 直连）；FilterChain 落位=GetResultNotStream client.AddFilters(pb.FilterChain)（外审指定核验项，asm funcval+growslice+typedslicecopy 与 beego v2.1.6 上游 AddFilters 内联体逐字对齐，报告伪源码直 append 不可编译）；两 P1 errno 换算族勘误随轮修正（GetResult 10100→10132 族+UploadFile 10769→10801 族——同源=报告面 hex/十进制同行矛盾（0x2794≠10100、0x2a31≠10769），实施轮判 10f 与复核轮 P1-1 双独立抓出，主会话三证裁定（asm 坐标直读/调用方特判/code 表语义），测试与源码同错互证教训在案——报告面十进制不复核不可转录）；moonshotAuthorization 58B 静态凭据 §12 等长脱敏落码+ISSUE-P06-060 第六处登记（轮换+P10 门禁同口径）；判 11e 串头勘误（报告面 Do/ReadAll 写反）"
+    "第三波（R4W/S-20261208-004）：装配面三氏族齐一（流式=r3labs/sse/非流式=beego httplib/上传=裸 net/http Moonshot 直连）；FilterChain 落位=GetResultNotStream client.AddFilters(pb.FilterChain)（外审指定核验项，asm funcval+growslice+typedslicecopy 与 beego v2.1.6 上游 AddFilters 内联体逐字对齐，报告伪源码直 append 不可编译）；两 P1 errno 换算族勘误随轮修正（GetResult 10100→10132 族+UploadFile 10769→10801 族——同源=报告面 hex/十进制同行矛盾（0x2794≠10100、0x2a31≠10769），实施轮判 10f 与复核轮 P1-1 双独立抓出，主会话三证裁定（asm 坐标直读/调用方特判/code 表语义），测试与源码同错互证教训在案——报告面十进制不复核不可转录）；moonshotAuthorization 58B 静态凭据 §12 等长脱敏落码+ISSUE-P06-060 第六处登记（轮换+P10 门禁同口径）；判 11e 串头勘误（报告面 Do/ReadAll 写反）",
+    "第四波（R4X/S-20261208-005，收批）：37/37 全量落码；传输面四氏族齐一（流式=sse/非流式+嵌入=beego httplib（嵌入零 SetTransport 缺省传输）/图片=beego+modelTransport/上传+文件族=裸 net/http Moonshot 直连）；错误码铁律全程执行（每码 asm 原始 hex 亲手换算+code.go 交叉核对——本波零换算勘误，R4W 两 P1 缺陷族未再现）；var _ Repo 断言真实拦截 ListFiles 签名缺陷（报告漏载 purpose 死参，接口/实现/断言三处归一）；bert_model_entity 实体包 4 类型 DWARF+goresym 双源交付（R4X 复核 P2 勘误：初版四处 goresym VA 引用误记（0xff2f80/0x104e2a0/0x101e8a0/0xff2fa0 全表零命中），正确 VA=0xff5900/0x1046a60/0x1018be0/0xff59a0 随轮修正注记；类型内容零缺陷）；moonshotAuthorization 脱敏常量五调用点共享（UploadFile+文件族四方法）"
   ],
   "summary": {
     "total": 37,
-    "implemented": 23,
+    "implemented": 37,
     "placeholder": 0,
-    "wave": "3/3+（首波 7+第二波 11+第三波 5；嵌入/图片 2+文件族余量 12 待续）"
+    "wave": "4/4 收批（首波 7+第二波 11+第三波 5+第四波 14；全量 R06 零占位）"
   }
 }

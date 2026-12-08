@@ -1,7 +1,11 @@
 // P07-B37 测试面（repo_result.go 语义测试，同包白盒）。首波：传输/助手族 7 函数；
 // 第二波追加：GetResult 族 11 函数（流式中继/错误分类/闭包装配面，文件尾）；
 // 第三波追加：GetResultNotStream 双函数（非流式主路径/错误 11 出口/Content 三岔清洗）+
-// UploadFile 三函数（multipart 往返/凭据脱敏面/http.DefaultTransport 注入面）。
+// UploadFile 三函数（multipart 往返/凭据脱敏面/http.DefaultTransport 注入面）；
+// 第四波追加（文件尾）：bert_model_entity 前置（独立包 types_test.go）+ GetEmbeddingResult/
+// GetImagesGenerationsResult 双函数（嵌入往返/错误三岔/modelTransport TLS 鉴别面/429 文本
+// 注入面）+ 文件族四方法（裸 http 四路 GET/DELETE 往返/错误码族 10806..10817/copy-paste
+// 遗留串钉扎/defer Close 计数面）。
 // 语义依据：analysis/function_reports/FUNC-0xd33ae0, FUNC-0xd33ba0, FUNC-0xd33d80,
 // FUNC-0xd33f40, FUNC-0xd36e80, FUNC-0xd375c0, FUNC-0xd40920（首波）+ FUNC-0xd340c0,
 // FUNC-0xd361e0, FUNC-0xd36be0, FUNC-0xd36ba0, FUNC-0xd36b60, FUNC-0xd40960, FUNC-0xd36e00,
@@ -62,6 +66,7 @@ import (
 
 	"app/configs"
 	"app/internal/web/repository/api_repo/adm_manage_api_repo"
+	"app/internal/web/repository/api_repo/bert_model_repo/bert_model_entity" // 第四波：GetEmbeddingResult 断言面
 	"app/internal/web/repository/api_repo/openai_model_repo/openai_model_entity"
 	"app/pkg/r3labs/sse"
 
@@ -1180,7 +1185,7 @@ func useTransport(t *testing.T, rt http.RoundTripper) {
 // "Bearer " 前缀形状（真实值不落盘，长度/前缀可测——敏感词包 checkKeyVal 先例口径）。
 func TestMoonshotAuthorizationRedaction(t *testing.T) {
 	if len(moonshotAuthorization) != 58 {
-		t.Fatalf("moonshotAuthorization len = %d, want 58（0x3a @0x3cf6a 立即数 MOV qword [..+8],0x3a）", len(moonshotAuthorization))
+		t.Fatalf("moonshotAuthorization len = %d, want 58（0x3a @0xd3cf6a 立即数 MOV qword [..+8],0x3a）", len(moonshotAuthorization))
 	}
 	if !strings.HasPrefix(moonshotAuthorization, "Bearer ") {
 		t.Fatalf("moonshotAuthorization = %q, want \"Bearer \" 前缀保形（ELF 前 12B 直读形状）", moonshotAuthorization)
@@ -1319,6 +1324,400 @@ func TestUploadFileErrorBranches(t *testing.T) {
 		}
 		if err == nil || !strings.HasPrefix(err.Error(), "copy file info to part2 error: ") {
 			t.Fatalf("err = %v, want Wrap 前缀（29B @0x11105dd）", err)
+		}
+	})
+}
+
+// ── P07-B37 第四波测试面（bert_model_entity 前置见独立包 types_test.go；本块：嵌入/图片
+//    双函数 + 文件族四方法 + Repo 第 9 方法/var _ Repo 收口面）──────────────────────────
+//
+// 出站纪律（ISSUE-P06-060）不变：嵌入族经 fakeAdmRepo 路由指向 httptest 本地环回（beego
+// 缺省传输直跑）；图片族 SetTransport(modelTransport) 面（判 12d）经 NewTLSServer 自签证书
+// 鉴别钉扎（缺省传输 x509 拒绝/modelTransport InsecureSkipVerify 放行——二选一可观测）；
+// 429 文本分支经 modelTransport.DialContext 白盒注入（错误文案含 "Too Many Requests"——
+// 生产全局字段临时改写+恢复，无跨 goroutine）；文件族经 useTransport 拦截 http.DefaultTransport
+// （new(http.Client) 零值 Transport 生产同面读取点，UploadFile 先例）。零真实上游出站。
+
+// errText — 错误文本安全解引用。
+func errText(err error) string {
+	if err == nil {
+		return ""
+	}
+	return err.Error()
+}
+
+// TestGetEmbeddingResultRoundTrip — FUNC-0xd3aea0 主链：Repo 接口第 9 方法派发（var _ Repo
+// 编译期断言成立后的 itab fun[1] 面）+ 请求装配（POST/EmbeddingsBertParam Marshal 体/双头）+
+// 响应 Unmarshal 值返回（判 12h：三错误路径外唯一 *response 回填出口）。
+func TestGetEmbeddingResultRoundTrip(t *testing.T) {
+	useConfig(t, map[string]any{"openai_resource": map[string]any{
+		"emb-model": []any{map[string]any{"channel": "oneapi", "api_base": "http://logbase-only",
+			"api_key": []any{"k0", "k1"}, "organization_id": "org-1"}}, // rand.Intn(2) len≥2（判 6⑤ panic 面回避）
+	}})
+	var gotMethod string
+	var gotHeader http.Header
+	var gotBody []byte
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		gotMethod = req.Method
+		gotHeader = req.Header
+		gotBody, _ = io.ReadAll(req.Body)
+		io.WriteString(w, `{"data":[{"embedding":[0.5,0.25],"index":3,"object":"embedding"}],"model":"emb-model","object":"list","usage":{"prompt_tokens":2,"total_tokens":2}}`)
+	}))
+	defer srv.Close()
+	r := &repo{admManageApi: &fakeAdmRepo{route: map[string]map[string]string{
+		"emb-model": {"key-a": srv.URL},
+	}}}
+	var rr Repo = r // 接口派发面（GetEmbeddingResult=itab fun[1]，var _ Repo 编译断言的运行对应）
+	input := []string{"hello", "world"}
+	resp, err, code := rr.GetEmbeddingResult(newMockContext().withPrivate(true).withKey("key-a"), "emb-model", input)
+	if err != nil || code != 0 {
+		t.Fatalf("GetEmbeddingResult = %v/%d, want nil/0（成功出口 72B 值返回）", err, code)
+	}
+	// 请求装配面
+	if gotMethod != http.MethodPost {
+		t.Fatalf("method = %s, want POST（NewBeegoRequestWithCtx 0xd3b310，context.Background 直入无 WithTimeout）", gotMethod)
+	}
+	var param bert_model_entity.EmbeddingsBertParam
+	if err := json.Unmarshal(gotBody, &param); err != nil {
+		t.Fatalf("请求体不可解析: %v（body=%q）", err, gotBody)
+	}
+	if param.Model != "emb-model" || len(param.Input.([]interface{})) != 2 {
+		t.Fatalf("请求体 = %q, want EmbeddingsBertParam{model,input} tag 形态（Marshal @0xd3afb6）", gotBody)
+	}
+	if gotHeader.Get("Content-Type") != "application/json" {
+		t.Fatalf("Content-Type = %q, want application/json（0xd3b3cb mapassign，双头止）", gotHeader.Get("Content-Type"))
+	}
+	if got := gotHeader.Get("Authorization"); got != "Bearer k0" && got != "Bearer k1" {
+		t.Fatalf("Authorization = %q, want Bearer k0/k1（getFreeEndpoint ApiKey 随机键 @0xd3b428）", got)
+	}
+	if gotHeader.Get("360GPT-Organization") != "" || gotHeader.Get("u-request-id") != "" {
+		t.Fatalf("额外头存在——嵌入族双头止（判 12d：asm 仅两 mapassign 区）")
+	}
+	// 响应值返回面（Unmarshal @0xd3b8d7 → *response 解引用）
+	if resp.Model != "emb-model" || resp.Object != "list" {
+		t.Fatalf("resp.Model/Object = %q/%q, want emb-model/list", resp.Model, resp.Object)
+	}
+	if len(resp.Data) != 1 || resp.Data[0].Index != 3 || resp.Data[0].Object != "embedding" ||
+		len(resp.Data[0].Embedding) != 2 || resp.Data[0].Embedding[0] != 0.5 {
+		t.Fatalf("resp.Data = %+v, want 单元素嵌入向量直读", resp.Data)
+	}
+	if resp.Usage.PromptTokens != 2 || resp.Usage.TotalTokens != 2 {
+		t.Fatalf("resp.Usage = %+v, want 2/2", resp.Usage)
+	}
+}
+
+// TestGetEmbeddingResultErrorBranches — FUNC-0xd3aea0 错误三岔（判 12h，asm 亲手换算码面）：
+// Marshal 错 10207（0x27df @0xd3b136）/Bytes 错 10208（0x27e0 @0xd3b8a0）/Unmarshal 错 10209
+// （0x27e1 @0xd3ba76，errors.New fundamental 内联）；三路径均回零值 *response（newobject
+// @0xd3af39 未回填直证）。
+func TestGetEmbeddingResultErrorBranches(t *testing.T) {
+	t.Run("MarshalErr10207", func(t *testing.T) {
+		useBrokenConfig(t) // marshal 前于 getFreeEndpoint——零配置触达证明（错误路径零 HTTP）
+		r := &repo{admManageApi: &fakeAdmRepo{route: map[string]map[string]string{}}}
+		resp, err, code := r.GetEmbeddingResult(newMockContext().withPrivate(true).withKey("k"), "m", make(chan int)) // chan 不可 JSON 化
+		if code != 10207 {
+			t.Fatalf("code = %d, want 10207（0x27df @0xd3b136 Marshal 分支）", code)
+		}
+		if err == nil || !strings.HasPrefix(err.Error(), "post openai embeddings marshal param err: ") {
+			t.Fatalf("err = %v, want Wrap 前缀（40B @0x1120217）", err)
+		}
+		if resp.Data != nil || resp.Model != "" || resp.Object != "" || resp.Usage != (bert_model_entity.OpenaiEmbeddingsUsage{}) {
+			t.Fatalf("resp = %+v, want 零值 *response（三错误路径 newobject 未回填）", resp)
+		}
+	})
+	t.Run("SendErr10208", func(t *testing.T) {
+		useConfig(t, map[string]any{"openai_resource": map[string]any{
+			"m": []any{map[string]any{"channel": "oneapi", "api_base": "b", "api_key": []any{"k0", "k1"}, "organization_id": "o"}},
+		}})
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {}))
+		srv.Close() // 端口释放：dial 拒绝
+		r := &repo{admManageApi: &fakeAdmRepo{route: map[string]map[string]string{"m": {"key-a": srv.URL}}}}
+		resp, err, code := r.GetEmbeddingResult(newMockContext().withPrivate(true).withKey("key-a"), "m", "x")
+		if code != 10208 {
+			t.Fatalf("code = %d, want 10208（0x27e0 @0xd3b8a0 Bytes 分支）", code)
+		}
+		if err == nil || !strings.Contains(err.Error(), "connection refused") {
+			t.Fatalf("err = %v, want 含 connection refused（Wrap @0xd3b800）", err)
+		}
+		if resp.Data != nil || resp.Model != "" || resp.Object != "" || resp.Usage != (bert_model_entity.OpenaiEmbeddingsUsage{}) {
+			t.Fatalf("resp = %+v, want 零值", resp)
+		}
+	})
+	t.Run("UnmarshalErr10209", func(t *testing.T) {
+		useConfig(t, map[string]any{"openai_resource": map[string]any{
+			"m": []any{map[string]any{"channel": "oneapi", "api_base": "b", "api_key": []any{"k0", "k1"}, "organization_id": "o"}},
+		}})
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+			io.WriteString(w, "not-json")
+		}))
+		defer srv.Close()
+		r := &repo{admManageApi: &fakeAdmRepo{route: map[string]map[string]string{"m": {"key-a": srv.URL}}}}
+		resp, err, code := r.GetEmbeddingResult(newMockContext().withPrivate(true).withKey("key-a"), "m", "x")
+		if code != 10209 {
+			t.Fatalf("code = %d, want 10209（0x27e1 @0xd3ba76 Unmarshal 分支）", code)
+		}
+		if err == nil || err.Error() != "unmarshal openai embeddings response err" {
+			t.Fatalf("err = %v, want fundamental msg 原文（40B @0x112023f）", err)
+		}
+		if resp.Data != nil || resp.Model != "" || resp.Object != "" || resp.Usage != (bert_model_entity.OpenaiEmbeddingsUsage{}) {
+			t.Fatalf("resp = %+v, want 零值", resp)
+		}
+	})
+}
+
+// TestGetImagesGenerationsResultRoundTrip — FUNC-0xd3bba0 主链（判 12a/12d/12e）：POST +
+// modelParam 原样 RawMessage 透传（零 Unmarshal，判 12）+ SetTransport(modelTransport)
+// TLS 鉴别面（NewTLSServer 自签证书：缺省传输 x509 拒绝 / modelTransport InsecureSkipVerify
+// 放行——SetTransport 装配的二值可观测证明）+ defer cancel 成功出口形态。
+func TestGetImagesGenerationsResultRoundTrip(t *testing.T) {
+	useConfig(t, map[string]any{
+		"openai_resource": map[string]any{
+			"img-model": []any{map[string]any{"channel": "oneapi", "api_base": "http://logbase-only",
+				"api_key": []any{"k0", "k1"}, "organization_id": "org-1"}},
+		},
+		"const_cfg": map[string]any{"openai_model_images_generations_timeout": 5}, // ConstCfg 可配超时读取面（0xd3bee0 mapaccess2 + JG 门）
+	})
+	var gotMethod string
+	var gotHeader http.Header
+	var gotBody []byte
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		gotMethod = req.Method
+		gotHeader = req.Header
+		gotBody, _ = io.ReadAll(req.Body)
+		io.WriteString(w, `{"created":1700000000,"data":[{"url":"https://img.invalid/1.png"}]}`)
+	}))
+	defer srv.Close()
+	r := &repo{admManageApi: &fakeAdmRepo{route: map[string]map[string]string{
+		"img-model": {"key-a": srv.URL},
+	}}}
+	modelParam := json.RawMessage(`{"model":"img-model","prompt":"a cat","n":1}`)
+	reply, err, code := r.GetImagesGenerationsResult(newMockContext().withPrivate(true).withKey("key-a"), "img-model", modelParam)
+	if err != nil || code != 0 {
+		t.Fatalf("GetImagesGenerationsResult = %v/%d, want nil/0（成功出口 RawMessage 原样透传；若 x509 错误则 SetTransport 未装配）", err, code)
+	}
+	if string(reply) != `{"created":1700000000,"data":[{"url":"https://img.invalid/1.png"}]}` {
+		t.Fatalf("reply = %q, want 响应体原样（Bytes→RawMessage 零解析透传）", reply)
+	}
+	if gotMethod != http.MethodPost {
+		t.Fatalf("method = %s, want POST（0xd3bf40，WithTimeout ctx 传入）", gotMethod)
+	}
+	if string(gotBody) != string(modelParam) {
+		t.Fatalf("body = %q, want 原样（[]byte 显式转换装箱 @0xd3bf6a）", gotBody)
+	}
+	if gotHeader.Get("Content-Type") != "application/json" {
+		t.Fatalf("Content-Type = %q, want application/json", gotHeader.Get("Content-Type"))
+	}
+	if got := gotHeader.Get("Authorization"); got != "Bearer k0" && got != "Bearer k1" {
+		t.Fatalf("Authorization = %q, want Bearer k0/k1（getFreeEndpoint ApiKey @0xd3c0a0）", got)
+	}
+}
+
+// TestGetImagesGenerationsResultErrorClassification — FUNC-0xd3bba0 错误两岔（判 12e/12f）：
+// 429 文本 → 10701（"%s gpu busy" 双 Sprintf Wrap 面）/默认 → 10702。
+func TestGetImagesGenerationsResultErrorClassification(t *testing.T) {
+	t.Run("TooManyRequestsText10701", func(t *testing.T) {
+		useBrokenConfig(t)                    // getFreeEndpoint GetCnf 错误早退三零串（len(ApiKey) panic 面回避——判 6⑤ 风险与本岔无关）
+		oldDial := modelTransport.DialContext // 白盒注入（生产全局字段临时改写+恢复）：错误文案注入 429 文本——本地传输错误面不可自然产生
+		modelTransport.DialContext = func(ctx context.Context, network, addr string) (net.Conn, error) {
+			return nil, fmt.Errorf("dial probe: Too Many Requests")
+		}
+		t.Cleanup(func() { modelTransport.DialContext = oldDial })
+		r := &repo{admManageApi: &fakeAdmRepo{route: map[string]map[string]string{"img-m": {"key-a": "http://probe.invalid"}}}}
+		reply, err, code := r.GetImagesGenerationsResult(newMockContext().withPrivate(true).withKey("key-a"), "img-m", json.RawMessage("{}"))
+		if code != 10701 {
+			t.Fatalf("code = %d, want 10701（0x29cd @0xd3c591 429 文本分类）", code)
+		}
+		if reply != nil {
+			t.Fatalf("reply = %v, want nil", reply)
+		}
+		if err == nil || !strings.HasPrefix(err.Error(), "img-m gpu busy: ") {
+			t.Fatalf("err = %v, want \"%%s gpu busy\" Wrap msg（双 Sprintf 调用 #2 @0xd3c54c，判 12f）", err)
+		}
+	})
+	t.Run("Default10702", func(t *testing.T) {
+		useBrokenConfig(t) // 同上：getFreeEndpoint 早退，本岔只钉传输错误分类
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {}))
+		srv.Close()
+		r := &repo{admManageApi: &fakeAdmRepo{route: map[string]map[string]string{"img-m": {"key-a": srv.URL}}}}
+		reply, err, code := r.GetImagesGenerationsResult(newMockContext().withPrivate(true).withKey("key-a"), "img-m", json.RawMessage("{}"))
+		if code != 10702 {
+			t.Fatalf("code = %d, want 10702（0x29ce @0xd3c6eb 默认分类）", code)
+		}
+		if reply != nil {
+			t.Fatalf("reply = %v, want nil", reply)
+		}
+		if err == nil || !strings.HasPrefix(err.Error(), "get openai images generations error: ") {
+			t.Fatalf("err = %v, want Wrap 前缀（35B @0x1118f23）", err)
+		}
+		if !strings.Contains(errText(err), "connection refused") {
+			t.Fatalf("err = %v, want 含 connection refused", err)
+		}
+	})
+}
+
+// countCloser — defer res.Body.Close() 计数面（文件族两分支 defer 折叠的运行对应证明）。
+type countCloser struct {
+	io.ReadCloser
+	n *int
+}
+
+func (c countCloser) Close() error { *c.n++; return c.ReadCloser.Close() }
+
+// TestFileFamilyRoundTrip — ListFiles/RetrieveFile/DeleteFile/RetrieveFileContent 主链（判 13a）：
+// 裸 net/http 装配面（method/URL/Authorization=脱敏常量/无请求体）+ 200 分支 RawMessage 透传 +
+// defer Close 计数（open-coded defer 两分支运行对应）。
+func TestFileFamilyRoundTrip(t *testing.T) {
+	tests := []struct {
+		name   string
+		call   func(r *repo) (json.RawMessage, error, int)
+		method string
+		path   string
+	}{
+		{"ListFiles", func(r *repo) (json.RawMessage, error, int) { return r.ListFiles(newMockContext(), "file-extract") }, http.MethodGet, "https://api.moonshot.cn/v1/files"},
+		{"RetrieveFile", func(r *repo) (json.RawMessage, error, int) { return r.RetrieveFile(newMockContext(), "file-123") }, http.MethodGet, "https://api.moonshot.cn/v1/files/file-123"},
+		{"DeleteFile", func(r *repo) (json.RawMessage, error, int) { return r.DeleteFile(newMockContext(), "file-123") }, http.MethodDelete, "https://api.moonshot.cn/v1/files/file-123"},
+		{"RetrieveFileContent", func(r *repo) (json.RawMessage, error, int) {
+			return r.RetrieveFileContent(newMockContext(), "file-123")
+		}, http.MethodGet, "https://api.moonshot.cn/v1/files/file-123/content"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			var gotMethod, gotURL string
+			var gotHeader http.Header
+			var gotBodyNil bool
+			closes := 0
+			useTransport(t, roundTripFunc(func(req *http.Request) (*http.Response, error) {
+				gotMethod = req.Method
+				gotURL = req.URL.String()
+				gotHeader = req.Header
+				gotBodyNil = req.Body == nil // GET/DELETE 无请求体（NewRequestWithContext body=nil）
+				resp := &http.Response{
+					StatusCode: 200,
+					Header:     http.Header{"X-Probe": []string{"1"}},
+					Body:       countCloser{io.NopCloser(strings.NewReader(`{"ok":true}`)), &closes},
+					Request:    req,
+				}
+				return resp, nil
+			}))
+			r := &repo{}
+			reply, err, code := tc.call(r)
+			if err != nil || code != 0 {
+				t.Fatalf("%s = %v/%d, want nil/0（200 分支透传出口）", tc.name, err, code)
+			}
+			if string(reply) != `{"ok":true}` {
+				t.Fatalf("reply = %q, want 响应体原样（不解析 RawMessage 透传）", reply)
+			}
+			if gotMethod != tc.method {
+				t.Fatalf("method = %s, want %s", gotMethod, tc.method)
+			}
+			if gotURL != tc.path {
+				t.Fatalf("URL = %q, want %q（fileId 拼接、/content 三段拼接判 13a）", gotURL, tc.path)
+			}
+			if got, want := gotHeader.Get("Authorization"), moonshotAuthorization; got != want {
+				t.Fatalf("Authorization = %q, want 脱敏常量原值（判 13c Header.Add 五调用点共享 0x112fa40）", got)
+			}
+			if !gotBodyNil {
+				t.Fatal("body = 非 nil, want 空（GET/DELETE 无请求体）")
+			}
+			if closes != 1 {
+				t.Fatalf("Body.Close 次数 = %d, want 1（defer 折叠运行对应）", closes)
+			}
+		})
+	}
+}
+
+// TestFileFamilyErrorBranches — 文件族错误码族全量钉扎（判 13b/13e）：Do 错 10807/10809/10813/
+// 10816（wrap 49B/57B/53B/65B）；200 分支读体错 10808/10811/10814/10817；非 200 同码四函数
+// + fundamental 原文（46B/54B/50B/62B 含尾空格）；RetrieveFileContent 非 200 分支读体错
+// wrap 复用 RetrieveFile 49B retrieve 族串（copy-paste 遗留判 13e）。NewRequest 错误出口
+// 黑盒不可达（URL/方法均编译期合法字面量）——沿第三波披露口径不伪造。
+func TestFileFamilyErrorBranches(t *testing.T) {
+	type famCase struct {
+		name      string
+		call      func(r *repo) (json.RawMessage, error, int)
+		doCode    int
+		doPrefix  string
+		bodyCode  int
+		not200Str string
+	}
+	cases := []famCase{
+		{"ListFiles", func(r *repo) (json.RawMessage, error, int) { return r.ListFiles(newMockContext(), "file-extract") },
+			10807, "file list request list interface do request error: ", 10808, "file list request list interface code not 200 "},
+		{"RetrieveFile", func(r *repo) (json.RawMessage, error, int) { return r.RetrieveFile(newMockContext(), "f") },
+			10809, "file retrieve request retrieve interface do request error: ", 10811, "file retrieve request retrieve interface code not 200 "},
+		{"DeleteFile", func(r *repo) (json.RawMessage, error, int) { return r.DeleteFile(newMockContext(), "f") },
+			10813, "file delete request delete interface do request error: ", 10814, "file delete request delete interface code not 200 "},
+		{"RetrieveFileContent", func(r *repo) (json.RawMessage, error, int) { return r.RetrieveFileContent(newMockContext(), "f") },
+			10816, "file retrieve content request retrieve interface do request error: ", 10817, "file retrieve content request retrieve interface code not 200 "},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Run("DoError", func(t *testing.T) {
+				useTransport(t, roundTripFunc(func(req *http.Request) (*http.Response, error) {
+					return nil, fmt.Errorf("boom")
+				}))
+				r := &repo{}
+				reply, err, code := tc.call(r)
+				if code != tc.doCode {
+					t.Fatalf("code = %d, want %d", code, tc.doCode)
+				}
+				if reply != nil {
+					t.Fatalf("reply = %v, want nil", reply)
+				}
+				if err == nil || !strings.HasPrefix(err.Error(), tc.doPrefix) {
+					t.Fatalf("err = %v, want Wrap 前缀 %q", err, tc.doPrefix)
+				}
+			})
+			t.Run("ReadBodyErr200Branch", func(t *testing.T) {
+				useTransport(t, roundTripFunc(func(req *http.Request) (*http.Response, error) {
+					return &http.Response{StatusCode: 200, Body: io.NopCloser(&failFile{err: fmt.Errorf("broken")}), Request: req}, nil
+				}))
+				r := &repo{}
+				reply, err, code := tc.call(r)
+				if code != tc.bodyCode {
+					t.Fatalf("code = %d, want %d（200 分支 ReadAll 错）", code, tc.bodyCode)
+				}
+				if reply != nil {
+					t.Fatalf("reply = %v, want nil", reply)
+				}
+				if err == nil || !strings.Contains(err.Error(), "broken") {
+					t.Fatalf("err = %v, want Wrap 含原始错误", err)
+				}
+			})
+			t.Run("Not200", func(t *testing.T) {
+				useTransport(t, roundTripFunc(func(req *http.Request) (*http.Response, error) {
+					return &http.Response{StatusCode: 429, Body: io.NopCloser(strings.NewReader("rate limited")), Request: req}, nil
+				}))
+				r := &repo{}
+				reply, err, code := tc.call(r)
+				if reply != nil {
+					t.Fatalf("reply = %v, want nil", reply)
+				}
+				if code != tc.bodyCode {
+					t.Fatalf("code = %d, want %d（非 200 分支与读体错同码）", code, tc.bodyCode)
+				}
+				if err == nil || err.Error() != tc.not200Str {
+					t.Fatalf("err = %q, want fundamental 原文 %q（含尾空格，log/fundamental 同址复用判 13e）", errText(err), tc.not200Str)
+				}
+			})
+		})
+	}
+	t.Run("RetrieveFileContentLegacyWrap", func(t *testing.T) {
+		// 判 13e：非 200 分支 ReadAll 错 wrap 复用 RetrieveFile 49B retrieve 族串（不含
+		// "content"——@0x11294b2 copy-paste 遗留 ELF 直读），与 200 分支 57B content 族串分叉。
+		useTransport(t, roundTripFunc(func(req *http.Request) (*http.Response, error) {
+			return &http.Response{StatusCode: 500, Body: io.NopCloser(&failFile{err: fmt.Errorf("broken")}), Request: req}, nil
+		}))
+		r := &repo{}
+		_, err, code := r.RetrieveFileContent(newMockContext(), "f")
+		if code != 10817 {
+			t.Fatalf("code = %d, want 10817", code)
+		}
+		if err == nil || !strings.HasPrefix(err.Error(), "file retrieve request retrieve get response error: ") {
+			t.Fatalf("err = %v, want retrieve 族 49B 遗留 wrap 前缀（无 content）", err)
+		}
+		if strings.Contains(errText(err), "content request retrieve get response") {
+			t.Fatalf("err = %v, 不应含 content 族串（遗留串钉扎）", err)
 		}
 	})
 }

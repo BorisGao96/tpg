@@ -1,8 +1,9 @@
 // Reconstruction of app/internal/web/repository/api_repo/openai_model_repo
-// — MOD-022（P07-B37 第一/二/三波实施轮：传输/助手族 7 函数 + Repo 接口/repo 载体包骨架
-// 类型面，repos 业务层放量批第四例；第二波 GetResult 流式族 11 函数；第三波非流式主路径
-// GetResultNotStream 双函数 + UploadFile 三函数）。深度 R02..R06：真实源码实现 + 包级真实
-// 行为测试（repo_result_test.go）。本波后续波次将在同一文件续建（函数-波次规划见文件尾注释块）。
+// — MOD-022（P07-B37 全四波实施轮：传输/助手族 7 函数 + Repo 接口/repo 载体包骨架类型面，
+// repos 业务层放量批第四例；第二波 GetResult 流式族 11 函数；第三波非流式主路径
+// GetResultNotStream 双函数 + UploadFile 三函数；第四波收批——嵌入/图片双函数 + 文件族
+// 四方法 12 函数 + Repo 第 9 方法/var _ Repo 断言，37 函数全量 R06）。深度 R02..R06：
+// 真实源码实现 + 包级真实行为测试（repo_result_test.go）。
 //
 // 语义依据（P06-B17 五件套，逐函数坐标见各函数头注释）：
 //
@@ -18,18 +19,18 @@
 //
 // ── 关键判定（报告逐条落实+ELF 直读勘误）─────────────────────────────────────────
 //
-//  1. Repo 接口方法集全量直证：goresym Types VA 0x1021ac0 Interface Reconstructed（9 业务方法
-//     + i()）+ go:itab.*repo,Repo @0x1b06ae8（ELF .rodata 直读：inter=0x1021ac0/type=0x1076700，
-//     fun[0..8]=DeleteFile/GetEmbeddingResult/GetImagesGenerationsResult/GetResult/
-//     GetResultNotStream/ListFiles/RetrieveFile/RetrieveFileContent/UploadFile 字母序逐项，
-//     fun[9]=0x4101a0 runtime.unreachableMethod=i() 空方法链接器置换——源码落 i()，与 B35
-//     sensitive_word_repo 同形）。方法签名参数名 = 各函数 Ghidra 伪码头 DWARF 原型直读
-//     （fileId/purpose/modelType/modelParam/replySig/replyChan/fileInfo/fileHeader）。
-//     缩口披露：GetEmbeddingResult（0xd3aea0，(c,model,input)→bert_model_entity.
-//     OpenaiEmbeddingsResponse，DWARF 原型 ：525 直证）因 bert_model_entity 包未交付、签名面
-//     类型不可引用，暂不入本接口声明——当前声明系 8/9 临时不完整过渡态（R4V 措辞勘误：
-//     「全量直证」仅指证据面，声明面不得称全量）；交付该包的波次随批补入第 9 方法，并在
-//     全方法齐后补 `var _ Repo = (*repo)(nil)` 编译期断言（本波不预支）。
+//  1. Repo 接口方法集全量直证（B37 第四波收口，缩口解除）：goresym Types VA 0x1021ac0
+//     Interface Reconstructed（9 业务方法+i()）+ go:itab.*repo,Repo @0x1b06ae8（ELF .rodata
+//     直读：inter=0x1021ac0/type=0x1076700，fun[0..8]=DeleteFile/GetEmbeddingResult/
+//     GetImagesGenerationsResult/GetResult/GetResultNotStream/ListFiles/RetrieveFile/
+//     RetrieveFileContent/UploadFile 字母序逐项，fun[9]=0x4101a0 runtime.unreachableMethod=i()
+//     空方法链接器置换——源码落 i()，与 B35 sensitive_word_repo 同形）。方法签名参数名 =
+//     各函数 Ghidra 伪码头 DWARF 原型直读（fileId/purpose/modelType/modelParam/replySig/
+//     replyChan/fileInfo/fileHeader/model/input）。第 9 方法 GetEmbeddingResult 随
+//     bert_model_entity 包（本波前置批）补入，签名=DWARF 原型 :525 逐字——首返回
+//     bert_model_entity.OpenaiEmbeddingsResponse 72B 结构值（与余 8 方法 RawMessage 形态
+//     分叉，goresym Func 类型 0xfb7dc0 直证）；9/9 齐后补 `var _ Repo = (*repo)(nil)`
+//     编译期断言（R4V 措辞勘误的「临时不完整」态就此解除）。
 //
 //  2. repo 载体双字段：goresym Types VA 0xff2f20 Struct（cache cache.Repo @0x00 /
 //     admManageApi adm_manage_api_repo.Repo @0x10）；getDomain asm [r+0x10]/[r+0x18] 接口双字
@@ -195,15 +196,91 @@
 //     （ELF objdump 七坐标 0x2a31..0x2a35 直读/code.go:266-270 早已登记 10801..10805 全表
 //     无 1076x 段/0x2a31=10801 算术）后随轮修正七返回点+判 11f 本块+测试断言。
 //
+//  12. GetEmbeddingResult（FUNC-0xd3aea0，560 指令）/GetImagesGenerationsResult
+//     （FUNC-0xd3bba0，536 指令）嵌入/图片双函数（第四波，判定全链各函数头注）：
+//     (a) 传输面=beego httplib（逐边独立复核非转抄）：NewBeegoRequestWithCtx 0xd08240/Body
+//     0xd08580/Bytes 0xd0a560 调用边直证——嵌入族 context.Background 直入无 WithTimeout
+//     （超时走 SetTimeout，(b)），图片族 WithTimeout ctx 传入（可配超时+defer cancel，(e)）。
+//     (b) SetTimeout(5s,5s) 静态写（嵌入族）：asm 单常量 0x12a05f200 @0xd3b523 装载后双存
+//     [req+0x38]/[req+0x40]（beego BeegoHTTPSettings UserAgent@0/ConnectTimeout@0x10/
+//     ReadWriteTimeout@0x18、setting@req+0x28 上游 setting.go 亲读核对；判 10b Transport
+//     偏移同表互证）——SetTimeout 双字段 setter 必内联；报告面「req.Setting.ConnectTimeout=…」
+//     直写形态不可编译（跨包未导出字段），勘误按 setter 落码。
+//     (c) AddFilters 装配形态与判 10c 同构：newobject 0xfd9fe0+FilterChain_fm 0xd257c0+
+//     builder 0xff3100+Module 捕获（"openai_embeddings" 17B@0x11001c0 / "openai_images_
+//     generations" 25B@0x110a990 ELF 直读）+内联 append（growslice/typedslicecopy）——报告面
+//     NewPrometheusBuilder(api,…) 系简写（httplib_filter 包无该构造函数，B36 交付面直证），
+//     按组合字面量+方法值落码。
+//     (d) 差异面：嵌入族零 SetTransport（asm 全文零 [0x2262b38]/0x1af7200 读——beego 缺省
+//     传输+5s 超时）；图片族 SetTransport(modelTransport) 内联（判 10b 同构）。双族仅双头
+//     （Content-Type/Authorization，无 org/request-id 头）；嵌入族 Authorization 键取
+//     getFreeEndpoint 第二/三返回（Channel 首返回零保存 @0xd3b1c2 区重载直证——报告伪码
+//     「apiBase,apiKey,_ :=」三绑定序与返回序错位，勘误按 `_, apiBase, apiKey :=`）。
+//     (e) 图片族 defer cancel（勘误报告伪码「三路径显式 cancel()」）：open-coded defer
+//     形态——cancel funcval [RSP+0x780]+武装标志 [RSP+0x207]=1 @0xd3bf10/0xd3bf18，三出口
+//     统一清零后调用（0xd3c786/0xd3c5b0/0xd3c70a）；10702 出口 Wrap @0xd3c6c1 先于 cancel
+//     @0xd3c70a——显式调用不可编译为此序，defer 落码。
+//     (f) 图片族 "%s gpu busy" Sprintf 双调用（0xd3c400 log + 0xd3c54c Wrap msg，编译器零
+//     CSE）——报告伪码 msg 单变量复用形态勘误，源码两处独立调用落码（getDomain ApiKeyString
+//     双调用点同形先例）。429 判定=err 文本含 http.StatusText(0x1ad)（0xd3c380/0xd3c3a0）。
+//     (g) maxToken 面：嵌入族=intid.PromptTokensInt(c)（0xd3b173）；图片族=0 编译期常量
+//     （XOR R8D,R8D @0xd3bcf5——报告未决 4 按直读落定）；两族 Channel 返回均未消费
+//     （getFreeEndpoint 判 6⑤ 风险点同源）。
+//     (h) 错误码族（asm 立即数亲手换算+code 表交叉核对，本波零勘误）：嵌入 0x27df=10207/
+//     0x27e0=10208/0x27e1=10209（@0xd3b136/0xd3b8a0/0xd3ba76）；图片 0x29cd=10701/
+//     0x29ce=10702（@0xd3c591/0xd3c6eb）——code.go:107-109/264-265 段在案；嵌入三错误路径
+//     均回 *response 零值（72B MOVUPS 区直读），Unmarshal 错误为 errors.New 内联
+//     fundamental（callers 0xa58220 直证）。
+//
+//  13. 文件族四方法（ListFiles 0xd3d960/DeleteFile 0xd3f120/RetrieveFile 0xd3e520/
+//     RetrieveFileContent 0xd3fd20，482/493/493/490 指令，第四波；判定全链各函数头注）：
+//     (a) 传输面=裸 net/http（UploadFile 判 11a 同面独立复核，非套用模板）：每调用新建
+//     new(http.Client)（Transport 零值→http.DefaultTransport 全局读取面）+ context.Background
+//     + http.NewRequestWithContext（0x7a0980）+ client.Do（0x761960）——零 beego/sse 调用边；
+//     ListFiles GET 全量文件表/RetrieveFile GET /files/{id}/DeleteFile DELETE /files/{id}/
+//     RetrieveFileContent GET /files/{id}/content（concatstring3，"/content" 8B@0x10f6057），
+//     与 UploadFile POST 五路三分 Moonshot /v1/files 面。fileId 直拼无转义（url.PathEscape
+//     不在出边，P10 候选）；出站无超时（零值 Client+Background——P10 挂起候选）。
+//     (f) ListFiles purpose 死参勘误（var _ Repo 编译期断言揭出）：DWARF 原型
+//     ListFiles(r,c,purpose string)+from_rtti_method 双源直证二参形态——FUNC-0xd3d960 报告
+//     身份表/伪码漏载 purpose（asm 入口 RDI/RSI 零 spill 零读取=死参），判 11b UploadFile
+//     purpose 同形保留；第一波接口声明（判 1 直读）本已正确，本波落码初版误从报告面照抄
+//     单参形态，编译断言即时拦截。
+//     (b) 错误码族（asm 立即数亲手换算+code 表核对，本波零勘误）：ListFiles 0x2a36=10806/
+//     0x2a37=10807/0x2a38=10808；RetrieveFile 0x2a39=10809（NewRequest 与 Do 共用）/
+//     0x2a3b=10811；DeleteFile 0x2a3c=10812/0x2a3d=10813/0x2a3e=10814；RetrieveFileContent
+//     0x2a3f=10815/0x2a40=10816/0x2a41=10817——0x2a3a=10810 全族跳号系二进制事实
+//     （code.go:275 已登记段位存在、无消费函数）；四坐标族逐函数 MOV 钉扎（10806..10817
+//     各 @0xd3db8a/0xd3e77f/0xd3f37f/0xd3ff8b 区起）。响应体不解析整体 RawMessage 透传
+//     （DELETE 确认 JSON/文件流同口径，RawMessage 仅容器语义）。
+//     (c) Authorization=Header.Add(moonshotAuthorization)（Canonical+mapassign+growslice
+//     追加形四方法同构）——静态 Bearer 字面量与 UploadFile 共用同 58B @0x112fa40 rodata
+//     串（四方法+上传五调用点同址直证），§12 脱敏常量复用（判 11d 同款，密钥处置同
+//     issue 跟踪）。
+//     (d) 两分支 defer res.Body.Close() 方法值编译件（func1=非 200 路径 continuation/
+//     func2=200 分支，各 22 指令 itab fun[0] 单方法槽+argp 样板）+ open-coded defer 机制
+//     （deferBits [RSP+0x47] bit0/bit1、每出口手工清零调用——与图片族 [RSP+0x207] 同机制
+//     不同槽位）：折叠 defer 语句落码（B28/B35/R4W 先例）。Do 错误出口 deferBits 未武装
+//     （两 defer 均在 StatusCode 分支后）——源码序直证。
+//     (e) 原源码 copy-paste 遗留串两处如实落码（ELF 直读证实非逆向歧义）：DeleteFile Do
+//     错误日志 label="file delete request **retrieve** interface do request error "（56B
+//     @0x112e8d1，同函数 wrap 为正确 delete 族 53B @0x112c2ce）；RetrieveFileContent 非 200
+//     分支 ReadAll 错误 wrap=RetrieveFile 49B "file retrieve request retrieve get response
+//     error"（@0x11294b2，同函数其余文案均 content 族）。非 200 日志 label 与 fundamental
+//     msg 同址复用（46B/54B/50B/62B 四函数一致形态，UploadFile 52B 同款）——报告伪码
+//     label 截断显示勘误（按 ELF 全文直读落码）。
+//
 // ── §12 注记：本文件无凭据形字面量、无内网地址字面量。"/etc/hosts" 为系统配置路径非内网
 // 端点；"oneapi"/"default" 为渠道/路由键业务字面量；正则/日志文案全量 ELF 直读入源。
-// UploadFile 的 Authorization 值（二进制内嵌 58B "Bearer sk-…" @0x112fa40/0x3a）按凭据红线
-// 等长脱敏落码（moonshotAuthorization 常量，长度/前缀形状可测、真实值不落盘）——字节保真
-// 让位于凭据红线，密钥处置登记 issue 跟踪；https://api.moonshot.cn/v1/files 为上游业务端点
-// 如实落码。
+// UploadFile 与文件族四方法的 Authorization 值（二进制内嵌 58B "Bearer sk-…" @0x112fa40/
+// 0x3a，五调用点同址直证）按凭据红线等长脱敏落码（moonshotAuthorization 常量，长度/前缀
+// 形状可测、真实值不落盘）——字节保真让位于凭据红线，密钥处置登记 issue 跟踪；
+// https://api.moonshot.cn/v1/files 及其派生路径（/v1/files/{id}[/content]）为上游业务端点
+// 如实落码（api.moonshot.cn 公网端点非内网地址）。
 //
 // 依赖：app/internal/pkg/{cache,config,httplib_filter,intid,log}、app/internal/web/repository/
-// api_repo/{adm_manage_api_repo,openai_model_repo/openai_model_entity}、app/pkg/r3labs/sse
+// api_repo/{adm_manage_api_repo,bert_model_repo/bert_model_entity,openai_model_repo/openai_model_entity}、
+// app/pkg/r3labs/sse
 // （Repo 签名面，MOD-038 已交付）、gin-core（DEP-082 类型面）、go-lego pkg/env（B35 判 6a
 // 同机制）、go-lego prometheus（Wrapper 0x22623b0）、beego v2.1.6 client/httplib（DEP-003，
 // GetResultNotStream 判 10）、标准库 bytes/context/crypto-tls/encoding-json/fmt/io/math-rand/
@@ -241,6 +318,7 @@ import (
 	"app/internal/pkg/intid"
 	"app/internal/pkg/log"
 	"app/internal/web/repository/api_repo/adm_manage_api_repo"
+	"app/internal/web/repository/api_repo/bert_model_repo/bert_model_entity" // GetEmbeddingResult 签名/请求/响应面（B37 第四波实体前置批交付）
 	"app/internal/web/repository/api_repo/openai_model_repo/openai_model_entity"
 	"app/pkg/r3labs/sse"
 
@@ -249,14 +327,15 @@ import (
 	"v.src.corp.qihoo.net/soweb/go-lego/prometheus"        // DEP-082（GetResult QpsCountLog 0xcf9940/func1 LatencyLog 0xcf9c60，Wrapper @0x22623b0；GetResultNotStream LatencyLog @0xd38fab/QpsCountLog @0xd3a6a0/0xd3a775）
 )
 
-// Repo — OpenAI 模型上游服务仓储接口（B37 首波 R4V 勘误：临时不完整声明）。
+// Repo — OpenAI 模型上游服务仓储接口（B37 第四波收口：9/9 全量声明态）。
 // 证据面=goresym Types VA 0x1021ac0 Interface Reconstructed+itab @0x1b06ae8 fun[0..9]
-// 全量直证（9 业务方法+i()）；声明面仅 8/9——GetEmbeddingResult 待 bert_model_entity
-// 交付波次补入第 9 方法，全齐后补 `var _ Repo = (*repo)(nil)` 编译期断言（头注判 1）。
-// 本声明系过渡形态，不得据以宣称接口已全量落码。签名面 = 各函数 Ghidra 伪码头 DWARF
-// 原型（参数名逐一亲读）；i() 未导出密封标记。
+// 全量直证（9 业务方法+i()）；第 9 方法 GetEmbeddingResult 随 bert_model_entity 包交付
+// 补入（签名=DWARF 原型 :525 逐字，返回值形态与其余方法不同——首返回 72B 结构值非
+// RawMessage），方法按字母序插入；全方法齐后补 `var _ Repo = (*repo)(nil)` 编译期断言。
+// 签名面 = 各函数 Ghidra 伪码头 DWARF 原型（参数名逐一亲读）；i() 未导出密封标记。
 type Repo interface {
 	DeleteFile(c gin_core.Context, fileId string) (json.RawMessage, error, int)
+	GetEmbeddingResult(c gin_core.Context, model string, input interface{}) (bert_model_entity.OpenaiEmbeddingsResponse, error, int)
 	GetImagesGenerationsResult(c gin_core.Context, modelType string, modelParam json.RawMessage) (json.RawMessage, error, int)
 	GetResult(c gin_core.Context, modelType string, modelParam json.RawMessage, replySig chan struct{}, replyChan chan *sse.Event) (error, int)
 	GetResultNotStream(c gin_core.Context, modelType string, modelParam json.RawMessage) (json.RawMessage, error, int)
@@ -266,6 +345,11 @@ type Repo interface {
 	UploadFile(c gin_core.Context, purpose string, fileInfo multipart.File, fileHeader *multipart.FileHeader) (json.RawMessage, error, int)
 	i()
 }
+
+// var _ Repo — 编译期断言：*repo 方法集全覆盖 Repo 9 业务方法+i()（B37 第四波收口补入，
+// 头注判 1 缩口披露随即解除）。itab @0x1b06ae8 fun[] 基址 0x1b06b00、fun[1]=GetEmbeddingResult
+// 0xd3aea0 与本声明互证。
+var _ Repo = (*repo)(nil)
 
 // repo — Repo 唯一实现（goresym Types VA 0xff2f20：cache.Repo @0x00 + adm_manage_api_repo.
 // Repo @0x10，getDomain asm [r+0x10]/[r+0x18] 互证）。构造点缺口见头注判 2。
@@ -897,8 +981,85 @@ func (r *repo) GetResultNotStream(c gin_core.Context, modelType string, modelPar
 	return replyJson, nil, 0            // [RSP+0x688/0x690/0x698] 装配 @0xd3ab04-0xd3ab0a；err=nil errCode=0 @0xd3ab12-0xd3ab1b
 }
 
-// 第四波插入边界（decl 序：GetEmbeddingResult:525 / GetImagesGenerationsResult:561 属第四波，
-// 前置 bert_model_entity 包交付；本注释仅为登记定位锚，无源码语义）。
+// Reconstruction of FUNC-0xd3aea0 (P06-B17) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// repo_result.go:525。OpenAI embeddings 端点（560 指令；判定链头注判 12）：beego httplib POST
+// （context.Background 直入，无 WithTimeout——超时走 SetTimeout 5s 静态写，判 12b）+
+// EmbeddingsBertParam{model,input} 请求体 + Authorization=getFreeEndpoint 随机键 + AddFilters
+// PrometheusBuilder（判 12c）→ Bytes → Unmarshal 到 OpenaiEmbeddingsResponse 值返回；三错误
+// 路径均返回刚 newobject 的零值 *response（asm 72B MOVUPS 区直读）。错误码族（asm 立即数
+// 亲手换算+code 表交叉核对）：0x27df=10207（Marshal）/0x27e0=10208（Bytes）/0x27e1=10209
+// （Unmarshal，errors.New 内联 fundamental）——与报告面一致零勘误。
+func (r *repo) GetEmbeddingResult(c gin_core.Context, model string, input interface{}) (bert_model_entity.OpenaiEmbeddingsResponse, error, int) {
+	response := new(bert_model_entity.OpenaiEmbeddingsResponse)                // newobject 0x1046a60 @0xd3af39（三错误路径 *response 零值回源）
+	param := bert_model_entity.EmbeddingsBertParam{Model: model, Input: input} // 栈 32B @RSP+0x158 装配 @0xd3af58-0xd3af90
+	paramJson, err := json.Marshal(param)                                      // convT 0x40fac0（类型 0xff5900）@0xd3afa7 + Marshal 0x521c60 @0xd3afb6
+	if err != nil {                                                            // 0xd3afc2 TEST
+		log.Error(c, "post openai embeddings marshal param err", err.Error())                 // 串头 0x1af5640→40B @0x1120217 ELF 直读；EDI=2
+		return *response, errors.Wrap(err, "post openai embeddings marshal param err"), 10207 // Wrap 0xa57240 @0xd3b096（40B @0x1120217）；0x27df @0xd3b136（判 12 码面）
+	}
+	maxToken := intid.PromptTokensInt(c)                                                                      // 0xd1a520 @0xd3b173——仅透传 getFreeEndpoint 第 4 参（该参未被其消费，getFreeEndpoint 判 6⑥）
+	_, apiBase, apiKey := r.getFreeEndpoint(c, model, maxToken)                                               // 0xd36e80 @0xd3b1a3（Channel 首返回 RAX/RBX 零保存直证——asm @0xd3b1c2 区重载覆盖）
+	api := r.getDomain(c, "openai_model", model) + "/v1/embeddings"                                           // scene 12B@0x10fa73d @0xd3b1e2 + getDomain 0xd33f40 @0xd3b1f6 + 路径 14B@0x10fc69f @0xd3b1fe + concatstring2 @0xd3b20f
+	log.NewLogger(c).Info("request openai embeddings api ", api, apiBase)                                     // NewLogger 0xd1b960 @0xd3b231；串头 0x1af5650→30B 含尾空格；Info EDI=3 @0xd3b2e1
+	req := httplib.NewBeegoRequestWithCtx(context.Background(), api, "POST")                                  // backgroundCtx itab 0x1b007b0 + zerobase @0xd3b2e8-0xd3b2ef；0xd08240 @0xd3b310——无 WithTimeout（判 12b）
+	req.Body(paramJson)                                                                                       // paramJson 系纯 []byte（Marshal 产物）：convTslice []uint8 0xf293e0 为装箱非显式转换（与 RawMessage 判 10 波次显式转换形态区分）；Body 0xd08580 @0xd3b346
+	req.GetRequest().Header[textproto.CanonicalMIMEHeaderKey("Content-Type")] = []string{"application/json"}  // req 链 [req+0x10]+0x38 逐点重载 @0xd3b353-0xd3b35b + Canonical 0x741300 @0xd3b371 + [1]string 0xf4d800 + mapassign 0x417e60 @0xd3b3cb
+	req.GetRequest().Header[textproto.CanonicalMIMEHeaderKey("Authorization")] = []string{"Bearer " + apiKey} // concatstring2 @0xd3b428（"Bearer "@0x10f3cdc）+ req 链重载 @0xd3b43a-0xd3b44a + Canonical @0xd3b460 + mapassign @0xd3b4e0（双头止——无 org/request-id 头）
+	req.SetTimeout(5*time.Second, 5*time.Second)                                                              // 判 12b：beego SetTimeout 双字段 setter 内联——单常量 0x12a05f200 @0xd3b523 → setting.ConnectTimeout [req+0x38] @0xd3b535 + ReadWriteTimeout [req+0x40] @0xd3b539（报告面 req.Setting 直写系对内联形态的简写，跨包未导出字段不可编译，判 10b 同口径）
+	pb := &httplib_filter.PrometheusBuilder{Api: api, Module: "openai_embeddings"}                            // 判 12c：newobject 0xfd9fe0 闭包 @0xd3b549 + FilterChain_fm 0xd257c0 @0xd3b55d + builder 0xff3100 @0xd3b567 + Api 捕获 @0xd3b573 + Module 17B@0x11001c0 @0xd3b5aa（报告面 NewPrometheusBuilder(api,…) 系简写——包内无该构造函数，B36 交付面直证；装配形态=组合字面量+方法值，判 10c 同构）
+	req.AddFilters(pb.FilterChain)                                                                            // 内联体：[req+0x88/0x90/0x98] FilterChains 读 @0xd3b5f4-0xd3b606 + growslice 0x4556e0（elem 0xf84820）@0xd3b629 + typedslicecopy 0x418c60 @0xd3b680
+	res, err := req.Bytes()                                                                                   // 0xd0a560 @0xd3b6e2
+	if err != nil {                                                                                           // 0xd3b6e8 TEST
+		log.Error(c, "openai embeddings api err", err.Error(), input)          // 串头 0x1af5660→25B @0x110a977；EDI=3 @0xd3b7d5（input eface 原样透传第三参）
+		return *response, errors.Wrap(err, "openai embeddings api err"), 10208 // Wrap @0xd3b800（25B @0x110a977）；0x27e0 @0xd3b8a0
+	}
+	if err := json.Unmarshal(res, response); err != nil { // *0xf20ba0 LEA @0xd3b8c8 + Unmarshal 0x51b400 @0xd3b8d7
+		log.Error(c, "unmarshal openai embeddings response err res:", string(res))      // 串头 0x1af5670→45B @0x1125b6c（"...err res:" 全文 ELF 直读）；EDI=2
+		return *response, errors.New("unmarshal openai embeddings response err"), 10209 // fundamental 内联：callers 0xa58220 @0xd3b980 + newobject 0x1005b80 @0xd3b994 + msg 40B@0x112023f @0xd3b9a1；0x27e1 @0xd3ba76
+	}
+	return *response, nil, 0 // 72B MOVUPS 装配 @0xd3b805-0xd3b848 区同形；零值回源直证
+}
+
+// Reconstruction of FUNC-0xd3bba0 (P06-B17) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// repo_result.go:561。OpenAI images/generations 端点（536 指令；判定链头注判 12）：非流式
+// 图片生成 POST（beego httplib + modelTransport 注入判 12d + ConstCfg 可配超时 + defer
+// cancel 判 12e）→ Bytes 原样 json.RawMessage 透传（零 Unmarshal）。错误分类：err 文本含
+// http.StatusText(429)→10701（"%s gpu busy"，Wrap msg 复用同格式串）/否则→10702。
+// 错误码族（asm 亲手换算+code 表核对）：0x29cd=10701 @0xd3c591 / 0x29ce=10702 @0xd3c6eb /
+// 成功 0——与报告面一致零勘误；getFreeEndpoint maxToken 实参=0 常量（XOR R8D,R8D @0xd3bcf5，
+// 报告未决 4 按直读落定）。
+func (r *repo) GetImagesGenerationsResult(c gin_core.Context, modelType string, modelParam json.RawMessage) (json.RawMessage, error, int) {
+	log.NewLogger(c).Info("get openai images generations params:", string(modelParam)) // NewLogger；串头 0x1af5680→37B 无尾空格 @0x111c040；Info EDI=2 @0xd3bcc8
+	_, apiBase, apiKey := r.getFreeEndpoint(c, modelType, 0)                           // 0xd36e80 @0xd3bcf8——maxToken=0 编译期常量（XOR R8D @0xd3bcf5）；Channel 首返回零保存（@0xd3bd1d 区重载）
+	api := r.getDomain(c, "openai_model", modelType) + "/v1/images/generations"        // scene @0xd3bd3d + getDomain @0xd3bd51 + 路径 22B@0x1106a56 @0xd3bd59 + concatstring2 @0xd3bd6a
+	log.NewLogger(c).Info("request openai images generations api ", api, apiBase)      // 串头 0x1af5690→38B 含尾空格；Info EDI=3 @0xd3be45
+	cfg, err := config.GetCnf()                                                        // 0xd17160 @0xd3be73 + duffcopy 对
+	timeout := 600                                                                     // 0x258 @0xd3bebe/0xd3bef1 双落点
+	if err == nil {                                                                    // TEST RAX @0xd3beb9
+		if v, ok := cfg.ConstCfg["openai_model_images_generations_timeout"]; ok && v > 0 { // mapaccess2 0x417a80 @0xd3bee0；键 39B@0x111f043 @0xd3bed4；JG @0xd3beef
+			timeout = v
+		}
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), time.Duration(timeout)*time.Second)              // backgroundCtx @0xd3befd-0xd3bf04；IMUL 0x3b9aca00 @0xd3bef6；0x53ea60 @0xd3bf0b
+	defer cancel()                                                                                            // 判 12e：open-coded defer——cancel funcval [RSP+0x780] @0xd3bf10 + 武装标志 [RSP+0x207]=1 @0xd3bf18，三出口（0xd3c786/0xd3c5b0/0xd3c70a）统一清零后调用；报告面「三路径显式 cancel()」伪源码形态勘误（10702 出口 Wrap @0xd3c6c1 先于 cancel @0xd3c70a——显式调用不可编译为此序）
+	req := httplib.NewBeegoRequestWithCtx(ctx, api, "POST")                                                   // WithTimeout ctx 传入 @0xd3bf40（与 GetEmbeddingResult Background 直入分叉）
+	req.Body([]byte(modelParam))                                                                              // RawMessage 显式 []byte 转换（convTslice []uint8 0xf293e0 @0xd3bf6a——判 10 波次同形）；Body @0xd3bf80
+	req.SetTransport(modelTransport)                                                                          // 判 12d：itab 0x1af7200 @0xd3bf8c + 全局 [0x2262b38] @0xd3bf85 → setting.Transport [req+0x58/0x60] @0xd3bf93/0xd3bfba（判 10b 同构内联）
+	req.GetRequest().Header[textproto.CanonicalMIMEHeaderKey("Content-Type")] = []string{"application/json"}  // Canonical @0xd3bfe0 + mapassign @0xd3c040
+	req.GetRequest().Header[textproto.CanonicalMIMEHeaderKey("Authorization")] = []string{"Bearer " + apiKey} // concatstring2 @0xd3c0a0 + Canonical @0xd3c0da + mapassign @0xd3c154（双头止）
+	pb := &httplib_filter.PrometheusBuilder{Api: api, Module: "openai_images_generations"}                    // 闭包装配 @0xd3c1a6-0xd3c1c4 + Api 捕获 + Module 25B@0x110a990 @0xd3c20a（判 12c）
+	req.AddFilters(pb.FilterChain)                                                                            // growslice @0xd3c289 + typedslicecopy @0xd3c2e0
+	res, err := req.Bytes()                                                                                   // 0xd0a560 @0xd3c342
+	if err == nil {                                                                                           // TEST RDI @0xd3c347 → 0xd3c746 成功出口（defer cancel 后装配 RawMessage 三字返回）
+		return res, nil, 0 // 0xd3c746-0xd3c767 结果槽 + 0x29 码零 @0xd3c767；defer cancel @0xd3c786
+	}
+	if strings.Index(err.Error(), http.StatusText(http.StatusTooManyRequests)) >= 0 { // err.Error() itab fun[0] @0xd3c367；StatusText 0x7b6660 @0xd3c380（0x1ad @0xd3c379）；Index 0x515200 @0xd3c3a0；未命中 JL 0xd3c5ec
+		log.Error(c, fmt.Sprintf("%s gpu busy", modelType), err.Error())           // 判 12f：Sprintf 调用 #1 @0xd3c400（格式串 11B@0x10f9367）；Error itab @0xd3c429；EDI=2 @0xd3c4f6
+		return nil, errors.Wrap(err, fmt.Sprintf("%s gpu busy", modelType)), 10701 // Sprintf 调用 #2 @0xd3c54c（编译器零 CSE——源码两处独立调用，报告面 msg 单变量复用形态勘误）；Wrap 0xa57240 @0xd3c567；0x29cd @0xd3c591——GPU 过载分类
+	}
+	log.Error(c, "get openai images generations error:", err.Error())          // 串头 0x1af56a0→36B @0x111a90c；Error itab @0xd3c600；EDI=2 @0xd3c6a0
+	return nil, errors.Wrap(err, "get openai images generations error"), 10702 // Wrap 0xa57240 @0xd3c6c1（35B @0x1118f23）；0x29ce @0xd3c6eb——默认分类；defer cancel @0xd3c70a
+}
 
 // Reconstruction of FUNC-0xd3c860 (P06-B17) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
 // repo_result.go:598。multipart 文件上传 → Moonshot /v1/files（730 指令，判定链见头注判 11）：
@@ -958,9 +1119,181 @@ func (r *repo) UploadFile(c gin_core.Context, purpose string, fileInfo multipart
 // 登记-issue 跟踪（敏感词包 checkKeyVal 等长脱敏先例同口径）。
 const moonshotAuthorization = "Bearer REDACTED_TOKEN_S12_0X112FA40_______________________" // §12：真实 58B @0x112fa40 已脱敏
 
-// ── 函数-波次规划（MOD-022 全量 37 业务函数分母：第一/二/三波已交付 23 函数（R06 落码），
-// 余 14 函数第四波；沿 B35 指针包装零结论登记风格，仅列清单不下结论；后续波次在同一文件按
-// DWARF decl 序续建）─────────────────────────────
+// Reconstruction of FUNC-0xd3d960 (P06-B17) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// repo_result.go:651。Moonshot 文件列表（482 指令；判定链头注判 13）：裸 net/http GET 直连
+// https://api.moonshot.cn/v1/files（不经 getDomain 路由池，UploadFile 判 11a 同面独立复核：
+// new(http.Client) 零值 + context.Background + NewRequestWithContext 调用边），Authorization
+// = Header.Add(moonshotAuthorization)（判 13c 静态字面量共享）；响应体不解析整体 json.RawMessage
+// 透传。purpose 形参编译期死值（判 13f：DWARF 原型+from_rtti_method 双源直证
+// ListFiles(c,purpose string)——asm 入口 RDI/RSI 零 spill 零读取，UploadFile purpose 判 11b
+// 同形；报告身份表/伪码漏载该形参，勘误按二进制原型保留）。两分支 defer res.Body.Close()
+// 方法值编译件（非 200=FUNC-0xd3e4c0 :672 / 200=FUNC-0xd3e460 :681，22 指令 itab fun[0]
+// 单方法槽+argp 样板——折叠 defer 语句，B28/B35/R4W 先例）。错误码族（asm 立即数亲手换算+
+// code 表核对）：0x2a36=10806（NewRequest）/0x2a37=10807（Do）/0x2a38=10808（两分支 ReadAll
+// 错+非 200 fundamental）——@0xd3db8a/0xd3e3a1/0xd3de4c/0xd3e020/0xd3e1ec，与报告面一致零勘误；
+// code.go:271-273 段在案。label "get moonshot list files params : " 暗示曾有参数传递、现版仅
+// 两参（URL 字面量直入 Info）——原源码文案遗留如实落码。
+func (r *repo) ListFiles(c gin_core.Context, purpose string) (json.RawMessage, error, int) {
+	log.NewLogger(c).Info("get moonshot list files params : ", "https://api.moonshot.cn/v1/files")               // NewLogger @0xd3d9c8；串头 0x1af5720→33B @0x11163b8；convTstring(URL) @0xd3da11；Info EDI=2 @0xd3da45
+	client := new(http.Client)                                                                                   // newobject 0x103e120 @0xd3da51——Transport 零值（判 13a）
+	req, err := http.NewRequestWithContext(context.Background(), "GET", "https://api.moonshot.cn/v1/files", nil) // backgroundCtx @0xd3da5f 区；"GET" 3B@0x10e9364；URL 32B@0x11148a5；0x7a0980 @0xd3da8c
+	if err != nil {
+		log.Error(c, "file list request list interface new request error ", err.Error())          // 串头 0x1af5730→51B 含尾空格 @0x112accc；EDI=2 @0xd3db40
+		return nil, errors.Wrap(err, "file list request list interface new request error"), 10806 // Wrap 50B @0x112a0bd @0xd3db60；0x2a36 @0xd3db8a/0xd3dbb6
+	}
+	req.Header.Add("Authorization", moonshotAuthorization) // 判 13c：Canonical 0x741300 @0xd3dbe9（13B @0x10fabe4）+ mapassign @0xd3dc03 + growslice append @0xd3dc32（Add 追加形，判 11d 同构）；凭据 §12 脱敏常量复用（同 0x112fa40 58B 字面量，四文件方法共享）
+	res, err := client.Do(req)                             // 0x761960 @0xd3dcad
+	if err != nil {                                        // 0xd3dcb5 TEST → 0xd3e359
+		log.Error(c, "file list request list interface do request error ", err.Error())          // 串头 0x1af5740→50B @0x112a08b；EDI=2 @0xd3e359 区
+		return nil, errors.Wrap(err, "file list request list interface do request error"), 10807 // Wrap 49B @0x1129481 @0xd3e377；0x2a37 @0xd3e3a1/0xd3e3cd（此出口 deferBits 未武装——两 defer 均在 StatusCode 分支内，判 13d）
+	}
+	if res.StatusCode == 200 { // CMP [res+0x10],0xc8 @0xd3dcb → 0xd3e090 200 分支
+		defer res.Body.Close()            // defer（200 分支）：方法值编译件 FUNC-0xd3e460（repo_result.go:681）——funcval{0xd3e460, Body.tab, Body.data} @0xd3e090-0xd3e0b7 + deferBits [RSP+0x47]=2 @0xd3e0bf（判 13d open-coded）
+		body, err := io.ReadAll(res.Body) // convI2I 0xfa5aa0 @0xd3e0d4 + ReadAll 0x481b20 @0xd3e0ed
+		if err != nil {                   // 0xd3e0f2 TEST RDI
+			log.Error(c, "file list request list get response error ", err.Error())          // 串头 0x1af5750→42B @0x112273b；EDI=2 @0xd3e1a4
+			return nil, errors.Wrap(err, "file list request list get response error"), 10808 // Wrap 41B @0x11215a4 @0xd3e1c2；0x2a38 @0xd3e1ec；defer 先调 @0xd3e205
+		}
+		return body, nil, 0 // 原始响应体不解析整体透传 @0xd3e23e-0xd3e256；defer 先调 @0xd3e278
+	}
+	defer res.Body.Close()            // defer（非 200 分支）：方法值编译件 FUNC-0xd3e4c0（repo_result.go:672）——funcval{0xd3e4c0, Body.tab, Body.data} @0xd3dcf0 区 + deferBits bit0
+	body, err := io.ReadAll(res.Body) // convI2I + ReadAll @0xd3dd40/0xd3dd4d
+	if err != nil {                   // 0xd3dd52 TEST
+		log.Error(c, "file list request list get response error ", err.Error())          // 同 42B 串头；EDI=2 @0xd3de04
+		return nil, errors.Wrap(err, "file list request list get response error"), 10808 // Wrap 同 41B @0x11215a4 @0xd3de22；0x2a38 @0xd3de4c；defer 先调 @0xd3de5a
+	}
+	log.Error(c, "file list request list interface code not 200 ", http.StatusText(res.StatusCode), string(body)) // 串头 0x1af5760 与 fundamental msg 46B @0x1126c9a 同址复用；StatusText 0x7b6660 @0xd3deb7；slicebytetostring @0xd3df45；EDI=3 @0xd3df97
+	return nil, errors.New("file list request list interface code not 200 "), 10808                               // fundamental callers @0xd3dfa0 + msg 46B @0x1126c9a；0x2a38 @0xd3e020；defer 先调 @0xd3e039
+}
+
+// Reconstruction of FUNC-0xd3e520 (P06-B17) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// repo_result.go:690。Moonshot 文件元信息查询（493 指令，ListFiles 同构，判 13）：GET
+// /v1/files/{fileId}（fileId 运行时拼接无转义——url.PathEscape 不在出边，P10 候选）。错误码族
+// （asm 亲手换算）：0x2a39=10809（NewRequest 与 Do 两阶段共用 @0xd3e77f/0xd3efa1）/0x2a3b=10811
+// （ReadAll 错+非 200 @0xd3ea4a/0xd3ec20/0xd3edec）——0x2a3a=10810 跳号系二进制事实（本族四函数
+// 均未出现，code.go:275 已登记段位存在），如实落码。闭包 func1=FUNC-0xd3f0c0（非 200，:708）/
+// func2=FUNC-0xd3f060（200，:717）折叠 defer 语句。
+func (r *repo) RetrieveFile(c gin_core.Context, fileId string) (json.RawMessage, error, int) {
+	url := "https://api.moonshot.cn/v1/files/" + fileId                           // concatstring2 @0xd3e598（base 33B@0x11163d9 ELF 直读）
+	log.NewLogger(c).Info("get moonshot file retrieve params : ", url)            // 串头 0x1af5770→36B @0x111a930；EDI=2 @0xd3e638
+	client := new(http.Client)                                                    // @0xd3e644
+	req, err := http.NewRequestWithContext(context.Background(), "GET", url, nil) // "GET" @0x10e9364；0x7a0980 @0xd3e680
+	if err != nil {
+		log.Error(c, "file retrieve request retrieve interface new request error ", err.Error())          // 串头 0x1af5780→59B 含尾空格；EDI=2 @0xd3e737
+		return nil, errors.Wrap(err, "file retrieve request retrieve interface new request error"), 10809 // Wrap 58B @0x112fab4 @0xd3e755；0x2a39 @0xd3e77f/0xd3e7ab
+	}
+	req.Header.Add("Authorization", moonshotAuthorization) // Canonical @0xd3e7c4 区 + mapassign + growslice（判 13c）
+	res, err := client.Do(req)                             // 0x761960 @0xd3e8a4
+	if err != nil {                                        // 0xd3e8ac TEST → 0xd3ef4c
+		log.Error(c, "file retrieve request retrieve interface do request error ", err.Error())          // 串头 0x1af5790→58B；EDI=2 @0xd3ef4c 区
+		return nil, errors.Wrap(err, "file retrieve request retrieve interface do request error"), 10809 // Wrap 57B @0x112f100 @0xd3ef77；0x2a39 @0xd3efa1/0xd3efcd（与 NewRequest 同码——不同于 ListFiles 分码）
+	}
+	if res.StatusCode == 200 { // CMP [res+0x10],0xc8
+		defer res.Body.Close()            // defer（200 分支）：funcval{0xd3f060, ...}（repo_result.go:717）装配 @0xd3ec90 区
+		body, err := io.ReadAll(res.Body) // convI2I + ReadAll @0xd3ece0/0xd3eced
+		if err != nil {
+			log.Error(c, "file retrieve request retrieve get response error ", err.Error())          // 串头 0x1af57a0→50B；EDI=2
+			return nil, errors.Wrap(err, "file retrieve request retrieve get response error"), 10811 // Wrap 49B @0x11294b2 LEA @0xd3edb6；0x2a3b @0xd3edec；defer 先调
+		}
+		return body, nil, 0
+	}
+	defer res.Body.Close()            // defer（非 200 分支）：funcval{0xd3f0c0, ...}（repo_result.go:708）装配 @0xd3e8ed 区
+	body, err := io.ReadAll(res.Body) // @0xd3e938/0xd3e945
+	if err != nil {
+		log.Error(c, "file retrieve request retrieve get response error ", err.Error())          // 同 50B 串头；EDI=2 @0xd3ea04 区
+		return nil, errors.Wrap(err, "file retrieve request retrieve get response error"), 10811 // Wrap 同 49B @0x11294b2 LEA @0xd3ea12；0x2a3b @0xd3ea4a；defer 先调
+	}
+	log.Error(c, "file retrieve request retrieve interface code not 200 ", http.StatusText(res.StatusCode), string(body)) // 串头 0x1af57b0 与 fundamental msg 54B @0x112d180 同址复用（ELF 全文直读——报告伪码 label 截断显示）；StatusText @0xd3deb7 区；EDI=3 @0xd3eae5
+	return nil, errors.New("file retrieve request retrieve interface code not 200 "), 10811                               // fundamental callers @0xd3eba0 + msg 54B @0x112d180；0x2a3b @0xd3ec20；defer 先调
+}
+
+// Reconstruction of FUNC-0xd3f120 (P06-B17) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// repo_result.go:727。Moonshot 文件删除（493 指令，RetrieveFile 同构；判 13）：DELETE /v1/files/
+// {fileId}（"DELETE" 6B @0x10f24e8 ELF 直读）。原源码 copy-paste 遗留串如实落码：Do 错误日志
+// label = "file delete request **retrieve** interface do request error "（56B @0x112e8d1，
+// retrieve 族——同函数 wrap msg 为正确 delete 族 53B @0x112c2ce，ELF 直读证实非逆向歧义）。
+// 错误码族（asm 亲手换算）：0x2a3c=10812（NewRequest @0xd3f37f）/0x2a3d=10813（Do @0xd3fba1）/
+// 0x2a3e=10814（ReadAll 错+非 200 @0xd3f64a/0xd3f820/0xd3f9ec）。闭包 func1=FUNC-0xd3fcc0
+// （非 200，:745）/func2=FUNC-0xd3fc60（200，:754）折叠 defer 语句。
+func (r *repo) DeleteFile(c gin_core.Context, fileId string) (json.RawMessage, error, int) {
+	url := "https://api.moonshot.cn/v1/files/" + fileId                              // concatstring2 @0xd3f198（base 同 33B）
+	log.NewLogger(c).Info("get moonshot file delete params : ", url)                 // 串头 0x1af57c0→34B @0x1117972；EDI=2 @0xd3f238
+	client := new(http.Client)                                                       // @0xd3f244
+	req, err := http.NewRequestWithContext(context.Background(), "DELETE", url, nil) // "DELETE" 6B@0x10f24e8 @0xd3f259 区；0x7a0980 @0xd3f280
+	if err != nil {
+		log.Error(c, "file delete request delete interface new request error ", err.Error())          // 串头 0x1af57d0→55B；EDI=2 @0xd3f337
+		return nil, errors.Wrap(err, "file delete request delete interface new request error"), 10812 // Wrap 54B @0x112d1b6 @0xd3f355；0x2a3c @0xd3f37f/0xd3f3ab
+	}
+	req.Header.Add("Authorization", moonshotAuthorization) // 判 13c 同构 @0xd3f3c4 区
+	res, err := client.Do(req)                             // 0x761960 @0xd3f4a4
+	if err != nil {                                        // 0xd3f4ac TEST → 0xd3fb59
+		log.Error(c, "file delete request retrieve interface do request error ", err.Error())        // 判 13e：串头 0x1af57e0→56B @0x112e8d1 = retrieve 族文案（原源码 copy-paste 遗留，ELF 直读；同函数 wrap 为 delete 族）；EDI=2 @0xd3fb59 区
+		return nil, errors.Wrap(err, "file delete request delete interface do request error"), 10813 // Wrap 53B @0x112c2ce（delete 族正确面）@0xd3fb77；0x2a3d @0xd3fba1/0xd3fbcd
+	}
+	if res.StatusCode == 200 { // CMP [res+0x10],0xc8 @0xd3f4b2
+		defer res.Body.Close()            // defer（200 分支）：funcval{0xd3fc60, ...}（repo_result.go:754）装配 @0xd3f890 区 + deferBits bit1
+		body, err := io.ReadAll(res.Body) // @0xd3f8e0/0xd3f8ed
+		if err != nil {
+			log.Error(c, "file delete request delete get response error ", err.Error())          // 串头 0x1af57f0→46B；EDI=2
+			return nil, errors.Wrap(err, "file delete request delete get response error"), 10814 // Wrap 45B @0x1125b99 LEA @0xd3f9b6；0x2a3e @0xd3f9ec；defer 先调
+		}
+		return body, nil, 0 // DELETE 确认 JSON 原样透传
+	}
+	defer res.Body.Close()            // defer（非 200 分支）：funcval{0xd3fcc0, ...}（repo_result.go:745）装配 @0xd3f4ed 区 + deferBits bit0
+	body, err := io.ReadAll(res.Body) // @0xd3f538/0xd3f545
+	if err != nil {
+		log.Error(c, "file delete request delete get response error ", err.Error())          // 同 46B 串头
+		return nil, errors.Wrap(err, "file delete request delete get response error"), 10814 // Wrap 同 45B @0x1125b99 LEA @0xd3f612；0x2a3e @0xd3f64a；defer 先调
+	}
+	log.Error(c, "file delete request delete interface code not 200 ", http.StatusText(res.StatusCode), string(body)) // 串头 0x1af5800 与 fundamental msg 50B @0x112a121 同址复用；EDI=3 @0xd3f797
+	return nil, errors.New("file delete request delete interface code not 200 "), 10814                               // fundamental callers @0xd3f7a0 + msg 50B @0x112a121；0x2a3e @0xd3f820；defer 先调
+}
+
+// Reconstruction of FUNC-0xd3fd20 (P06-B17) — evidence: analysis.md (E1/E2/E3/E5); R-state: R06
+// repo_result.go:764。Moonshot 文件内容下载（490 指令，RetrieveFile 同构；判 13）：GET
+// /v1/files/{fileId}/content（concatstring3 @0xd3fda5；"/content" 8B @0x10f6057 ELF 直读）。
+// 原源码 copy-paste 遗留串如实落码：非 200 分支 ReadAll 错误 wrap = RetrieveFile 的 49B
+// "file retrieve request retrieve get response error"（@0x11294b2，不含 content——同函数其余
+// 文案均 content 族，ELF 直读证实）。错误码族（asm 亲手换算）：0x2a3f=10815（NewRequest
+// @0xd3ff8b）/0x2a40=10816（Do @0xd407a1）/0x2a41=10817（ReadAll 错+非 200 @0xd4024c/
+// 0xd40420/0xd405ec）。闭包 func1=FUNC-0xd408c0（非 200，:782）/func2=FUNC-0xd40860（200，
+// :791）折叠 defer 语句。文件内容为二进制时 json.RawMessage 仅容器语义（无 JSON 校验）。
+func (r *repo) RetrieveFileContent(c gin_core.Context, fileId string) (json.RawMessage, error, int) {
+	url := "https://api.moonshot.cn/v1/files/" + fileId + "/content"              // concatstring3 @0xd3fda5（base 33B + "/content" 8B@0x10f6057）
+	log.NewLogger(c).Info("get moonshot file retrieve content params : ", url)    // 串头 0x1af5810→44B @0x1124c64；EDI=2 @0xd3fe45
+	client := new(http.Client)                                                    // @0xd3fe51
+	req, err := http.NewRequestWithContext(context.Background(), "GET", url, nil) // "GET" @0x10e9364；0x7a0980 @0xd3fe8c
+	if err != nil {
+		log.Error(c, "file retrieve content request retrieve interface new request error ", err.Error())          // 串头 0x1af5820→67B @0x11341ee；EDI=2 @0xd3ff43
+		return nil, errors.Wrap(err, "file retrieve content request retrieve interface new request error"), 10815 // Wrap 66B @0x1133e09 @0xd3ff61；0x2a3f @0xd3ff8b/0xd3ffb7
+	}
+	req.Header.Add("Authorization", moonshotAuthorization) // 判 13c 同构 @0xd3ffd4 区
+	res, err := client.Do(req)                             // 0x761960 @0xd400ae
+	if err != nil {                                        // 0xd400b6 TEST → 0xd40759
+		log.Error(c, "file retrieve content request retrieve interface do request error ", err.Error())          // 串头 0x1af5830→66B @0x1133dc7；EDI=2 @0xd40759 区
+		return nil, errors.Wrap(err, "file retrieve content request retrieve interface do request error"), 10816 // Wrap 65B @0x113348b @0xd40777；0x2a40 @0xd407a1/0xd407cd
+	}
+	if res.StatusCode == 200 { // CMP [res+0x10],0xc8 @0xd400bc
+		defer res.Body.Close()            // defer（200 分支）：funcval{0xd40860, ...}（repo_result.go:791）装配 @0xd40490 区 + deferBits bit1
+		body, err := io.ReadAll(res.Body) // @0xd404e0/0xd404ed
+		if err != nil {
+			log.Error(c, "file retrieve content request retrieve get response error ", err.Error())          // 串头 0x1af5840→58B @0x112faee（content 族）；EDI=2 @0xd405a4
+			return nil, errors.Wrap(err, "file retrieve content request retrieve get response error"), 10817 // Wrap 57B @0x112f139（content 族）LEA @0xd405b6；0x2a41 @0xd405ec；defer 先调
+		}
+		return body, nil, 0 // 文件流原样透传（json.RawMessage 容器语义，无 JSON 校验）
+	}
+	defer res.Body.Close()            // defer（非 200 分支）：funcval{0xd408c0, ...}（repo_result.go:782）装配 @0xd400f1 区 + deferBits bit0
+	body, err := io.ReadAll(res.Body) // @0xd40140/0xd4014d
+	if err != nil {
+		log.Error(c, "file retrieve content request retrieve get response error ", err.Error())  // 同 58B content 族串头；EDI=2 @0xd40204
+		return nil, errors.Wrap(err, "file retrieve request retrieve get response error"), 10817 // 判 13e：wrap 复用 RetrieveFile 49B 串 @0x11294b2（不含 content——原源码 copy-paste 遗留，ELF 直读）LEA @0xd40216；0x2a41 @0xd4024c；defer 先调
+	}
+	log.Error(c, "file retrieve content request retrieve interface code not 200 ", http.StatusText(res.StatusCode), string(body)) // 串头 0x1af5850 与 fundamental msg 62B @0x1131d33 同址复用；EDI=3 @0xd40397
+	return nil, errors.New("file retrieve content request retrieve interface code not 200 "), 10817                               // fundamental callers @0xd403a0 + msg 62B @0x1131d33；0x2a41 @0xd40420；defer 先调
+}
+
+// ── 函数-波次规划（MOD-022 全量 37 业务函数分母：四波全量收批，37/37 R06 落码；
+// 沿 B35 指针包装零结论登记风格，仅列清单不下结论）─────────────────────────────
 //
 // GetResult 族（SSE 流式，11 函数）【第二波已交付】：
 //	FUNC-0xd340c0 (*repo).GetResult            8480B  repo_result.go:122
@@ -977,26 +1310,27 @@ const moonshotAuthorization = "Bearer REDACTED_TOKEN_S12_0X112FA40______________
 // 非流式（2 函数）【第三波已交付；func1=defer resp.Body.Close() 方法值编译件，判 10k 折叠】：
 //	FUNC-0xd376c0 (*repo).GetResultNotStream   14208B  repo_result.go:350
 //	FUNC-0xd3ae40 (*repo).GetResultNotStream.func1  96B  repo_result.go:428
-// 嵌入/图片（2 函数；GetEmbeddingResult 前置 bert_model_entity 包交付，随批补入 Repo 接口
-// 第 9 方法并补 `var _ Repo` 断言——头注判 1）【第四波】：
+// 嵌入/图片（2 函数）【第四波已交付；判 12 判定链。GetEmbeddingResult 前置 bert_model_entity
+// 包（本波前置批交付，types.go/types_test.go），Repo 接口第 9 方法与 var _ Repo 断言随批补入
+// ——头注判 1 缩口解除】：
 //	FUNC-0xd3aea0 (*repo).GetEmbeddingResult    3328B  repo_result.go:525
 //	FUNC-0xd3bba0 (*repo).GetImagesGenerationsResult 3264B  repo_result.go:561
-// 文件族（15 函数；UploadFile 三件套第三波已交付，func1/func2=两分支 defer res.Body.Close()
-// 方法值编译件判 11 折叠；余 12 函数第四波）：
+// 文件族（15 函数）【第三/四波交付齐；func1/func2=两分支 defer res.Body.Close() 方法值编译件
+// 判 11/判 13 折叠】：
 //	FUNC-0xd3c860 (*repo).UploadFile            4160B  repo_result.go:598
 //	FUNC-0xd3d900 (*repo).UploadFile.func1         96B  repo_result.go:633
 //	FUNC-0xd3d8a0 (*repo).UploadFile.func2         96B  repo_result.go:642
 //	FUNC-0xd3d960 (*repo).ListFiles             2816B  repo_result.go:651
-//	FUNC-0xd3e4c0 (*repo).ListFiles.func1          96B
-//	FUNC-0xd3e460 (*repo).ListFiles.func2          96B
+//	FUNC-0xd3e4c0 (*repo).ListFiles.func1          96B  repo_result.go:672
+//	FUNC-0xd3e460 (*repo).ListFiles.func2          96B  repo_result.go:681
 //	FUNC-0xd3e520 (*repo).RetrieveFile          2880B  repo_result.go:690
-//	FUNC-0xd3f0c0 (*repo).RetrieveFile.func1       96B
-//	FUNC-0xd3f060 (*repo).RetrieveFile.func2       96B
+//	FUNC-0xd3f0c0 (*repo).RetrieveFile.func1       96B  repo_result.go:708
+//	FUNC-0xd3f060 (*repo).RetrieveFile.func2       96B  repo_result.go:717
 //	FUNC-0xd3f120 (*repo).DeleteFile            2880B  repo_result.go:727
-//	FUNC-0xd3fcc0 (*repo).DeleteFile.func1         96B
-//	FUNC-0xd3fc60 (*repo).DeleteFile.func2         96B
+//	FUNC-0xd3fcc0 (*repo).DeleteFile.func1         96B  repo_result.go:745
+//	FUNC-0xd3fc60 (*repo).DeleteFile.func2         96B  repo_result.go:754
 //	FUNC-0xd3fd20 (*repo).RetrieveFileContent   2880B  repo_result.go:764
-//	FUNC-0xd408c0 (*repo).RetrieveFileContent.func1 96B
-//	FUNC-0xd40860 (*repo).RetrieveFileContent.func2 96B
+//	FUNC-0xd408c0 (*repo).RetrieveFileContent.func1 96B  repo_result.go:782
+//	FUNC-0xd40860 (*repo).RetrieveFileContent.func2 96B  repo_result.go:791
 // 另：FUNC-0xd409c0 GENERATED type:.eq 等式包装（P03 分类范围外，不入业务分母不落源码，
 // 沿 MOD-011/MOD-015 先例）。
