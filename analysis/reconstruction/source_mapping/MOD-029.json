@@ -1,0 +1,224 @@
+{
+  "module_id": "MOD-029",
+  "produced_by": "P07-B39（S-20261208-012 交付轮；实施子代理交付+对抗复核独立取证+主会话登记）",
+  "package": "app/internal/web/repository/api_repo/so_model_repo",
+  "source_file": "reconstruction/app/internal/web/repository/api_repo/so_model_repo/repo_result.go",
+  "mappings": [
+    {
+      "function_id": "FUNC-0xd4f380",
+      "file": "app/internal/web/repository/api_repo/so_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/so_model_repo.(*repo).getDomain",
+      "source_position": "repo_result.go:64（DWARF decl）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd4f380/analysis.md (E2/E5)",
+        "asm：IsPrivateBool CALL 0xd1a0a0 @0xd4f3cd；GetCnf 无条件双调 @0xd4f3f5/0xd4f4d3；DependencyAdrIdc@0x108 mapaccess2_faststr @0xd4f4a3；concatstring3 scene_\"_\"_modelType @0xd4f489；ModelProxyAdrIdc@0xc8/ModelProxyAdr@0xa0；env.active fun[2]=Value() 三处 @0xd4f540/0xd4f5aa/0xd4f5f7",
+        "双返回值恒 \"\"（四路径 RCX/RDI 全零，DWARF 原型 string,string——与 openai 单返回分叉）"
+      ],
+      "placeholder": null,
+      "notes": "三层回退：IsPrivate→DependencyAdrIdc[scene_modelType][env]→ModelProxyAdrIdc[env]→ModelProxyAdr→\"\"；GetCnf 双调/env.Value() 双调双查源码形态如实保留"
+    },
+    {
+      "function_id": "FUNC-0xd4f680",
+      "file": "app/internal/web/repository/api_repo/so_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/so_model_repo.(*repo).GetResult",
+      "source_position": "repo_result.go:90（DWARF decl）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd4f680/analysis.md (E2/E3/E5)",
+        "errno：0x279c=10140 @0xd4f8b7(movq)/0xd4f8d3(mov)、0x279f=10143 @0xd5087c、0x279d=10141 @0xd50a47（objdump 重放复核）",
+        "4 opts 装配点 @0xd4fe29-0xd4ff5c 恰 4 槽（Authorization/360GPT-Organization 两头缺失独立直证）；静态 funcval 0x19c0a48→0xd54800 ELF 直读",
+        "超时键 so_model_stream_timeout 22B @0x1107b2d 缺省 600 v>=1 JG @0xd501e7"
+      ],
+      "placeholder": null,
+      "notes": "SSE 流式主流程：getDomain→api 拼接→GetModelConfig 透传→mod_glm 替换链→4 opts NewClient→StopBackOff→func1 订阅（17 槽捕获 144B）→model_cost/interval 回写→end/ok 终态→错误分类 429→10143/canceled 免日志/其余→10141；闭包谱系 func1/1.1/1.2+4 sse 工厂折叠（头注判 9）"
+    },
+    {
+      "function_id": "FUNC-0xd50ba0",
+      "file": "app/internal/web/repository/api_repo/so_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/so_model_repo.(*repo).GetResult.func1",
+      "source_position": "repo_result.go:149（DWARF decl；落码折叠入 GetResult handler 字面量）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd50ba0/analysis.md (E2/E3/E5)",
+        "17 槽捕获布局（+0x30 &isChinese/+0x38 &sTime/+0x70 &modelConfig/+0x78 once/+0x88 replyChan 等以父装配+读取双证）",
+        "regexp `^[一-龥]{0,}$` 15B @0x10fd392；全角逗号 EF BC 8C @0x10e9961；\"data: \" 6B @0x10f299e；agent 五名表 memequal×5 @0xd51766-0xd51840"
+      ],
+      "placeholder": null,
+      "notes": "SSE 逐事件回调：infer_pod_ip→utf8 门→<br> 替换→isChinese 跨事件状态闭环→首片三计时（First Res/KToken 除零守卫+INT_MIN 边界）→StreamJson 门 Unmarshal+钳制+空守卫（func1.1）→token 四键→agent 表 Choices 替换→replyChan message+once（func1.2）→Token Usage Code=0"
+    },
+    {
+      "function_id": "FUNC-0xd51b60",
+      "file": "app/internal/web/repository/api_repo/so_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/so_model_repo.(*repo).GetResult.func1.1",
+      "source_position": "repo_result.go:196（DWARF decl；折叠入 once.Do 字面量）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd51b60/analysis.md (E5)",
+        "13 指令：chansend1 0x40a4e0 @0xd51b77；funcval {0xd51b60, replySig} @0xd514d9-0xd514f0；doSlow 0x47f080 @0xd5150e"
+      ],
+      "placeholder": null,
+      "notes": "空 Choices 守卫 once 信号闭包（replySig <- struct{}{} 折叠）"
+    },
+    {
+      "function_id": "FUNC-0xd51b20",
+      "file": "app/internal/web/repository/api_repo/so_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/so_model_repo.(*repo).GetResult.func1.2",
+      "source_position": "repo_result.go:233（DWARF decl；折叠入 once.Do 字面量）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd51b20/analysis.md (E5)",
+        "13 指令同 func1.1 体；funcval @0xd519d3-0xd519ea；doSlow @0xd51a0c"
+      ],
+      "placeholder": null,
+      "notes": "正常 message 发送后 once 信号闭包——流结束信号恰发一次"
+    },
+    {
+      "function_id": "FUNC-0xd51d00",
+      "file": "app/internal/web/repository/api_repo/so_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/so_model_repo.(*repo).GetResultNotStream",
+      "source_position": "repo_result.go:265（DWARF decl）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd51d00/analysis.md (E2/E3/E5)",
+        "errno：0x279f=10143 @0xd527d4、0x279d=10141 @0xd52961、0x279e=10142 @0xd52dbe（objdump 重放复核）；0x279c 全函数区间零装载（无 10140 出口——与 GetResult 分叉）",
+        "Usage 五槽装配 @0xd53683-0xd53727（+0x50 Out/+0x58 In/+0x60 In+Out ADD @0xd536a7/+0x68 Real/+0x70 In-Real SUB @0xd536c3）；键串 prompt_cache_hit_tokens 23B @0x1107aa3 与 S14 c.Set 同串互证",
+        "Id=捕获 requestId：asm 全文零 \"|\" 立即数（与 openai GetResultNotStream Id|resp.Id 分叉）"
+      ],
+      "placeholder": null,
+      "notes": "非流式主路径：超时键 so_model_not_stream_timeout→GetModelConfig→GetCnf→mod_glm 替换（序与 GetResult 不同）→backoff.RetryNotify 单次→错误分类→Unmarshal SoModelNotStreamResponse（err→10142）→Output 规整（assistant）→agent 表替换→Usage 五值（PromptCacheHitTokens=RealPrefixCacheLength/PromptCacheMissTokens=In-Real——报告未决 3 按交付面字段表+键串证据落定）→token 四键→Marshal"
+    },
+    {
+      "function_id": "FUNC-0xd538c0",
+      "file": "app/internal/web/repository/api_repo/so_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/so_model_repo.(*repo).GetResultNotStream.func1",
+      "source_position": "repo_result.go:305（DWARF decl；落码折叠入 backoff operation 字面量）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd538c0/analysis.md (E2/E3/E5)",
+        "10 槽捕获 80B duffzero 0x474390；RetryNotify 0xd2c960 @0xd5258a funcval 间接首调 @0xd525af",
+        "http.DefaultTransport 全局 [0x22426d0/0x22426d8] 直写 @0xd539d6/0xd539f8（与 openai modelTransport 分叉）；sid 头 3B @0x10e9ae7"
+      ],
+      "placeholder": null,
+      "notes": "backoff operation：WithTimeout→beego POST→Body []byte 显式转换→SetTransport(DefaultTransport)→Content-Type/sid 双头→PrometheusBuilder{so_model_not_stream}+AddFilters→Response→错误三岔（err 透传/Body nil/非 200 Close 直调）→infer_pod_ip 头→defer Close（func1.1 open-coded）→ReadAll→*res 写回→cancel→err 透传"
+    },
+    {
+      "function_id": "FUNC-0xd54080",
+      "file": "app/internal/web/repository/api_repo/so_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/so_model_repo.(*repo).GetResultNotStream.func1.1",
+      "source_position": "repo_result.go:328（pcfile；DWARF decl null——B18 双口径分歧注记；折叠入 defer 语句）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd54080/analysis.md (E2/E5)",
+        "22 指令；open-coded defer panic 帧簿记 [R14+0x20] 形态；funcval 槽 [RSP+0x118] @0xd53d84-0xd53dab；两出口内联直调 @0xd53e7b/0xd53ec8"
+      ],
+      "placeholder": null,
+      "notes": "defer resp.Body.Close() 方法值编译件（B28/B35/B37 折叠先例）"
+    },
+    {
+      "function_id": "FUNC-0xd540e0",
+      "file": "app/internal/web/repository/api_repo/so_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/so_model_repo.(*repo).GetModerationResult",
+      "source_position": "repo_result.go:442（DWARF decl）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd540e0/analysis.md (E2/E5)",
+        "errno：0x27b2=10162 @0xd54761（objdump 重放复核）",
+        "SetTimeout 常量 0x4a817c800（20s）@0xd544a3/0x29e8d60800（180s）@0xd544b9 ELF 直读；\"/360?model=\" 11B @0x10f9372"
+      ],
+      "placeholder": null,
+      "notes": "内容审核调用：无 GetModelConfig/mod_glm/配置表超时——固定 20s/180s 双常量；零 Unmarshal 整体 RawMessage 透传；错误路径 errors.Wrap+10162 且回传原始字节"
+    },
+    {
+      "function_id": "FUNC-0xd54800",
+      "file": "app/internal/web/repository/api_repo/so_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/so_model_repo.(*repo).GetResult.ClientRequestMethodPost.func2",
+      "source_position": "decl_file=/go/src/app/pkg/r3labs/sse/client.go:31（分叉：符号归本包，闭包类型声明在被内联 sse 工厂——B17 FUNC-0xd40960 同型判定；落码折叠入 sse.NewClient opts 字面量）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd54800/analysis.md (E2/E5)",
+        "零捕获静态 funcval 0x19c0a48（.rodata 8B=0xd54800 直读）；Method len=4 @0xd5480a/ptr @0x10e9ef7"
+      ],
+      "placeholder": null,
+      "notes": "c.Method=\"POST\"——SSE 默认 GET 唯一运行时覆盖点"
+    },
+    {
+      "function_id": "FUNC-0xd51c00",
+      "file": "app/internal/web/repository/api_repo/so_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/so_model_repo.(*repo).GetResult.ClientRequestHeader.func4",
+      "source_position": "decl_file=/go/src/app/pkg/r3labs/sse/client.go:37（分叉同上；折叠入 opts 字面量）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd51c00/analysis.md (E2)",
+        "捕获 key=\"Content-Type\" 12B @0x10f9b9d/value=\"application/json\" 16B @0x10fe188；mapassign_faststr @0xd51c33"
+      ],
+      "placeholder": null,
+      "notes": "c.Headers[\"Content-Type\"]=\"application/json\""
+    },
+    {
+      "function_id": "FUNC-0xd51c80",
+      "file": "app/internal/web/repository/api_repo/so_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/so_model_repo.(*repo).GetResult.ClientRequestHeader.func3",
+      "source_position": "decl_file=/go/src/app/pkg/r3labs/sse/client.go:37（分叉同上；折叠入 opts 字面量）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd51c80/analysis.md (E2)",
+        "捕获 key=\"sid\" 3B @0x10e9ae7/value=hdrSid（RequestIdString @0xd4fe24 产物）；mapassign @0xd51cb3"
+      ],
+      "placeholder": null,
+      "notes": "c.Headers[\"sid\"]=requestId——与 openai 族 u-request-id 键分叉"
+    },
+    {
+      "function_id": "FUNC-0xd51ba0",
+      "file": "app/internal/web/repository/api_repo/so_model_repo/repo_result.go",
+      "symbol": "app/internal/web/repository/api_repo/so_model_repo.(*repo).GetResult.ClientRequestBody.func5",
+      "source_position": "decl_file=/go/src/app/pkg/r3labs/sse/client.go:43（分叉同上；折叠入 opts 字面量）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xd51ba0/analysis.md (E2)",
+        "单指针捕获（bytes.Buffer 0x100a7e0 @0xd4fe86，buf 三字=modelParam）；[c+0x98] Body 写 @0xd51bac 区"
+      ],
+      "placeholder": null,
+      "notes": "c.Body=bytes.NewBuffer(modelParam)——POST 体注入"
+    },
+    {
+      "function_id": "FUNC-0xd54860",
+      "file": "app/internal/web/repository/api_repo/so_model_repo/repo_result.go",
+      "symbol": "type:.eq.app/internal/web/repository/api_repo/so_model_repo.repo",
+      "source_position": "<autogenerated>:1（DWARF）",
+      "r_state": "R00_NOT_STARTED",
+      "evidence": [
+        "function_master GENERATED 行（160B 槽位）",
+        "repo 载体 struct{cache; admManageApi} 已随本文件重建，编译时自动产出等价等式函数"
+      ],
+      "placeholder": {
+        "kind": "GENERATED_NOT_RECONSTRUCTED",
+        "note": "GENERATED compiler artifact, not reconstructed (MOD-011/MOD-022/MOD-032/MOD-034 precedent)",
+        "replacement_condition": "不入业务源码恢复分母；编译器由结构体自动生成",
+        "impact": "无"
+      },
+      "notes": "GENERATED 编译器产物，不入源码"
+    }
+  ],
+  "types_reconstructed": [
+    "SoModelParams (152B/11 字段@0x00..0x88; goresym VA 0x1099520; ELF rtype 直读尺寸/字段数/偏移独立复核; Message []openai_model_entity.Message/FunctionCall/ToolChoice interface{} omitempty)",
+    "SoModel10BParams (176B/16 字段@0x00..0xa8; goresym VA 0x10adec0; 与 SoModelParams 差异=源码事实：N/BestOf/UseBeamSearch/Stream/Stop/PresencePenalty/FrequencyPenalty/PrefixCacheLength 增补、NumBeams/Functions/FunctionCall 缺席；Stop/ToolChoice 无 omitempty)",
+    "SoModelNotStreamResponse (96B/6 字段@0x00..0x58; goresym VA 0x106a120; GetResultNotStream Unmarshal 目标 newobject 0x106a120 @0xd52acf asm 直证; 消费偏移 InputTokenNum@0x30/OutputTokenNum@0x38/RealPrefixCacheLength@0x58/Output@0x00 与 rtype 逐项吻合; Text 零消费如实保留)"
+  ],
+  "deviations_from_task_brief": [
+    "getDomain 双返回值（与 openai 单返回分叉）：DWARF 原型 string,string 四路径第二返回恒 \"\"；路由键=scene+\"_\"+modelType 拼接（openai scene 死参直查 modelType）——本包 asm 独立裁定",
+    "GetResult 4 opts（openai 六 opts）：Authorization/360GPT-Organization 两头缺失独立直证（asm opts 装配点恰 4 槽）；sid 键（非 u-request-id）；无 [DONE] 特判（asm 全链零 \"[DON\" 立即数）",
+    "GetResultNotStream 无 10140 出口（0x279c 全区间零装载）；HTTP op 用 http.DefaultTransport 直写（非 modelTransport）；Id=捕获 requestId 无 \"|\" 拼接；GetModelConfig 实参=api 拼接串",
+    "Usage 五值字段映射（报告未决 3 落定）：PromptCacheHitTokens=RealPrefixCacheLength（键串 @0x1107aa3 与 c.Set 同串互证）/PromptCacheMissTokens=In-Real（SUB @0xd536c3）——按交付面字段表+键串证据裁定",
+    "报告面勘误 2 条（E2 实证裁定，不改 analysis/）：①FUNC-0xd50ba0 空守卫日志分支条件实读 isChinese 槽（[RSP+0x130]，语义=最近事件是否全中文）非报告面 *isFirst；②FUNC-0xd4f680 proxy_model Set=InnerModel 原值（mod_glm 改写只写 api 不回写 innerModelType，CMOVNZ 副本直证）非报告面「改写后值」",
+    "4 个 sse 工厂闭包（decl_file=sse client.go:31/37/37/43 分叉）折叠入 GetResult 体内 sse.NewClient opts 字面量（B17 openai_model_repo 同型 FUNC-0xd40960 判定+MOD-038 无工厂方法交付面）",
+    "so_model_entity 在 DWARF 无 CU（bert_model_entity 同形）：goresym runtime 描述符权威+ELF rtype 直读复核；SoModelParams/SoModel10BParams 为 chat_service 装配面请求体类型（13 函数 asm 零消费、goresym 字段链直证全集），按 B36 全集重建口径交付"
+  ],
+  "summary": {
+    "total": 14,
+    "implemented": 13,
+    "placeholder": 0,
+    "generated_not_reconstructed": 1,
+    "business_denominator": "13/13 全覆盖零占位；14 行登记=13 业务 R06+1 GENERATED type:.eq（so_model_repo.repo 载体等式）不入业务分母（沿先例两口径并记）"
+  }
+}
