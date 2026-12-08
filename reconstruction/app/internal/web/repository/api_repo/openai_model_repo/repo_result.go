@@ -26,8 +26,9 @@
 //     （fileId/purpose/modelType/modelParam/replySig/replyChan/fileInfo/fileHeader）。
 //     缩口披露：GetEmbeddingResult（0xd3aea0，(c,model,input)→bert_model_entity.
 //     OpenaiEmbeddingsResponse，DWARF 原型 ：525 直证）因 bert_model_entity 包未交付、签名面
-//     类型不可引用，暂不入本接口声明；交付该包的波次随批补入第 9 方法，并在全方法齐后补
-//     `var _ Repo = (*repo)(nil)` 编译期断言（本波不预支）。
+//     类型不可引用，暂不入本接口声明——当前声明系 8/9 临时不完整过渡态（R4V 措辞勘误：
+//     「全量直证」仅指证据面，声明面不得称全量）；交付该包的波次随批补入第 9 方法，并在
+//     全方法齐后补 `var _ Repo = (*repo)(nil)` 编译期断言（本波不预支）。
 //
 //  2. repo 载体双字段：goresym Types VA 0xff2f20 Struct（cache cache.Repo @0x00 /
 //     admManageApi adm_manage_api_repo.Repo @0x10）；getDomain asm [r+0x10]/[r+0x18] 接口双字
@@ -108,17 +109,24 @@
 package openai_model_repo
 
 import (
+	"bytes" // GetResult bytes.NewBuffer（newobject 0x100a7e0 @0xd34699 直证）
 	"context"
 	"crypto/tls" // glob..func1（tls.Config newobject 0x10c5320 直证）
 	"encoding/json"
+	"fmt"       // GetResult Sprintf（0x5001c0 @0xd35666/0xd35906/0xd35a7a 直证）
 	"math/rand" // getFreeEndpoint rand.Intn(2) 0x671c20
 	"mime/multipart"
 	"net"      // hostsFirstDialContext DialContext 0x55e240/SplitHostPort 0x571620；defaultDialer
 	"net/http" // glob..func1 Clone 0x7bbaa0/DefaultTransport 0x22426d0
 	"os"       // lookupLocalHosts ReadFile 0x4f6520
 	"regexp"   // removeImageMarkdown MustCompile 0x61b740
+	"strconv"  // GetResult FormatInt 0x48d160 @0xd345cd（基数 10）
 	"strings"  // IndexByteString 0x407c80/genSplit 0x511740/TrimSpace/Index/Fields/EqualFold
+	"sync"     // GetResult once（newobject sync.Once 0xfe7620 @0xd34160 直证）
 	"time"     // defaultDialer 30s 静态初值（ELF 30000000000 直读）
+
+	"github.com/pkg/errors"                // DEP-039 v0.9.1（GetResult fundamental itab 0x1af6520+callers 0xa58220 直证）
+	backoff "gopkg.in/cenkalti/backoff.v1" // DEP-076 v1.1.0（GetResult StopBackOff itab 0x1afc4e0 直证）
 
 	"app/internal/pkg/cache"
 	"app/internal/pkg/config"
@@ -130,12 +138,15 @@ import (
 
 	gin_core "v.src.corp.qihoo.net/soweb/go-lego/gin-core" // DEP-082（仅 Context 类型面）
 	"v.src.corp.qihoo.net/soweb/go-lego/pkg/env"           // getDomain env.active 全局（头注判 5 兜底键）
+	"v.src.corp.qihoo.net/soweb/go-lego/prometheus"        // DEP-082（GetResult QpsCountLog 0xcf9940/func1 LatencyLog 0xcf9c60，Wrapper @0x22623b0）
 )
 
-// Repo — OpenAI 模型上游服务仓储接口（goresym Types VA 0x1021ac0 Interface Reconstructed
-// 全量直证；itab @0x1b06ae8 fun[0..9] 字母序逐项+fun[9]=unreachableMethod）。
-// 签名面 = 各函数 Ghidra 伪码头 DWARF 原型（参数名逐一亲读）。GetEmbeddingResult 缩口披露
-// 见头注判 1（bert_model_entity 未交付，交付批补入）；i() 未导出密封标记。
+// Repo — OpenAI 模型上游服务仓储接口（B37 首波 R4V 勘误：临时不完整声明）。
+// 证据面=goresym Types VA 0x1021ac0 Interface Reconstructed+itab @0x1b06ae8 fun[0..9]
+// 全量直证（9 业务方法+i()）；声明面仅 8/9——GetEmbeddingResult 待 bert_model_entity
+// 交付波次补入第 9 方法，全齐后补 `var _ Repo = (*repo)(nil)` 编译期断言（头注判 1）。
+// 本声明系过渡形态，不得据以宣称接口已全量落码。签名面 = 各函数 Ghidra 伪码头 DWARF
+// 原型（参数名逐一亲读）；i() 未导出密封标记。
 type Repo interface {
 	DeleteFile(c gin_core.Context, fileId string) (json.RawMessage, error, int)
 	GetImagesGenerationsResult(c gin_core.Context, modelType string, modelParam json.RawMessage) (json.RawMessage, error, int)
@@ -245,6 +256,259 @@ func (r *repo) getDomain(c gin_core.Context, scene string, modelType string) str
 	}
 	return "" // 0xd33fb9 双零串（非私有化/错误/未命中三路汇入）
 }
+
+// Reconstruction of FUNC-0xd340c0 (P06-B17) — evidence: analysis.md (E2/E3/E5); R-state: R06
+// repo_result.go:122。OpenAI 流式对话主入口（1458 指令/8480B 槽位，本模块最大函数；复核 P3 勘误：1450 系报告口径，objdump 实测 1458）：路由解析
+// getDomain（空→10100）→ sse 客户端装配（6 个 opts 闭包：Method=POST/四头/Body，连接复用
+// modelTransport——TLS 不校验+hosts 优先拨号）→ Zhinaoextra-* 头透传（剥前缀取首值）→
+// responsibility 模型 Saas 态覆写 Authorization+改写请求体 model 字段 → 关闭自动重连
+// （StopBackOff）、超时取 ConstCfg["openai_model_stream_timeout"]（缺省 600s）→ 订阅流
+// （每事件经 func1 中继 replyChan，终态补发 "end"/"ok"）→ 错误分类 429→10101 /
+// 400+content_filter→10104 / 400+Message→10105 / 400+不可解析→10102 / 其余→10100。
+// errno 映射（asm 五处立即数钉扎）：0x2794=10100（路由缺失/默认）、0x2795=10101、
+// 0x2796=10102、0x2798=10104、0x2799=10105；错误对象统一 pkg/errors.fundamental{msg,
+// callers()}（itab 0x1af6520）。cancel 在全部 6 个返回点显式调用（0xd3581d/0xd35bdb/
+// 0xd35ec6/0xd360ae/0xd360f9/0xd35d7c，无 deferreturn——[RSP+0x207] 编译器武装标志）。
+// asm 直读勘误报告面三点：①首片分支含 c.Set("model_first_word_cost",ms)（0xd36517 键
+// 21B ELF 直读，报告伪代码未载）；②透传键来源系 strings.TrimPrefix（第二段 memequal
+// 0xd34dee+未命中保原键 0xd34e17 JZ 直证——报告面 k[len(prefix):] 形态仅 HasPrefix 下等价）；
+// ③GetCnf 双调用（0xd34273 saas 面/0xd35213 超时面，DWARF cfg,err:136 单 err 复用）。
+// 闭包谱系：func1（:189，13 字捕获布局见其头注）+func1.1/1.2/1.3（:191/:213/:249，三个
+// once.Do 字面量折叠）+ClientRequestMethodPost.func2/ClientRequestHeader.func3..func6/
+// ClientRequestBody.func7（decl_file=sse client.go:31/37/43 分叉——符号归属本包、闭包类型
+// 声明在被内联的 sse 工厂，沿 B28/B35 折叠先例落 GetResult 体内 opts 字面量；登记照录
+// decl_file 事实）。FUNC-0xd409c0（160B GENERATED type:.eq）不在本波、不落源码。
+func (r *repo) GetResult(c gin_core.Context, modelType string, modelParam json.RawMessage, replySig chan struct{}, replyChan chan *sse.Event) (error, int) {
+	once := &sync.Once{}                                // newobject(sync.Once 0xfe7620) @0xd34160 → [RSP+0x470]（func1/1.1/1.2/1.3 共享）
+	scene := "openai_model"                             // 0xd3417b/0xd34180（12B @0x10fa73d ELF 直读）
+	if modelType == "360gpt-turbo-32k-responsibility" { // 0xd34175 CMP len,0x1f + 0xd341a0 memequal（31B @0x1112a14）
+		scene = "so_model" // 0xd341b1/0xd341b6（8B @0x10f5b77）——scene 为 getDomain 编译期死值（getDomain 头注判 5）
+	}
+	api := r.getDomain(c, scene, modelType) // :128 @0xd341f9（scene 经 RDI/RSI 传参如实保留）
+	if api == "" {                          // 0xd34200 TEST RBX → 0xd34871
+		apikeyShort := intid.ApiKeyShortString(c)                                    // 0xd1ad60 @0xd34881
+		log.Error(c, "request openai api route not found :", modelType, apikeyShort) // 串头 0x1af5540→36B ELF 直读；EDI=3 @0xd34967
+		return errors.New("未找到业务模型路由配置"), 10100                                      // msg 33B@0x1116397；fundamental itab 0x1af6520 + callers @0xd3496c；0x2794 @0xd349d7
+	}
+	c.Set("dst_url", api)              // 键 7B@0x10f4231；convTstring @0xd34219；Set fun[43]（itab+0x170）@0xd3424b
+	cfg, err := config.GetCnf()        // 0xd17160 @0xd34273 + 双 512B duffcopy（0xd3428d/0xd342b0）——GetCnf 调用点 #1（saas 面）
+	var saasApikey string              // DWARF saasApikey:134
+	var useAscendSafetyReplyModel bool // DWARF :135
+	if err == nil {                    // 0xd342b9 TEST RAX；非零双零值（0xd342be-0xd342c5）
+		saasApikey = cfg.SaasApikey                               // 副本 0x848 基+0x1a0=416（0xd342c7/0xd342cf）；len==0 归一化 CMOV @0xd342e8/0xd342f1
+		useAscendSafetyReplyModel = cfg.UseAscendSafetyReplyModel // 副本+0x1b1=433（MOVZX @0xd342d7）
+	}
+	paramBytes := modelParam                                                         // 0xd34357 区三字直拷（[RSP+0xc90/c98/ca0] → 0x2a0/0x2a8/0x3c8）
+	if useAscendSafetyReplyModel && modelType == "360gpt-turbo-32k-responsibility" { // 0xd34305 TEST DIL；0xd34316 len 0x1f + memequal @0xd34336
+		p := &openai_model_entity.OpenaiModelParams{} // newobject 0x10b8300 @0xd34380
+		json.Unmarshal(modelParam, p)                 // 0xd343af（err 忽略，报告面如实）
+		p.Model = "responsibility"                    // 14B@0x10fc691 @0xd343bc-0xd343df（写屏障慢路 0xd343cd）
+		paramBytes, _ = json.Marshal(p)               // convT 0x40fac0 @0xd343e9 + Marshal @0xd343f8（err 忽略）
+	}
+	log.NewLogger(c).Info("get openai model params:", string(paramBytes)) // NewLogger @0xd34440；串头 0x1af5550→24B；slicebytetostring @0xd3448f；zap Info EDI=2 @0xd344c8
+	hdrAuth := "Bearer " + intid.ApiKeyString(c)                          // 0xd1ab20 @0xd34540 + concatstring2 @0xd34559（"Bearer "@0x10f3cdc/7）
+	hdrOrg := strconv.FormatInt(int64(intid.RealOrgIdInt(c)), 10)         // 0xd1aee0 @0xd345c3 + FormatInt @0xd345cd（EBX=0xa 基数）
+	hdrReqID := intid.RequestIdString(c)                                  // 0xd17720 @0xd34637
+	body := bytes.NewBuffer(paramBytes)                                   // newobject(bytes.Buffer 0x100a7e0) @0xd34699 + buf 三字装配 @0xd3469e-0xd346d9
+	client := sse.NewClient(api,                                          // :151 @0xd34797；opts[0..5] @0xd346dd-0xd34794（[RSP+0x5c0..0x5f0] 六字 funcval 数组，NewClient 选项循环 CALL RSI @0xd2d0d7 逐项应用）
+		// Reconstruction of FUNC-0xd40960 (P06-B17) — evidence: analysis.md (E2/E5); R-state: R06（折叠，B28/B35 先例）
+		// decl_file=sse client.go:31（分叉：符号归属本包、闭包类型声明在被内联工厂 sse.ClientRequestMethodPost——
+		// 二进制身份按 binary_id+entry 归本包）。18 指令/96B 槽位；零捕获静态 funcval 0x19c1268（.rodata
+		// 直读 8B=0xd40960 自证，ELF 直读）经 opts[0] @0xd34718 LEA 传入。职责：SSE 默认 GET 唯一
+		// 运行时覆盖点——Method 改写 POST（[c+0xa0]="POST"@0x10e9ef7/4、len [c+0xa8]=4 @0xd4098d-0xd40994，
+		// 指针字写屏障 0x473ca0 @0xd4097e）。同型实例 so_model_repo 侧未覆盖（funcs_full 在案）。
+		func(c *sse.Client) { c.Method = "POST" }, // 0xd40960：[RAX+0xa0]/[RAX+0xa8] 双字写
+		// Reconstruction of FUNC-0xd36e00 (P06-B17) — evidence: analysis.md (E2/E5); R-state: R06（折叠）
+		// decl_file=sse client.go:37（分叉，同上机制；命名=Caller.<被内联工厂>.funcN 编译器改名——推断 B，
+		// so_model_repo 同型闭包旁证）。33 指令/128B 槽位；捕获 key="Content-Type"（12B@0x10f9b9d）/
+		// value="application/json"（16B@0x10fe188）ELF 直读，闭包 ctx @[RSP+0x568..0x588] 装配
+		// @0xd344ce-0xd3452e，opts[1] @0xd34727。职责：mapassign_faststr（0xf8c260）写 c.Headers
+		// （[c+0x40]）@0xd36e33——request() 逐头 CanonicalMIMEHeaderKey 后 Set（MOD-038 FUNC-0xd2ddc0）。
+		func(c *sse.Client) { c.Headers["Content-Type"] = "application/json" }, // 0xd36e00：[RAX+0x40] map + 键值写入
+		// Reconstruction of FUNC-0xd36d80 (P06-B17) — evidence: analysis.md (E2/E5); R-state: R06（折叠）
+		// decl_file=sse client.go:37（分叉）。33 指令/128B；捕获 key="Authorization"（13B@0x10fabe4）/
+		// value=hdrAuth（concatstring2 0x459480 @0xd34550-0xd34559 产物），ctx @[RSP+0x540..0x560]
+		// @0xd3455e-0xd345ab，opts[2] @0xd34737。职责同 func3（mapassign @0xd36db3）。responsibility
+		// Saas 态由下方 0xd34f40 mapassign 覆写同键。
+		func(c *sse.Client) { c.Headers["Authorization"] = hdrAuth }, // 0xd36d80
+		// Reconstruction of FUNC-0xd36d00 (P06-B17) — evidence: analysis.md (E2/E5); R-state: R06（折叠）
+		// decl_file=sse client.go:37（分叉）。33 指令/128B；捕获 key="360GPT-Organization"（19B@0x110200c）/
+		// value=hdrOrg（FormatInt 产物），ctx @[RSP+0x518..0x538] @0xd345d2-0xd3462f，opts[3] @0xd34747。
+		func(c *sse.Client) { c.Headers["360GPT-Organization"] = hdrOrg }, // 0xd36d00：mapassign @0xd36d33
+		// Reconstruction of FUNC-0xd36c80 (P06-B17) — evidence: analysis.md (E2/E5); R-state: R06（折叠）
+		// decl_file=sse client.go:37（分叉）。33 指令/128B；捕获 key="u-request-id"（12B@0x10fa749）/
+		// value=hdrReqID（RequestIdString 产物），ctx @[RSP+0x4f0..0x510] @0xd3463c-0xd34689，opts[4] @0xd34757。
+		func(c *sse.Client) { c.Headers["u-request-id"] = hdrReqID }, // 0xd36c80：mapassign @0xd36cb3
+		// Reconstruction of FUNC-0xd36c20 (P06-B17) — evidence: analysis.md (E2/E5); R-state: R06（折叠）
+		// decl_file=sse client.go:43（分叉；工厂=被内联 sse.ClientRequestBody）。19 指令/96B 槽位；
+		// 捕获 body *bytes.Buffer 1 字，ctx @[RSP+0x498..0x4b0] @0xd346dd-0xd346f5（ctx[+0x08]=@0xd346f5），
+		// opts[5] @0xd34767。职责：c.Body=body（[c+0x98] @0xd36c4c；nil 守卫 TEST byte [RAX],AL
+		// @0xd36c2a + 写屏障 0x473cc0）——request() 以 io.Reader 读出 POST 体（MOD-038）。注：
+		// SubscribeWithContext.func1 每轮重试以 stream 名重建 Body（client.go:106 fork 特有），本
+		// 捕获值与 stream 实参同源（paramBytes），行为一致。
+		func(c *sse.Client) { c.Body = body }, // 0xd36c20
+	)
+	client.Connection = &http.Client{Transport: modelTransport} // newobject(http.Client 0x103e120) @0xd347ab；RoundTripper itab 0x1af7200 + 全局 [0x2262b38] → client+0x58 @0xd347d2/0xd347f9
+	if h := c.Header(); h != nil {                              // fun[19]（itab+0xb0）@0xd34814；nil 直落 0xd34cc5
+		h2 := h.Clone()        // net/http Header.Clone 编译器全量内联展开（0xd3482d-0xd34cbd：nv 累计循环+makeslice(string,nv,nv) @0xd34a59+makemap(0x1085600,len(h)) @0xd34ad2+copy/sv[:n:n] 共享底层数组——go stdlib header.go Clone 形态逐段吻合，nil 值保持分支 @0xd34c6e）
+		for k, v := range h2 { // :159（0xd34cc5-0xd34ea6 mapiterinit/mapiternext）
+			if strings.HasPrefix(k, "Zhinaoextra-") && len(v) != 0 { // 前缀 12B@0x10fa755 ELF 直读：两段 memequal 0xd34d96/0xd34dee——第二段为 TrimPrefix 内联（未命中保原键 0xd34e17 JZ 直证）
+				client.Headers[strings.TrimPrefix(k, "Zhinaoextra-")] = v[0] // client+0x40 mapassign_faststr @0xd34e67；v[0] 首元素 [RSI]/[RSI+8] @0xd34e43-0xd34e52；k[12:] 切片守卫 panicSliceAlen @0xd36125
+			}
+		}
+	}
+	if modelType == "360gpt-turbo-32k-responsibility" && saasApikey != "" { // 0xd34ebd len 0x1f + memequal @0xd34ed1 + 0xd34ee6 TEST saas.len
+		client.Headers["Authorization"] = "Bearer " + saasApikey // concatstring2 @0xd34f05（"Bearer "@0x10f3cdc）+ mapassign @0xd34f40——Saas 态覆写 func4 值
+	}
+	log.NewLogger(c).Info("request openai stream api ", api) // NewLogger @0xd34f8e；串头 0x1af5560→26B；zap Info EDI=2 @0xd35014
+	client.ReconnectStrategy = &backoff.StopBackOff{}        // StopBackOff itab 0x1afc4e0 → client+0x18 @0xd35028 + zerobase 0x2298dc0 → client+0x20 @0xd35048（零尺寸值指针装配，关闭 sse 自动重连）
+	isFirst := true                                          // [RSP+0x206]=1 @0xd3504c（func1 首片清零——闭包指针捕获）
+	sTime := time.Now()                                      // :172 @0xd35054 → [RSP+0x4b8..0x4d0]（func1 指针捕获/回写）
+	t2 := time.Now()                                         // @0xd35071 → [RSP+0x2c8/0x2d0/0x420]（订阅耗时基准）
+	apikeyShort := intid.ApiKeyShortString(c)                // :174 @0xd350a0
+	var modelWordMaxIntervalCost int64                       // :175 [RSP+0x260]=0 @0xd350b5（func1 维护最大片间隔，订阅后回读）
+	c.Set("real_model", modelType)                           // 键 10B@0x10f8222；convTstring @0xd350d1；Set @0xd35103
+	promptTokens := intid.PromptTokensInt(c)                 // 0xd1a520 @0xd35115
+	prometheus.Wrapper.QpsCountLog(prometheus.QPSRecord{     // Wrapper 全局 [0x22623b0] @0xd3511a；CALL 0xcf9940 @0xd351e7；64B 模板 0x1b01ec0..0x1b01ef0 duffcopy @0xd35129-0xd3515d
+		Times:  float64(promptTokens), // CVTSI2SD @0xd35124 → +0x00 @0xd35165
+		Api:    modelType,             // +0x08/+0x10 @0xd35176/0xd35186
+		Module: "Token Usage",         // 模板 +0x18/+0x20（0x10f9351/11，ELF 直读——模板四 XMM 直证仅 Module 非零）
+		Method: apikeyShort,           // +0x28/+0x30 @0xd35196/0xd351a6
+		Code:   1,                     // +0x38 @0xd351ae
+	})
+	timeout := 600                                  // :178（0x258 @0xd3525e/0xd35291 双落点）
+	if cfg2, err2 := config.GetCnf(); err2 == nil { // GetCnf 调用点 #2 @0xd35213 + 双 duffcopy（0xd3522d/0xd35250）；err!=nil 直落 600（0xd3525c）
+		if v, ok := cfg2.ConstCfg["openai_model_stream_timeout"]; ok && v > 0 { // :181；ConstCfg@248（副本 0x848+0xf8 @0xd35265）；map[string]int 0xf8c440 + mapaccess2_faststr @0xd35280；键 27B@0x110d680 @0xd3527b；v>0 JG @0xd3528f
+			timeout = v
+		}
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), time.Duration(timeout)*time.Second) // :187 @0xd352ab（IMUL 0x3b9aca00 @0xd35296；backgroundCtx 0x1b007b0 + zerobase）；武装标志 [RSP+0x207]=1 @0xd352c8
+	handler := func(msg *sse.Event) {
+		// Reconstruction of FUNC-0xd361e0 (P06-B17) — evidence: analysis.md (E2/E3/E5); R-state: R06
+		// repo_result.go:189。SSE 逐事件处理器闭包（448 指令/2432B 槽位；复核 P3 勘误：440 系报告口径 objdump 实测 448；经 funcval @[RSP+0x690]
+		// 13 字 ctx @0xd352d8-0xd353bf 传入 SubscribeWithContext handler 形参，读循环在
+		// SubscribeWithContext.func1 select 内同步 CALL RCX @0xd2d752——与 GetResult 同 goroutine，
+		// MOD-038 FUNC-0xd2d240）。闭包捕获布局（GetResult 装配坐标→偏移）：+0x00 code=0xd361e0
+		// （LEA @0xd352f8）/+0x08 once/@0xd35307/+0x10 replySig/@0xd35317/+0x18 &isFirst（LEA
+		// [RSP+0x206] @0xd35327——闭包引用捕获）/+0x20/+0x28 c（@0xd35337/0xd3534f）/+0x30 &sTime（LEA
+		// [RSP+0x4b8] @0xd35357）/+0x38/+0x40 modelType（@0xd35377/0xd35367）/+0x48/+0x50
+		// apikeyShort（@0xd35397/0xd35387）/+0x58 &modelWordMaxIntervalCost（LEA [RSP+0x260]
+		// @0xd353a7）/+0x60 replyChan（@0xd353b7）。msg.Data 为 *sse.Event Data 槽（+0x30/+0x38，
+		// MOD-038 Event 布局）。asm 直读勘误报告面：首片分支含 c.Set("model_first_word_cost",
+		// ms)（键 21B@0x1105014 @0xd36517，报告伪代码未载——E2 直读补正）。
+		if string(msg.Data) == "[DONE]" { // len==6 CMP [RAX+0x38],0x6 @0xd36289 + dword 0x4e4f445b @0xd36298 + word 0x5d45 @0xd362a6（"[DON"/"E]" 立即数）
+			once.Do(func() { replySig <- struct{}{} }) // FUNC-0xd36be0（func1.1，repo_result.go:191，13 指令/64B 槽位——折叠：funcval {0xd36be0, replySig} 栈装配 @0xd362b2-0xd362ca，doSlow 0x47f080 @0xd362e3；闭包体 chansend1 0x40a4e0 @0xd36bf7，捕获 chan [RDX+0x8] @0xd36bee）——共享 once 保证 replySig 全生命周期至多一次
+			if isFirst {                               // *捕获解引用 CMP byte [R13],0 @0xd362fd
+				log.Error(c, "request openai err first done") // 串头 0x1af55a0→29B ELF 直读；EDI=1 @0xd36340——done 先于任何内容片到达的异常路径
+			}
+			return // @0xd36345
+		}
+		resp := &openai_model_entity.OpenaiResponse{} // newobject 0x10978a0(160B) @0xd3634e
+		json.Unmarshal(msg.Data, resp)                // 0xd36383（err 忽略——不可解析片丢弃）
+		if resp.Usage != nil {                        // +0x50 指针 @0xd36390-0xd36394
+			if resp.Usage.PromptTokens > 0 { // +0x8 JLE @0xd363a4
+				c.Set("prompt_tokens", resp.Usage.PromptTokens) // 键 13B@0x10faed6；int 0xf3a640 @0xd363d5
+			}
+			if resp.Usage.CompletionTokens > 0 { // +0x0 @0xd363e6
+				c.Set("completion_tokens", resp.Usage.CompletionTokens) // 键 17B@0x10ff599 @0xd3641a
+			}
+			if resp.Usage.TotalTokens > 0 { // +0x10 @0xd3642c
+				c.Set("total_tokens", resp.Usage.TotalTokens) // 键 12B@0x10f9d71 @0xd36460
+			}
+		}
+		if len(resp.Choices) == 0 { // +0x8 @0xd3646a
+			once.Do(func() { replySig <- struct{}{} }) // FUNC-0xd36ba0（func1.2，repo_result.go:213——折叠：funcval {0xd36ba0, replySig} @0xd36471-0xd36489，doSlow @0xd364ac；体同 func1.1 @0xd36bb7）——空片同样触发完成信号后丢弃
+			return                                     // @0xd364b1
+		}
+		if isFirst { // @0xd364c2 CMP byte 0 → 0xd36649 非首片
+			firstCost := time.Now().Sub(sTime).Milliseconds()       // @0xd364cb-0xd36506（Now+Sub+魔除 0x431bde82d7b634db）
+			c.Set("model_first_word_cost", firstCost)               // 键 21B@0x1105014 @0xd36517-0xd36535（asm 直读补正报告面缺载——首字延迟落 Context）
+			prometheus.Wrapper.LatencyLog(prometheus.LatencyRecord{ // Wrapper @0xd36554；CALL 0xcf9c60 @0xd36603；56B 记录栈装配 @0xd3655b-0xd365d4
+				Time:   time.Now().Sub(sTime), // 二次 Sub @0xd3654f（源级重算直证）→ +0x00 @0xd3657f
+				Api:    modelType,             // +0x08/+0x10 @0xd36587/0xd3659c
+				Module: "First Res",           // 9B@0x10f7058 @0xd365a4-0xd365b3
+				Method: apikeyShort,           // +0x28/+0x30 @0xd365bf/0xd365cf
+			})
+			sTime = time.Now() // @0xd36608-0xd36635（loc 指针写屏障 @0xd36625）——首字基准切换为逐字基准
+			isFirst = false    // byte [RDX]=0 @0xd36641
+		} else { // @0xd36649
+			if modelWordMaxIntervalCost < time.Now().Sub(sTime).Milliseconds() { // CMP [RAX],RDX @0xd36689；JGE 跳过 @0xd3668c——首片不计入最大间隔（func1 报告未决 3）
+				modelWordMaxIntervalCost = time.Now().Sub(sTime).Milliseconds() // 重算 @0xd366a6-0xd366ce（源级二次调用直证）
+			}
+			prometheus.Wrapper.LatencyLog(prometheus.LatencyRecord{ // CALL 0xcf9c60 @0xd367a0；记录装配 @0xd366f5-0xd3676e
+				Time:   time.Now().Sub(sTime), // 第三次计算 @0xd366d1-0xd366e9
+				Api:    modelType,             // @0xd36721/0xd36736
+				Module: "Every Res",           // 9B@0x10f7061 @0xd3673e-0xd3674d
+				Method: apikeyShort,           // @0xd36759/0xd36769
+			})
+			sTime = time.Now() // @0xd367a5-0xd367d2
+		}
+		if len(resp.Choices) != 0 && resp.Choices[0].FinishReason == "content_filter" { // Choices.len 复判 @0xd367de + [R8+0x68]==0xe + 三段立即数（0x5f746e65746e6f63/0x746c6966/0x7265）@0xd367e8-0xd36816
+			c.Set("third_risk", true) // 键 10B@0x10f8218；true 静态 0x2212ac8（.noptrdata 0x01 ELF 直读）；bool 0xf3a500 @0xd36846
+		}
+		id := intid.RequestIdString(c) // 0xd17720 @0xd36856
+		if resp.Id != "" {             // +0x28 len @0xd36867
+			id = id + "|" + resp.Id // concatstring3 @0xd3688a（"|"@0x1aede20 1B；reqId/{RDI,RSI}、resp.Id/{R8,R9}）——Id 改写为 requestId|resp.Id
+		}
+		prometheus.Wrapper.QpsCountLog(prometheus.QPSRecord{ // CALL 0xcf9940 @0xd36961；模板复拷 @0xd368a4-0xd368d8
+			Times:  1.0,           // 常量 0x1af0e78 @0xd368e0（ELF 0x3ff0000000000000 直读）
+			Api:    modelType,     // +0x08/+0x10 @0xd368f9/0xd36906
+			Module: "Token Usage", // 模板 +0x18/+0x20（0x10f9351/11）
+			Method: apikeyShort,   // +0x28/+0x30 @0xd3690e/0xd36923
+			Code:   0,             // +0x38 [RSP+0x1c0]=0 @0xd3692b（与 GetResult 侧 Code=1 区分）
+		})
+		model := intid.RequestModelString(c)         // 0xd17960 @0xd36973——Model 取请求模型（非响应 model）
+		reply := openai_model_entity.OpenaiResponse{ // 栈 160B duffzero @0xd3698e + 字段装配 @0xd36997-0xd369f3
+			Choices: resp.Choices, // +0x00..0x10 @0xd369d8-0xd369f3（[RDX]/[RDX+8]/[RDX+0x10]）
+			Created: resp.Created, // +0x18 @0xd369af
+			Id:      id,           // +0x20 @0xd369bb-0xd369d0
+			Model:   model,        // +0x30 @0xd36997/0xd3699f
+		}
+		b, _ := json.Marshal(reply)                                // convT 0x40fac0 @0xd36a0a + Marshal @0xd36a19（err 忽略）
+		replyChan <- &sse.Event{Event: []byte("message"), Data: b} // "message" 7B 内联 @0xd36a44-0xd36a4a（0x7373656d/0x65676173）；Event 装配 Data{+0x30..0x40}/Event{+0x48..0x58} @0xd36a51-0xd36ad0；chansend1 @0xd36aec
+		once.Do(func() { replySig <- struct{}{} })                 // FUNC-0xd36b60（func1.3，repo_result.go:249——折叠：funcval {0xd36b60, replySig} @0xd36af1-0xd36b09，doSlow @0xd36b2c；体同 func1.1 @0xd36b77）——正常 message 发送后的完成信号
+	}
+	err = client.SubscribeWithContext(ctx, string(paramBytes), handler) // CALL 0xd2d140 @0xd3540b（RAX=client 实参 @0xd353fb）；stream 实参 0xd353e0 stringtoslicebyte（buf [RSP+0x320]）；handler=LEA [RSP+0x690] @0xd353f3——stream/body 同源 paramBytes，client.go:106 fork 特有
+	c.Set("model_cost", time.Now().Sub(t2).Milliseconds())              // 键 10B@0x10f820e；Now @0xd35420 + Sub(t2) @0xd35440 + 魔除 + convT64 @0xd35466；Set @0xd354a0
+	c.Set("model_interval_cost", modelWordMaxIntervalCost)              // 键 19B@0x1102765；[RSP+0x260] 回读 @0xd354a3 + convT64 @0xd354ab；Set @0xd354e3
+	replyChan <- &sse.Event{Event: []byte("end"), Data: []byte("ok")}   // "end"/"ok" 内联字节（0x656e+0x64 / 0x6b6f）@0xd354fa-0xd35517；Event 装配 @0xd35528-0xd35593；chansend1 @0xd355af——终态事件无条件发送
+	if err == nil {                                                     // 0xd355c0 TEST err.tab → 0xd360d1
+		cancel()      // @0xd360f9
+		return nil, 0 // [RSP+0x208]=0 @0xd360da
+	}
+	msg := err.Error()                                                        // itab fun[0]=Error() 间接 @0xd355d5
+	if strings.Index(msg, http.StatusText(http.StatusTooManyRequests)) >= 0 { // 0x1ad @0xd355e7 → StatusText 0x7b6660 @0xd355ec；Index 0x515200 @0xd35607；JL 0xd35841
+		log.Error(c, fmt.Sprintf("%s gpu busy", modelType), err.Error()) // 格式串 11B@0x10f9367 ELF 直读；Sprintf @0xd35666；Error 再调 @0xd3568f；EDI=2 @0xd35759
+		cancel()                                                         // @0xd3581d
+		return errors.New(err.Error()), 10101                            // Error 三调 @0xd35772；callers @0xd35784；0x2795 @0xd357fe——GPU 过载分类
+	}
+	if strings.Index(err.Error(), http.StatusText(http.StatusBadRequest)) >= 0 { // Error 再调 @0xd35855；0x190 @0xd35867 → StatusText @0xd3586c；Index @0xd35887；JL 0xd35c09
+		body := strings.TrimPrefix(err.Error(), fmt.Sprintf("could not connect to stream: %s ", http.StatusText(http.StatusBadRequest))) // Error 再调 @0xd358a9；格式串 32B@0x1114885 @0xd358ea；Sprintf @0xd35906；memequal+切片 @0xd3590b-0xd35985（越界 panicSliceB 守卫 0xd3611c）
+		var er openai_model_entity.OpenaiNotStreamErrorResponse                                                                          // newobject 0xfc75a0 @0xd35994
+		if err2 := json.Unmarshal([]byte(body), &er); err2 != nil {                                                                      // stringtoslicebyte @0xd359c2 + Unmarshal @0xd359d6（*0xf15560）
+			log.Error(c, "unmarshal openai stream response err", err2.Error(), body) // 串头 0x1af5570→36B；err2.Error() @0xd35ef0；EDI=3 @0xd35fd6
+			cancel()                                                                 // @0xd360ae
+			return errors.New(string([]byte(body))), 10102                           // stringtoslicebyte @0xd35ff3 + slicebytetostring @0xd36000 双转换（源码 []byte 往返直证，语义透明保留）；callers @0xd36015；0x2796 @0xd3608f
+		}
+		if er.Error.Code == "content_filter" { // len==0xe @0xd359f1 + 三段立即数 @0xd359ff-0xd35a2d（"content_"/"filt"/"er"）
+			c.Set("third_risk", true)                                        // 键 10B@0x10f8218；true 静态 0x2212ac8；bool 0xf3a500 @0xd35a64
+			log.Error(c, fmt.Sprintf("hit azure content management policy")) // 格式串 35B@0x1118f00；Sprintf @0xd35a7a（零实参）；EDI=1 @0xd35b00
+			cancel()                                                         // @0xd35bdb
+			return errors.New(string([]byte(body))), 10104                   // 双转换 @0xd35b20/0xd35b2d；callers @0xd35b42；0x2798 @0xd35bbc——内容风控分类
+		}
+		if er.Error.Message != "" { // [RDX+0x18] Message.len @0xd35bfe
+			log.Error(c, "unmarshal openai stream response is error message ", body) // 串头 0x1af5580→50B；EDI=2 @0xd35e28
+			cancel()                                                                 // @0xd35ec6
+			return errors.New(body), 10105                                           // body 直传（无双转换）；callers @0xd35e2d；0x2799 @0xd35ea7
+		}
+	}
+	log.Error(c, "request openai err:", err.Error()) // 串头 0x1af5590→19B；Error 再调 @0xd35cd1；EDI=2 @0xd35cb8
+	cancel()                                         // @0xd35d7c
+	return errors.New(err.Error()), 10100            // callers @0xd35ce3；0x2794 @0xd35d5d——默认分类
+}
+
+// getFreeEndpoint 前插入边界（GetResult 族 decl 序：122/189/191/213/249 + client.go:31/37/43
+// 折叠件已全部落码；本注释仅为登记定位锚，无源码语义）。
 
 // Reconstruction of FUNC-0xd36e80 (P06-B17) — evidence: analysis.md (E2/E3/E5); R-state: R06
 // repo_result.go:288。oneapi 渠道端点/密钥选择器（339 指令，头注判 6 全链）：GetCnf.
