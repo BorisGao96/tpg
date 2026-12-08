@@ -410,7 +410,169 @@
       ]
     }
   ],
-  "types_reconstructed": [],
+  "types_reconstructed": [
+    {
+      "package": "app/internal/web/repository/api_repo/openai_model_repo/openai_model_entity",
+      "name": "ApiKeyBaseUrl",
+      "size_bytes": 112,
+      "source_position": "types.go:44",
+      "evidence": "P07-B36 依赖前置批交付（ART-P07-0087/0088）：goresym runtime 描述符 JSON tag+DWARF DIE 双源（VA/偏移/tag 见 types.go 各类型头注）"
+    },
+    {
+      "package": "app/internal/web/repository/api_repo/openai_model_repo/openai_model_entity",
+      "name": "Message",
+      "size_bytes": 112,
+      "source_position": "types.go:57",
+      "evidence": "P07-B36 依赖前置批交付（ART-P07-0087/0088）：goresym runtime 描述符 JSON tag+DWARF DIE 双源（VA/偏移/tag 见 types.go 各类型头注）"
+    },
+    {
+      "package": "app/internal/web/repository/api_repo/openai_model_repo/openai_model_entity",
+      "name": "FunctionStruct",
+      "size_bytes": 56,
+      "source_position": "types.go:68",
+      "evidence": "P07-B36 依赖前置批交付（ART-P07-0087/0088）：goresym runtime 描述符 JSON tag+DWARF DIE 双源（VA/偏移/tag 见 types.go 各类型头注）"
+    },
+    {
+      "package": "app/internal/web/repository/api_repo/openai_model_repo/openai_model_entity",
+      "name": "WebSearchSettingStruct",
+      "size_bytes": 8,
+      "source_position": "types.go:75",
+      "evidence": "P07-B36 依赖前置批交付（ART-P07-0087/0088）：goresym runtime 描述符 JSON tag+DWARF DIE 双源（VA/偏移/tag 见 types.go 各类型头注）"
+    },
+    {
+      "package": "app/internal/web/repository/api_repo/openai_model_repo/openai_model_entity",
+      "name": "WebSearchStruct",
+      "size_bytes": 48,
+      "source_position": "types.go:80",
+      "evidence": "P07-B36 依赖前置批交付（ART-P07-0087/0088）：goresym runtime 描述符 JSON tag+DWARF DIE 双源（VA/偏移/tag 见 types.go 各类型头注）"
+    },
+    {
+      "package": "app/internal/web/repository/api_repo/openai_model_repo/openai_model_entity",
+      "name": "RetrievalSettingStruct",
+      "size_bytes": 40,
+      "source_position": "types.go:88",
+      "evidence": "P07-B36 依赖前置批交付（ART-P07-0087/0088）：goresym runtime 描述符 JSON tag+DWARF DIE 双源（VA/偏移/tag 见 types.go 各类型头注）"
+    },
+    {
+      "package": "app/internal/web/repository/api_repo/openai_model_repo/openai_model_entity",
+      "name": "RetrievalStruct",
+      "size_bytes": 136,
+      "source_position": "types.go:96",
+      "evidence": "P07-B36 依赖前置批交付（ART-P07-0087/0088）：goresym runtime 描述符 JSON tag+DWARF DIE 双源（VA/偏移/tag 见 types.go 各类型头注）"
+    },
+    {
+      "package": "app/internal/web/repository/api_repo/openai_model_repo/openai_model_entity",
+      "name": "BrowserOpenUrlStruct",
+      "size_bytes": 24,
+      "source_position": "types.go:106",
+      "evidence": "P07-B36 依赖前置批交付（ART-P07-0087/0088）：goresym runtime 描述符 JSON tag+DWARF DIE 双源（VA/偏移/tag 见 types.go 各类型头注）"
+    },
+    {
+      "package": "app/internal/web/repository/api_repo/openai_model_repo/openai_model_entity",
+      "name": "BrowserStruct",
+      "size_bytes": 24,
+      "source_position": "types.go:111",
+      "evidence": "P07-B36 依赖前置批交付（ART-P07-0087/0088）：goresym runtime 描述符 JSON tag+DWARF DIE 双源（VA/偏移/tag 见 types.go 各类型头注）"
+    },
+    {
+      "package": "app/internal/web/repository/api_repo/openai_model_repo/openai_model_entity",
+      "name": "ToolStruct",
+      "size_bytes": 48,
+      "source_position": "types.go:117",
+      "evidence": "P07-B36 依赖前置批交付（ART-P07-0087/0088）：goresym runtime 描述符 JSON tag+DWARF DIE 双源（VA/偏移/tag 见 types.go 各类型头注）"
+    },
+    {
+      "package": "app/internal/web/repository/api_repo/openai_model_repo/openai_model_entity",
+      "name": "OpenaiModelParams",
+      "size_bytes": 264,
+      "source_position": "types.go:129",
+      "evidence": "P07-B36 依赖前置批交付（ART-P07-0087/0088）：goresym runtime 描述符 JSON tag+DWARF DIE 双源（VA/偏移/tag 见 types.go 各类型头注）"
+    },
+    {
+      "package": "app/internal/web/repository/api_repo/openai_model_repo/openai_model_entity",
+      "name": "OpenaiNotStreamResponseUsage",
+      "size_bytes": 40,
+      "source_position": "types.go:155",
+      "evidence": "P07-B36 依赖前置批交付（ART-P07-0087/0088）：goresym runtime 描述符 JSON tag+DWARF DIE 双源（VA/偏移/tag 见 types.go 各类型头注）"
+    },
+    {
+      "package": "app/internal/web/repository/api_repo/openai_model_repo/openai_model_entity",
+      "name": "OpenaiMessage",
+      "size_bytes": 96,
+      "source_position": "types.go:166",
+      "evidence": "P07-B36 依赖前置批交付（ART-P07-0087/0088）：goresym runtime 描述符 JSON tag+DWARF DIE 双源（VA/偏移/tag 见 types.go 各类型头注）"
+    },
+    {
+      "package": "app/internal/web/repository/api_repo/openai_model_repo/openai_model_entity",
+      "name": "OpenaiResponseChoices",
+      "size_bytes": 120,
+      "source_position": "types.go:176",
+      "evidence": "P07-B36 依赖前置批交付（ART-P07-0087/0088）：goresym runtime 描述符 JSON tag+DWARF DIE 双源（VA/偏移/tag 见 types.go 各类型头注）"
+    },
+    {
+      "package": "app/internal/web/repository/api_repo/openai_model_repo/openai_model_entity",
+      "name": "OpenaiResponse",
+      "size_bytes": 160,
+      "source_position": "types.go:185",
+      "evidence": "P07-B36 依赖前置批交付（ART-P07-0087/0088）：goresym runtime 描述符 JSON tag+DWARF DIE 双源（VA/偏移/tag 见 types.go 各类型头注）"
+    },
+    {
+      "package": "app/internal/web/repository/api_repo/openai_model_repo/openai_model_entity",
+      "name": "OpenaiNotStreamResponseChoices",
+      "size_bytes": 144,
+      "source_position": "types.go:202",
+      "evidence": "P07-B36 依赖前置批交付（ART-P07-0087/0088）：goresym runtime 描述符 JSON tag+DWARF DIE 双源（VA/偏移/tag 见 types.go 各类型头注）"
+    },
+    {
+      "package": "app/internal/web/repository/api_repo/openai_model_repo/openai_model_entity",
+      "name": "OpenaiNotStreamResponse",
+      "size_bytes": 168,
+      "source_position": "types.go:212",
+      "evidence": "P07-B36 依赖前置批交付（ART-P07-0087/0088）：goresym runtime 描述符 JSON tag+DWARF DIE 双源（VA/偏移/tag 见 types.go 各类型头注）"
+    },
+    {
+      "package": "app/internal/web/repository/api_repo/openai_model_repo/openai_model_entity",
+      "name": "OpenaiNotStreamError",
+      "size_bytes": 32,
+      "source_position": "types.go:225",
+      "evidence": "P07-B36 依赖前置批交付（ART-P07-0087/0088）：goresym runtime 描述符 JSON tag+DWARF DIE 双源（VA/偏移/tag 见 types.go 各类型头注）"
+    },
+    {
+      "package": "app/internal/web/repository/api_repo/openai_model_repo/openai_model_entity",
+      "name": "OpenaiNotStreamErrorResponse",
+      "size_bytes": 32,
+      "source_position": "types.go:233",
+      "evidence": "P07-B36 依赖前置批交付（ART-P07-0087/0088）：goresym runtime 描述符 JSON tag+DWARF DIE 双源（VA/偏移/tag 见 types.go 各类型头注）"
+    },
+    {
+      "package": "app/internal/web/repository/api_repo/bert_model_repo/bert_model_entity",
+      "name": "EmbeddingsBertParam",
+      "size_bytes": 32,
+      "source_position": "types.go:36",
+      "evidence": "P07-B37 第四波依赖前置批交付（ART-P07-0094/0095）：debug/dwarf DIE 树全字段偏移+goresym runtime tag 双源（R4X 复核 P2-1 VA 注记勘误已修正）；GetEmbeddingResult 唯一消费方"
+    },
+    {
+      "package": "app/internal/web/repository/api_repo/bert_model_repo/bert_model_entity",
+      "name": "OpenaiEmbeddingsResponse",
+      "size_bytes": 72,
+      "source_position": "types.go:44",
+      "evidence": "P07-B37 第四波依赖前置批交付（ART-P07-0094/0095）：debug/dwarf DIE 树全字段偏移+goresym runtime tag 双源（R4X 复核 P2-1 VA 注记勘误已修正）；GetEmbeddingResult 唯一消费方"
+    },
+    {
+      "package": "app/internal/web/repository/api_repo/bert_model_repo/bert_model_entity",
+      "name": "OpenaiEmbeddingsData",
+      "size_bytes": 48,
+      "source_position": "types.go:53",
+      "evidence": "P07-B37 第四波依赖前置批交付（ART-P07-0094/0095）：debug/dwarf DIE 树全字段偏移+goresym runtime tag 双源（R4X 复核 P2-1 VA 注记勘误已修正）；GetEmbeddingResult 唯一消费方"
+    },
+    {
+      "package": "app/internal/web/repository/api_repo/bert_model_repo/bert_model_entity",
+      "name": "OpenaiEmbeddingsUsage",
+      "size_bytes": 16,
+      "source_position": "types.go:62",
+      "evidence": "P07-B37 第四波依赖前置批交付（ART-P07-0094/0095）：debug/dwarf DIE 树全字段偏移+goresym runtime tag 双源（R4X 复核 P2-1 VA 注记勘误已修正）；GetEmbeddingResult 唯一消费方"
+    }
+  ],
   "deviations_from_task_brief": [
     "包骨架：Repo 接口按 itab 0x1b06ae8 fun[0..8] 九方法直证声明（字母序 DeleteFile..UploadFile+fun[9]=unreachableMethod=i()）；GetEmbeddingResult 缩口披露（bert_model_entity 包未交付，签名类型不可引用）随嵌入方法波次补入+var _ Repo 断言",
     "defaultDialer 双重勘误：实施 ELF 直读推翻报告推断 B（零值 Dialer→Timeout 30s+第二 30s）；复核 P1 再勘误字段身份（+0x40=KeepAlive 非 FallbackDelay，二进制自身 DWARF 权威 FallbackDelay@+0x38=0）——落码+测试三重钉扎已修正",
@@ -419,7 +581,8 @@
     "getDomain scene 死参（报告未决 1 沿例）：路由键=modelType，scene 全程零读取，签名按 DWARF 原型保留",
     "第二波（R4V/S-20261208-003）：GetResult 装配面裁定=r3labs/sse 非 beego httplib（任务简报面与 asm 不符——1458 指令零 httplib 调用边、sse NewClient+SubscribeWithContext 双边，复核 objdump 全窗独立证实）；client.go 6 闭包按 DWARF decl_file（sse client.go:31/37/43）折叠进 sse.NewClient opts 字面量；四处 asm 勘误（报告面缺载/口径差）逐项登记并经复核证实",
     "第三波（R4W/S-20261208-004）：装配面三氏族齐一（流式=r3labs/sse/非流式=beego httplib/上传=裸 net/http Moonshot 直连）；FilterChain 落位=GetResultNotStream client.AddFilters(pb.FilterChain)（外审指定核验项，asm funcval+growslice+typedslicecopy 与 beego v2.1.6 上游 AddFilters 内联体逐字对齐，报告伪源码直 append 不可编译）；两 P1 errno 换算族勘误随轮修正（GetResult 10100→10132 族+UploadFile 10769→10801 族——同源=报告面 hex/十进制同行矛盾（0x2794≠10100、0x2a31≠10769），实施轮判 10f 与复核轮 P1-1 双独立抓出，主会话三证裁定（asm 坐标直读/调用方特判/code 表语义），测试与源码同错互证教训在案——报告面十进制不复核不可转录）；moonshotAuthorization 58B 静态凭据 §12 等长脱敏落码+ISSUE-P06-060 第六处登记（轮换+P10 门禁同口径）；判 11e 串头勘误（报告面 Do/ReadAll 写反）",
-    "第四波（R4X/S-20261208-005，收批）：37/37 全量落码；传输面四氏族齐一（流式=sse/非流式+嵌入=beego httplib（嵌入零 SetTransport 缺省传输）/图片=beego+modelTransport/上传+文件族=裸 net/http Moonshot 直连）；错误码铁律全程执行（每码 asm 原始 hex 亲手换算+code.go 交叉核对——本波零换算勘误，R4W 两 P1 缺陷族未再现）；var _ Repo 断言真实拦截 ListFiles 签名缺陷（报告漏载 purpose 死参，接口/实现/断言三处归一）；bert_model_entity 实体包 4 类型 DWARF+goresym 双源交付（R4X 复核 P2 勘误：初版四处 goresym VA 引用误记（0xff2f80/0x104e2a0/0x101e8a0/0xff2fa0 全表零命中），正确 VA=0xff5900/0x1046a60/0x1018be0/0xff59a0 随轮修正注记；类型内容零缺陷）；moonshotAuthorization 脱敏常量五调用点共享（UploadFile+文件族四方法）"
+    "第四波（R4X/S-20261208-005，收批）：37/37 全量落码；传输面四氏族齐一（流式=sse/非流式+嵌入=beego httplib（嵌入零 SetTransport 缺省传输）/图片=beego+modelTransport/上传+文件族=裸 net/http Moonshot 直连）；错误码铁律全程执行（每码 asm 原始 hex 亲手换算+code.go 交叉核对——本波零换算勘误，R4W 两 P1 缺陷族未再现）；var _ Repo 断言真实拦截 ListFiles 签名缺陷（报告漏载 purpose 死参，接口/实现/断言三处归一）；bert_model_entity 实体包 4 类型 DWARF+goresym 双源交付（R4X 复核 P2 勘误：初版四处 goresym VA 引用误记（0xff2f80/0x104e2a0/0x101e8a0/0xff2fa0 全表零命中），正确 VA=0xff5900/0x1046a60/0x1018be0/0xff59a0 随轮修正注记；类型内容零缺陷）；moonshotAuthorization 脱敏常量五调用点共享（UploadFile+文件族四方法）",
+    "R4Y（S-20261208-006，R4X 外审非阻断登记项修正）：types_reconstructed 字段由空数组补齐为 23 条（openai_model_entity 19+bert_model_entity 4——两实体包均为 MOD-022 函数消费的依赖前置交付，字段口径=本模块交付面实体类型全量登记，含跨包前置件；VA/偏移/tag 证据面在 types.go 头注，本字段仅登记名称/尺寸/源位/出处不复制 VA 防引用面重复维护）"
   ],
   "summary": {
     "total": 37,
