@@ -25,6 +25,12 @@ with zero drift/missing must FAIL; ISSUE-P07-008 — four W1 ids were
 double-booked and every prior scan passed because uniqueness was never
 checked). Check-semantics change, id bumped per the R15 audit rule.
 
+R5N review follow-up (P07-B40, S-20261210-003): --self-test deepened from
+in-process scan() assertion to PRODUCTION-GATE subprocess form — duplicated
+id must yield result=FAIL with non-zero exit code, plus a clean-twin
+positive control expecting PASS with exit 0. Gate check semantics
+unchanged, validation record id stays VAL-P06-003.
+
 Usage: p06_validate_registry.py [--json-out PATH] [--executed-at ISO8601Z] [--root DIR] [--self-test]
 Exit code 0 iff every checked file exists, matches its registration, and all
 artifact_ids are unique. --self-test runs the hermetic negative scenario and
@@ -76,7 +82,13 @@ def scan(root, self_exclude_rel=None):
     return rows, checked, self_excluded, drift, missing, duplicates
 
 def self_test():
-    """Negative scenario: duplicated artifact_id must FAIL with zero drift/missing."""
+    """Hermetic gate-level scenarios, each running the PRODUCTION gate as a
+    subprocess on this script (real main(), real exit-code semantics):
+
+    negative — duplicated artifact_id (zero drift/missing) must FAIL with a
+    non-zero exit code (R5N review: the v4 self-test only called scan()
+    directly and never exercised the gate's FAIL path);
+    positive — the clean twin registry must PASS with exit 0."""
     tmp = tempfile.mkdtemp(prefix="p06_selftest_")
     try:
         os.makedirs(os.path.join(tmp, "tracking", "csv"))
@@ -90,17 +102,39 @@ def self_test():
                "file_format,file_size,sha256,version,created_at,created_by,description,"
                "verification_status,related_artifact_ids")
         row = "{aid},T,T,,,SOURCE_CODE,{p},TXT,{s},{h},1,2026-12-10T00:00:00Z,T,S,OK,,\n"
-        with open(reg, "w", encoding="utf-8", newline="") as f:
-            f.write(hdr + "\n")
-            for aid in ("GOOD-1", "DUP-A", "DUP-A"):
-                f.write(row.format(aid=aid, p=payload, s=size, h=sha))
-        rows, checked, self_excluded, drift, missing, duplicates = scan(tmp)
-        ok = (duplicates == ["DUP-A"] and not drift and not missing
-              and checked == 3)
-        print(json.dumps({"self_test": "PASS" if ok else "FAIL",
-                          "scenario": "duplicated artifact_id (DUP-A twice) rejected with zero drift/missing",
-                          "duplicates": duplicates, "drift": len(drift),
-                          "missing": len(missing), "checked": checked}))
+
+        def run_gate(ids):
+            with open(reg, "w", encoding="utf-8", newline="") as f:
+                f.write(hdr + "\n")
+                for aid in ids:
+                    f.write(row.format(aid=aid, p=payload, s=size, h=sha))
+            return subprocess.run([sys.executable, os.path.abspath(__file__),
+                                   "--root", tmp],
+                                  capture_output=True, text=True)
+
+        def gate_verdict(proc):
+            line = proc.stdout.strip().splitlines()[-1] if proc.stdout.strip() else "{}"
+            verdict = json.loads(line)
+            return proc.returncode, verdict
+
+        rc_neg, neg = gate_verdict(run_gate(["GOOD-1", "DUP-A", "DUP-A"]))
+        neg_ok = (rc_neg != 0 and neg.get("result") == "FAIL"
+                  and neg.get("dup_ids") == 1 and neg.get("drift") == 0
+                  and neg.get("missing") == 0 and neg.get("checked") == 3)
+        rc_pos, pos = gate_verdict(run_gate(["GOOD-1", "GOOD-2", "GOOD-3"]))
+        pos_ok = (rc_pos == 0 and pos.get("result") == "PASS"
+                  and pos.get("dup_ids") == 0 and pos.get("checked") == 3)
+        ok = neg_ok and pos_ok
+        print(json.dumps({
+            "self_test": "PASS" if ok else "FAIL",
+            "negative": {"gate_result": neg.get("result"), "exit_code": rc_neg,
+                         "dup_ids": neg.get("dup_ids"), "drift": neg.get("drift"),
+                         "missing": neg.get("missing"),
+                         "expect": "FAIL non-zero (duplicated artifact_id rejected by production gate)"},
+            "positive": {"gate_result": pos.get("result"), "exit_code": rc_pos,
+                         "dup_ids": pos.get("dup_ids"),
+                         "expect": "PASS exit 0 (clean twin registry)"},
+        }))
         return ok
     finally:
         import shutil
