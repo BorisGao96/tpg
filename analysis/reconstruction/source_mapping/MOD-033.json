@@ -1,6 +1,6 @@
 {
   "module_id": "MOD-033",
-  "produced_by": "P07-B40（S-20261209-017 首波交付轮：实施子代理交付+对抗复核 PASS（0 P1/2 P2/2 P3）随轮整改+主会话登记）",
+  "produced_by": "P07-B40（S-20261209-017 首波+S-20261210-001 W2 交付轮：实施子代理交付+R5J PASS/R5L FAIL→P1 同轮整改+主会话登记）",
   "package": "app/internal/web/service/chat_service",
   "source_file": "reconstruction/app/internal/web/service/chat_service/（service.go+service_completions.go+agent_tools_report.go+service_test.go；首波 12/94）",
   "mappings": [
@@ -171,6 +171,71 @@
       ],
       "placeholder": null,
       "notes": "token 结算：上下文读取<1 走 tokenize 兜底→三键落上下文→ReportUse 用量上报（失败 With fallback 日志）→report_cost 计时→返回结算值"
+    },
+    {
+      "function_id": "FUNC-0xe15000",
+      "file": "app/internal/web/service/chat_service/service_param.go",
+      "symbol": "app/internal/web/service/chat_service.(*service).getModelParamForEvaluate",
+      "source_position": "service_param.go:112（DWARF decl_line 2796）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xe15000/analysis.md (E2/E3/E5)",
+        "R5L 对抗复核 FAIL→P1 模板缺省同轮整改（模板字节 ELF 双重直读）"
+      ],
+      "placeholder": null,
+      "notes": "Evaluate 参数组装（330 指令）：360 门+role 重写（缺键静默置空）+六门闭区间（报告漏计 MaxTokens 门勘误）+V9.3 TopP 0.7 且 RepPen 显式 1.0（else 保持模板 1.05——0xe15422 装载为门下界操作数勘误）+Marshal 契约 10120"
+    },
+    {
+      "function_id": "FUNC-0xe156c0",
+      "file": "app/internal/web/service/chat_service/service_param.go",
+      "symbol": "app/internal/web/service/chat_service.(*service).getModelParamForEval",
+      "source_position": "service_param.go:174（DWARF decl_line 2852）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xe156c0/analysis.md (E2/E3/E5)",
+        "R5L 对抗复核 FAIL→P1 模板缺省同轮整改（模板字节 ELF 双重直读）"
+      ],
+      "placeholder": null,
+      "notes": "Eval 参数组装（462 指令）：GetModelConfig err 直通+B10 分叉；特型三前缀 HasPrefix（报告全名精确误）+Temp 0.1/TopP 0.2+特型路径 MaxTokens/Stream 无门（报告门位误）；Stop 缺省 <eod>+cfg !=[] 覆盖；常规路径模板缺省（2048/0.9/0.5/1.05/1）+MaxTokens [1,2048] 门"
+    },
+    {
+      "function_id": "FUNC-0xe16060",
+      "file": "app/internal/web/service/chat_service/service_param.go",
+      "symbol": "app/internal/web/service/chat_service.(*service).getModelRedirect",
+      "source_position": "service_param.go:256（DWARF decl_line 2930）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xe16060/analysis.md (E2/E3/E5)",
+        "R5L 对抗复核 FAIL→P1 模板缺省同轮整改（模板字节 ELF 双重直读）"
+      ],
+      "placeholder": null,
+      "notes": "服务侧模型重定向（153 指令）：Header.Get+strings.TrimPrefix \"Bearer \"（DWARF 内联直证）+Errno==0 门（报告 ModelMapping 非空判误）内 Data.ModelMapping 精确替换+err 透传"
+    },
+    {
+      "function_id": "FUNC-0xe16380",
+      "file": "app/internal/web/service/chat_service/service_param.go",
+      "symbol": "app/internal/web/service/chat_service.(*service).getModelParam",
+      "source_position": "service_param.go:284（DWARF decl_line 2947）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xe16380/analysis.md (E2/E3/E5)",
+        "R5L 对抗复核 FAIL→P1 模板缺省同轮整改（模板字节 ELF 双重直读）"
+      ],
+      "placeholder": null,
+      "notes": "主链参数组装（2174 指令；asm-first 条件 F06）：配置矩阵（qid/vip/fallback/perf/UseDefaultParam 白名单）+perf 切换链+二次 GPU 门控（errors.New(codeText[10146])；fundamental 字段序 {msg;*stack} 随 DEP-039 披露）+2k 特判（tokenize>0x800 或 function 工具→AGENT 回退；报告 0x800 语义勘误）+B10 特型模板缺省九项+Stop 归一化+super_params.Default 九字段+V10.2.x 谢邀改写+zhinao 注入（。合并 /no_think /enable_thinking）+工具过滤；三处报告 PARTIAL 区随轮落码；modelUseProxy 机器码零消费受控披露"
+    },
+    {
+      "function_id": "FUNC-0xdff2e0",
+      "file": "app/internal/web/service/chat_service/service_pre_report.go",
+      "symbol": "app/internal/web/service/chat_service.(*service).preReportUse",
+      "source_position": "service_pre_report.go:57（DWARF decl_line 953）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xdff2e0/analysis.md (E2/E3/E5)",
+        "R5L 对抗复核 FAIL→P1 模板缺省同轮整改（模板字节 ELF 双重直读）"
+      ],
+      "placeholder": null,
+      "notes": "计费预报告（519 指令）：7 intid 取值器+PreReportUseParam 144B+errno dispatch （30104/30103/30101/30102→(401,1004/1006/1007/1008)；asm 序勘误）+default 分叉 360 特判 (500,1003)（报告 default→(200,0) 漏分叉勘误）+Set adm_pre_report_use_pid+7 处 Swap 状态面"
     }
   ],
   "types_reconstructed": [
@@ -193,9 +258,9 @@
   ],
   "summary": {
     "total": 94,
-    "implemented": 12,
+    "implemented": 17,
     "placeholder": 0,
     "generated_not_reconstructed": 0,
-    "note": "首波 12/94 R06 零占位（受控占位面属后续波次函数的编译收口面，不入业务分母）；余 82 沿 W2-W8 波次规划推进"
+    "note": "首波 12+W2 5=17/94 R06 零占位（受控占位面属后续波次函数的编译收口面，不入业务分母）；余 77 沿 W3-W8 波次规划推进"
   }
 }
