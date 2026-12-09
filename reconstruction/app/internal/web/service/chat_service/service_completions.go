@@ -68,12 +68,9 @@ import (
 	"v.src.corp.qihoo.net/soweb/go-lego/pkg/md5"
 )
 
-// getCompletionTraceLogData — 受控前置声明（FUNC-0xe19380，后续波次重建；见头注）。
-// streamInit 失败路径 0xe06e35 唯一直呼；签名 = DWARF 原型 (s, c) 单返回 string
-// （15232B，decl_line 3363）。
-func (s *service) getCompletionTraceLogData(c gin_core.Context) string {
-	return "" // TODO(P07-B4x)：以 FUNC-0xe19380 报告全量重建替换本零值前向声明
-}
+// getCompletionTraceLogData — FUNC-0xe19380 已于 W3 全量重建并迁至 service_trace_log.go
+// （签名裁定：DWARF ~r0 形参类型 0x77985=string 直证 (s,c) 单返回 string；本处原零值
+// 前向声明块随之移除，streamInitFail 下方调用点的 Info 消费字节保持不动）。
 
 // Reconstruction of FUNC-0xdf5440 (P06-B13) — evidence: analysis.md (E2/E5); R-state: R06
 // service_completions.go:154。内容审核启用判定（75 指令；内联折叠披露——R5J 复核：

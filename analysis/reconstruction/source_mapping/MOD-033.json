@@ -1,6 +1,6 @@
 {
   "module_id": "MOD-033",
-  "produced_by": "P07-B40（S-20261209-017 首波+S-20261210-001 W2 交付轮：实施子代理交付+R5J PASS/R5L FAIL→P1 同轮整改+主会话登记）",
+  "produced_by": "P07-B40（S-20261209-017 首波+S-20261210-001 W2+S-20261210-004 W3 交付轮：实施子代理交付+R5J PASS/R5L FAIL→P1 同轮整改/R5O 有条件 PASS→P3 同轮整改+主会话登记）",
   "package": "app/internal/web/service/chat_service",
   "source_file": "reconstruction/app/internal/web/service/chat_service/（service.go+service_completions.go+agent_tools_report.go+service_test.go；首波 12/94）+（service_param.go+service_pre_report.go；W2 5/94）+跨包前置 app/internal/pkg/util/string.go（MOD-009 增量面）",
   "mappings": [
@@ -236,6 +236,58 @@
       ],
       "placeholder": null,
       "notes": "计费预报告（519 指令）：7 intid 取值器+PreReportUseParam 144B+errno dispatch （30104/30103/30101/30102→(401,1004/1006/1007/1008)；asm 序勘误）+default 分叉 360 特判 (500,1003)（报告 default→(200,0) 漏分叉勘误）+Set adm_pre_report_use_pid+7 处 Swap 状态面"
+    },
+    {
+      "function_id": "FUNC-0xe19380",
+      "file": "app/internal/web/service/chat_service/service_trace_log.go",
+      "symbol": "app/internal/web/service/chat_service.(*service).getCompletionTraceLogData",
+      "source_position": "service_trace_log.go:147（DWARF decl_line 3363）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xe19380/analysis.md (E2/E3/E5)",
+        "R5O 对抗复核有条件 PASS（0 P1/0 P2/2 P3 注释级同轮整改）"
+      ],
+      "placeholder": null,
+      "notes": "巨核父函数（2453 指令；asm-first；0xe1b284 起报告 B 级 PARTIAL 区逐段落码）：apiKey 三级归一化（截 16→剥 fk→点分段；ApiKey=分段前值/Qid=首段——evidence entry2 勘误）+模板参数双 Unmarshal 双 mapiter 合并+interface_cost Set（Since(InitTime) 魔除 1e6）+CompletionTraceStruct 109 字段按实体偏移序（Sid/Org/RealOrg 三字段不写）+21 相位 Cost 块+第二结构 4 Cost 复读差值+PerK/PerToken 双除法（除数+1 防 0+INT_MIN/-1 panicdivide 门）+prom 7×QpsCountLog+1×LatencyLog（报告 ×4 仅 sensitive 段勘误；模板 0x1b01868/0x1b018a8 直读覆盖）+配置三 apikey map 匹配（SETGE OR 累计 0xe1c669）+safe-review go 派发（newproc@0xe1cb29）+SendMessage/PushToPingCe+二次 Marshal（间隔零写入披露）+34B 前缀拼接返回；签名裁定 DWARF ~r0=string（P06 void 勘误）；R5L 模板字节规则：0x1b16208 直读非零仅 LogScene；ISSUE-P06-052（goroutine 出参竞争嫌疑 0xe1cbca/0xe1cd59 读 vs 0xe1d034/0xe1d062 写）OPEN 落码不发明锁"
+    },
+    {
+      "function_id": "FUNC-0xe1cf60",
+      "file": "app/internal/web/service/chat_service/service_trace_log.go",
+      "symbol": "app/internal/web/service/chat_service.(*service).getCompletionTraceLogData.func1",
+      "source_position": "service_trace_log.go:410（go 语句行，DWARF decl_line 3621）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xe1cf60/analysis.md (E2/E3/E5)",
+        "R5O 对抗复核有条件 PASS（0 P1/0 P2/2 P3 注释级同轮整改）"
+      ],
+      "placeholder": null,
+      "notes": "goroutine 体（2016B；形参 val=DWARF 直证）：funcval 捕获 {s,c,&labelType,&sendGroup,&err}+isNeedSafeReview 门（前置声明面）+api安全审核 写+safeReviewContent map+ParamMessageString 双读（asm 双 CALL 照录）+末元素 util.String（W2 交付面内联）+SendMessage(c.Request().Context(),...,sendGroup)（报告 RequestPostFormParams/fun[41] 误读勘误——(*Request).Context 内联 DIE 0x44b26b）+defer func1.1 recover 闭包（fmtArgs 3 元勘误；logger.S 内联 DIE 0x811527）"
+    },
+    {
+      "function_id": "FUNC-0xe1cf00",
+      "file": "app/internal/web/service/chat_service/service_trace_log.go",
+      "symbol": "app/internal/web/service/chat_service.(*service).getCompletionTraceLogData.func2",
+      "source_position": "service_trace_log.go:410（go 语句承载，DWARF decl_line 3621，DW_AT_trampoline=1）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xe1cf00/analysis.md (E2/E3/E5)",
+        "R5O 对抗复核有条件 PASS（0 P1/0 P2/2 P3 注释级同轮整改）"
+      ],
+      "placeholder": null,
+      "notes": "编译器生成的 go-statement trampoline（96B）——无源级函数体，源级由 go func(val string){...}(val) 语句承载；newproc@0xe1cb29 实启动 func2→转发 func1(string)（funcval 0x1003380={F;X0 func(string);X1 string}）"
+    },
+    {
+      "function_id": "FUNC-0xe29840",
+      "file": "app/internal/web/service/chat_service/service_trace_log.go",
+      "symbol": "app/internal/web/service/chat_service.(*service).getCompletionTraceLogData.func1.1",
+      "source_position": "service_trace_log.go:411（defer 闭包，DWARF decl_line 3622）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xe29840/analysis.md (E2/E3/E5)",
+        "R5O 对抗复核有条件 PASS（0 P1/0 P2/2 P3 注释级同轮整改）"
+      ],
+      "placeholder": null,
+      "notes": "func1 内 defer recover 闭包（288B；静态 funcval 0x19c0a30；open-coded defer [0x4f] 旗标）：gorecover+logger.S().Error(\"panic recover. err:\", err, string(debug.Stack()))——fmtArgs 3 元装配 0xe2989e-0xe298f9 直证（报告空 template 单参数表述勘误）"
     }
   ],
   "types_reconstructed": [
@@ -258,9 +310,9 @@
   ],
   "summary": {
     "total": 94,
-    "implemented": 17,
+    "implemented": 21,
     "placeholder": 0,
     "generated_not_reconstructed": 0,
-    "note": "首波 12+W2 5=17/94 R06 零占位（受控占位面属后续波次函数的编译收口面，不入业务分母）；余 77 沿 W3-W8 波次规划推进"
+    "note": "首波 12+W2 5+W3 4=21/94 R06（W3 起含受控前置声明面：isNeedSafeReview FUNC-0xe1d740 零值 false，不入业务分母、真实判定属后续波次）；余 73 沿 W4-W8 波次规划推进"
   }
 }
