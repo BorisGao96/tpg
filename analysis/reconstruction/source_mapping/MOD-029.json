@@ -41,8 +41,8 @@
       "r_state": "R06_IMPLEMENTED",
       "evidence": [
         "analysis/function_reports/FUNC-0xd50ba0/analysis.md (E2/E3/E5)",
-        "17 槽捕获布局（+0x30 &isChinese/+0x38 &sTime/+0x70 &modelConfig/+0x78 once/+0x88 replyChan 等以父装配+读取双证）",
-        "regexp `^[一-龥]{0,}$` 15B @0x10fd392；全角逗号 EF BC 8C @0x10e9961；\"data: \" 6B @0x10f299e；agent 五名表 memequal×5 @0xd51766-0xd51840"
+        "17 槽捕获布局（+0x28 &isChinese/+0x30 &isFirst/+0x38 &sTime/+0x70 &modelConfig/+0x78 once/+0x88 replyChan 等以父装配+读取双证——R5F P1-1 勘误后布局：d502a2 LEA 0x206→[0x530]/d502b2 LEA 0x205→[0x538]+d50c09 spill ctx+0x28→0x138/d50c4e ctx+0x30→0x130 双证）",
+        "regexp `^[一-鿿]{0,}$` 15B @0x10fd392（上界 U+9FFF——R5F P2-2 勘误：0x10fd392 字节序 e4b880-2d-e9bfbf ELF 直读，U+9FA5 龥 rodata 零命中）；全角逗号 EF BC 8C @0x10e9961；\"data: \" 6B @0x10f299e；agent 五名表 memequal×5 @0xd51766-0xd51840"
       ],
       "placeholder": null,
       "notes": "SSE 逐事件回调：infer_pod_ip→utf8 门→<br> 替换→isChinese 跨事件状态闭环→首片三计时（First Res/KToken 除零守卫+INT_MIN 边界）→StreamJson 门 Unmarshal+钳制+空守卫（func1.1）→token 四键→agent 表 Choices 替换→replyChan message+once（func1.2）→Token Usage Code=0"
