@@ -1,0 +1,201 @@
+{
+  "module_id": "MOD-033",
+  "produced_by": "P07-B40（S-20261209-017 首波交付轮：实施子代理交付+对抗复核 PASS（0 P1/2 P2/2 P3）随轮整改+主会话登记）",
+  "package": "app/internal/web/service/chat_service",
+  "source_file": "reconstruction/app/internal/web/service/chat_service/（service.go+service_completions.go+agent_tools_report.go+service_test.go；首波 12/94）",
+  "mappings": [
+    {
+      "function_id": "FUNC-0xdf4ca0",
+      "file": "app/internal/web/service/chat_service/service.go",
+      "symbol": "app/internal/web/service/chat_service.New",
+      "source_position": "service.go:56（DWARF decl）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xdf4ca0/analysis.md (E1/E2)",
+        "装配表勘误（本批 DWARF 独立裁定）：14 仓库装配=各仓库包级 New(...) 内联（abstract DIE 0x316422..0x316833，call_line 57/61-66/68/70-75），报告伪代码直接字面量形态为内联展开视图；robotRepo 无 cache 为结构本然（goresym 0xfcc820 单字段 apiAddr，实参 \"\"，asm MOV [RAX],0x0 @0xdf4e50 直证）",
+        "service 17 字段装配 0xdf50f0-0xdf53e3 与 goresym 0x10afc40 offset 逐槽互证；openaiTokenize=静态 itab 0x1afb6d0+zerobase 0x2298dc0 双 LEA（0xdf529e-0xdf52b3，构造表达式不可考——受控 shim 披露见 openai_tokenize_repo/repo_stub.go）；返回 implements-itab 0x1b00c48 fun[0..3]=0xdf5580/0xdf7a00/0xdf6760/0x4101a0 ELF 直读"
+      ],
+      "placeholder": null,
+      "notes": "服务装配构造器（388 指令；DB 唯一入边 0xea55c0 setWebRouter）：admRepo 单实例被 5 仓库+service 复用（itab 0x1b05848 五处）；与 middleware.New（MOD-011）同构分叉点独立裁定"
+    },
+    {
+      "function_id": "FUNC-0xdf5440",
+      "file": "app/internal/web/service/chat_service/service_completions.go",
+      "symbol": "app/internal/web/service/chat_service.contentAuditEnabledForContext",
+      "source_position": "service_completions.go:154（DWARF decl）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xdf5440/analysis.md (E2/E5)",
+        "内联折叠披露（R5J 复核）：原源码双函数——外层本函数 decl_line 154+内层 contentAuditEnabled（abstract DIE 0x316882 inline=1 decl_line 158，唯一内联副本 call_line 155）；折叠为单函数行为逐坐标等价（B38 先例）",
+        "白名单 \"content_audit\" 13B @0x10fb3c3（memequal 0x407780 @0xdf5533+len 门 @0xdf5513）；ContextKeyInfo CALL 0xd1e680 @0xdf5471 先于 contentFilter 门"
+      ],
+      "placeholder": null,
+      "notes": "contentFilter 显式关→false；KeyInfo 缺失→true 缺省开启；BasicAuthorizations 扫描恰含 content_audit→true"
+    },
+    {
+      "function_id": "FUNC-0xdf8b60",
+      "file": "app/internal/web/service/chat_service/service_completions.go",
+      "symbol": "app/internal/web/service/chat_service.(*service).getStreamId",
+      "source_position": "service_completions.go:622（DWARF decl）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xdf8b60/analysis.md (E2/E5)",
+        "uuid.NewUUID 0xdf2a40 @0xdf8b8a；String() 内联 encodeHex 0xdf2700 dst=36 @0xdf8cc5（报告未决 1 落定：36 字符连字）；md5.Encrypt 0xdf4940 @0xdf8ce9（接收者零值局部不读状态）",
+        "errno 0x277e=10110 @0xdf8c7b（MOV ESI objdump 重放）；错误日志串 40B @0x111fd3f/Wrap 39B @0x111e941 ELF 直读"
+      ],
+      "placeholder": null,
+      "notes": "流式会话 ID：uuid v1→36 字符文本→md5 十六进制摘要；失败 log.Error+errors.Wrap+10110"
+    },
+    {
+      "function_id": "FUNC-0xdf8d40",
+      "file": "app/internal/web/service/chat_service/service_completions.go",
+      "symbol": "app/internal/web/service/chat_service.(*service).setStreamParams",
+      "source_position": "service_completions.go:633（DWARF decl）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xdf8d40/analysis.md (E2/E5)",
+        "url.ParseQuery 0x58df80 @0xdf8e00；\"stream\" 6B @0x10efff2 mapassign_faststr @0xdf8f43；Encode 0x58e200 @0xdf8fa3→RawQuery 双字写 @0xdf8fb1/0xdf8fd0",
+        "errno 0x277f=10111 @0xdf8ed5（objdump 重放）；string 返回恒空（asm 返回点 RAX/RBX 全零——报告面推断随轮证实）"
+      ],
+      "placeholder": null,
+      "notes": "query 取 parse→stream=streamId 覆写→Encode 回写；失败 log.Error+Wrap+10111"
+    },
+    {
+      "function_id": "FUNC-0xe06b60",
+      "file": "app/internal/web/service/chat_service/service_completions.go",
+      "symbol": "app/internal/web/service/chat_service.(*service).streamInit",
+      "source_position": "service_completions.go:1688（DWARF decl）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xe06b60/analysis.md (E2/E5)",
+        "getStreamId 0xdf8b60 @0xe06b87+setStreamParams 0xdf8d40 @0xe06bba 双失败门；双镜像失败块 0xe06bd8-0xe06e40/0xe06d46-0xe06e40 逐指令同构折叠为 streamInitFail 单函数",
+        "Set 三键 status/http_code/reply_rst（FormatInt 0x48d160/500-eface 0xf3a640+0x1af1148/getErrorEventDataFromErrCode 0xe18fe0）；getCompletionTraceLogData 0xe19380 @0xe06e35（双镜像 0xe06cc8/0xe06e35——本波唯一直呼方，全二进制 55 E8 位点）"
+      ],
+      "placeholder": null,
+      "notes": "流式会话初始化：双失败门同构出口+成功 (streamId,nil,0)；doProcessQuestionStream DB 唯一入边"
+    },
+    {
+      "function_id": "FUNC-0xe06ec0",
+      "file": "app/internal/web/service/chat_service/service_completions.go",
+      "symbol": "app/internal/web/service/chat_service.(*service).streamServerRun",
+      "source_position": "service_completions.go:1708（DWARF decl）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xe06ec0/analysis.md (E2/E5)",
+        "X-Accel-Buffering 17B @0x10ffc2c Canonical 0x741300 @0xe06f08；\"no\" 2B @0x10e9162；es.ServeHTTP 0xd2f980 @0xe06ff7（r3labs/sse MOD-038 面）",
+        "c.ResponseWriter() 双调用（0xe06ee1/0xe06fa0）+convI2I 0x40fe80 @0xe06fde——源码双表达式直证"
+      ],
+      "placeholder": null,
+      "notes": "SSE 会话运行：响应头禁反代缓冲+ServeHTTP 委托；4 个 96B goroutine 包装入边"
+    },
+    {
+      "function_id": "FUNC-0xe18fe0",
+      "file": "app/internal/web/service/chat_service/service_completions.go",
+      "symbol": "app/internal/web/service/chat_service.getErrorEventDataFromErrCode",
+      "source_position": "service_completions.go:3301（DWARF decl）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xe18fe0/analysis.md (E2/E5)",
+        "DB 13 直呼方 43 个 E8 调用点（objdump 全量解码实测——报告面 38 为 P06-B13 冻结面列举失真，R5J 复核勘误随轮纠正）",
+        "code.Text 全量内联（DWARF 0x3169d7 call_line 3304，MOD-012 遗漏面随轮补全 code/text.go）；entity.ReplyResponse rtype 0xfee880"
+      ],
+      "placeholder": null,
+      "notes": "错误码→{Code,Message} JSON（Marshal err 丢弃）；缺键空串文案"
+    },
+    {
+      "function_id": "FUNC-0xe19080",
+      "file": "app/internal/web/service/chat_service/service_completions.go",
+      "symbol": "app/internal/web/service/chat_service.getTraceFieldData",
+      "source_position": "service_completions.go:3309（DWARF decl）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xe19080/analysis.md (E2/E5)",
+        "Context.Get fun[12]@0x78 间接 @0xe190aa；string 判型 tab=0xf3a4c0 @0xe190b7",
+        "与 B12 组 middleware 0xe5b6a0 同构镜像、包属不同互不引用——分叉点独立裁定"
+      ],
+      "placeholder": null,
+      "notes": "trace 字符串字段读取：缺失/非 string→空串"
+    },
+    {
+      "function_id": "FUNC-0xe19120",
+      "file": "app/internal/web/service/chat_service/service_completions.go",
+      "symbol": "app/internal/web/service/chat_service.getTraceFieldDataInt",
+      "source_position": "service_completions.go:3321（DWARF decl）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xe19120/analysis.md (E2/E5)",
+        "int 判型 tab=0xf3a640 @0xe19157（E1 实读 size8/ptr0）",
+        "同构镜像裁定同 getTraceFieldData"
+      ],
+      "placeholder": null,
+      "notes": "trace 整数字段读取：缺失/非 int→0"
+    },
+    {
+      "function_id": "FUNC-0xe191c0",
+      "file": "app/internal/web/service/chat_service/service_completions.go",
+      "symbol": "app/internal/web/service/chat_service.ParseEndpoint",
+      "source_position": "service_completions.go:3332（DWARF decl）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xe191c0/analysis.md (E2/E5)",
+        "url.Parse 0x58b6c0 @0xe191e2；SplitHostPort 0x571620 @0xe1922a；\"missing port\" 12B @0x10fa395+\":80\" 3B @0x10e9ae4 自递归 @0xe19270",
+        "ParseIP 0x56e940/LookupIP 0x573c60/IP.String 0x56d780 全坐标在案"
+      ],
+      "placeholder": null,
+      "notes": "端点解析六路径：URL 剥离→缺端口补 :80 递归→IP 直连→DNS 首地址；全失败 (\"\",\"\")"
+    },
+    {
+      "function_id": "FUNC-0xdf4ac0",
+      "file": "app/internal/web/service/chat_service/agent_tools_report.go",
+      "symbol": "app/internal/web/service/chat_service.buildPlatformURL",
+      "source_position": "agent_tools_report.go:15（DWARF decl）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xdf4ac0/analysis.md (E2/E5)",
+        "TLS@+0xd0/X-Forwarded-Proto 17B @0x10ffc1b EqualFold \"https\" 5B @0x10eb114；scheme \"http\" 4B @0x10e9f2b；\"://\" 3B @0x10e937f",
+        "IPv6 括号分支（\"[\" 1B @0x1aedc68/\"]:\" 2B @0x10e8e3f）；SplitHostPort 三判空返 \"\""
+      ],
+      "placeholder": null,
+      "notes": "平台回址构造：scheme+hostport；唯一 DB 入边 Completions @0xdf5716"
+    },
+    {
+      "function_id": "FUNC-0xe25480",
+      "file": "app/internal/web/service/chat_service/service_completions.go",
+      "symbol": "app/internal/web/service/chat_service.(*service).getCompletionTokens",
+      "source_position": "service_completions.go:4423（DWARF decl）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xe25480/analysis.md (E2/E5)",
+        "语义勘误（R5J 复核成立）：上报失败判定=err != nil（TEST RDI @0xe257c6；ReportUse ABI RAX/RBX/RCX+RDI/RSI+R8 由 0xd20ea5-0xd20ebc 独立复核）非报告伪代码 resp 字段；With(\"request_param\",b)=[]byte 原值（convTslice+类型 0xf293e0 直证）非 string",
+        "CompletionTokensInt 双调用 0xe254e0/0xe254fa（asm 直证）；ReportUseParam 六槽配对 0xe25723-0xe2575f；三键 completion_tokens 17B @0x10ff599/total_tokens 12B @0x10f9d71/report_cost 11B @0x10f92cd ELF 直读"
+      ],
+      "placeholder": null,
+      "notes": "token 结算：上下文读取<1 走 tokenize 兜底→三键落上下文→ReportUse 用量上报（失败 With fallback 日志）→report_cost 计时→返回结算值"
+    }
+  ],
+  "types_reconstructed": [
+    "Service 接口（goresym 0xfd4560 Interface+itab 0x1b00c48 fun[0..3] 全量直证；3 业务方法+i() 密封；方法实现属后续波次）",
+    "service 载体（0x10afc40/DWARF 264B；17 字段 offset 与 New 装配逐槽互证）",
+    "CompletionsParam 0x10c59e0 31 字段/CompletionsEvalParam 0x10564c0 5 字段/CompletionsEvaluateParam 0x10b6720 20 字段（json tag 全量直证）",
+    "11 仓库 Repo 接口前置面+repo 载体+New 构造器（robot 0xfbc3e0/search_result/vector_model/so_model_tokenize 0x1afe940/gpu_usage/push_to_pingce/pot/datasets/llm_model/freq_limit_info/openai_tokenize 0xfbafe0；受控占位 15 方法 panic 露桩）",
+    "6 实体子包类型面（search_result/vector_model/gpu_usage/push_to_pingce/datasets/freq_limit_info；offset=ELF runtime type 直读复核——初版 3 处推排算术错 R5J 勘误修正）",
+    "4 已交付包 repo_forward.go New 构造器（DWARF 0x316469/0x3164b7/0x316512/0x316571）+openai_model_entity MessageForEvaluate/StreamOptions+code.Text 访问器（MOD-012 遗漏面补全）"
+  ],
+  "deviations_from_task_brief": [
+    "首波 12/94（B37 波次纪律：新包模板首例批小批；包骨架+trace/stream 基元族）",
+    "装配表勘误：14 仓库 New 构造器内联（报告伪代码直接字面量为内联展开视图）；robotRepo 无 cache 结构本然",
+    "getCompletionTokens 勘误：失败判定 err!=nil 非 resp 字段；request_param 为 []byte 非 string；ReportUseParam 六槽配对落定",
+    "uuid 落定：String() 36 字符连字（encodeHex dst=36）",
+    "R5J 对抗复核整改（PASS 0 P1/2 P2/2 P3，全部同轮修复）：①getErrorEventDataFromErrCode 调用点 38→43（objdump 全量实测，报告面冻结失真披露）；②datasets_entity 三处 offset 算术错修正（DocIds+0x28/RetrievalModel+0x40/TopK+0x38/Enable+0x40/Threshold+0x48/Score+0x50/ActionType+0x58，runtime type descriptor 直读复核）；③contentAuditEnabled 内联折叠披露（DIE 0x316882）；④getCompletionTraceLogData 前向声明措辞修正（本波唯一直呼=streamInit 双镜像块，全二进制 55 位点）",
+    "未决 1 项（受控披露）：openaiTokenize 构造表达式不可考（asm 静态 itab+zerobase 双 LEA，全域无 New 符号/DIE；middleware.New 0xea0721-0xea0733 同形态）——受控 shim 收口，运行期值逐字节一致",
+    "受控占位面（编译需求，全部 panic 露桩+头注披露）：Service 三方法（后续波次 FUNC-0xdf5580/0xdf7a00/0xdf6760）+getCompletionTraceLogData 零值前向声明（FUNC-0xe19380 后续波次）+11 仓库 15 panic 方法",
+    "go.mod 单行增补：uuid DEP-026 v1.6.0（buildinfo 在册证据版本）"
+  ],
+  "summary": {
+    "total": 94,
+    "implemented": 12,
+    "placeholder": 0,
+    "generated_not_reconstructed": 0,
+    "note": "首波 12/94 R06 零占位（受控占位面属后续波次函数的编译收口面，不入业务分母）；余 82 沿 W2-W8 波次规划推进"
+  }
+}

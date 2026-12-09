@@ -7,6 +7,7 @@ go 1.21.5
 
 require (
 	github.com/beego/beego/v2 v2.1.6 // DEP-003（B32 轮 httplib_filter/prometheus.go 落码增补；API-shape 亲读核对：BeegoHTTPRequest url@0/req@16 布局与二进制 DWARF 逐字段吻合）
+	github.com/google/uuid v1.6.0 // DEP-026（B40 轮落码增补：chat_service.getStreamId NewUUID/encodeHex 消费；版本=buildinfo registry DEP-026 证据值 v1.6.0）
 	github.com/fsnotify/fsnotify v1.7.0 // DEP-008
 	github.com/gin-gonic/gin v1.10.0 // DEP-013
 	github.com/go-redis/redis/v8 v8.11.5 // DEP-023
