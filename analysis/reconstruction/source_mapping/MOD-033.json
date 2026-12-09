@@ -2,7 +2,7 @@
   "module_id": "MOD-033",
   "produced_by": "P07-B40（S-20261209-017 首波+S-20261210-001 W2 交付轮：实施子代理交付+R5J PASS/R5L FAIL→P1 同轮整改+主会话登记）",
   "package": "app/internal/web/service/chat_service",
-  "source_file": "reconstruction/app/internal/web/service/chat_service/（service.go+service_completions.go+agent_tools_report.go+service_test.go；首波 12/94）",
+  "source_file": "reconstruction/app/internal/web/service/chat_service/（service.go+service_completions.go+agent_tools_report.go+service_test.go；首波 12/94）+（service_param.go+service_pre_report.go；W2 5/94）+跨包前置 app/internal/pkg/util/string.go（MOD-009 增量面）",
   "mappings": [
     {
       "function_id": "FUNC-0xdf4ca0",
