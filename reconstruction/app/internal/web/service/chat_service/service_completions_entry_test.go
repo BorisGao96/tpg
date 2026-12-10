@@ -348,7 +348,9 @@ func TestCompletionsEvalNotStreamDispatch(t *testing.T) {
 	if err != nil || code != 0 {
 		t.Fatalf("err=%v code=%d, want nil/0", err, code)
 	}
-	var rst openai_model_entity.OpenaiForEvaluateResponse
+	// ForEval 侧信封 = OpenaiForEvalResponse 72B（0x1042020，无 Reply 字段）——【W8 外审勘误（S-20261210-017）】
+	// 初稿误用 OpenaiForEvaluateResponse（ForEvaluate 侧 88B），未锁定两变体分型差异
+	var rst openai_model_entity.OpenaiForEvalResponse
 	if err := json.Unmarshal(reply, &rst); err != nil {
 		t.Fatalf("reply not a frame: %v", err)
 	}

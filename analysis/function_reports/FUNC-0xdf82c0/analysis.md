@@ -12,7 +12,7 @@
 ## 语义（与 CompletionsEvaluate.func1 同构；差异逐条）
 1. 角色映射 **{"user":"user"(0x10ea553,4B), "model":"system"(0x10f2512,6B)}**（0xdf83cb/0xdf8412 mapassign_faststr）——Evaluate 族为 {"USER":"user","BOT":"system"}，键词表不同。
 2. 审计门第二参取 param+0x38（0xdf8345 MOV R9,[RSI+0x38]；Evaluate 族 +0xc0）。
-3. 检测核同为 processSensitiveQuestionNew @0xdf86c8；reject 短路同构（GetRandomSensitiveAnswerReply @0xdf8748 + FinishReason=content_filter + es.Publish @0xdf8913）；safe_model 同 getModelRedirect(c,"zhinao")（"360gpt-turbo-32k-responsibility" 31B@0xdf8965 为 safe_model 分支内常量）；落 doProcessQuestionForEval @0xdf84b4。
+3. 检测核同为 processSensitiveQuestionNew @0xdf86c8；reject 短路同构（GetRandomSensitiveAnswerReply @0xdf8748 + FinishReason=content_filter + es.Publish @0xdf8913）；safe_model 分支 getModelRedirect(c,"360gpt-turbo-32k-responsibility")（31B@0x1112a14，LEA RDI @0xdf8965 直证；【W8 外审勘误（S-20261210-017）】初稿误作 getModelRedirect(c,"zhinao")——本函数 asm 无 "zhinao" 常量引用，31B responsibility 名即重定向实参）；落 doProcessQuestionForEval @0xdf84b4。
 4. 错误三键/trace log/defer func1.1（0xe2a920，出口 ×3 @0xdf84c0/0xdf8920/0xdf8b20）与 Evaluate.func1 对位。
 
 ## 关键证据坐标

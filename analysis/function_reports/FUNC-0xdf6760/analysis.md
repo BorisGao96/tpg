@@ -33,12 +33,12 @@ func (s *service) CompletionsEvaluate(c core.Context, param CompletionsEvaluateP
     s.es.ServeHTTP(w, c.Request())                           // fun[37]；sse.(*Server).ServeHTTP @0xdf6d8f
     return nil, nil, 0                                       // 恒 200 信封：HTTP 体交给 SSE
 envErr:
-    if !util.ContextIsNil(c) {
-        c.Set("status", strconv.Itoa(errCode))
-        c.Set("http_code", <静态值 @0x1af1148，类型 0xf3a640>)
-        c.Set("reply_rst", string(getErrorEventDataFromErrCode(errCode)))
-        log.NewLogger(c).Info(s.getCompletionTraceLogData(s))
-    }
+    // 【W8 外审勘误（S-20261210-017）】初稿误加 ContextIsNil 门——asm 两处 envErr epilogue（0xdf6dac 区/0xdf6f2f 区）
+    // 均无 0xd174c0 调用，直入 c.Set 序；门仅存在于 func1 侧 reportStreamErrBlock（0xdfbdc9）
+    c.Set("status", strconv.FormatInt(int64(errCode), 10))   // 0x48d160 FormatInt 基 10（0xdf6dcc 直证）
+    c.Set("http_code", <静态值 @0x1af1148，类型 0xf3a640>)
+    c.Set("reply_rst", string(getErrorEventDataFromErrCode(errCode)))
+    log.NewLogger(c).Info(s.getCompletionTraceLogData(s))
     return nil, err, errCode
 }
 ```

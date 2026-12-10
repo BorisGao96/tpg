@@ -11,8 +11,9 @@
 ## 语义（伪源码 E2）
 ```go
 func.func1(c core.Context, payload []Message, abilityList []string, postTool *TraceStruct) {
+    // c/payload/abilityList 为 goroutine 实参闭包捕获；postTool 为闭包捕获 X4（非 ReportAgentBehavior 实参），成功后异步回填
     defer func.func1.1()                                   // open-coded defer；出口直呼 func1.1 @0xdf6272（E2：Go open-coded defer 返回点内联调用形态）
-    resp, err := s.admManageApi.ReportAgentBehavior(c, payload, abilityList, "POST_TOOL", postTool)
+    resp, err := s.admManageApi.ReportAgentBehavior(c, payload, "POST_TOOL", abilityList)   // 四实参；【W8 外审勘误（S-20261210-017）】初稿误作五实参——实参面 asm 直证：寄存器 (c,payload 三字,"POST_TOOL"@0x10f6ff5/9)+栈 3 字（abilityList）@0xdf61ab-0xdf61c9；postTool 回填不参与调用
     if err == nil && resp != nil {
         postTool.Action    = resp.Data.Action
         postTool.HitInfo   = resp.Data.Reason
