@@ -58,6 +58,8 @@ func newMockContext() *mockContext {
 
 func (m *mockContext) Get(key string) (any, bool) { return m.store[key], m.exist[key] }
 
+func (m *mockContext) Copy() gin_core.Context { return m } // W7a：gin-core stub Context 增补 Copy 后补齐方法集
+
 func (m *mockContext) Set(key string, value any) {
 	m.store[key] = value
 	m.exist[key] = true // Get ok 语义面（ContextKeyInfo/intid 族消费——b39 mockContext 同口径）

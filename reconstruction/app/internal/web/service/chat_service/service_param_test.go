@@ -63,6 +63,12 @@ func (m *paramStubContext) ResponseWriter() http.ResponseWriter {
 	return httptest.NewRecorder()
 }
 
+// Copy — B40 W7b 增补（gin-core 桩接口 Copy 槽）：浅拷贝共享 store/hdr——拷贝上下文的
+// Set 断言可在原桩同槽观测（测试桩形态选择，非 gin 真语义复刻）。
+func (m *paramStubContext) Copy() gin_core.Context {
+	return &paramStubContext{store: m.store, hdr: m.hdr}
+}
+
 // paramAdmStub — adm_manage_api_repo.Repo 桩（GetKeyInfo/GetModelConfig/PreReportUse/
 // ReportUse 四槽 + i()；嵌入接口兜底其余方法）。
 type paramAdmStub struct {
