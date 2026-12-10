@@ -97,6 +97,9 @@
 //     newproc@0xe1cb29 实启动 func2→转发 func1(string)）——源级由本文件 go 语句承载，
 //     登记映射注记照此句式。
 //
+// W4 增补注记：isNeedSafeReview 前置声明块已随 P07-B40 W4 实体面（service_sensitive.go，
+// FUNC-0xe1d740）摘除，func1 调用点注记同步改写（0xe1d027）。
+//
 // §12 注记：本文件不含凭据/内网地址。"7652738368430902"/"7652738368454370"（16B 数字串）
 // 为 ELF 直读的评测机器人 sendGroup 业务路由标识（0x10fe7a8/0x10fe7b8，评测推送面板
 // 群组号）；"HOST_IP"/":8001" 为环境变量名与本机服务端口拼接字面量；其余键串/日志文案
@@ -126,16 +129,6 @@ import (
 
 	gin_core "v.src.corp.qihoo.net/soweb/go-lego/gin-core"
 )
-
-// isNeedSafeReview — 受控前置声明（FUNC-0xe1d740，2084B，decl_line 3670；后续波次重建）。
-// func1 异步 safe-review 唯一消费点 @0xe1d027（真值门）。签名 = DWARF 原型
-// (s, c, replyRst string) bool 直证；本面零值 false 收口编译面（真实判定规则属后续批，
-// 副作用面：false 时 func1 仅提前返回，不出参/不外呼——与零值语义一致）。
-func (s *service) isNeedSafeReview(c gin_core.Context, replyRst string) bool {
-	_ = c
-	_ = replyRst
-	return false // TODO(P07-B4x)：以 FUNC-0xe1d740 报告全量重建替换本零值前向声明
-}
 
 // Reconstruction of FUNC-0xe19380 (P06-B13) — evidence: analysis.md (E2/E3, PARTIAL 区
 // B 级按 asm 逐段落码); R-state: R06。service_completions.go:3363。巨核父函数
@@ -414,7 +407,7 @@ func (s *service) getCompletionTraceLogData(c gin_core.Context) string {
 					}
 				}()
 				rst := getTraceFieldData(c, "reply_rst") // 0xe1d007（9B@0x10f6947）
-				if !s.isNeedSafeReview(c, rst) {         // 0xe1d027 CALL 0xe1d740（前置声明面）TEST AL → JZ 0xe1d247
+				if !s.isNeedSafeReview(c, rst) {         // 0xe1d027 CALL 0xe1d740（W4 实体面，见 service_sensitive.go）TEST AL → JZ 0xe1d247
 					return
 				}
 				labelType = "api安全审核"                   // 0xe1d034-0xe1d060（15B@0x10fd365 写屏障）

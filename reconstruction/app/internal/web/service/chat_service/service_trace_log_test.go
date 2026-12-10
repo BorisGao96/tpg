@@ -12,12 +12,16 @@
 //   - 断言期望值全部来自 P06 报告证据坐标（asm 逐点注释）；mockContext 复用 service_test.go
 //     同包桩（Get/Set/Request 覆写面）。
 //   - 黑盒不可达出口如实披露（不伪造）：Marshal(traceData) 失败路径（traceData 全字段可
-//     序列化，asm 0xe1c5a5 错误块以注释钉扎）；func2（编译器 trampoline 无源体）与 func1.1
-//     recover 分支（需 goroutine 内 panic，当前唯一 panic 源 robotRepo.SendMessage 占位位于
-//     isNeedSafeReview 门之后——前置声明面 false 不可达；asm 0xe29862 块以注释钉扎）。
-//   - 异步面轮询+超时等待（2s deadline）并披露：func1 在 isNeedSafeReview 前置声明面
-//     （false）下于 0xe1d02e 提前返回，出参写不可达——本测试验证派发门选中 + goroutine
-//     启停不破裂 + -race 无竞争告警；func1 后续体随 isNeedSafeReview 实体批补齐后可观测。
+//     序列化，asm 0xe1c5a5 错误块以注释钉扎）；func2（编译器 trampoline 无源体，以注释
+//     钉扎）。func1.1 recover 分支已随 W4 isNeedSafeReview 实体面变为可达
+//     （TestSafeReviewDispatchGate 的零值 service 无 llmModelApi——goroutine 内判别调用
+//     nil 接口 panic，func1.1 gorecover 0xe29862 捕获后退出——fail-open 语义等价 false；
+//     独立 recover 测试见 service_sensitive_test.go TestSafeReviewRecoverPath）。
+//   - 异步面轮询+超时等待（2s deadline）并披露：isNeedSafeReview 已为 W4 实体面
+//     （service_sensitive.go），本测试零值 service 下 func1 于判别调用处 panic→recover
+//     →退出（0xe1d027 门后 0xe1da8e GetResult nil itab 间接调用——0xe1da78 R9D=0 实参装配后 CALL R10；0xe1d3f5 SendMessage 面本测试不可达）——本测试验证派发门选中 +
+//     goroutine 启停/恢复不破裂 + -race 无竞争告警；真值分支出参面见 !race 文件
+//     TestSafeReviewTrueBranchAsync。
 //   - ISSUE-P06-052（goroutine 出参竞争嫌疑）OPEN：主干 0xe1cbca/0xe1cd59 对
 //     *sendGroup/*labelType 无同步读——源级照录，测试不对该面构造竞争断言。
 //   - GetCnf 经 configs.GetConfig() 改写 CnfFile 指向 /tmp 测试文件（W2 withParamCnf 先例）。
@@ -347,9 +351,10 @@ func TestJianguanHitSendMessagePin(t *testing.T) {
 
 // TestSafeReviewDispatchGate — safe-review 异步派发门（asm 0xe1c9c5 Index + 0xe1c9eb
 // sensitive_pos len 门）：apikey 命中且 sensitive_pos 空 → go 语句派发（newproc 0xe1cb29，
-// func2 trampoline→func1）。func1 在 isNeedSafeReview 前置声明面（false）下 0xe1d02e 提前
-// 返回——出参写不可达（披露见文件头注）；本测试以轮询+超时等待 goroutine 启停窗口，
-// 断言 -race 无告警 + 主干返回面完好；敏感位非空分支验证门拒绝（0xe1c9f3 JNZ 跳过派发）。
+// func2 trampoline→func1）。isNeedSafeReview 已为 W4 实体面——本测试零值 service 无
+// llmModelApi，func1 判别调用 nil 接口 panic→func1.1 recover→退出（fail-open 等价
+// false，披露见文件头注）；本测试以轮询+超时等待 goroutine 启停/恢复窗口，断言 -race
+// 无告警 + 主干返回面完好；敏感位非空分支验证门拒绝（0xe1c9f3 JNZ 跳过派发）。
 func TestSafeReviewDispatchGate(t *testing.T) {
 	withTraceCnf(t, map[string]map[string]string{
 		"jianguan_apikey":    {"ja-key": "监管面板"},
