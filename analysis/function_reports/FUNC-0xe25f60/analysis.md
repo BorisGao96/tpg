@@ -55,7 +55,7 @@ func (s *service) appendBufferData(c core.Context, ev *sse.Event, events []*sse.
 1. 【骨架级声明→已闭合】0xe26d2f 起尾部巨块（约 2000 指令）的 PARTIAL 标注已由 P07-B40 W6（S-20261210-013，提交 cd1dae8）asm-first 闭合：同构拼接单元实为三重结构——per-field util.String 展平 LAB×12（0xe26455/0xe26569/0xe262c9/0xe27015/0xe270c2/0xe27b2f/0xe27bcf/0xe27c6f/0xe27d0f/0xe27daf/0xe27e4c/0xe26666，hash 0x778cdb8/0xd99de76 双型判定+16×mapiterinit/iternext）+变量复制（0x474060×27/0x474120×4/0x4740e0×2/0x4740a0×2）+pot 变量替换扫描（0xe265cc 主循环+字符类 8 LAB）；逐单元语义见 reconstruction/.../service_append_buffer.go 行注。
 2. 【已落定】0xe26cb0 CALL RDX = potApi.GetResult（itab fun[0]@+0x18，R5S 独立复核确认）；codeParam = content[idxStart+2:idxEnd]（0xe26c5a-0xe26c82 边界算术+panic 门直证）；成功路径返回 events[:len-1]（尾事件丢弃 0xe26cbf DEC——勘误入 MOD-033.json deviations W6 条目）。
 3. 【已闭合】needConcat（FUNC-0xe259c0）已于 P07-B40 W4 交付 R06（0xe259c0，8 前缀表+LastIndex 对+正则；R5Q 复核），判定规则见 service_sensitive.go。
-4. 【跨批留痕维持】cfg+0x39 旗标与 Eval cfg+0x3a 的型元数据绑定仍留 W8 收口统一核对（GetModelConfig 返回型解码不属本函数域；不影响 W6 已交付语义——两偏移均按 asm 独立落码）。
+4. 【已闭合（P07-B40 W8 收口统一核对，S-20261210-016）】cfg+0x39 旗标与 Eval cfg+0x3a 的型元数据绑定落定：GetModelConfig 返回型 = adm_manage_api_entity.ModelConfigData（DWARF struct DIE 0x16fc24 byte_size 320；StreamJson@56/Pot@57/B10Param@58 三字段同型 bool，DIE 0x77025 直证；类型面已交付于 adm_manage_api_entity/types.go）——即 cfg+0x39=Pot、cfg+0x3a=B10Param。本函数 +0x39 读点（0xe2607f 区）=Pot 旗标，Eval 参数族 +0x3a 读点（0xe1577f/0xe16d69）=B10Param；两偏移与已交付实体字段一一绑定，无语义变更。
 
 ## 证据分级
 E2 全函数（0xe25f60-0xe2982e 排他端）逐指令（前 1/4 于 P06、尾部巨块于 P07-B40 W6 asm-first 全量复核）；E3 DB 边 153+2 全列、入边 1 条；E1 sse.Event/OpenaiResponse 型 typelink+rodata 实证；E5 与 Eval/func1 的 content 类型分支模式同构对照。**深度声明（v2 更新）：尾部巨块 PARTIAL（B 级）标注已撤销——P07-B40 W6 asm-first 全量闭合（三重结构逐单元语义落码+R5S 复核+13 测试段级覆盖）；前 1/4 逐指令+尾部全量 asm 复核=全函数 E2 级。**

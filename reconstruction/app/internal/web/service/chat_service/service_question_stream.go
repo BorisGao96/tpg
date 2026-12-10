@@ -202,8 +202,8 @@ func (s *service) doProcessQuestionStream(cReq gin_core.Context, params Completi
 		if intid.CompletionReplyRstString(cCopy) != "" { // 0xe05f38（0xd184e0）；已有回复静默退出
 			return // 0xe05f43 JNZ 直落 defer
 		}
-		loggerC := log.NewLogger(cCopy)                                                                              // 0xe05f55（0xd1b960）
-		waitCost := time.Now().UnixMilli() - intid.InitTime(cCopy).UnixMilli()                                       // 0xe05f60/0xe05fe1 + 双 UnixMilli 内联展开
+		loggerC := log.NewLogger(cCopy)                                                                               // 0xe05f55（0xd1b960）
+		waitCost := time.Now().UnixMilli() - intid.InitTime(cCopy).UnixMilli()                                        // 0xe05f60/0xe05fe1 + 双 UnixMilli 内联展开
 		loggerC.With("wait_cost", waitCost).Info("debug info stream request cancel ", intid.ApiKeyShortString(cCopy)) // R5T P1 同轮整改：ELF 0x1af3fa0 len 33 直读 // 0xe060b9 With 0xad47c0 + 0xe0612e Info 0xad4940（双参）
 	}()
 	// 轮询旗标（S8 每迭代刷新；S12 末值消费——asm 槽 0x196..0x19f）

@@ -11,8 +11,9 @@
 //
 // 本文件面（源位 = DWARF decl_line）：
 //
-//	Service 接口            （itab 0x1b00c48 fun[0..3] 字母序 Completions/CompletionsEval/
-//	                         CompletionsEvaluate + i() 密封；方法实现属后续波次）
+//	Completions            FUNC-0xdf5580（itab fun[0]，W8A 实现于 service_completions_entry.go）
+//	CompletionsEval        FUNC-0xdf7a00（itab fun[1]，同上）
+//	CompletionsEvaluate    FUNC-0xdf6760（itab fun[2]，同上）
 //	CompletionsParam        goresym Types VA 0x10c59e0（DWARF 344B struct DIE 0x1a2123；
 //	                         原始 decl file 不可考——DWARF 类型 DIE 无 decl_file 属性，
 //	                         本文件按接口签名前置面落位）
@@ -75,7 +76,7 @@ import (
 
 // CompletionsParam — 对话请求参数（goresym Types VA 0x10c59e0；DWARF struct DIE 0x1a2123
 // byte_size 344；31 字段全量 goresym Reconstructed 直证，json tag 原文照录）。
-// Service.Completions 入参；本波仅声明面（方法实现属后续波次）。
+// Service.Completions 入参（实现体 = FUNC-0xdf5580，W8A 交付于 service_completions_entry.go）。
 type CompletionsParam struct {
 	Model              string                               `json:"model" example:"360gpt-pro"`
 	Messages           []openai_model_entity.Message        `json:"messages" binding:"required"`
@@ -148,7 +149,7 @@ type CompletionsEvaluateParam struct {
 // 3 业务方法 + 未导出 i() 密封标记，字母序 = itab 0x1b00c48 fun[0..3] 逐项：
 // fun[0]=Completions 0xdf5580 / fun[1]=CompletionsEval 0xdf7a00 / fun[2]=
 // CompletionsEvaluate 0xdf6760 / fun[3]=runtime.unreachableMethod 0x4101a0）。
-// 方法实现属后续波次（37 函数主体面），本波接口声明完整即编译。
+// 三方法实现体 W8A 已交付（service_completions_entry.go）。
 type Service interface {
 	Completions(c gin_core.Context, param CompletionsParam) (json.RawMessage, error, int)
 	CompletionsEval(c gin_core.Context, param CompletionsEvalParam) (json.RawMessage, error, int)
@@ -183,22 +184,6 @@ type service struct {
 // i() — Service 接口密封标记（itab fun[3]=runtime.unreachableMethod 0x4101a0：空方法
 // 从未被调用，链接器置换直证；与 B34/B35/B37/B39 先例同形）。
 func (s *service) i() {}
-
-// Completions — 受控占位方法体（实现体 = FUNC-0xdf5580 itab fun[0] 属后续波次；
-// 本面仅收口 New 返回编译面，调用即 panic 露桩，不伪造行为）。
-func (s *service) Completions(c gin_core.Context, param CompletionsParam) (json.RawMessage, error, int) {
-	panic("chat_service.Completions: implementation belongs to a later wave (FUNC-0xdf5580)")
-}
-
-// CompletionsEval — 受控占位方法体（实现体 = FUNC-0xdf7a00 itab fun[1] 属后续波次）。
-func (s *service) CompletionsEval(c gin_core.Context, param CompletionsEvalParam) (json.RawMessage, error, int) {
-	panic("chat_service.CompletionsEval: implementation belongs to a later wave (FUNC-0xdf7a00)")
-}
-
-// CompletionsEvaluate — 受控占位方法体（实现体 = FUNC-0xdf6760 itab fun[2] 属后续波次）。
-func (s *service) CompletionsEvaluate(c gin_core.Context, param CompletionsEvaluateParam) (json.RawMessage, error, int) {
-	panic("chat_service.CompletionsEvaluate: implementation belongs to a later wave (FUNC-0xdf6760)")
-}
 
 // Reconstruction of FUNC-0xdf4ca0 (P06-B13) — evidence: analysis.md (E1/E2); R-state: R06
 // service.go:56。服务装配构造器（388 指令/1925B body/1952B 槽位；DB 唯一入边
