@@ -58,4 +58,4 @@ func (s *service) appendBufferData(c core.Context, ev *sse.Event, events []*sse.
 4. 【跨批留痕维持】cfg+0x39 旗标与 Eval cfg+0x3a 的型元数据绑定仍留 W8 收口统一核对（GetModelConfig 返回型解码不属本函数域；不影响 W6 已交付语义——两偏移均按 asm 独立落码）。
 
 ## 证据分级
-E2 asm 前 1/4（0xe25f60-0xe26d2f）逐指令+尾部结构级；E3 DB 边 153+2 全列、入边 1 条；E1 sse.Event/OpenaiResponse 型 typelink+rodata 实证；E5 与 Eval/func1 的 content 类型分支模式同构对照。**深度声明（v2 更新）：尾部巨块 PARTIAL（B 级）标注已撤销——P07-B40 W6 asm-first 全量闭合（三重结构逐单元语义落码+R5S 复核+13 测试段级覆盖）；前 1/4 逐指令+尾部全量 asm 复核=全函数 E2 级。**
+E2 全函数（0xe25f60-0xe2982e 排他端）逐指令（前 1/4 于 P06、尾部巨块于 P07-B40 W6 asm-first 全量复核）；E3 DB 边 153+2 全列、入边 1 条；E1 sse.Event/OpenaiResponse 型 typelink+rodata 实证；E5 与 Eval/func1 的 content 类型分支模式同构对照。**深度声明（v2 更新）：尾部巨块 PARTIAL（B 级）标注已撤销——P07-B40 W6 asm-first 全量闭合（三重结构逐单元语义落码+R5S 复核+13 测试段级覆盖）；前 1/4 逐指令+尾部全量 asm 复核=全函数 E2 级。**
