@@ -3,8 +3,8 @@
  "binary_id": "sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd",
  "root_used": "/home/bas/Projects/tpg",
  "scope": "all artifact_registry rows vs on-disk files (repo-wide, not only C7 pins) + artifact_id uniqueness; the --json-out snapshot row is self-excluded (VAL-P06-002 semantics, ISSUE-P06-014); uniqueness added in VAL-P06-003 (ISSUE-P07-008)",
- "rows_total": 4037,
- "checked_on_disk": 4036,
+ "rows_total": 4040,
+ "checked_on_disk": 4039,
  "self_excluded": [
   {
    "artifact_id": "ART-P06-036",
