@@ -2,7 +2,7 @@
   "module_id": "MOD-033",
   "produced_by": "P07-B40（S-20261209-017 首波+S-20261210-001 W2+S-20261210-004 W3 交付轮：实施子代理交付+R5J PASS/R5L FAIL→P1 同轮整改/R5O 有条件 PASS→P3 同轮整改+主会话登记）",
   "package": "app/internal/web/service/chat_service",
-  "source_file": "reconstruction/app/internal/web/service/chat_service/（service.go+service_completions.go+agent_tools_report.go+service_test.go；首波 12/94）+（service_param.go+service_pre_report.go；W2 5/94）+跨包前置 app/internal/pkg/util/string.go（MOD-009 增量面）+（service_sensitive.go+service_sensitive_test.go+service_sensitive_async_test.go；W4 7/94，含 3 类型面）+（service_sensitive_flow.go+service_sensitive_flow_test.go+service_sensitive_flow_async_test.go；W5 10/94，含 2 类型面）",
+  "source_file": "reconstruction/app/internal/web/service/chat_service/（service.go+service_completions.go+agent_tools_report.go+service_test.go；首波 12/94）+（service_param.go+service_pre_report.go；W2 5/94）+跨包前置 app/internal/pkg/util/string.go（MOD-009 增量面）+（service_sensitive.go+service_sensitive_test.go+service_sensitive_async_test.go；W4 7/94，含 3 类型面）+（service_sensitive_flow.go+service_sensitive_flow_test.go+service_sensitive_flow_async_test.go；W5 10/94，含 2 类型面）+（service_disposition.go+service_disposition_test.go+service_process.go；W6 处置对+中间层 8/94）+（service_main_pipeline.go+service_main_pipeline_notstream.go+service_append_buffer.go+service_main_pipeline_test.go；W6 三巨核 3/94）+跨包增量 app/internal/web/repository/api_repo/openai_model_repo/openai_model_entity/types_tool_calls.go（MOD-018 增量面）",
   "mappings": [
     {
       "function_id": "FUNC-0xdf4ca0",
@@ -510,6 +510,149 @@
       ],
       "placeholder": null,
       "notes": "纯委托尾跳 Common（25 指令单 CALL 0xe25420 直证）"
+    },
+    {
+      "function_id": "FUNC-0xdffe60",
+      "file": "app/internal/web/service/chat_service/service_disposition.go",
+      "symbol": "app/internal/web/service/chat_service.(*service).doProcessWhiteAnswer",
+      "source_position": "service_disposition.go:84（DWARF decl_line 1013）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xdffe60/analysis.md (E2/E3/E5)",
+        "R5S 对抗复核 PASS（0 P1/0 P2/2 P3 注释级同轮整改）"
+      ],
+      "placeholder": null,
+      "notes": "getCompletionTokens→rand 0-6s→逐 rune 单事件 Publish（Delta.Content=intstring；0-100ms 逐字）→末字符 usage 富化（独立 Usage 构造 0xe0044f 勘误）+Messages(json.Valid 门 0xe002e5)/Context 槽→http_res=全部事件 JSON 串联（环内 concatstring2 0xdfff7a 累计——报告「末事件」勘误）→!ContextIsNil→Set status \"0\"/reply_rst/http_res+trace Info→尾 0-100ms"
+    },
+    {
+      "function_id": "FUNC-0xe007a0",
+      "file": "app/internal/web/service/chat_service/service_disposition.go",
+      "symbol": "app/internal/web/service/chat_service.(*service).doProcessWhiteAnswerNotStream",
+      "source_position": "service_disposition.go:147（DWARF decl_line 1072）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xe007a0/analysis.md (E2/E3/E5)",
+        "R5S 对抗复核 PASS（0 P1/0 P2/2 P3 注释级同轮整改）"
+      ],
+      "placeholder": null,
+      "notes": "伪思考 (2000+len(rune)*50)ms→inputMessage json.Valid 门/datasets→replyCustom（Role=\"assistant\" 9B@0x10f6ffe、Usage 四 intid 读+trace 三键 0xe009c0-0xe00a12）→Marshal→(replyJson,nil,0)"
+    },
+    {
+      "function_id": "FUNC-0xe00e00",
+      "file": "app/internal/web/service/chat_service/service_disposition.go",
+      "symbol": "app/internal/web/service/chat_service.(*service).doProcessSensitiveInputReject",
+      "source_position": "service_disposition.go:204（DWARF decl_line 1115）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xe00e00/analysis.md (E2/E3/E5)",
+        "R5S 对抗复核 PASS（0 P1/0 P2/2 P3 注释级同轮整改）"
+      ],
+      "placeholder": null,
+      "notes": "0-2s→rune 非空门（0xe00ea8 JZ 空串跳过 Publish）→单事件整答+FinishReason=\"content_filter\"（14B@0x10fbd8b len=0xe 直证）→Publish→httpRes 串联→usage 富化恒真短路 0xe0112e-0xe01136（受控披露：恒真自比非编译器未消解）"
+    },
+    {
+      "function_id": "FUNC-0xe01760",
+      "file": "app/internal/web/service/chat_service/service_disposition.go",
+      "symbol": "app/internal/web/service/chat_service.(*service).doProcessSensitiveInputRejectNotStream",
+      "source_position": "service_disposition.go:274（DWARF decl_line 1179）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xe01760/analysis.md (E2/E3/E5)",
+        "R5S 对抗复核 PASS（0 P1/0 P2/2 P3 注释级同轮整改）"
+      ],
+      "placeholder": null,
+      "notes": "同 e007a0 骨架+content_filter+replySensitive（DWARF 1191）；asm 短路 0xe01b12 MOVL $1 落 replyTmp len 槽（len 化承载）"
+    },
+    {
+      "function_id": "FUNC-0xe01da0",
+      "file": "app/internal/web/service/chat_service/service_process.go",
+      "symbol": "app/internal/web/service/chat_service.(*service).processVector",
+      "source_position": "service_process.go:105（DWARF decl_line 1223）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xe01da0/analysis.md (E2/E3/E5)",
+        "R5S 对抗复核 PASS（0 P1/0 P2/2 P3 注释级同轮整改）"
+      ],
+      "placeholder": null,
+      "notes": "RetrievalWhiteAnswer 短路 Swap(\"2-1\")（先于 GetCnf/HasPrefix 门——R5S G 亲验）→cfg.VectorEnableApikey HasPrefix(ApiKeyString)+len(Messages)>0 门→image_url 扫描→末消息扁平化（包内 flattenLastMessageContent）→system/user 模板 map 值拼接（DWARF tmp:1233/1250/1259）→InterventionAnswer（fun[2] 槽+0x28）→Answer 空 Swap(\"2-2\")/非空 Swap(\"2-1\")"
+    },
+    {
+      "function_id": "FUNC-0xe02ae0",
+      "file": "app/internal/web/service/chat_service/service_process.go",
+      "symbol": "app/internal/web/service/chat_service.(*service).processSensitiveInput",
+      "source_position": "service_process.go:203（DWARF decl_line 1277）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xe02ae0/analysis.md (E2/E3/E5)",
+        "R5S 对抗复核 PASS（0 P1/0 P2/2 P3 注释级同轮整改）"
+      ],
+      "placeholder": null,
+      "notes": "contentAuditEnabledForContext 门→processSensitiveQuestionNew→err 三键+Swap(\"3-0\")→reject \"3-4\"/white_answer \"3-1\"/safe_model getModelRedirect(\"360gpt-turbo-32k-responsibility\")+GetModelConfig（0xe02e8d fun[1]+0x20——报告 AbortWithStatus 勘误，全函数零 Abort）+四采样指针落栈无回写（受控披露 1308-1311）→data_mask 掩写映射回灌 messagesDataMask+\"3-3\"（与 default 共键）"
+    },
+    {
+      "function_id": "FUNC-0xe034e0",
+      "file": "app/internal/web/service/chat_service/service_process.go",
+      "symbol": "app/internal/web/service/chat_service.(*service).processModelGenerate",
+      "source_position": "service_process.go:259（DWARF decl_line 1328）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xe034e0/analysis.md (E2/E3/E5)",
+        "R5S 对抗复核 PASS（0 P1/0 P2/2 P3 注释级同轮整改）"
+      ],
+      "placeholder": null,
+      "notes": "getModelParam→get_model_param_cost（int64 装箱 0xf3a700）→err 路径 429 特判（10146/10143/10133→http_code=429@0xe03747/0xe03a92/0xe03d41）+Swap(\"4-0\")→特例三条件（!saas&&!ascend&&memequal 31B@0xe0392c）→soModel.GetResult（fun[1] 槽+0x20）/openaiModel.GetResult（fun[3] 槽+0x30）→成功 Swap(\"4-1\")；useSaas/useAscend DWARF 1348/1349"
+    },
+    {
+      "function_id": "FUNC-0xe03ee0",
+      "file": "app/internal/web/service/chat_service/service_process.go",
+      "symbol": "app/internal/web/service/chat_service.(*service).processModelGenerateNotStream",
+      "source_position": "service_process.go:329（DWARF decl_line 1390）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xe03ee0/analysis.md (E2/E3/E5)",
+        "R5S 对抗复核 PASS（0 P1/0 P2/2 P3 注释级同轮整改）"
+      ],
+      "placeholder": null,
+      "notes": "同 e034e0 骨架；错误路径 reply=getErrorEventDataFromErrCode(errCode)（0xe0424d/0xe0458d/0xe0486d 三处——报告 (err,errCode) 勘误）；soModel.GetResultNotStream（fun[2] 槽+0x28）/openaiModel.GetResultNotStream（fun[4] 槽+0x38）"
+    },
+    {
+      "function_id": "FUNC-0xe07040",
+      "file": "app/internal/web/service/chat_service/service_main_pipeline.go",
+      "symbol": "app/internal/web/service/chat_service.(*service).processMain",
+      "source_position": "service_main_pipeline.go:185（DWARF decl_line 1738）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xe07040/analysis.md (E2/E3/E5)",
+        "R5S 对抗复核 PASS（0 P1/0 P2/2 P3 注释级同轮整改）"
+      ],
+      "placeholder": null,
+      "notes": "三巨核之一（4712 指令，S0-S12 段表逐段行注）：chanrecv2 主循环→message 累加→tool_calls 增量（S4 审计 makemapslice \"tool_calls\" movabs 0xe0be93）→S5 BLOCK 出口六键无 http_code（勘误）→S7 敏感审计→S8 appendBufferData→S9 冲刷门 CMP 0x14→S10 首元素消费+前向弹出（0xe077aa MOV R8,(RDX)=bufferData[0]+len DEC——报告「弹末事件」勘误）→S11 end 回放→S12 收尾（空 Choices 终帧=StreamOptions!=nil&&IncludeUsage@0xe0971a——未决3 落定）；defaultBehaviorAuditAbility 包级变量0x2246980=[\"ABS-01\",\"ABS-LLM-01\",\"ABS-LLM-02\"]；S7e reply_rst 现值直 Set（报告勘误）；replySig 零消费披露（未决1 维持）；5 处 wait 环内联副本照录+死拼接 _= 承载（051 同族）"
+    },
+    {
+      "function_id": "FUNC-0xe0d540",
+      "file": "app/internal/web/service/chat_service/service_main_pipeline_notstream.go",
+      "symbol": "app/internal/web/service/chat_service.(*service).processMainNotStream",
+      "source_position": "service_main_pipeline_notstream.go:62（DWARF decl_line 2215）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xe0d540/analysis.md (E2/E3/E5)",
+        "R5S 对抗复核 PASS（0 P1/0 P2/2 P3 注释级同轮整改）"
+      ],
+      "placeholder": null,
+      "notes": "二巨核（2401 指令，S0-S7）：GetModelConfig→pot 双门→多 Choice 聚合（基串全零初值 0xe0d7b2-0xe0d7b8——报告「Marshal 产物作基串」勘误）→trace 基线→tool_calls 审计→敏感审计→终态；pot 错误应答 45B@0x1af3fd0=hdr[2]（报告 141B=hdr[3] 属敏感命中——hex 换算缺陷族勘误）；审计 err 出口返回 getErrorEventDataFromErrCode(errCode) 非 nil（0xe0f0e1——勘误）；S2 pot 死展平+S3 第二累加槽死存储（051 同族照录）"
+    },
+    {
+      "function_id": "FUNC-0xe25f60",
+      "file": "app/internal/web/service/chat_service/service_append_buffer.go",
+      "symbol": "app/internal/web/service/chat_service.(*service).appendBufferData",
+      "source_position": "service_append_buffer.go:50（DWARF decl_line 4486）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "analysis/function_reports/FUNC-0xe25f60/analysis.md (E2/E3/E5)",
+        "R5S 对抗复核 PASS（0 P1/0 P2/2 P3 注释级同轮整改）"
+      ],
+      "placeholder": null,
+      "notes": "三巨核（3033 指令，S0-S7）——P06 PARTIAL 尾块 asm-first 闭合：「同构拼接单元」=展平 LAB×12（hash 0x778cdb8/0xd99de76 双型+16×mapiter）+变量复制（0x474060×27/0x474120×4/0x4740e0×2/0x4740a0×2）+pot 变量替换扫描三重结构；未决2 落定：0xe26cb0 CALL=potApi.GetResult（fun[0] 槽+0x18）、codeParam=content[idxStart+2:idxEnd]（0xe26c5a-0xe26c82 边界+panic 门）；成功路径返回 events[:len-1]（尾事件丢弃 0xe26cbf DEC——勘误）、错误路径 (events,err)；merge 门=尾缓冲 Content 非空（efaceeq 0x1af1490）；needConcat 调用 0xe26176"
     }
   ],
   "types_reconstructed": [
@@ -520,7 +663,8 @@
     "6 实体子包类型面（search_result/vector_model/gpu_usage/push_to_pingce/datasets/freq_limit_info；offset=ELF runtime type 直读复核——初版 3 处推排算术错 R5J 勘误修正）",
     "4 已交付包 repo_forward.go New 构造器（DWARF 0x316469/0x3164b7/0x316512/0x316571）+openai_model_entity MessageForEvaluate/StreamOptions+code.Text 访问器（MOD-012 遗漏面补全）",
     "PromptJsonStruct 0xfee600（prompt_id/prompt_template_params 嵌套 tag 直证）/PromptTemplateParam 0xfc76a0（text）/RequestModelParam 0x10565a0（Model/Messages json.RawMessage/ContentFilter/MaxTokens/User——静态模板 0x1b03f58 72B 布局互证；W4 isNeedSafeReview 评审链载体）",
-    "SensitiveRst DIE 0x1a455a 176B 12 字段（IsHistory/Action/Reply/Err/ErrCode/SensitiveInput/InputMask/Label/Word/Suggest/RiskLevel/Evidences——DWARF 全名 vs 报告缩写形勘误）/SensitiveAnswerRst 0x1a4c1c 32B 4 字段（IsHit/IsMask/Err/ErrCode）——goresym 同 VA 重复行双形态核对一致（W5 敏感问答流载体）"
+    "SensitiveRst DIE 0x1a455a 176B 12 字段（IsHistory/Action/Reply/Err/ErrCode/SensitiveInput/InputMask/Label/Word/Suggest/RiskLevel/Evidences——DWARF 全名 vs 报告缩写形勘误）/SensitiveAnswerRst 0x1a4c1c 32B 4 字段（IsHit/IsMask/Err/ErrCode）——goresym 同 VA 重复行双形态核对一致（W5 敏感问答流载体）",
+    "OpenaiMessageToolCalls goresym 0x10420e0（72B 4 字段 Function@0/Id@32/Index@48/Type@56+tag rodata 直证）/OpenaiMessageFunctionCall 0xfee420（32B Name@0/Arguments@16）——types_tool_calls.go 新文件（MOD-018 增量面，B36 披露「5 范围外类型」之二）/包内 toolCallAccum（0x10424a0）"
   ],
   "deviations_from_task_brief": [
     "首波 12/94（B37 波次纪律：新包模板首例批小批；包骨架+trace/stream 基元族）",
@@ -533,13 +677,14 @@
     "go.mod 单行增补：uuid DEP-026 v1.6.0（buildinfo 在册证据版本）",
     "波次规划（S-20261210-006，余 73 函数按依赖闭包+放量纪律五波切分；逐波闭包自洽=全部被调函数已交付或同波，零新增受控前置声明；本文件现存唯一受控前置=isNeedSafeReview，W4 兑现）：W4 敏感判定与消息工具族 7（FUNC-0xe1d740 isNeedSafeReview 兑现 W3 零值 false 前向声明+FUNC-0xe1df80/0xe1e5e0/0xe1e9a0/0xe1f340/0xe1f940/0xe259c0 消息工具 6；messagesDataMask ISSUE-P06-051 死存储如实恢复、issue 维持 OPEN；波次收口前置=isNeedSafeReview 真实异步路径验证，不得以 -race 结果宣称已验证 func1 真实审核分支/出参写/recover 路径——W3 外审约束）→ W5 敏感族 New 处理族 10（FUNC-0xe1ffe0/0xe21a20/0xe219c0/0xe23560 processSensitiveQuestionNew 族+FUNC-0xe23680/0xe24260/0xe24200/0xe24820 processSensitiveAnswerNewForNotStream 族+FUNC-0xe24940 processSensitiveAnswerCommon+FUNC-0xe25400 processSensitiveAnswerNewForStream；核+func1 新模板首例先行→蹦床/同构放量）→ W6 处置/中间层/巨核基座族 11（FUNC-0xdffe60/0xe007a0 白名单答流处置对+FUNC-0xe00e00/0xe01760 敏感拒答处置对+FUNC-0xe01da0/0xe02ae0/0xe034e0/0xe03ee0 process 中间层 4+FUNC-0xe07040/0xe0d540/0xe25f60 processMain 25856B/processMainNotStream 13216B/appendBufferData 14560B 三巨核；e25f60 P06 PARTIAL 尾区 asm-first 收口；巨核沿 W3 trace-log 先例段表分段推进）→ W7 主链路双编排族放量批 26（FUNC-0xe048e0 流式核+func1..9 FUNC-0xe06780/0xe063a0/0xe06160/0xe05ea0/0xe05e40/0xe05de0/0xe05d80/0xe05c20/0xe05bc0+func1.1..9.1 FUNC-0xe29cc0/0xe29de0/0xe29f00/0xe2a020/0xe2a140/0xe2a260/0xe2a380/0xe2a4a0/0xe2a5c0 共 19+FUNC-0xe108e0 非流式核+func1..3 FUNC-0xe11f20/0xe11b40/0xe11900+func1.1..3.1 FUNC-0xe29960/0xe29a80/0xe29ba0 共 7；19 蹦床/闭包 96-992B 同构模板 W1/W3 已验证放量（§8 放宽 87630ce），两编排核 4832B/4128B 新模板随波首例先行）→ W8 入口与评测分发族 19（FUNC-0xdf5580 Completions+FUNC-0xdf62a0 GetChatPrompt+FUNC-0xdf5d00/0xdf6140/0xe2ab60 reportToolCallMessages 族+FUNC-0xdf6760/0xdf7140/0xe2aa40 CompletionsEvaluate 族+FUNC-0xdf7a00/0xdf82c0/0xe2a920 CompletionsEval 族+FUNC-0xdf9040/0xdfbbe0/0xe2a800 doProcessQuestionForEvaluate 族+FUNC-0xdfc300/0xdfee60/0xe2a6e0 doProcessQuestionForEval 族+FUNC-0xe12300/0xe13ac0 doProcessQuestionNotStreamForEvaluate/ForEval 对；W1 受控 panic 露桩 Service 三方法 df5580/df6760/df7a00 本波兑现实体）。共性约束：W4 开批门=R5P 复审通过解锁+用户放行（沿外审解锁惯例），波次间沿用前波外审通过解锁；逐波深度 R02..R06+同包 scoped harness（gofmt/vet/test）+§12 凭据扫描+对抗复核（R5Q.. 顺延）+外审落账轮；编译 R07 留 P09（DEP-082）不变、harness≠完整构建；SwaggerTemplate P10 裁决不变；跨包出边全落已重建 7 包（config/intid/kafka_reporter/log/util/sensitive_word_repo/sse），util MOD-009 增量面按需随波登记（W2 string.go 先例），逐波开批预检具体符号；7 个 type:.eq GENERATED（FUNC-0xe2ac80..0xe2b340）不入业务分母不落源码（MOD-022 先例）；累计 21→28→38→49→75→94/94，W8 收口≠MOD-033 完成（模块完成=全函数 R06+外审通过+用户宣告）；波次切分可因返工/外审整改重排，不排除 W9 缓冲波",
     "W4 交付轮（S-20261210-009，敏感判定与消息工具族 7/94 R06+3 类型面）：①isNeedSafeReview 兑现 W3 前置声明（trace_log.go 声明块摘除+调用点注记改写 0xe1d027+3 行头注增补，逻辑零变更）：真实判定=360gpt-pro 评审链 type==\"Sensitive\" && safety==\"Dangerous\"（双立即数内联 0xe1dc62-0xe1dc95 无 rodata VA——报告 \"Dangers\" 系 0x756f7265676e6144 误读勘误）；②真实异步路径验证完成（W3 外审约束兑现）：func1 真分支（生产 isNeedSafeReview+仅 GetResult 接口边界 mock）SendMessage 断言（userType=\"\"/groupID=val/报文 request_id·messages·reply 三键 asm 逐点钉扎）+假分支 -race 门语义+recover 注入（录制后 panic→func1.1 0xe29840 接住，漏接即测试进程崩=强证）；真分支测试 //go:build !race——err 盒写 0xe1d3ff/0xe1d41b 与主干二次 Marshal 复用 err 并发=ISSUE-P06-052 真实面（asm 亲验），零发明同步，-race 50 绿+!race 51 绿实证分界；③R5Q 对抗复核有条件 PASS（0 P1/0 P2/2 P3 注释级）同轮整改：trace_log_test 头注 panic 点勘误（0xe1da8e GetResult nil-itab CALL R10——原注记误标 0xe1d3f5 SendMessage 面，该面在零值 service 测试不可达）+getSplitMessages 分隔符源序对齐 asm 求值序（'，'→'。'→','→'.' 0xe1fed4→0xe1ff7d，零行为差）；④P06 报告勘误（实施独立复核+R5Q 确证）：log 文案含空格非下划线（0x1af4020/0x1af1b90/0x1af1ba0 ELF 直读）+未决1 replyRst 未用→实为评审负载（0xe1d7c6-0xe1d7de 写入 PromptTemplateParams.Text）+getSplitMessages 单变量 splitIdx→DWARF 双变量 splitIdx:3871/splitIdxInner:3872（比较基 0xe1fa12 只读，CMOVZ 0xe1fa1f 仅写 splitIdx 槽）+扫尽切分无 cut>=0 运行时检查（ECX=0x12c 0xe1fcb7 直装，报告勘误）+endIdx=命中位死写（0xe1ff91 折叠无独立槽，受控披露）；⑤messagesDataMask 死存储如实落码（[]any 支 Replace→convTstring 0xe1f6f7→弃置，全函数零 mapassign；string 支真写回）——ISSUE-P06-051 如实恢复维持 OPEN；⑥独立取证：全 .text E8 入边扫描 7/7 单入边零缺零多（func1 0xe1d027/getSplitMessages 0xe1f965/processSensitiveQuestionNew 0xe20080+0xe20040/Completions 0xdf588c/processSensitiveInput 0xe033e0/appendBufferData 0xe26176）与冻结调用图一致+字面量电池全中+GOROOT 双版本消费 API 语义零差+硬/软断言矩阵 panicDottypeE 计数逐函数核对（getMultiModalText 1/getImgUrl 2/trim 1/mask 0）；⑦go.mod 登记面零变更（gin DEP-013=登记依赖面无源码导入；隔离副本本地接线=w3 裁剪版 go.mod+go-lego replace 非交付面，沿 W2/W3 惯例）；§12 扫描零命中（TestTrim 前缀 25 字符驼峰测试名撞 [A-Za-z0-9]{24,} 形状启发式→主会话改名 TestTrimImgBase64，双副本同步复绿）",
-    "W5 交付轮（S-20261210-011，敏感族 New 处理族 10/94 R06+2 类型面；单会话全链首例）：①processSensitiveQuestionNew 族：七跟踪者归并链 err→reject→white_answer→safe_model→data_mask→observe→none（0xe2078d-0xe207e6；R15 仅 0xe2064e/R12 仅 0xe20687 单写点双证——P06 报告 white_answer>reject 次序勘误）；noneIdx=RDI=-1 轮转槽（ESI 为计数器；RAX 不重载 quirk——实施初版误读 0 值经测试复算证伪自纠，头注记录）；sensitive_pos 四动作门全函数唯一写点 0xe20afc+二次 ContextIsNil，无同键复写；safe_model 三态改写（*isSafetyReplyModelAdrNull||!*safeReplyEnabled→switch *safetyReplyMode reject/normal_model/observe）+image_url 硬断言扫描升级（panicdottypeE 0xe2194a）；reject 库 uniq labels（Split 对象=SensitiveLabel +0x60 0xe2050a——报告 SensitiveInput 勘误，DWARF rejectLabels 直证）/TenantId 零值不写（+0x20 槽零写）/err.tab-StatusCode-Data.len 三门 0xe21366-0xe21383+IsHistory GetKeyInfo(Data.HistorySafety@+0x41)→48B 固定答 0x1128185=\"历史上下文存在违规，请新开会话。\"；②AnswerNewForNotStream 族：Unmarshal err 丢弃（0xe2370f 无 TEST——报告伪码 if err 勘误）；双 round []rune（round0 []rune(msgContent) 死转换照录——ISSUE-P06-051 同族）；ceil-300（魔数 0x6d3a06d3a06d3a07+sar7）；Marshal err CMOVNZ 回退原 answer（answerNew:=answer DWARF 4339 别名照录）；行归并首判 Err.tab（0xe23cfa）非 ErrCode 且 IsHit/IsMask/ErrCode 三路恒透传（报告 \"(true,false,…,0)\" 勘误）；func1 掩写共享串无同步（j==0→reasoning/msg；ISSUE-P06-052 同族 e24545/e2460c asm 亲验）；③Common：sceneKey 自比死分支（imm 0x7074756f 自比 flags 恒等——[\"SW-01\",\"LLM-01\"] 装配恒不可达照录）；Info 文案=\"sensitive reject\"（16B 空格 0x1af40c0={0x10fe7c8,16}——报告下划线勘误，hex/十进制换算缺陷族）；六键 Set+7×With；三返回组；④ForStream 纯委托尾跳（25 指令单 CALL）；⑤2 类型面：SensitiveRst DIE 0x1a455a 176B 12 字段/SensitiveAnswerRst 0x1a4c1c 32B 4 字段——DWARF 全名（报告面 HitAction/Label 等缩写形勘误）；⑥R5R 对抗复核有条件 PASS（0 P1/0 P2/2 P3 注释级）同轮整改：0x1af40c0 静态头 ptr 转录勘误（0x1101f48→0x10fe7c8）+GetModelRoute fun[1]→fun[2] 槽位标注勘误（itab+0x28=fun[2]）；⑦独立取证：全 .text E8 入边 13/13 与冻结调用图逐地址一致（PSQN←0xdf756e/0xdf86c8/0xe02ba3/0xe1286b/0xe14028；ANSNS←0xe0e860/0xe13280/0xe147e8；Common←0xe24400/0xe25420；ForStream←0xdf9589/0xdfc829/0xe0a019；六闭包零直边；数据段仅 pclntab 元数据命中）+字面量电池全中+GOROOT go1.21.5↔go1.24.9 零差+Done 先于 recover（inline 0x27ef31 两站直证）+孪生跳板 23 指令/58 指令对位；⑧跨批开放：sensitive_strategy 上下文键写入方本组无写（Common With 读取侧，沿 P06 口径）；⑨func1.1 源级 wg.Done 形态（报告 wg.Add(-1) 为内联展开表述——勘误）"
+    "W5 交付轮（S-20261210-011，敏感族 New 处理族 10/94 R06+2 类型面；单会话全链首例）：①processSensitiveQuestionNew 族：七跟踪者归并链 err→reject→white_answer→safe_model→data_mask→observe→none（0xe2078d-0xe207e6；R15 仅 0xe2064e/R12 仅 0xe20687 单写点双证——P06 报告 white_answer>reject 次序勘误）；noneIdx=RDI=-1 轮转槽（ESI 为计数器；RAX 不重载 quirk——实施初版误读 0 值经测试复算证伪自纠，头注记录）；sensitive_pos 四动作门全函数唯一写点 0xe20afc+二次 ContextIsNil，无同键复写；safe_model 三态改写（*isSafetyReplyModelAdrNull||!*safeReplyEnabled→switch *safetyReplyMode reject/normal_model/observe）+image_url 硬断言扫描升级（panicdottypeE 0xe2194a）；reject 库 uniq labels（Split 对象=SensitiveLabel +0x60 0xe2050a——报告 SensitiveInput 勘误，DWARF rejectLabels 直证）/TenantId 零值不写（+0x20 槽零写）/err.tab-StatusCode-Data.len 三门 0xe21366-0xe21383+IsHistory GetKeyInfo(Data.HistorySafety@+0x41)→48B 固定答 0x1128185=\"历史上下文存在违规，请新开会话。\"；②AnswerNewForNotStream 族：Unmarshal err 丢弃（0xe2370f 无 TEST——报告伪码 if err 勘误）；双 round []rune（round0 []rune(msgContent) 死转换照录——ISSUE-P06-051 同族）；ceil-300（魔数 0x6d3a06d3a06d3a07+sar7）；Marshal err CMOVNZ 回退原 answer（answerNew:=answer DWARF 4339 别名照录）；行归并首判 Err.tab（0xe23cfa）非 ErrCode 且 IsHit/IsMask/ErrCode 三路恒透传（报告 \"(true,false,…,0)\" 勘误）；func1 掩写共享串无同步（j==0→reasoning/msg；ISSUE-P06-052 同族 e24545/e2460c asm 亲验）；③Common：sceneKey 自比死分支（imm 0x7074756f 自比 flags 恒等——[\"SW-01\",\"LLM-01\"] 装配恒不可达照录）；Info 文案=\"sensitive reject\"（16B 空格 0x1af40c0={0x10fe7c8,16}——报告下划线勘误，hex/十进制换算缺陷族）；六键 Set+7×With；三返回组；④ForStream 纯委托尾跳（25 指令单 CALL）；⑤2 类型面：SensitiveRst DIE 0x1a455a 176B 12 字段/SensitiveAnswerRst 0x1a4c1c 32B 4 字段——DWARF 全名（报告面 HitAction/Label 等缩写形勘误）；⑥R5R 对抗复核有条件 PASS（0 P1/0 P2/2 P3 注释级）同轮整改：0x1af40c0 静态头 ptr 转录勘误（0x1101f48→0x10fe7c8）+GetModelRoute fun[1]→fun[2] 槽位标注勘误（itab+0x28=fun[2]）；⑦独立取证：全 .text E8 入边 13/13 与冻结调用图逐地址一致（PSQN←0xdf756e/0xdf86c8/0xe02ba3/0xe1286b/0xe14028；ANSNS←0xe0e860/0xe13280/0xe147e8；Common←0xe24400/0xe25420；ForStream←0xdf9589/0xdfc829/0xe0a019；六闭包零直边；数据段仅 pclntab 元数据命中）+字面量电池全中+GOROOT go1.21.5↔go1.24.9 零差+Done 先于 recover（inline 0x27ef31 两站直证）+孪生跳板 23 指令/58 指令对位；⑧跨批开放：sensitive_strategy 上下文键写入方本组无写（Common With 读取侧，沿 P06 口径）；⑨func1.1 源级 wg.Done 形态（报告 wg.Add(-1) 为内联展开表述——勘误）",
+    "W6 交付轮（S-20261210-013，处置/中间层/巨核基座族 11/94 R06；双代理并行+单会话全链）：①处置对勘误：http_res=全部事件 JSON 串联（环内 concatstring2 0xdfff7a 累计+DEC len——报告「末事件」勘误）+usage 富化=独立 Usage 构造（0xe0044f/0xe01391 newobject）非首构造改写；content_filter=14B@0x10fbd8b （len=0xe 双点直证）；e00e00 usage 恒真短路 0xe0112e-0xe01136（受控披露：DE 三读——「小消耗重复求值」非「编译器未消解」）；e01760 短路 0xe01b12 MOVL $1 len 槽 len 化承载；②中间层勘误：e02ae0 \"AbortWithStatus fun[1]\" 实为 GetModelConfig itab fun[1]+0x20（0xe02e8d；全函数零 Abort 调用——R5S 17 间接调用普查）+四采样指针落栈无回写受控披露（1308-1311）；e03ee0 错误路径 reply=getErrorEventDataFromErrCode(errCode)（三处 0xe0424d/0xe0458d/0xe0486d——报告 (err,errCode) 勘误）；processVector Swap(\"2-1\") 短路先于 GetCnf/HasPrefix 门（R5S G 亲验）；useSaas/useAscend 字段名 DWARF 1348/1349+configs offset 432/433 双证；③processMain（S0-S12）：S5 六键无 http_code（0xe0c64c-0xe0c79b）；S10 首元素消费+前向弹出（0xe077aa MOV R8,(RDX)=bufferData[0]+S10 尾 len DEC——报告「Unmarshal 末事件+弹出」勘误）；S7e reply_rst 现值直 Set（被调清单零 0xe18fe0 出边——报告勘误）；未决3 落定=空 Choices 终帧触发=params.StreamOptions!=nil &&IncludeUsage（0xe0971a 读 params+0xD0 字节判）；defaultBehaviorAuditAbility 包级变量 0x2246980 =[\"ABS-01\",\"ABS-LLM-01\",\"ABS-LLM-02\"]（ELF 切片头+背底三串直读）；replySig 零消费（未决1 维持 OPEN）；getCompletionTokens message 实参槽族 [0x678]/[0x2b0] vs [0x680]/[0x2b8] 不可分辨（取 replyAndReasoningContent，值族 A/同一性 B 披露）；LatencyLog Api 字段=零值（0xe07d1c XMM15 清零——与 W3 trace-log Api=AdmQid 形态差异留 P10）；5 处 wait 环内联副本照录；S5/S7s/S12 尾部死拼接 _= 承载（051 同族）；④processMainNotStream（S0-S7）：pot 错误应答 Content=45B（0xe0ff2c LEA 0x1af3fd0=hdr[2]）非 141B（141B=hdr[3]@0xe0ecac 属敏感命中——hex 换算缺陷族勘误）；审计 err 出口返回 getErrorEventDataFromErrCode(errCode) 非 nil（0xe0f0e1 二次 CALL 后直接 RET——勘误）；S3 聚合基串=全零初值（0xe0d7b2-0xe0d7b8 R12/R13/R15——报告「Marshal 产物作基串」不成立，产物仅作 S6/S7 源串）；S2 pot 死展平+S3 第二累加槽死存储（051 同族照录）；⑤appendBufferData（S0-S7）——P06 PARTIAL 尾块闭合：「同构拼接单元」三重结构=per-field util.String 展平 LAB×12（0xe26455..0xe26666，hash 0x778cdb8/0xd99de76 双型+16×mapiterinit）+变量复制（0x474060×27/0x474120×4/0x4740e0×2/0x4740a0×2）+pot 变量替换扫描（0xe265cc 主循环+字符类 8 LAB）；未决2 落定：0xe26cb0 CALL RDX=potApi.GetResult（itab fun[0]@+0x18）、codeParam=content[idxStart+2:idxEnd]（0xe26c5a-0xe26c82 边界算术+panic 门直证）；成功路径返回 events[:len-1]（尾事件丢弃 0xe26cbf DEC——勘误）、错误路径 (events,err)；merge 门=尾缓冲 Content 非空（efaceeq 0x1af1490）；Event 字段=needConcat?末缓冲事件:ev（0xe2691c vs 0xe26a31）；⑥R5S 对抗复核 PASS（0 P1/0 P2/2 P3 注释级）同轮整改：itab fun[k] 槽位标注勘误×5（InterventionAnswer fun[2]/GetModelConfig fun[1]/soModel.GetResult fun[1]/GetResultNotStream fun[2]/openaiModel.GetResult fun[3]/GetResultNotStream fun[4]——offsets/目标全对仅 fun[k] 索引标注错）+concatstring2 VA 转录勘误（@0xe005f5/0xe0063a 实为 Set 处 convTstring；环内累计真身=0xdfff7a）；⑦独立取证：全 .text E8 入边 11/11 逐地址一致（processMain←0xe0564a/0xe0592a；NotStream←0xe114b3/0xe11672；appendBufferData←0xe07696 单点；处置对←0xe05b34/0xe11819/0xe05520/0xe113b0；vector←0xe068d2/0xe12072；sensitiveInput←DQS.func2/DQNS.func2 对；modelGenerate 对←DQS.func8+DQS.func3/DQNS+DQNS.func3；闭包零直边）+字面量电池全中（swap 键头表 0x1af3ea0..0x1af3f20 九头/ABS 三串/500=0x1f4/429=0x1ad/10146=0x27a2/10143=0x279f/10133=0x2795/2000=0x7d0/50=$0x32/6s=0x1770/100=$0x64/CMP 0x14 冲刷门×5）+GOROOT go1.21.5↔go1.24.9 零差+并发原语普查 11 函数零命中（唯一 chan 调用=processMain 主循环 chanrecv2 0xe07267——-race 无分面需求）+段表抽检（S4 tool_calls movabs 0x6c61635f6c6f6f74/S9 CMP 0x14/S11/S12 IncludeUsage+NotStream S2/S3 全零/S5）+Types DWARF 直证（ToolCalls 72B Function@0/Id@32/Index@48/Type@56；FunctionCall 32B Name@0/Arguments@16+tag rodata 命中）；⑧增量面：openai_model_entity/types_tool_calls.go 两类型（B36 披露「5 范围外类型」之二；既有实体文件零字节改动）；包内私有助手 rawOrNil（json.RawMessage(\"\") Marshal 失败——asm 空串路径 XOR 清槽 nil 语义承载）/flattenLastMessageContent（e01da0 末消息扁平化）；⑨跨批开放：e02ae0 四采样指针若后续波次发现回写消费面需回补（当前形态忠实 asm）；e25f60 P06 PARTIAL 条件口径随本波闭合消除（分母口径待 W8 收口统一核对）"
   ],
   "summary": {
     "total": 94,
-    "implemented": 38,
+    "implemented": 49,
     "placeholder": 0,
     "generated_not_reconstructed": 0,
-    "note": "首波 12+W2 5+W3 4+W4 7+W5 10=38/94 R06（W4 isNeedSafeReview 兑现+真实异步路径验证完成；W4/W5 共含 5 类型面 goresym/DWARF 直证不入 94 函数分母）；余 56 按 W6-W8 规划推进（11/26/19，deviations 波次规划条目；W8 收口≠模块完成）"
+    "note": "首波 12+W2 5+W3 4+W4 7+W5 10+W6 11=49/94 R06（e25f60 P06 PARTIAL 尾块已闭合；W4 异步验证完成；W4-W6 共含 7 类型面/2 包内助手 goresym/DWARF 直证不入 94 函数分母）；余 45 按 W7-W8 规划推进（26/19，deviations 波次规划条目；W8 收口≠模块完成）"
   }
 }
