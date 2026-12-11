@@ -1,7 +1,8 @@
-// middleware_handlers 集成测试 — B42 二次整改轮（w42c）：五链 func1 真实现经 gin_core
-// stub mux 走真实 HTTP 请求全链（InitParam→Whitelist→FreqLimit→ModelRedirect→
-// ParamValidate→terminal handler），断言路由注册面（method/path）+ 请求不因占位崩溃 +
-// 处理结果面（context 键矩阵 / 拒绝信封）。
+// middleware_handlers 集成测试 — B42 二次整改轮（w42c）；w42d 三次整改改走真实分发：
+// 五链 func1 真实现经 stub mux ServeHTTP 真实 HTTP 请求全链（InitParam→Whitelist→
+// FreqLimit→ModelRedirect→ParamValidate→terminal handler），断言路由注册面（method/全路径）
+// + 处理结果面（context 键矩阵 / 拒绝信封）。w42d 增补两件 P1 回归：freq_limit_new
+// 开关直通分支 + keyInfo.Data.RateLimit 模型覆盖表（rpm/tpm 覆盖）。
 //
 // 配置注入面：withCnf 改写 configs 全局 CnfFile（W2 withTraceCnf 先例同形）。
 // 白名单远端不可达（getDomain 内网地址）——经 config.KeyInfoFallback 本地回落装载
@@ -64,68 +65,10 @@ func (t *testCache) Expire(key string, _ time.Duration) bool {
 	return true
 }
 
-// testContext — gin_core.Context 测试替身（stub 签名面全实现；ShouldBindJSON=gin JSON
-// 绑定语义：整读 Body 解码）。
-type testContext struct {
-	req     *http.Request
-	w       *httptest.ResponseRecorder
-	store   map[string]any
-	aborted bool
-	ip      string
-}
-
-func newTestContext(t *testing.T, method, target, body string, headers map[string]string) *testContext {
-	t.Helper()
-	req, err := http.NewRequest(method, target, strings.NewReader(body))
-	if err != nil {
-		t.Fatalf("new request: %v", err)
-	}
-	for k, v := range headers {
-		req.Header.Set(k, v)
-	}
-	return &testContext{req: req, w: httptest.NewRecorder(), store: map[string]any{}, ip: "9.9.9.9"}
-}
-
-func (c *testContext) ClientIP() string                    { return c.ip }
-func (c *testContext) Copy() gin_core.Context              { return c }
-func (c *testContext) Get(key string) (any, bool)          { v, ok := c.store[key]; return v, ok }
-func (c *testContext) Header() http.Header                 { return c.req.Header }
-func (c *testContext) Path() string                        { return c.req.URL.Path }
-func (c *testContext) Request() *http.Request              { return c.req }
-func (c *testContext) ResponseWriter() http.ResponseWriter { return c.w }
-func (c *testContext) Set(key string, value any)           { c.store[key] = value }
-func (c *testContext) Mid() string                         { return "" }
-func (c *testContext) JSON(code int, obj any)              { writeJSON(c.w, code, obj) }
-func (c *testContext) AbortWithStatusJSON(code int, obj any) {
-	c.aborted = true
-	writeJSON(c.w, code, obj)
-}
-
-func (c *testContext) ShouldBindJSON(obj any) error {
-	return json.NewDecoder(c.req.Body).Decode(obj)
-}
-
-func writeJSON(w *httptest.ResponseRecorder, code int, obj any) {
-	b, _ := json.Marshal(obj)
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(code)
-	w.Write(b)
-}
-
-// runChain — gin 顺序链语义：顺序执行，abort 即停（P05 wrapHandlers 语义）。
-func runChain(handlers []gin_core.HandlerFunc, c *testContext) {
-	for _, h := range handlers {
-		h(c)
-		if c.aborted {
-			return
-		}
-	}
-}
-
 // withCnf — 改写 configs 全局 CnfFile 指向测试配置（GetCnf 每调用重读盘）。
 func withCnf(t *testing.T, cnf map[string]any) {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), "w42c-cnf.json")
+	path := filepath.Join(t.TempDir(), "w42d-cnf.json")
 	b, err := json.Marshal(cnf)
 	if err != nil {
 		t.Fatalf("marshal cnf: %v", err)
@@ -134,7 +77,7 @@ func withCnf(t *testing.T, cnf map[string]any) {
 		t.Fatalf("write cnf: %v", err)
 	}
 	configs.GetConfig().ConfigExt.CnfFile = path
-	t.Cleanup(func() { configs.GetConfig().ConfigExt.CnfFile = "/nonexistent-w42c" })
+	t.Cleanup(func() { configs.GetConfig().ConfigExt.CnfFile = "/nonexistent-w42d" })
 }
 
 // withKeyInfoFallback — 装载 KeyInfoFallback 回落（aisg key → {"statusCode":0,...}）。
@@ -158,8 +101,9 @@ func chatHeaders() map[string]string {
 const keyInfoJSON = `{"statusCode":0,"messages":[],"data":{"org_id":"org-42","basic_authorizations":["test-model"],"model_mapping":{}}}`
 
 // newTestChain — 真实 middleware.New 装配 + 五 getter 注册于 stub mux RouterGroup；
-// 返回（组, 全链 handlers, testCache）。
-func newTestChain(t *testing.T) (*gin_core.RouterGroup, []gin_core.HandlerFunc, *testCache) {
+// 返回（mux 分发面, 组, testCache, terminal 捕获的 Context 存储指针位）。
+// terminal handler 把进入时的 gin_core.Context 记入 captured，供 context 键矩阵断言。
+func newTestChain(t *testing.T) (gin_core.Mux, *gin_core.RouterGroup, *testCache) {
 	t.Helper()
 	logger := zap.NewNop()
 	tc := newTestCache()
@@ -171,19 +115,36 @@ func newTestChain(t *testing.T) (*gin_core.RouterGroup, []gin_core.HandlerFunc, 
 	}
 	g := mux.Group("/v1/chat", m.InitParam(), m.Whitelist(), m.FreqLimit(), m.ModelRedirect(), m.ParamValidate())
 	g.POST("/completions", func(c gin_core.Context) { // terminal handler
+		chatChainCaptured = c
 		c.JSON(http.StatusOK, map[string]string{"ok": "true", "request_id": c.Request().Header.Get("X-Request-ID")})
 	})
 	routes := g.RouteTable()
-	terminal, ok := routes["POST /completions"]
-	if !ok || len(terminal) != 1 {
+	terminal, ok := routes["POST /v1/chat/completions"]
+	if !ok || len(terminal) != 6 { // 五组级中间件 + terminal（wrapHandlers 注册期组链）
 		t.Fatalf("route table = %v", routes)
 	}
-	// gin wrapHandlers 语义：组级中间件在前、路由 handler 在后（P05 EV-P05-002）。
 	if len(g.Handlers()) != 5 {
 		t.Fatalf("group handlers = %d, want 5", len(g.Handlers()))
 	}
-	handlers := append(append([]gin_core.HandlerFunc{}, g.Handlers()...), terminal...)
-	return g, handlers, tc
+	return mux, g, tc
+}
+
+// chatChainCaptured — ServeHTTP 分发链中 terminal handler 捕获的 Context（键矩阵断言面）。
+var chatChainCaptured gin_core.Context
+
+// postChain — 经 stub mux ServeHTTP 真实分发一次 POST /v1/chat/completions。
+func postChain(t *testing.T, mux gin_core.Mux, body string) *httptest.ResponseRecorder {
+	t.Helper()
+	req, err := http.NewRequest(http.MethodPost, "/v1/chat/completions", strings.NewReader(body))
+	if err != nil {
+		t.Fatalf("new request: %v", err)
+	}
+	for k, v := range chatHeaders() {
+		req.Header.Set(k, v)
+	}
+	w := httptest.NewRecorder()
+	mux.ServeHTTP(w, req)
+	return w
 }
 
 // TestChatChainHappyPath — 放行主路径：五中间件全过 + terminal 200 + context 键矩阵。
@@ -194,57 +155,61 @@ func TestChatChainHappyPath(t *testing.T) {
 		"model_alias":         map[string]string{"test-model": "test-model-alias"},
 	})
 	withKeyInfoFallback(t, "aisg-key-42", keyInfoJSON)
-	_, handlers, _ := newTestChain(t)
+	mux, _, _ := newTestChain(t)
 	body := `{"model":"test-model","messages":[{"role":"user","content":"hi"}]}`
-	c := newTestContext(t, http.MethodPost, "/v1/chat/completions", body, chatHeaders())
-	runChain(handlers, c)
+	w := postChain(t, mux, body)
 
-	if c.aborted {
-		t.Fatalf("chain aborted: %d %s", c.w.Code, c.w.Body.String())
+	if w.Code != 200 {
+		t.Fatalf("code = %d, want 200: %s", w.Code, w.Body.String())
 	}
-	if c.w.Code != 200 {
-		t.Fatalf("code = %d, want 200", c.w.Code)
+	var okBody map[string]string
+	if err := json.Unmarshal(w.Body.Bytes(), &okBody); err != nil || okBody["ok"] != "true" {
+		t.Fatalf("terminal body = %s (%v)", w.Body.String(), err)
+	}
+	c := chatChainCaptured
+	if c == nil {
+		t.Fatal("terminal handler not reached")
 	}
 	// InitParam 键矩阵（asm 10 键）
 	for _, k := range []string{"ip", "request_id", "created", "init_time", "path", "api-key", "aisg-api-key", "org", "is_jianguan", "is_private"} {
-		if _, ok := c.store[k]; !ok {
+		if _, ok := c.Get(k); !ok {
 			t.Errorf("context key %q missing", k)
 		}
 	}
-	if c.store["ip"] != "1.2.3.4" { // X-Real-IP 优先
-		t.Errorf("ip = %v, want 1.2.3.4", c.store["ip"])
+	if v, _ := c.Get("ip"); v != "1.2.3.4" { // X-Real-IP 优先
+		t.Errorf("ip = %v, want 1.2.3.4", v)
 	}
-	if c.store["api-key"] != "testkey123" { // Bearer 剥离
-		t.Errorf("api-key = %v", c.store["api-key"])
+	if v, _ := c.Get("api-key"); v != "testkey123" { // Bearer 剥离
+		t.Errorf("api-key = %v", v)
 	}
-	if c.store["org"] != 777 { // 360GPT-Organization Atoi
-		t.Errorf("org = %v", c.store["org"])
+	if v, _ := c.Get("org"); v != 777 { // 360GPT-Organization Atoi
+		t.Errorf("org = %v", v)
 	}
-	if v, _ := c.store["is_private"].(bool); !v {
-		t.Errorf("is_private = %v, want true", c.store["is_private"])
+	if v, ok := c.Get("is_private"); !ok || v != true {
+		t.Errorf("is_private = %v, want true", v)
 	}
-	if c.req.Header.Get("X-Request-ID") == "" || c.req.Header.Get("X-Real-IP") != "1.2.3.4" {
-		t.Errorf("request headers not normalized: %v", c.req.Header)
+	if c.Request().Header.Get("X-Request-ID") == "" || c.Request().Header.Get("X-Real-IP") != "1.2.3.4" {
+		t.Errorf("request headers not normalized: %v", c.Request().Header)
 	}
 	// Whitelist 键
-	if c.store["org_id"] != "org-42" {
-		t.Errorf("org_id = %v", c.store["org_id"])
+	if v, _ := c.Get("org_id"); v != "org-42" {
+		t.Errorf("org_id = %v", v)
 	}
-	if v, _ := c.store["is_open_location_suffix"].(bool); v {
-		t.Errorf("is_open_location_suffix = %v, want false", c.store["is_open_location_suffix"])
+	if v, ok := c.Get("is_open_location_suffix"); ok && v == true {
+		t.Errorf("is_open_location_suffix = %v, want false", v)
 	}
-	// 三 cost 打点 + checkApikeyLimit 打点
+	// 三 cost 打点 + checkApikeyLimit 打点（freq_limit_new 缺省 false → freqLimitFunc 已走）
 	for _, k := range []string{"whitelist_cost", "freq_limit_cost", "model_redirect_cost", "param_validate_cost", "http_req", "model", "app", "location", "current_rpm", "current_tpm", "prompt_tokens", "total_tokens", "default_max_tokens", "completions_param_n"} {
-		if _, ok := c.store[k]; !ok {
+		if _, ok := c.Get(k); !ok {
 			t.Errorf("context key %q missing", k)
 		}
 	}
-	if c.store["request_model"] != "test-model" { // doModelRedirect 快照写点
-		t.Errorf("request_model = %v", c.store["request_model"])
+	if v, _ := c.Get("request_model"); v != "test-model" { // doModelRedirect 快照写点
+		t.Errorf("request_model = %v", v)
 	}
 	// 终态 Body 规范化回写（checkParam Marshal 回写）
 	var final map[string]any
-	if err := json.NewDecoder(c.req.Body).Decode(&final); err != nil {
+	if err := json.NewDecoder(c.Request().Body).Decode(&final); err != nil {
 		t.Fatalf("final body decode: %v", err)
 	}
 }
@@ -256,19 +221,18 @@ func TestChatChainModelAliasRedirect(t *testing.T) {
 		"model_alias":         map[string]string{"test-model": "alias-target"},
 	})
 	withKeyInfoFallback(t, "aisg-key-42", keyInfoJSON)
-	_, handlers, _ := newTestChain(t)
+	mux, _, _ := newTestChain(t)
 	body := `{"model":"test-model","messages":[{"role":"user","content":"hi"}]}`
-	c := newTestContext(t, http.MethodPost, "/v1/chat/completions", body, chatHeaders())
-	runChain(handlers, c)
-	if c.aborted {
-		t.Fatalf("chain aborted: %d %s", c.w.Code, c.w.Body.String())
+	w := postChain(t, mux, body)
+	if w.Code != 200 {
+		t.Fatalf("code = %d: %s", w.Code, w.Body.String())
 	}
-	if c.store["request_model"] != "test-model" {
-		t.Fatalf("request_model = %v", c.store["request_model"])
+	if v, _ := chatChainCaptured.Get("request_model"); v != "test-model" {
+		t.Fatalf("request_model = %v", v)
 	}
 	// 改写随 Body 复位③传递：终态请求体（ParamValidate 规范化回写）模型名=alias
 	var final map[string]any
-	if err := json.NewDecoder(c.req.Body).Decode(&final); err != nil {
+	if err := json.NewDecoder(chatChainCaptured.Request().Body).Decode(&final); err != nil {
 		t.Fatalf("final body decode: %v", err)
 	}
 	if final["model"] != "alias-target" {
@@ -280,14 +244,10 @@ func TestChatChainModelAliasRedirect(t *testing.T) {
 func TestChatChainBindReject(t *testing.T) {
 	withCnf(t, map[string]any{})
 	withKeyInfoFallback(t, "aisg-key-42", keyInfoJSON)
-	_, handlers, _ := newTestChain(t)
-	c := newTestContext(t, http.MethodPost, "/v1/chat/completions", `{bad json`, chatHeaders())
-	runChain(handlers, c)
-	if !c.aborted {
-		t.Fatal("chain not aborted on bind failure")
-	}
-	if c.w.Code != 400 {
-		t.Fatalf("code = %d, want 400", c.w.Code)
+	mux, _, _ := newTestChain(t)
+	w := postChain(t, mux, `{bad json`)
+	if w.Code != 400 {
+		t.Fatalf("code = %d, want 400", w.Code)
 	}
 	var envBody struct {
 		Error struct {
@@ -295,8 +255,8 @@ func TestChatChainBindReject(t *testing.T) {
 			Message string `json:"message"`
 		} `json:"error"`
 	}
-	if err := json.Unmarshal(c.w.Body.Bytes(), &envBody); err != nil {
-		t.Fatalf("envelope decode: %v (%s)", err, c.w.Body.String())
+	if err := json.Unmarshal(w.Body.Bytes(), &envBody); err != nil {
+		t.Fatalf("envelope decode: %v (%s)", err, w.Body.String())
 	}
 	if envBody.Error.Code != "1001" {
 		t.Errorf("code = %q, want 1001", envBody.Error.Code)
@@ -310,28 +270,83 @@ func TestChatChainBindReject(t *testing.T) {
 func TestChatChainModelNotAuthorized(t *testing.T) {
 	withCnf(t, map[string]any{})
 	withKeyInfoFallback(t, "aisg-key-42", keyInfoJSON)
-	_, handlers, _ := newTestChain(t)
-	body := `{"model":"other-model","messages":[{"role":"user","content":"hi"}]}`
-	c := newTestContext(t, http.MethodPost, "/v1/chat/completions", body, chatHeaders())
-	runChain(handlers, c)
-	if !c.aborted || c.w.Code != 400 {
-		t.Fatalf("aborted=%v code=%d", c.aborted, c.w.Code)
+	mux, _, _ := newTestChain(t)
+	w := postChain(t, mux, `{"model":"other-model","messages":[{"role":"user","content":"hi"}]}`)
+	if w.Code != 400 {
+		t.Fatalf("code = %d, want 400", w.Code)
 	}
-	if !strings.Contains(c.w.Body.String(), "model参数对应模型未授权") {
-		t.Errorf("body = %s", c.w.Body.String())
+	if !strings.Contains(w.Body.String(), "model参数对应模型未授权") {
+		t.Errorf("body = %s", w.Body.String())
 	}
 }
 
-// TestRouteRegistration — 路由表注册面断言（method/path）。
+// TestChatChainRateLimitOverride — w42d P1 回归：keyInfo.Data.RateLimit 模型覆盖表——
+// rpm=1（tpm 放宽避免 token 预算先触顶）覆盖缺省 (100,120000)：第 1 请求过（rpm 计数=1
+// 不越限），第 2 请求 429（计数=2 > rpm=1，0xe46680 段回滚分支）。
+func TestChatChainRateLimitOverride(t *testing.T) {
+	withCnf(t, map[string]any{})
+	withKeyInfoFallback(t, "aisg-key-42", `{"statusCode":0,"messages":[],"data":{"org_id":"org-42","basic_authorizations":["test-model"],"model_mapping":{},"rate_limit":[{"model":"test-model","rpm":1,"tpm":120000}]}}`)
+	mux, _, _ := newTestChain(t)
+	body := `{"model":"test-model","messages":[{"role":"user","content":"hi"}]}`
+	if w := postChain(t, mux, body); w.Code != 200 {
+		t.Fatalf("first request code = %d, want 200: %s", w.Code, w.Body.String())
+	}
+	w := postChain(t, mux, body)
+	if w.Code != 429 {
+		t.Fatalf("second request code = %d, want 429: %s", w.Code, w.Body.String())
+	}
+	if !strings.Contains(w.Body.String(), "请求次数超出分钟限制") {
+		t.Errorf("body = %s", w.Body.String())
+	}
+}
+
+// TestChatChainFreqNewSwitch — w42d P1 回归：module_skip_config.freq_limit_new=true →
+// checkApikeyLimit 直通分支（0xe4659b 返回 0xc8/0/0）——freqLimitFunc 不执行，
+// current_rpm/current_tpm 打点缺席。
+func TestChatChainFreqNewSwitch(t *testing.T) {
+	withCnf(t, map[string]any{"module_skip_config": map[string]bool{"freq_limit_new": true}})
+	withKeyInfoFallback(t, "aisg-key-42", keyInfoJSON)
+	mux, _, _ := newTestChain(t)
+	body := `{"model":"test-model","messages":[{"role":"user","content":"hi"}]}`
+	w := postChain(t, mux, body)
+	if w.Code != 200 {
+		t.Fatalf("code = %d, want 200: %s", w.Code, w.Body.String())
+	}
+	c := chatChainCaptured
+	if _, ok := c.Get("current_rpm"); ok {
+		t.Error("current_rpm set, freq_limit_new direct path should skip freqLimitFunc")
+	}
+	if _, ok := c.Get("current_tpm"); ok {
+		t.Error("current_tpm set, freq_limit_new direct path should skip freqLimitFunc")
+	}
+}
+
+// TestRouteRegistration — 路由表注册面断言（method/全路径，w42d 起键=METHOD+prefix+path）。
 func TestRouteRegistration(t *testing.T) {
 	withCnf(t, map[string]any{})
 	withKeyInfoFallback(t, "aisg-key-42", keyInfoJSON)
-	g, _, _ := newTestChain(t)
+	_, g, _ := newTestChain(t)
 	routes := g.RouteTable()
-	if _, ok := routes["POST /completions"]; !ok {
-		t.Fatalf("POST /completions not registered; routes=%v", routes)
+	if _, ok := routes["POST /v1/chat/completions"]; !ok {
+		t.Fatalf("POST /v1/chat/completions not registered; routes=%v", routes)
 	}
-	if _, ok := routes["GET /completions"]; ok {
-		t.Fatal("GET /completions should not be registered")
+	if _, ok := routes["GET /v1/chat/completions"]; ok {
+		t.Fatal("GET /v1/chat/completions should not be registered")
+	}
+}
+
+// TestServeHTTPNotFound — w42d 分发面：未注册路径 404。
+func TestServeHTTPNotFound(t *testing.T) {
+	withCnf(t, map[string]any{})
+	withKeyInfoFallback(t, "aisg-key-42", keyInfoJSON)
+	mux, _, _ := newTestChain(t)
+	req, err := http.NewRequest(http.MethodPost, "/v1/chat/other", strings.NewReader("{}"))
+	if err != nil {
+		t.Fatalf("new request: %v", err)
+	}
+	w := httptest.NewRecorder()
+	mux.ServeHTTP(w, req)
+	if w.Code != http.StatusNotFound {
+		t.Fatalf("code = %d, want 404", w.Code)
 	}
 }

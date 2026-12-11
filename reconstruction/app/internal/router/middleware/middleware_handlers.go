@@ -19,19 +19,25 @@
 //	getTraceFieldDataInt FUNC-0xe5b740。
 //
 // 受控披露（不可考面，落码语义等价并逐条标注）：
-//  1. freq_limit_new 开关与 cnf 模型覆盖表（rpm/tpm 覆盖循环，FUNC-0xe45320 报告置信 B：
-//     GetCnf 返回结构字段名不可考）——delivered configs.ConfigExtCnfFile 无对应字段，
-//     落码恒取缺省 (100,120000) 与开关=false（=asm 缺键/nil-map 回退语义，0xea1faf/
-//     0xe45cc4 缺键路径）。
-//  2. freqLimitFunc 的 ZIncrBy member 串（FUNC-0xe46680 报告未决 1，置信 B）——以 model
-//     承载（按 key+model 分桶计数语义）。
-//  3. checkParam 模型白名单字段（FUNC-0xe5f600 报告 keyInfo.模型白名单）——delivered
-//     KeyInfoData 无该字段名，取 BasicAuthorizations []string（授权清单，语义同位）。
-//  4. checkParamRange 六项范围上下界取 SuperParams.From/To（FUNC-0xe64ce0 报告置信 B：
-//     min/max 数值语义=实体默认表；From/To 为实体内唯一下界/上界形态字段对）。
-//  5. GetFreqInfo Data 命中时限值覆盖的文案/限值二次覆盖细节（FUNC-0xe45320 报告置信 B：
-//     CMOV 区）——落文案覆盖（ResponseStr），限值保留默认 30/32（freqLimitFunc 内不消费，
-//     报告未决 3）。
+//
+//	1.（w42d 勘误消除）w42c 曾披露「freq_limit_new 开关与 cnf 模型覆盖表字段名不可考」——
+//	   经主仓 ELF 复核已追实并落码：开关真实来源=configs.ConfigExtCnfFile.ModuleSkipConfig
+//	   （offset 176=0xb0→[RSP+0x680]，map[string]bool 型 0xf8c4a0 与 ModelUseProxy 共享类型，
+//	   键 "freq_limit_new" 14B@0x10fbd6f，0xe45cc4 mapaccess1_faststr 缺键=false；GetCnf err
+//	   分支 0xe45ca5 XOR EDX,EDX=false；P06 FUNC-0xe45320 报告伪代码 MapStrBool 为字段名
+//	   误记，勘误随本轮登记）。模型覆盖表真实来源=keyInfo.Data.RateLimit（GetKeyInfo 栈返回
+//	   结构 [RSP+0x4f0]=KeyInfoResponse+0x30=Data+0x10，元素 32B 与 KeyInfoRateLimit
+//	   Model/Rpm/Tpm 字段表吻合，0xe45d41-0xe45e13 步长 0x20 memequal 逐元素比 p2.Model），
+//	   非 cnf 字段——w42c「恒取缺省 rpm/tpm」落码一并消除。
+//	2. freqLimitFunc 的 ZIncrBy member 串（FUNC-0xe46680 报告未决 1，置信 B）——以 model
+//	   承载（按 key+model 分桶计数语义）。
+//	3. checkParam 模型白名单字段（FUNC-0xe5f600 报告 keyInfo.模型白名单）——delivered
+//	   KeyInfoData 无该字段名，取 BasicAuthorizations []string（授权清单，语义同位）。
+//	4. checkParamRange 六项范围上下界取 SuperParams.From/To（FUNC-0xe64ce0 报告置信 B：
+//	   min/max 数值语义=实体默认表；From/To 为实体内唯一下界/上界形态字段对）。
+//	5. GetFreqInfo Data 命中时限值覆盖的文案/限值二次覆盖细节（FUNC-0xe45320 报告置信 B：
+//	   CMOV 区）——落文案覆盖（ResponseStr），限值保留默认 30/32（freqLimitFunc 内不消费，
+//	   报告未决 3）。
 //
 // zap (*SugaredLogger).log（0xad58c0）为非导出方法，源级经 .Info 表达（chat_service
 // 先例同形）。§12 注记：本文件不含凭据/内网地址。
@@ -278,13 +284,20 @@ func (m *middleware) checkApikeyLimit(c gin_core.Context) (int, int, string) {
 	if err != nil {                                               // 0xe45c33 TEST RAX
 		return 500, errCode, code.Text(errCode) // 0xe45d02-0xe45d39
 	}
-	_ = keyInfo
-	cnf, _ := config.GetCnf() // 0xe45c57；err 分支=零值 cnf
-	// 披露 1：freq_limit_new 开关（cnf.MapStrBool["freq_limit_new"]，0xe45cc4 缺键=false）
-	// 与模型覆盖表（0xe45d41-0xe45e13 步长 0x20 循环）字段名不可考——恒取缺省 rpm=100/
-	// tpm=120000（0xe45cfa/0xe45cf5 常量）与开关 false（0xe4659b 直通路不达，走 freqLimitFunc）。
-	_ = cnf
-	rpm, tpm := 100, 120000
+	cnf, cnfErr := config.GetCnf() // 0xe45c57；err 分支=零值 cnf
+	freqNew := false
+	if cnfErr == nil { // 0xe45ca0 TEST RAX；err→0xe45ca5 XOR EDX,EDX=false
+		freqNew = cnf.ModuleSkipConfig["freq_limit_new"] // offset 176=0xb0→[RSP+0x680]；map 0xf8c4a0；mapaccess1_faststr 0xe45cc4 缺键=false
+	}
+	// 模型覆盖表 = keyInfo.Data.RateLimit（[RSP+0x4f0/0x4f8] slice 头=GetKeyInfo 栈返回
+	// KeyInfoResponse+0x30；元素步长 0x20）。顺序扫描、命中改写现值否则保持（0xe45d41
+	// 循环头每轮暂存现值、未命中分支回载同值）。
+	rpm, tpm := 100, 120000                     // 0xe45cfa EBX=0x64 / 0xe45cf5 ECX=0x1d4c0
+	for _, rl := range keyInfo.Data.RateLimit { // 0xe45d41-0xe45e13
+		if rl.Model == p2.Model { // 0xe45d66 len 比较 + 0xe45d95 memequal（p2=[RSP+0x378]，Model@+0x0）
+			rpm, tpm = rl.Rpm, rl.Tpm // 0xe45d9e 命中分支 [rsi+0x10]/[rsi+0x18]
+		}
+	}
 	xff := req.Header.Get("X-Forwarded-For") // 0xe45e72；键 15B@0x10fcde3
 	user := ""
 	if p2.User != nil {
@@ -323,8 +336,11 @@ func (m *middleware) checkApikeyLimit(c gin_core.Context) (int, int, string) {
 	logger := log.NewLogger(c) // 0xe46467
 	budget *= n                // 0xe46484 IMUL
 	budget += promptTokens
-	flagKey := p2.Model + "_" + key + "_flag"                                                      // 0xe464d6 concatstring4（"_"@0x1af0ef8/"_flag" 5B@0x10eeec7）
-	logger.Info(fmt.Sprintf("freq limit check start key:%s", flagKey))                             // Sprintf 0xe46518（29B@0x110f5e4）+ zap 0xe4658a
+	flagKey := p2.Model + "_" + key + "_flag"                          // 0xe464d6 concatstring4（"_"@0x1af0ef8/"_flag" 5B@0x10eeec7）
+	logger.Info(fmt.Sprintf("freq limit check start key:%s", flagKey)) // Sprintf 0xe46518（29B@0x110f5e4）+ zap 0xe4658a
+	if freqNew {                                                       // 0xe4658f MOVZX CL,[RSP+0x207]+0xe46599 TEST/JZ→0xe465b0；直通 0xe4659b 返回 0xc8/0/0
+		return 200, 0, ""
+	}
 	return m.freqLimitFunc(c, key, p2.Model, budget, rpm, tpm, reqMsg, reqLimit, tokMsg, tokLimit) // 0xe46637 → 0xe46680
 }
 
