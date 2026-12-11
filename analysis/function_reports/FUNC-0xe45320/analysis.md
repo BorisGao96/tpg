@@ -107,7 +107,7 @@ func (m *middleware) checkApikeyLimit(c core.Context) (int, int, string) {
 ## 未决问题（置信声明）
 1. `freqLimitFunc`（FUNC-0xe46680，body 2072B）内部算法未在本批范围——调用契约（11 参布局）已逐寄存器记录；其分析留 B3+ 前缀族后续子批。
 2. GetFreqInfo 返回结构 `freq_limit_info_entity.GetFreqInfoResponse/FrequencyData`（RPM/TPM/FrequencyName/ID/文案字段）字段名由 Ghidra DWARF 重建，`[Data+0x28]` 非零时限值覆盖语义置信 B。
-3. cnf 模型覆盖表（步长 0x20 {model string, a, b}）来源 `app/configs.ConfigExtCnfFile`（Ghidra 局部名）；GetCnf 返回结构字段偏移未逐一命名（置信 B）。
+3. 【已闭合（R5X 定窗，S-20261211-009；初稿 cnf/ConfigExtCnfFile 来源结论撤销）】步长 0x20 {Model string, Rpm, Tpm int} 覆盖表真实来源=GetKeyInfo 栈返回 KeyInfoResponse.Data.RateLimit（asm 定窗：[RSP+0x4f0] 全函数唯一写面=0xe45c03 duffcopy 128B；元素 32B 与已交付 adm_manage_api_entity.KeyInfoRateLimit 字段表逐项吻合）——非 cnf/ConfigExtCnfFile 字段（Ghidra 局部名「cnf 模型覆盖表」为误导性命名）；R06 实现（middleware_handlers.go 0225 v2）已按本结论落码。置信 A（E2 asm 定窗+E5 字段表双证）。
 4. `codeText` 全表内容属 MOD-012 code 包（B1 未决延续；本批只记录访问序列 @0x2262398）。
 
 ## 证据分级
