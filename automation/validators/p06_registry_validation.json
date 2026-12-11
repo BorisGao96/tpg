@@ -17,5 +17,5 @@
  "duplicate_artifact_ids": [],
  "result": "PASS",
  "origin": "VAL-P06-001 created in P06-B1-R2 (S-20261126-007) after the audit round found ART-P02-002 drift and a systematic scan additionally found ART-P04-015 drift; makes this class machine-checked repo-wide. v2 (P06-B1-R3, S-20261126-008): repo root now derived from the script's own path (was hardcoded to one machine's directory); portability verified from a pristine checkout copy at a different path and via --root (ISSUE-P06-009). v3 -> VAL-P06-002 (P06-B1-R5, S-20261126-010): snapshot row self-exclusion when --json-out is used; id bumped per the R15 audit rule for check-semantics changes (ISSUE-P06-014). v4 -> VAL-P06-003 (P07-B40 W2-R5M remediation, S-20261210-002): artifact_id uniqueness check + --self-test negative scenario; ISSUE-P07-008 (W1 rows ART-P07-0104..0107 double-booked, undetected for two rounds; stub rows renumbered to 0137..0140).",
- "executed_at": "2026-12-10T00:00:00Z"
+ "executed_at": "2026-12-11T00:00:00Z"
 }
