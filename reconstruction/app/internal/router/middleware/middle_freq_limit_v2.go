@@ -61,10 +61,9 @@ type SlidingWindowLimiter struct {
 }
 
 // Limit — FUNC-0xe582e0（middle_freq_limit_v2.go:60；133 指令）。
-// ctx 参数类型按报告 context.Context 承载；本工程 gin_core.Context 替身面未承载
-// context.Context 嵌入（14 个既有测试替身面连带），Run 第一参仅透传 redis eval
-// （无取消语义消费，置信 B）——调用点以 context.Background() 形式承接，见
-// checkApikeyLimitForImagesV2 注记。
+// ctx 参数为请求上下文：调用点实参 = c.RequestContext()（gin slot38 fun[38]@+0x148，
+// [0x218]/[0x220] 两字装载 0xe58a54/0xe58a5c 实锚）——外审整改 S-20261211-016 恢复
+// 请求 Context 传递（原 context.Background() 为错误形态）。
 func (l *SlidingWindowLimiter) Limit(ctx context.Context, key string) (bool, error) {
 	nowMs := time.Now().UnixMilli() // 0xe58346 time.Now + 0xdd7b17f80 秒换算 + 0x3883122cd800 纪元修正
 	return l.script.Run(ctx, l.rdb, // Script.Run 0x9ad520@0xe58520
@@ -74,10 +73,12 @@ func (l *SlidingWindowLimiter) Limit(ctx context.Context, key string) (bool, err
 }
 
 // checkApikeyLimitForImagesV2 — FUNC-0xe58580 体（middle_freq_limit_v2.go:74；524 指令）。
-// extra 指针参（asm R8，调用点 LEA R8,[RSP+0x60]）用途未定（报告未决 2，置信 B；
-// 不参与限流键与判定主链）——以 any 形态保留参数位。
-// Run 的 ctx 实参以 context.Background() 承载（见 Limit 注记）。
-func (m *middleware) checkApikeyLimitForImagesV2(c gin_core.Context, scene string, extra any) (int, int, string) {
+// 第三参为调用方 samples 计额指针 *int（两调用点 0xe54b9b/0xe577fb 均 LEA R8,[RSP+0x60]
+// 取 &samples，samples=栈局部 int 常量 1——e54560/e571c0 报告逐指令核实）；本函数体内
+// R8 零读取（asm 全窗无 (R8) 解引用），用途未决（报告未决 2，置信 B）。外审整改
+// S-20261211-016 恢复指针形态。
+// Type/Del 的 ctx 实参同 Limit = c.RequestContext()（0xe58c1b/0xe58e81 两字装载实锚）。
+func (m *middleware) checkApikeyLimitForImagesV2(c gin_core.Context, scene string, extra *int) (int, int, string) {
 	_ = extra
 	apiKey := intid.ApiKeyString(c)                               // 0xe585cb
 	keyInfo, err, errCode := m.admManageApi.GetKeyInfo(c, apiKey) // fun[0]（0xe58621 区段）
@@ -101,16 +102,16 @@ func (m *middleware) checkApikeyLimitForImagesV2(c gin_core.Context, scene strin
 		window: 60 * time.Second,                  // 0xdf8475800
 		limit:  10000,                             // 0x2710
 	}
-	allowed, err2 := limiter.Limit(context.Background(), limitKey) // 0xe58a80 CALL 0xe582e0
+	allowed, err2 := limiter.Limit(c.RequestContext(), limitKey) // 0xe58a80 CALL 0xe582e0；ctx=c.RequestContext()（整改 S-20261211-016）
 	if err2 != nil {
 		logger := log.NewLogger(c)
 		logger.Info("images limit err", err2, "limitKey:", limitKey) // 0xe58axx 段
-		t, e := rdb.Type(context.Background(), limitKey).Result()    // cmdable.Type 0x97ecc0@0xe58c47
+		t, e := rdb.Type(c.RequestContext(), limitKey).Result()      // cmdable.Type 0x97ecc0@0xe58c47（ctx 同上 0xe58c1b 实锚）
 		if e != nil {
 			logger.Info("images checking key type error:", e, "keyType:", t)
 		}
 		if t != "none" && t != "zset" { // 0x656e6f6e/0x7465737a 4B 比较（0xe58d9f/0xe58db1 实锚）
-			if _, e2 := rdb.Del(context.Background(), limitKey).Result(); e2 != nil { // 0x97b560@0xe58ea5（类型自愈删除）
+			if _, e2 := rdb.Del(c.RequestContext(), limitKey).Result(); e2 != nil { // 0x97b560@0xe58ea5（类型自愈删除；ctx 0xe58e81 实锚）
 				logger.Info("images deleting key error:", e2)
 			}
 		}

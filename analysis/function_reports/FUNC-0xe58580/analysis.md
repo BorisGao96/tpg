@@ -67,3 +67,5 @@ func (m *middleware) checkApikeyLimitForImagesV2(c core.Context, scene string, �
 
 ## 证据分级
 E1/E2/E3/E5 同批惯例；Lua 全文为跨函数共享证据（见 FUNC-0xe582e0 报告）。
+
+【整改注记 S-20261211-016（波1 外审 P2×2）】①报告面 Limit(c,…)/Type(c,…)/Del(c,…) 与 asm 一致——ctx 实参精确形态为 c.RequestContext()（gin slot38 fun[38]@+0x148，调用前 [0x218]/[0x220] 两字装载 0xe58a54/0xe58a5c；Type/Del 同源 0xe58c1b/0xe58e81）；波1 初稿误落 context.Background()，已恢复请求 Context 传递。②第三参恢复 *int 指针形态（调用点 0xe54b9b/0xe577fb LEA R8,[RSP+0x60]=&samples，samples=栈局部 int 常量 1；函数体内 R8 零读取，用途未决维持置信 B）。

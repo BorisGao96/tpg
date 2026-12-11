@@ -313,9 +313,15 @@ func TestW12ModelDispatch(t *testing.T) {
 }
 
 // w12Scripter — Scripter 替身：EvalSha 直接回填 Lua 布尔串（Script.Run 命中即返）。
-type w12Scripter struct{ val string }
+type w12Scripter struct {
+	val    string
+	gotCtx context.Context // 捕获 EvalSha 实参 ctx（RequestContext 透传断言）
+}
+
+func (f *w12Scripter) Ctx() context.Context { return f.gotCtx }
 
 func (f *w12Scripter) EvalSha(ctx context.Context, sha string, keys []string, args ...interface{}) *redis.Cmd {
+	f.gotCtx = ctx
 	cmd := &redis.Cmd{}
 	if f.val == "" {
 		cmd.SetErr(redis.Nil)
@@ -369,7 +375,7 @@ func (c *w12RedisCache) Client() *redis.Client {
 }
 
 // TestW12CheckApikeyLimitForImagesV2 — err2 自愈分支 + 放行语义（err2 兜底 allowed=false）。
-// extra 指针参不参与主链（asm R8 用途未定——保留位）。
+// 第三参恢复 *int 指针形态（外审整改 S-20261211-016：调用点 &samples，samples=栈局部 int）。
 func TestW12CheckApikeyLimitForImagesV2(t *testing.T) {
 	logger := zap.NewNop()
 	tc := &testCache{Repo: &w12RedisCache{}}
@@ -387,8 +393,12 @@ func TestW12CheckApikeyLimitForImagesV2(t *testing.T) {
 	req.Header.Set("Authorization", "Bearer testkey123")
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, req)
-	httpCode, errCode, reason := m.checkApikeyLimitForImagesV2(capCtx, "text2img", nil)
+	samples := 1
+	httpCode, errCode, reason := m.checkApikeyLimitForImagesV2(capCtx, "text2img", &samples)
 	if httpCode != 200 || errCode != 0 || reason != "" {
 		t.Fatalf("allow path = (%d,%d,%q)", httpCode, errCode, reason)
+	}
+	if capCtx.RequestContext() == nil {
+		t.Fatal("RequestContext() nil — stub 槽载体缺失")
 	}
 }
