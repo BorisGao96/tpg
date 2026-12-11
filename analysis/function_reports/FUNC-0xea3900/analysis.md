@@ -96,3 +96,5 @@ func(c core.Context) {
 - 直接证据：asm 381 条指令逐条；DB v1.2 确定边 20 条；运行时类型/接口元数据解码（E1）；Ghidra 12.2 反编译（E2，仅作可读性辅助）。
 - 推断（高置信）：QpsCountLogArg 字段语义位（栈偏移+常量块互证）；`h.chatService` 字段名（Ghidra DWARF itab 重构显示 Completions 方法名）。
 - 待验证：JSON tag 全量核对（部分 tag 解码截断，建议 P07 前 replay 提取器修复 tag 对齐）。
+
+> 【勘误（R5W 对抗复核，S-20261211-004 裁定成立）】本报告 QpsCountLog 实参形 `prom.QpsCountLogArg{Count,Model,Route,ApiKey,Status}` 系语义标签误记——asm 两调用点同 CALL 0xcf9940，实参实为 prometheus.QPSRecord 64B{Times,Api,Module,Method,Code}（交付侧字段映射 Model→Api/Route→Module/ApiKey→Method 已在 func_completions.go 头注落明并按 asm 落码）。

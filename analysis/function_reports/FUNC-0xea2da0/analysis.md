@@ -86,3 +86,5 @@ GET `<配置字段@472>`?timestamp=<Unix 秒>&server_name=gateway（beego params
 
 ## 证据分级
 E1 symtab/DWARF；E2 asm/伪代码逐坐标；E3 DB 出边 52 条全 DETERMINED + 入边（轮询循环）；E5 ELF 直读（CA 路径/gateway/三个 zap tag、tls.Config 字段偏移写、1s/60s 立即数、匿名结构 0x10023e0 字段+tag）。
+
+> 【勘误（R5W 对抗复核，S-20261211-004 裁定成立）】本报告伪代码 `req.params` 直访形态不可编译——源级形态为 beego Param() 整体内联（httplib.go:268 与 asm mapaccess2×2/mapassign×4/growslice×2 逐一吻合）；交付侧已按内联形态落码。

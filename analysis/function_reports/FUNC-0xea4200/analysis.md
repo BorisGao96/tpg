@@ -84,3 +84,5 @@ Content string `json:"content"`@0；Reply string@16；Choices slice `json:"choic
 
 - 直接证据：asm 237 条；DB 确定边（直接 12 条/间接 7 调用点）；类型元数据（E1）；反编译（E2 辅助）。
 - 推断（高置信）：错误路径"不调 err.Error()"（0xea46a0 后直接 convT 栈结构，无 Error() 调用）。
+
+> 【勘误（R5W 对抗复核，S-20261211-004 裁定成立）】本报告 QpsCountLog 实参形 `prom.QpsCountLogArg{Count,Model,Route,ApiKey,Status}` 系语义标签误记——asm 两调用点同 CALL 0xcf9940，实参实为 prometheus.QPSRecord 64B{Times,Api,Module,Method,Code}（交付侧字段映射 Model→Api/Route→Module/ApiKey→Method 已在 func_completions.go 头注落明并按 asm 落码）。

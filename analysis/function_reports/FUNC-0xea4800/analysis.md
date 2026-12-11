@@ -75,3 +75,5 @@ func(c core.Context) {
 
 - 直接证据：asm 237 条；DB 确定边（直接 12 条/间接 7 调用点）；运行时类型元数据（E1）；反编译（E2 辅助）。
 - 推断（高置信）：param 堆分配（newobject 调用序）；错误路径不调 err.Error()（直接 convT codeText 文本）。
+
+> 【勘误（R5W 对抗复核，S-20261211-004 裁定成立）】本报告 QpsCountLog 实参形 `prom.QpsCountLogArg{Count,Model,Route,ApiKey,Status}` 系语义标签误记——asm 两调用点同 CALL 0xcf9940，实参实为 prometheus.QPSRecord 64B{Times,Api,Module,Method,Code}（交付侧字段映射 Model→Api/Route→Module/ApiKey→Method 已在 func_completions.go 头注落明并按 asm 落码）。
