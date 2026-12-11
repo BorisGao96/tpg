@@ -15,7 +15,7 @@
   "registration_note": "EV id 由 P06-B12 registrar 登记后回填；本文件 entries 为建议证据集",
   "entries": [
     {
-      "claim": "白名单全语义：GetKeyInfo(itab fun[0])+whitelist_cost 打点+err!=nil→500 信封+errCode==0→Set org_id/is_open_location_suffix 放行+四路 401 拒绝（30037→1002/30039→1006/30040→1004/默认→1002）+invalid api key request 日志（errCode+XFF）；669 指令/3989B",
+      "claim": "白名单全语义：GetKeyInfo(itab fun[0])+whitelist_cost 打点+err!=nil→500 信封+errCode==0→Set org_id/is_open_location_suffix 放行+四路 401 拒绝（30101→1002/30103→1006/30104→1004（勘误 S-20261211-015：原 30037/30039/30040 换算误）/默认→1002）+invalid api key request 日志（errCode+XFF）；669 指令/3989B",
       "level": "E5",
       "source": "asm + decompiler + ELF 常量/字面量实读",
       "confidence": "A",

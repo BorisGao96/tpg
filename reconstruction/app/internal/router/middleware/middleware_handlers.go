@@ -174,11 +174,11 @@ func (m *middleware) whitelistBody(c gin_core.Context) {
 	xff := c.Request().Header.Get("X-Forwarded-For")     // 15B@0x10fcde3
 	logger.Info("invalid api key request", errCode, xff) // zap.log 0xad58c0@0xe9eb00（fmtArgs=3）
 	bizCode := 1002                                      // default 0x3ea
-	switch errCode {                                     // 0xe9eb05 RCX=[0x300]
-	case 30037: // 0x7595
-	case 30039: // 0x7597
+	switch errCode {                                     // 0xe9eb05 RCX=[0x300]（cmp 0x7595/0x7597/0x7598=30101/30103/30104；0x7595 空支与 default 同落 0x3ea）
+	case 30101: // 0x7595
+	case 30103: // 0x7597
 		bizCode = 1006 // 0x3ee
-	case 30040: // 0x7598
+	case 30104: // 0x7598
 		bizCode = 1004 // 0x3ec
 	}
 	writeJSONContentType(c)

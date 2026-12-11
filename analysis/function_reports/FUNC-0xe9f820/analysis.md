@@ -24,12 +24,13 @@ func(c core.Context) {
     if err != nil { /* 信封：Content-Type + errRes{Code:FormatInt(errCode), Message:codeText[errCode]} + AbortWithStatusJSON(200,errRes) + return */ }  // TEST RAX;JNZ 0xea0111
     if errCode == 0 { return }                                    // 0xe9f9fc CMP [0x300];JZ 0xea0108 → **裸 RET 放行（无 org_id Set）**
     log.Error(c, "invalid api-key request", errCode)              // app/pkg/log.Error 0xd1bea0@0xe9fa91（2 元 interface 切片：字面量@0x1af1c50+convT64(errCode)）
-    switch errCode {                                              // 0xe9faa0 起
-    case 0x7595: → 200 + 1002(0x3ea)
-    case 0x7597: → 200 + 1006(0x3ee)
-    case 0x7598: → 200 + 1004(0x3ec)
+    switch errCode {                                              // 0xe9faa0 起（cmp $0x7595/$0x7597/$0x7598 = 30101/30103/30104 十进制）
+    case 30101: → 200 + 1002(0x3ea)
+    case 30103: → 200 + 1006(0x3ee)
+    case 30104: → 200 + 1004(0x3ec)
     default:     → 200 + 1002(0x3ea)
-    }   // 各路径：Content-Type 信封 + AbortWithStatusJSON(**200**,errRes) + return；HTTP 恒 200（0xc8 五处实锚：0xe9fc3e/0xe9fdc6/0xe9ff5e/0xea00e6/0xea0281）
+    }   //【勘误 S-20261211-015】原注 0x7595/0x7597/0x7598=30037/30039/30040 为十进制换算错误（实为 30101/30103/30104；B42 middleware_handlers.go 同族一并勘误）。
+    // 交付面 GetKeyInfo「解析成功恒返 errCode=0」收敛下该映射分支不可达（asm 保真落码，不构造伪测试场景）。   // 各路径：Content-Type 信封 + AbortWithStatusJSON(**200**,errRes) + return；HTTP 恒 200（0xc8 五处实锚：0xe9fc3e/0xe9fdc6/0xe9ff5e/0xea00e6/0xea0281）
 }
 ```
 

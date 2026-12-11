@@ -41,9 +41,9 @@ func(c core.Context) {
     xff := c.Request().Header.Get("X-Forwarded-For")              // slot37@+0x140（0xe9ea0c）+Header@+0x38+MIMEHeader.Get 0x73ebc0（15B@0x10fcde3）
     logger.log("invalid api key request", errCode, xff)           // zap SugaredLogger.log 0xad58c0@0xe9eb00（fmtArgs=3：字面量+errCode+XFF）
     switch errCode {                                              // 0xe9eb05 RCX=[0x300]
-    case 0x7595: // 30037 → HTTP 401 + 业务码 1002（0x3ea）
-    case 0x7597: // 30039 → HTTP 401 + 业务码 1006（0x3ee）
-    case 0x7598: // 30040 → HTTP 401 + 业务码 1004（0x3ec）
+    case 0x7595: // 30101 → HTTP 401 + 业务码 1002（0x3ea）
+    case 0x7597: // 30103 → HTTP 401 + 业务码 1006（0x3ee）
+    case 0x7598: // 30104 → HTTP 401 + 业务码 1004（0x3ec）
     default:     //       → HTTP 401 + 业务码 1002（0x3ea）
     }   // 各路径同构：Content-Type 信封 + errRes{Code:FormatInt(固定码), Message:codeText[固定码]} + getCompletionTraceLogData(c,401,errCode,errRes) + AbortWithStatusJSON(401,errRes) + return
 }
@@ -53,9 +53,9 @@ func(c core.Context) {
 | 条件 | HTTP | 业务码(Code) | Message | 终止 |
 |---|---|---|---|---|
 | GetKeyInfo err!=nil | 500 | FormatInt(errCode) | codeText[errCode] | Abort ✓ |
-| errCode==30037(0x7595) | 401(0x191) | 1002 | codeText[1002] | Abort ✓ |
-| errCode==30039(0x7597) | 401 | 1006(0x3ee) | codeText[1006] | Abort ✓ |
-| errCode==30040(0x7598) | 401 | 1004(0x3ec) | codeText[1004] | Abort ✓ |
+| errCode==30101(0x7595) | 401(0x191) | 1002 | codeText[1002] | Abort ✓ |
+| errCode==30103(0x7597) | 401 | 1006(0x3ee) | codeText[1006] | Abort ✓ |
+| errCode==30104(0x7598) | 401 | 1004(0x3ec) | codeText[1004] | Abort ✓ |
 | 其它 errCode≠0 | 401 | 1002 | codeText[1002] | Abort ✓ |
 | errCode==0 | —（Set org_id 后放行） | — | — | 否 |
 
@@ -72,3 +72,6 @@ func(c core.Context) {
 
 ## 证据分级
 E1 itab 槽位/常量/字面量 ELF 实读；E2 asm；E3 DB 边（70 直呼+20 间接）；E5 反编译一致。
+
+
+【勘误 S-20261211-015（R5Z P3 同族）】上文 30037/30039/30040 为十六进制换算错误（0x7595/0x7597/0x7598 十进制实为 30101/30103/30104），按 asm cmp 立即数直读更正；交付面 middleware_handlers.go 同族一并勘误（30101 空支与 default 同落 0x3ea=1002，分支行为零变化）。

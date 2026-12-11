@@ -18,7 +18,9 @@ func(c core.Context) {
     if httpCode == 200 { return }                              // 0xe5e1?? CMP 0xc8 短路
     w := c.ResponseWriter(); w.Header().Set("Content-Type", "application/json; charset=utf-8")   // 0xe5e0f5 fun[42]@+0x168 + 0xe5e0f7 [RAX+0x28] fun[2]
     msg := web_code.codeText[errCode] + ":" + reason           // mapaccess1 0xe5e1ba + concatstring3 0xe5e226
-    errRes := OpenaiForEvaluateResponse{Error:{Code: "failed", Message: msg}}   // ★ Code=常量 6B@0x10f2500（LEA 0xe5e1f3）——errCode 不经 FormatInt（无 0x48d160 调用）
+    errRes := OpenaiForEvaluateResponse{Status: "failed", Reason: msg}   // ★ Status=常量 6B@0x10f2500（LEA 0xe5e1f3）——errCode 不经 FormatInt（无 0x48d160 调用）
+    //【勘误 S-20261211-015】上行原记 Error:{Code: "failed"}——与已交付实体 0x1056140（88B：Content/Reply/Choices/Status/Reason，无 Error 字段）不符，
+    // 按 asm+实体双证更正为 Status/Reason 信封（同族先例：func_completions.go 0xea4435 段）。
     c.AbortWithStatusJSON(200, errRes)                         // ★ 恒 200：0xe5e25b MOV EBX,0xc8 + CALL [c.tab+0x28] 0xe5e272；型 0x1056140（LEA 0xe5e260）
 }
 ```
