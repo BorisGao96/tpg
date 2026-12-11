@@ -44,9 +44,15 @@ func (m *middleware) checkApikeyLimit(c core.Context) (int, int, string) {
     if err != nil { return 500, errCode, codeText[errCode] }
     cnf := config.GetCnf()
     freqNew := false
-    if err == nil { freqNew = cnf.MapStrBool["freq_limit_new"] }   // map[string]bool @0xf8c4a0
-    rpm, tpm := 100, 120000                                          // 模型覆盖表默认值
-    for _, it := range cnf.模型覆盖表 { if it.model == p2.Model { rpm, tpm = it.a, it.b } }
+    if err == nil { freqNew = cnf.ModuleSkipConfig["freq_limit_new"] } // 【R5X 勘误（S-20261211-008）】初稿 MapStrBool 字段名误记——map 型 0xf8c4a0
+                                                                       // 为 map[string]bool 共享型；asm 定窗：map 头 [RSP+0x680]-copy 基 0x5d0=0xb0
+                                                                       // =offset176=configs.ConfigExtCnfFile.ModuleSkipConfig（0xe45cc4 mapaccess1_faststr，
+                                                                       // 键 14B@0x10fbd6f；GetCnf err 分支 XOR EDX,EDX=false @0xe45ca0/0xe45ca5）
+    rpm, tpm := 100, 120000                                          // 覆盖缺省值
+    for _, it := range keyInfo.Data.RateLimit {                      // 【R5X 勘误（S-20261211-008）】初稿「cnf.模型覆盖表」来源误记——
+        if it.Model == p2.Model { rpm, tpm = it.Rpm, it.Tpm }        // 覆盖表真实来源=GetKeyInfo 栈返回 KeyInfoResponse.Data.RateLimit
+    }                                                                // （asm [RSP+0x4f0] 全函数唯一写面=0xe45c03 duffcopy 128B；元素 32B Model/Rpm/Tpm
+                                                                     //  与已交付 KeyInfoRateLimit 字段表逐项吻合）
     _ = strconv.FormatInt(intid.RealOrgIdInt(c), 10)
     xff := req.Header.Get("X-Forwarded-For")                        // textproto MIMEHeader.Get（Header@req+0x38）
     fr, err2 := m.freqLimitInfoApi.GetFreqInfo(c, FreqInfoParam{p2.Model, xff, user, apiKey2})
@@ -106,3 +112,8 @@ func (m *middleware) checkApikeyLimit(c core.Context) (int, int, string) {
 
 ## 证据分级
 E1 运行时类型/接口元数据（CompletionsParam 31 字段、middleware 14 字段、cache.Repo 23 方法、admManageApi 8 方法、freqLimitInfoApi 3 方法、Context 槽位 2/27/37/43/50）；E2 asm/伪代码逐坐标；E3 DB 调用边；E5 asm+反编译+元数据三方一致。
+
+> 【勘误总注（R5X 复核，S-20261211-008）】本报告伪代码两处来源描述已同步 R06 实现（B42 三次整改 dd2d28f/76b7340）：
+> ①freq_limit_new 开关真实读取面=cnf.ModuleSkipConfig（非 MapStrBool——该名系伪代码字段名误记，map 型 0xf8c4a0 为共享型）；
+> ②RPM/TPM 覆盖表真实来源=keyInfo.Data.RateLimit（非 cnf 配置字段——「模型覆盖表」为语义化误记）。证据坐标见上两处行内勘误；
+> 报告第 90 行「配置与开关」坐标（0xe45cc4/0xf8c4a0/键 14B）仍准确，仅字段归属结论修正。
