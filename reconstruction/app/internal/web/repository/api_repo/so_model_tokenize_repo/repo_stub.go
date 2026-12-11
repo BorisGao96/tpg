@@ -42,16 +42,6 @@ type repo struct {
 // i() — 接口密封标记（与 B34/B35/B37/B39 先例同形）。
 func (r *repo) i() {}
 
-// GetResult — 受控占位方法体（实现体 = FUNC-0xd54ae0 属后续批次；调用即 panic 露桩）。
-func (r *repo) GetResult(c gin_core.Context, modelType string, messages string) (int, error, int) {
-	panic("so_model_tokenize_repo.GetResult: implementation belongs to a later batch (FUNC-0xd54ae0)")
-}
-
-// GetResultTokenize360 — 受控占位方法体（实现体 = FUNC-0xd556e0 属后续批次；调用即 panic 露桩）。
-func (r *repo) GetResultTokenize360(c gin_core.Context, modelType string, messages json.RawMessage) (int, error, int) {
-	panic("so_model_tokenize_repo.GetResultTokenize360: implementation belongs to a later batch (FUNC-0xd556e0)")
-}
-
 // repo_result.go:19 — Repo 装配构造器（DWARF 0x31669c 直证；内联展开于 chat_service.New
 // call_line 68；admManageApi 复用装配表单实例 implements-itab 0x1b05848）。
 func New(admManageApi adm_manage_api_repo.Repo) Repo {

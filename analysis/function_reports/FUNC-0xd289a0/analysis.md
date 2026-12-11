@@ -67,9 +67,9 @@ func (r *repo) GetFreqInfo(c Context, param GetFreqInfoParam) (GetFreqInfoRespon
         log.Error(c, "unmarshal freq limit info response err res interface :", string(res))
                                                    // msg=0x1af47f0（ELF 直读 54B 'unmarshal freq limit info response err res interface :'）→ 0xd292d6 CALL log.Error
     } else if response.StatusCode == 0 {
-        r.cache.Set(key, string(res), 60000*time.Second)
+        r.cache.Set(key, string(res), 60*time.Second)   // 【R5V 勘误（S-20261211-002）】初稿 60000*time.Second 系换算错误
                                                    // key 重组 0xd2948f-0xd294a0（concatstring2）；string(res) 0xd294c4 slicebytetostring
-                                                   // 0xd294c9-0xd294d8 R8=[r->[0]](itab)+0x78 方法槽；0xd294f8 MOV R8,0xdf8475800（=60,000,000,000ns=60000s≈16h40m 固定 TTL，非 getTimeout 结果）
+                                                   // 0xd294c9-0xd294d8 R8=[r->[0]](itab)+0x78 方法槽；0xd294f8 MOV R8,0xdf8475800（=60,000,000,000ns=60s 固定 TTL，非 getTimeout 结果；【R5V 勘误（S-20261211-002）】初稿「=60000s≈16h40m」为十进制换算错误——6e10ns=60s，同族 REPORT-FACE-Hex/Decimal 缺陷）
                                                    // 0xd29502 CALL RDX（cache.Set 间接）
         cancel()                                   // 0xd29546-0xd29551 CALL R8（间接）
         return *response, nil, 0                   // 0xd2950c-0xd29527 返回区拷贝；0xd29538 r2=0；RET 0xd295a1
@@ -85,7 +85,7 @@ func (r *repo) GetFreqInfo(c Context, param GetFreqInfoParam) (GetFreqInfoRespon
 }
 ```
 - 返回码语义：0=成功（含缓存命中 Unmarshal 成功、远端成功且 StatusCode==0）；10187（0x27cb）=远端请求 Bytes 错误；10188（0x27cc）=响应 Unmarshal 失败或远端 StatusCode!=0。error 一律 errors.fundamental 包装（msg='unmarshal freq limit info response err'，两失败路径共用）。
-- 缓存接口（r->偏移 0x0 的 iface 字段 itab/data）：Get(key)→(string)（len 判空 @0xd28a97）、Set(key, val string, ttl time.Duration)；方法槽 itab+0x48/+0x78。TTL=固定 6e10 ns（60000s），与 getTimeout 超时无关。
+- 缓存接口（r->偏移 0x0 的 iface 字段 itab/data）：Get(key)→(string)（len 判空 @0xd28a97）、Set(key, val string, ttl time.Duration)；方法槽 itab+0x48/+0x78。TTL=固定 6e10 ns（60s；R5V 勘误同上），与 getTimeout 超时无关。
 - 行为观察（事实记录，非缺陷定性）：缓存命中且 Unmarshal 成功的返回路径（0xd295a2-0xd29620）未调用 cancel()，其余路径均调用；由此产生的 ctx 泄漏窗口由 WithTimeout 自身超时兜底。
 - 请求参数结构 GetFreqInfoParam 经调用方帧传入（[RSP+0x1a8] 取址装箱，0xd28a25），本轮不展开字段布局（类型侧归 entity 模块报告）。
 

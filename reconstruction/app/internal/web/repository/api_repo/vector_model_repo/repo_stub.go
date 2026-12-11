@@ -37,11 +37,6 @@ type repo struct {
 // i() — 接口密封标记（与 B34/B35/B37/B39 先例同形）。
 func (r *repo) i() {}
 
-// GetResult — 受控占位方法体（实现体 = FUNC-0xd56780 属后续批次；调用即 panic 露桩）。
-func (r *repo) GetResult(c gin_core.Context, vectorId string, input string) (vector_model_entity.VectorModelResponse, error, int) {
-	panic("vector_model_repo.GetResult: implementation belongs to a later batch (FUNC-0xd56780)")
-}
-
 // repo_result.go:19 — Repo 装配构造器（DWARF 0x316650 直证；内联展开于 chat_service.New
 // call_line 66）。
 func New(cache cache.Repo) Repo {

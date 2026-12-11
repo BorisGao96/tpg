@@ -42,21 +42,6 @@ type repo struct {
 // i() — 接口密封标记（与 B34/B35/B37/B39 先例同形）。
 func (r *repo) i() {}
 
-// BatchInsert — 受控占位方法体（实现体 = FUNC-0xd27080 属后续批次；调用即 panic 露桩）。
-func (r *repo) BatchInsert(c gin_core.Context, datasetId string, documentId string, params datasets_entity.BatchInsertParam, scene string) (datasets_entity.BatchInsertResponse, error, int) {
-	panic("datasets_repo.BatchInsert: implementation belongs to a later batch (FUNC-0xd27080)")
-}
-
-// Crawl — 受控占位方法体（实现体 = FUNC-0xd27d80 属后续批次；调用即 panic 露桩）。
-func (r *repo) Crawl(c gin_core.Context, url string) (string, error, int) {
-	panic("datasets_repo.Crawl: implementation belongs to a later batch (FUNC-0xd27d80)")
-}
-
-// Search — 受控占位方法体（实现体 = FUNC-0xd26100 属后续批次；调用即 panic 露桩）。
-func (r *repo) Search(c gin_core.Context, params datasets_entity.SearchParam, scene string) (datasets_entity.SearchResponse, error, int) {
-	panic("datasets_repo.Search: implementation belongs to a later batch (FUNC-0xd26100)")
-}
-
 // repo_result.go:20 — Repo 装配构造器（DWARF 0x3167a2 直证；内联展开于 chat_service.New
 // call_line 73）。
 func New(cache cache.Repo) Repo {

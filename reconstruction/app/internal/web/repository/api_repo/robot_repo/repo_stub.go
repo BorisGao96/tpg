@@ -41,12 +41,6 @@ type repo struct {
 // 实现批补 SendMessage 后随批补 var _ Repo 断言）。
 func (r *repo) i() {}
 
-// SendMessage — 受控占位方法体（实现体 = FUNC-0xd438a0 属后续批次；本面仅收口编译面，
-// 调用即 panic 露桩，不伪造行为）。
-func (r *repo) SendMessage(ctx context.Context, userType string, message string, groupID string) error {
-	panic("robot_repo.SendMessage: implementation belongs to a later batch (FUNC-0xd438a0)")
-}
-
 // repo_result.go:17 — Repo 装配构造器（DWARF 0x3165bf 直证；内联展开于 chat_service.New
 // call_line 64，实参 ""——apiAddr 由路由注册链后续注入）。
 func New(addr string) Repo {

@@ -41,11 +41,6 @@ type repo struct {
 // i() — 接口密封标记（与 B34/B35/B37/B39 先例同形）。
 func (r *repo) i() {}
 
-// GetGpuUsage — 受控占位方法体（实现体 = FUNC-0xd2a540 属后续批次；调用即 panic 露桩）。
-func (r *repo) GetGpuUsage(c gin_core.Context, modelType string) (gpu_usage_api_entity.GpuUsageResponse, error, int) {
-	panic("gpu_usage_api_repo.GetGpuUsage: implementation belongs to a later batch (FUNC-0xd2a540)")
-}
-
 // repo_result.go:21 — Repo 装配构造器（DWARF 0x3166f4 直证；内联展开于 chat_service.New
 // call_line 70；admManageApi 复用装配表单实例 implements-itab 0x1b05848）。
 func New(cache cache.Repo, admManageApi adm_manage_api_repo.Repo) Repo {

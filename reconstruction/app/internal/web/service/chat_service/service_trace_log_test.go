@@ -32,6 +32,9 @@ package chat_service
 
 import (
 	"encoding/json"
+	"io"
+
+	"app/internal/web/repository/api_repo/push_to_pingce_repo"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -324,30 +327,37 @@ func TestPromFaceNilWrapperSafe(t *testing.T) {
 }
 
 // TestJianguanHitSendMessagePin — 监管 apikey 命中（0xe1c593-0xe1c785 循环 + 0xe1c705
-// Index）→ isJianguan 置位（0xe1cb33 门）→ robotRepo.SendMessage 占位 panic 露桩反向钉扎
-// （asm 0xe1cc01 fun[0] 间接调用面的占位载体）：panic 标记证明 user/message/group 三参
-// 调用面可达（0xe1cbf9-0xe1cbf9 装配序）。
+// Index）→ isJianguan 置位（0xe1cb33 门）→ robotRepo.SendMessage 真实实现调用面钉扎
+// （asm 0xe1cc01 fun[0] 间接调用面；B41 起 SendMessage 已全量实现，占位 panic 反向钉扎
+// 失效——改 DefaultTransport 换出环回面证明三参调用面可达且出站 URL 形体正确）。
 func TestJianguanHitSendMessagePin(t *testing.T) {
 	withTraceCnf(t, map[string]map[string]string{
 		"jianguan_apikey":    {"ja-key": "监管面板"}, // 合成路由值（ELF 0x10f7019 形状族）
 		"pingce_apikey":      {"pc-key": "评测面板"},
 		"safe_review_apikey": {"sr-key": "合成群组"},
 	})
-	s := &service{robotRepo: robot_repo.New("")} // W1 装配面构造器（SendMessage 占位 panic 露桩）
+	s := &service{robotRepo: robot_repo.New(""), pushToPingCe: push_to_pingce_repo.New(&mockCache{})} // B41：SendMessage/PushToPingCe 已全量实现，零值面改真载体+环回 transport
 	mc := newMockContext()
 	mc.Set("api-key", "ja-key") // Index(apiKey,"ja-key")>=0 → isJianguan=true（0xe1c705）
-	defer func() {
-		r := recover()
-		if r == nil {
-			t.Fatalf("jianguan hit must reach robotRepo.SendMessage placeholder (asm 0xe1cc01)")
-		}
-		msg, ok := r.(string)
-		if !ok || !strings.Contains(msg, "robot_repo.SendMessage") {
-			t.Fatalf("panic = %v, want robot_repo.SendMessage placeholder marker", r)
-		}
-	}()
-	s.getCompletionTraceLogData(mc) // isJianguan 门 → SendMessage(name,string(rst),sendGroup) → 占位 panic
+	var gotPath string
+	old := http.DefaultTransport
+	http.DefaultTransport = roundTripFunc(func(req *http.Request) (*http.Response, error) {
+		gotPath = req.URL.Path + "?" + req.URL.RawQuery // SendMessage 出站形体验证（w41b harness 先例：DefaultTransport 换出面）
+		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader("{}")), Header: http.Header{}}, nil
+	})
+	defer func() { http.DefaultTransport = old }()
+	out := s.getCompletionTraceLogData(mc) // isJianguan 门 → SendMessage(name,string(rst),sendGroup) → 环回 200
+	if !strings.Contains(gotPath, "/360home/send_to_group/") || !strings.Contains(gotPath, "from=chatso") {
+		t.Fatalf("robot outbound url = %q, want /360home/send_to_group/?from=chatso", gotPath)
+	}
+	if out == "" {
+		t.Fatalf("trace log empty after jianguan dispatch")
+	}
 }
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(req *http.Request) (*http.Response, error) { return f(req) }
 
 // TestSafeReviewDispatchGate — safe-review 异步派发门（asm 0xe1c9c5 Index + 0xe1c9eb
 // sensitive_pos len 门）：apikey 命中且 sensitive_pos 空 → go 语句派发（newproc 0xe1cb29，

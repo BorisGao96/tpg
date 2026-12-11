@@ -51,6 +51,7 @@ func (r *repo) GetGpuUsage(c Context, modelType string) (GpuUsageResponse, error
     }
     elapsed3 := time.Now().Unix() - t                                 // 0xd2a9e4 第三次 time.Now（有缓存路径复检）
     if int64(timeout) <= elapsed3 {                                   // 0xd2aa47 CMP R8,RDX；JGE 0xd2aaec——fresh（elapsed3<=timeout）直接返回缓存
+    // 【R5V 勘误（S-20261211-002）】上行为报告面伪代码自相矛盾处：行文「timeout<=elapsed3」与注释/JGE 语义（fresh 判据 elapsed3<=timeout 时跳过）方向相反；asm 0xd2aa47 CMP+JGE 0xd2aaec 为准——交付侧已按 asm 落码（stale-if-fresh 直接返回），伪代码行不修改只挂勘误。
         return GpuUsageResponse{Usage: u}, nil, 0                     // 0xd2aaec-0xd2ab09：XMM0=[RSP+0x208]=u（stale-if-fresh 命中）
     }
     wg.Wait()                                                         // 0xd2aa58（过期路径：等刷新）

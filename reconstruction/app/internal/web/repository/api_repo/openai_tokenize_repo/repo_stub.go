@@ -44,11 +44,6 @@ type repo struct{}
 // i() — 接口密封标记（与 B34/B35/B37/B39 先例同形）。
 func (r *repo) i() {}
 
-// GetResult — 受控占位方法体（实现体 = FUNC-0xd40c00 属后续批次；调用即 panic 露桩）。
-func (r *repo) GetResult(c gin_core.Context, modelType string, messages json.RawMessage, text string, source string) (int, error, int) {
-	panic("openai_tokenize_repo.GetResult: implementation belongs to a later batch (FUNC-0xd40c00)")
-}
-
 // New — Repo 装配构造器（受控前置面 shim，头注「New 构造器（本包特例）」披露段）：
 // 返回 &repo{} —— 零尺寸分配静态折叠为 runtime.zerobase 单例，与 chat_service.New
 // asm 0xdf529e/0xdf52ac 及 middleware.New asm 0xea0721/0xea072c 的静态装配值一致。

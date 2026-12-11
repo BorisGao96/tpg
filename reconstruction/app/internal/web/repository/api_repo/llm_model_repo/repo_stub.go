@@ -39,11 +39,6 @@ type repo struct {
 // i() — 接口密封标记（与 B34/B35/B37/B39 先例同形）。
 func (r *repo) i() {}
 
-// GetResult — 受控占位方法体（实现体 = FUNC-0xd2b9c0 属后续批次；调用即 panic 露桩）。
-func (r *repo) GetResult(c gin_core.Context, paramJson json.RawMessage, useUserToken bool) (json.RawMessage, error, int) {
-	panic("llm_model_repo.GetResult: implementation belongs to a later batch (FUNC-0xd2b9c0)")
-}
-
 // repo_result.go:19 — Repo 装配构造器（DWARF 0x3167ea 直证；内联展开于 chat_service.New
 // call_line 74）。
 func New(cache cache.Repo) Repo {
