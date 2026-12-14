@@ -50,3 +50,5 @@ func (m *middleware) doProcessPrompt(c core.Context) (int, int, string) {
 
 ## 证据分级
 E1 常量集互证（B10/B11）+键串原图解码；E2 asm/伪代码逐坐标；E3 DB 边（←0xe895e0、→0xe8a2c0 DIRECT）；E5 三方一致；接口槽位引自 ART-P06-094。
+
+【勘误 S-20261214-001（R5AA）】非 200 信封 Message=codeText[errCode]+":"+reason 两段拼接（concatstring3@0xe8984a），非三段序。

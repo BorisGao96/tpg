@@ -58,3 +58,5 @@
 
 ## 证据分级
 E1 PromptJsonStruct/模板实体型地址+原图字符串解码（27 项常量全解）；E2 asm/伪代码逐坐标（3213 指令全段锚定）；E3 DB 边（←0xe89980 DIRECT；→replaceToolsQueryValue×2 DIRECT）；E5 三方一致；接口槽位 fun[3]/fun[43] 引自 ART-P06-094。
+
+【勘误 S-20261214-001（R5AA）】模板缺省合并段（modelTypeTpl/paramTpl 双实例全槽 mergeTemplateDefaults）报告面未列——asm 覆盖补记；PromptJsonStruct 为本包本地异型（非共享型）；t.Name→Type 字段定性勘误。字符串锚 0x1af1b30/40/50 为 string 头表槽，数据本体 0x110c80d/0x1127261/0x1119a48。

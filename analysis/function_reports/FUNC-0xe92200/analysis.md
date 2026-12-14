@@ -61,3 +61,5 @@ func (m *middleware) getRetrievalResult(c core.Context, query string, cfg *Retri
 
 ## 证据分级
 E1 常量原图解码；E2 asm/伪代码逐坐标；E3 DB 边（←0xe8f760 DIRECT）；E5 一致；接口槽位 fun[43]/fun[2] 引自 ART-P06-094。
+
+【勘误 S-20261214-001（R5AA）】拼接串实参 b=RDI/RSI=rec.Segment.Content（0xe924a6 [RAX] 直载）、d=Answer——query 不在拼接串（仅入 SearchParam），报告面 "问题：+query+…" 记法勘误。

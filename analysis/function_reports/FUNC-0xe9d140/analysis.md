@@ -31,3 +31,5 @@ func(c core.Context) {{
 
 ## 证据
 E2 asm+伪代码全坐标（LEA+len 成对自证：0x111b2cf/0x25、0x10f9b9d/0xc、0x111230e/0x1f）；E5 与 DB v1.2 调用边一致；gin 槽位引 ART-P06-094（Set=43/Writer=42/Header=2/AbortWithStatus=2，fun[i]@itab+0x18+8i）。置信 A。
+
+【勘误 S-20261214-001（R5AA P2-1 整改随记）】非 200 路无条件 zap/trace 段（NewLogger 0xe9d380+getCompletionTraceLogData 0xe9d3c7+zap.log 0xe9d420）已落码——报告面伪代码本段若有缺漏以本注记为准；槽 2 记名 AbortWithStatusJSON（ART-P06-094 表）。

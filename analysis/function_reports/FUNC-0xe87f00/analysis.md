@@ -42,3 +42,5 @@
 
 ## 证据分级
 E1 型 0x1009b20（WaitGroup）+ 原图字符串解码（星期表/格式串/时间格式）；E2 asm/伪代码逐坐标；E3 DB 边（←0xe876e0 DIRECT；func1/func2 经 funcval）；E5 三方一致。
+
+【勘误 S-20261214-001（R5AA 波2 复核裁示成立×4）】S1 扫描比较字段=ToolStruct.Type（+0x00）非 Name；S3a 预算=ModelConfigData.SuperParams.To.PromptTokens（+0xe0 DWARF 链）非 cfg 直取；回写形态=全结构 typedmemmove 344B *reply=replyNew；datasets.Crawl 为三元 (string,int,error)（errno 丢弃）。
