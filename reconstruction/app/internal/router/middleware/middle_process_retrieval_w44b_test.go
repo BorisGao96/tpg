@@ -469,6 +469,9 @@ func TestW44bUpdateParamByWebSearchErrorBranches(t *testing.T) {
 	op2.Model = "deepseek-chat"
 	out2, err, errno := m.updateParamByWebSearch(c, op2)
 	close(wsGate)
+	w44cAwaitKey(t, c, "process_web_search_split_word_cost") // func3 全完成（Set 是末写）再出用例——
+	// 波5 补：func3 尾 Set 读 SetObserver（全局 func 变量）与后续用例的 SetObserver 写构成跨用例
+	// race（-race 偶发，波5 前 TestW44dGSCWRMHit 同族已排）；排空观测不涉语义，生产零改动。
 	if err != nil || errno != 0 {
 		t.Fatalf("prioritize accept = %v %d", err, errno)
 	}
@@ -516,6 +519,9 @@ func TestW44bUpdateParamByWebSearchEmptyBranch(t *testing.T) {
 	if _, err, errno := m.updateParamByWebSearch(c, p); err != nil || errno != 0 {
 		t.Fatalf("empty records = %v %d", err, errno)
 	}
+	w44cAwaitKey(t, c, "process_web_search_split_word_cost") // func3 尾 Set（QuerySplit=false 仍走
+	// cost 打点+Set 路）完成后再出用例——Set 读 SetObserver 全局变量与后续用例的 SetObserver
+	// 写构成跨用例 race（-race 偶发）；排空观测不涉语义，生产零改动。
 	if search2.calls != 1 {
 		t.Fatalf("empty records calls = %d", search2.calls)
 	}

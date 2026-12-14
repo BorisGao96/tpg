@@ -14,10 +14,16 @@
 // GetSearchKeywordsResult（FUNC-0xe9ba60，middle_process_web_search.go:756，1092 指令）
 // 波4 以真实现落位（见函数体注记）；func3 QuerySplit 非 false 路直呼。
 //
-// 波3 残量（本轮）：ProcessWebSearch 编排链（0xe92b00/0xe92b80/0xe92e00，do 层两处
+// 波3 残量（前轮）：ProcessWebSearch 编排链（0xe92b00/0xe92b80/0xe92e00，do 层两处
 // 报告面勘误随轮披露）+ RAG/LLM 意图·技能分类族（0xe98f80/0xe99300/0xe99460/0xe99ca0/
-// 0xe994c0）；GetSkillCategoryResult（0xe97cc0，后续波次巨核）以受控零值前向声明收口
-// 编译面（GSCWRM.func1 唯一直呼方）。
+// 0xe994c0）。
+//
+// 巨核轮（本轮）：GetSkillCategoryResult（0xe97cc0，955 指令）真实现落位替换波3受控
+// 零值前向声明；GetIntentResult（0xe968e0，1009 指令）/GetIntentResultNew（0xe9a2c0，
+// 1060 指令 + func1 0xe9b840 样本回流 goroutine + func1.1 0xea1080 recover）同轮交付；
+// 三巨核历史构建 asm 三副本同构，落共享 intentHistory。报告面勘误一处随轮披露：New 版
+// map-err 日志键实为无尾空格（箱 0x1af1ba0 ELF 直读 "unmarshal llm model response map
+// err res:"；报告"带尾空格"系与 GSKR 键盒 0x1af1c20 混同）。
 //
 // §12 注记：本文件不含凭据/内网地址；两段注入模板为 ELF 原文逐字节转录
 // （0x1140c28/894B、0x113bc5e/192B，无凭据面）。
@@ -462,11 +468,297 @@ func (m *middleware) doProcessWebSearch(c gin_core.Context) (int, int, string) {
 	return 200, 0, ""                                   // 0xc8/0/0（0xe934b9-0xe934c0）
 }
 
-// GetSkillCategoryResult — FUNC-0xe97cc0（middle_process_web_search.go:??；4800B/五核心
-// 之一，后续波次）。受控零值前向声明收口编译面（本波唯一直呼方=GSCWRM.func1）；
-// 非最终语义，实现批以报告为准全量重建。
+// intentHistoryElem — 巨核历史构建共享片段常量（三函数 ELF 同源直证）。
+const (
+	intentHumanPrefix     = "human:"    // 6B@0x10f2548
+	intentAssistantPrefix = "\nsystem:" // 8B@0x10f56b7（GetSkillCategoryResult/GetIntentResult/GetIntentResultNew 三副本同址——assistant 段前缀）
+	intentJoinSep         = "\n"        // 1B（strings.Join sep）
+	intentRuneBudget      = 7000        // countrunes 门（0x1b58，0xe96cb0/0xe98090/0xe9a6e7）
+)
+
+// intentBuildHistory — 巨核共享历史构建（0xe968e0/0xe97cc0/0xe9a2c0 三副本 asm 同构；
+// 三函数 call-site 无直接 CALL 互证独立内联——落共享闭包仅为同源单点维护，不改变语义）。
+// 遍历消息：system 跳过；user→"human:"+content 进 pending；assistant→pending+
+// "\nsystem:"+content 追加后 pending 清零（0x459520 concatstring3 + 尾收口 0xe97645/0xe9890f/
+// 0xe9b525）；Join("\n") 后 while len(elems)>1 && countrunes(history)>7000 尾剥重拼
+// （duffcopy 循环体，尾剥 panicSliceB 守卫）。返回 (history, 尾剥后 elems)——elems.len 为
+// GetIntentResultNew.func1 单/多轮分库门（CMP len,0x1）。
+func intentBuildHistory(param chat_service.CompletionsParam) (string, []string) {
+	historyElems := []string{}
+	pending := "" // user 待拼段（跨迭代保活，assistant 拼接后清零）
+	for _, val := range param.Messages {
+		if val.Role == "system" { // len6 0x74737973+0x6d65 → 跳过
+			continue
+		}
+		if val.Role == "user" { // len4 0x72657375
+			pending = intentHumanPrefix + flatContent(val.Content)
+		} else if val.Role == "assistant" { // len9 0x6e61747369737361+0x74
+			historyElems = append(historyElems, pending+intentAssistantPrefix+flatContent(val.Content)) // concatstring3
+			pending = ""
+		}
+	}
+	if pending != "" { // 尾收口：残留 user 段直追加（0xe97645 段 TEST len）
+		historyElems = append(historyElems, pending)
+	}
+	history := strings.Join(historyElems, intentJoinSep)
+	for len(historyElems) > 1 && len([]rune(history)) > intentRuneBudget { // 0xe96c8f JG + countrunes vs 0x1b58 SETG
+		historyElems = historyElems[:len(historyElems)-1] // 尾剥（panicSliceB 守卫）
+		history = strings.Join(historyElems, intentJoinSep)
+	}
+	return history, historyElems
+}
+
+// intentPromptParam — PromptJsonStruct 巨核族本地同名异型（goresym 0xfe6fe0/0xfe7080/
+// 0xfe7120 三副本同构：PromptId string@+0x00 + PromptTemplateParams@+0x10 单 string 壳
+// PromptTemplateParam{History}——goresym Types Reconstruction 直证）。
+type intentPromptParam struct {
+	PromptId             string               `json:"prompt_id"`
+	PromptTemplateParams intentPromptTplParam `json:"prompt_template_params"`
+}
+
+// intentPromptTplParam — PromptTemplateParam 巨核族本地型（goresym Types VA 16520736 区
+// Reconstruction：单 History 字段）。
+type intentPromptTplParam struct {
+	History string `json:"history"`
+}
+
+// intentRequestModelParam — RequestModelParam 巨核族本地同名异型（goresym 0x103e660/
+// 0x103e720/0x103e5a0 同构四字段版：Model/Messages/ContentFilter/MaxTokens；asm 结构写
+// Model@+0x00/Messages@+0x10/MaxTokens=0x200 直证，ContentFilter 零值）。
+type intentRequestModelParam struct {
+	Model         string          `json:"model"`
+	Messages      json.RawMessage `json:"messages"`
+	ContentFilter bool            `json:"content_filter"`
+	MaxTokens     int             `json:"max_tokens"`
+}
+
+// intentRstMap 派生型：Intent/Category 中文 tag 响应结构按 asm newobject 类型直读落码
+// （GetIntentResult 0xfd8660 {意图识别,类别} / GetIntentResultNew 0xfb61e0 {意图识别} /
+// GetSkillCategoryResult 0xfb6160 {类别}）——匿名结构就地构造，不落共享命名型。
+
+// GetIntentResult — FUNC-0xe968e0 体（middle_process_web_search.go:302；1009 指令，
+// 意图分类核心·旧版，波次巨核轮真实现落位）。历史构建（intentBuildHistory，仅 user
+// "human:"+content / assistant "\nsystem:"+content 段 + 7000 rune 尾剥）→ PromptJsonStruct
+// {a556529166598537216@0x1101f74/19B, history}→Marshal→[user] 单消息→Marshal→
+// RequestModelParam{360gpt-turbo-intent@0x1101f87/19B, messagesJson, MaxTokens:512(0x200)}→
+// Marshal（err→log.Error "post intent completions marshal param err"@箱0x1af1b80→("llm","")）→
+// 预置 Set("web_search_auto_intent"@0x1105c80/22B, "语言模型"@箱0x1af1b70)（ContextIsNil 守卫，
+// LLM 调用前）→llmModelApi.GetResult（槽0@+0x18，useUserToken=false）→err 静默 ("llm","")→
+// OpenaiNotStreamResponse Unmarshal err→log.Error "unmarshal llm model response err res:"→
+// ("llm","")；Choices==0→log.Error "unmarshal llm model response choice empty "（尾空格）→
+// ("llm","")；Content 扁平化→Unmarshal {意图识别,类别}（0xfd8660）err→log.Error "unmarshal llm
+// model response map err res:"→("llm","")；成功序：Category!=""→Set("web_search_auto_intent_
+// category"@0x111232d/31B, Category)（ContextIsNil 守卫@0xe97324）；Intent len≥8 且首 qword
+// ==0x7da2b4e79c90e67b（"{搜索}" 8B 整体比较@0xe973a0）→Set(auto_intent,"搜索"@箱0x1af1bb0)
+// +return ("search",Category)；否则 ("llm",Category)。
+func (m *middleware) GetIntentResult(c gin_core.Context, param chat_service.CompletionsParam) (string, string) {
+	response := new(openai_model_entity.OpenaiNotStreamResponse) // newobject 0x107e860（0xe96920 前置提升）
+	history, _ := intentBuildHistory(param)
+	promptContent := intentPromptParam{
+		PromptId:             "a556529166598537216", // 19B@0x1101f74（0xe96d0e 直证）
+		PromptTemplateParams: intentPromptTplParam{History: history},
+	}
+	promptBytes, _ := json.Marshal(promptContent) // Marshal 0x521c60（0xe96d57）；err 未检（原图）
+	messages := []openai_model_entity.Message{
+		{Role: "user", Content: string(promptBytes)}, // [1]Message newobject 0xf52160；Role 4B@0x10ea553（0xe96d85）
+	}
+	messagesJson, _ := json.Marshal(messages) // convTslice Marshal（0xe96dda-0xe96de5）；err 未检
+	paramJson, err := json.Marshal(intentRequestModelParam{
+		Model:     "360gpt-turbo-intent", // 19B@0x1101f87（0xe96e1d）
+		Messages:  json.RawMessage(messagesJson),
+		MaxTokens: 512, // 0x200（0xe96e50）
+	})
+	if err != nil { // 0xe96ecc TEST RDI
+		log.Error(c, "post intent completions marshal param err", err.Error()) // 键盒 0x1af1b80（0xe96f0c）
+		return "llm", ""
+	}
+	if !util.ContextIsNil(c) { // 0xd174c0（0xe96e6c）——LLM 调用前预置（Set 时序 asm 直证）
+		c.Set("web_search_auto_intent", "语言模型") // 键 22B@0x1105c80；值箱 0x1af1b70（0xe96e8c-0xe96ea6）
+	}
+	res, err, _ := m.llmModelApi.GetResult(c, paramJson, false) // fun[0]@+0x18（0xe96fce）；R9=0
+	if err != nil {                                             // 0xe96fd1 TEST RDI
+		return "llm", "" // 0xe9721e 静默（原图无日志）
+	}
+	if err := json.Unmarshal(res, response); err != nil { // Unmarshal 0x51b400@0xe96ff6
+		log.Error(c, "unmarshal llm model response err res:", string(res)) // 键盒 0x1af1b90（0xe97191）
+		return "llm", ""
+	}
+	if len(response.Choices) == 0 { // 0xe97011 Choices.len@+0x08
+		log.Error(c, "unmarshal llm model response choice empty ", string(res)) // 键盒 0x1af1bc0（0xe970e3）
+		return "llm", ""
+	}
+	rstMap := new(struct { // 0xfd8660（0xe9701c newobject；双零写 0xe97028/0xe9702f）
+		Intent   string `json:"意图识别"`
+		Category string `json:"类别"`
+	})
+	if err := json.Unmarshal([]byte(flatContent(response.Choices[0].Message.Content)), rstMap); err != nil { // Content 三岔 0xe9705e-0xe97240（同族形态）+stringtoslicebyte 0x4599c0（0xe97240）
+		log.Error(c, "unmarshal llm model response map err res:", string(res)) // 键盒 0x1af1ba0（0xe97287）
+		return "llm", ""
+	}
+	if !util.ContextIsNil(c) { // 0xd174c0（0xe97324）
+		if rstMap.Category != "" { // +0x18 len TEST（0xe9733f）
+			c.Set("web_search_auto_intent_category", rstMap.Category) // 键 31B@0x111232d（0xe97360）
+		}
+	}
+	if len(rstMap.Intent) >= 8 && // len 门（0xe97397 CMP RSI,0x8 JL）
+		rstMap.Intent[:8] == "{搜索}" { // 首 qword 0x7da2b4e79c90e67b 整体比较（0xe9739d-0xe973b5）
+		if !util.ContextIsNil(c) { // 0xd174c0（0xe973ca）
+			c.Set("web_search_auto_intent", "搜索") // 值箱 0x1af1bb0（0xe973ea-0xe97404）
+		}
+		return "search", rstMap.Category // 6B@0x10f253c（0xe97416）
+	}
+	return "llm", rstMap.Category // 3B@0x10e9964（0xe97433）
+}
+
+// GetSkillCategoryResult — FUNC-0xe97cc0 体（middle_process_web_search.go:407；955 指令，
+// 技能分类核心，巨核轮真实现落位替换波3受控零值前向声明）。历史构建同 intentBuildHistory→
+// PromptJsonStruct{a610797392333111296@0x1101f9a/19B}→[user]→RequestModelParam
+// {360gpt-turbo-intent-240823@0x110b299/26B, MaxTokens:512}（0x103e720 四字段版）→Marshal
+// err→log.Error "post skill category completions marshal param err"@箱0x1af1bd0→""→
+// llmModelApi.GetResult→err 静默 ""（0xe98360 TEST 直证）→Unmarshal err→log.Error
+// "unmarshal llm model response err res:"（0x1af1b90）→""；Choices==0→log.Error
+// "unmarshal llm model response choice empty "（0x1af1bc0）→""；Content 扁平化→Unmarshal
+// {类别}（0xfb6160/0xf287a0）err→log.Error "unmarshal llm model response map err res:"
+// （0x1af1ba0）→""；成功：Category!=""且!ContextIsNil→Set("web_search_auto_intent_category",
+// Category)（0xe98678-0xe986d7）；return Category（0xe986e1 直读 +0x00/+0x08）。
 func (m *middleware) GetSkillCategoryResult(c gin_core.Context, param chat_service.CompletionsParam) string {
-	return ""
+	response := new(openai_model_entity.OpenaiNotStreamResponse) // newobject 0x107e860（0xe97d00）
+	history, _ := intentBuildHistory(param)
+	promptContent := intentPromptParam{
+		PromptId:             "a610797392333111296", // 19B@0x1101f9a（0xe980ee）
+		PromptTemplateParams: intentPromptTplParam{History: history},
+	}
+	promptBytes, _ := json.Marshal(promptContent) // Marshal（0xe98137）；err 未检
+	messages := []openai_model_entity.Message{
+		{Role: "user", Content: string(promptBytes)}, // [1]Message（0xe98149-0xe9816c）
+	}
+	messagesJson, _ := json.Marshal(messages) // convTslice Marshal（0xe981c5-0xe981d4）；err 未检
+	paramJson, err := json.Marshal(intentRequestModelParam{
+		Model:     "360gpt-turbo-intent-240823", // 26B@0x110b299（0xe981fd）
+		Messages:  json.RawMessage(messagesJson),
+		MaxTokens: 512, // 0x200（0xe98230）
+	})
+	if err != nil { // 0xe98260 TEST RDI
+		log.Error(c, "post skill category completions marshal param err", err.Error()) // 键盒 0x1af1bd0（0xe982a0）
+		return ""
+	}
+	res, err, _ := m.llmModelApi.GetResult(c, paramJson, false) // fun[0]@+0x18（0xe9835c）；R9=0
+	if err != nil {                                             // 0xe98360 TEST RDI
+		return "" // 0xe98587 静默（原图无日志直证）
+	}
+	if err := json.Unmarshal(res, response); err != nil { // Unmarshal 0x51b400@0xe98385
+		log.Error(c, "unmarshal llm model response err res:", string(res)) // 键盒 0x1af1b90（0xe98505）
+		return ""
+	}
+	if len(response.Choices) == 0 { // 0xe9839b Choices.len@+0x08
+		log.Error(c, "unmarshal llm model response choice empty ", string(res)) // 键盒 0x1af1bc0（0xe98464）
+		return ""
+	}
+	rstMap := new(struct { // 0xfb6160（0xe983a6 newobject；零写 0xe983b2）
+		Category string `json:"类别"`
+	})
+	if err := json.Unmarshal([]byte(flatContent(response.Choices[0].Message.Content)), rstMap); err != nil { // Content 三岔 0xe983e0-0xe985a0（同族形态）
+		log.Error(c, "unmarshal llm model response map err res:", string(res)) // 键盒 0x1af1ba0（0xe985e7）
+		return ""
+	}
+	if !util.ContextIsNil(c) { // 0xd174c0（0xe98678）
+		if rstMap.Category != "" { // +0x08 len TEST（0xe98696）
+			c.Set("web_search_auto_intent_category", rstMap.Category) // 键 31B@0x111232d（0xe986b6）
+		}
+	}
+	return rstMap.Category // 0xe986e1 直读（无阈值/无 Split——asm 直证）
+}
+
+// GetIntentResultNew — FUNC-0xe9a2c0 体（middle_process_web_search.go:624；1060 指令，
+// 意图分类核心·新版，巨核轮真实现落位）。差异面 vs 旧版（New-vs-Old 对照表 asm 实证）：
+// 模型 360gpt-turbo-intent-240823、prompt a610797043991969792@0x1101fad、无预置 Set（LLM
+// 调用前无 ContextIsNil/Set 段——0xe9a8b8 仅成功路命中判定前调用）、响应 {意图识别}
+// （0xfb61e0/0xf287e0）单字段、命中判定 val 剥尾 '}'（memequal 1B@0x1aedd90，0xe9acd1-0xe9acf9）
+// →Split("RAG:") 恰 2 段→ParseFloat→conf≥0.6（f64@0x1af0f08 UCOMISD JNC@0xe9ae73）→
+// Set(auto_intent,"搜索"@箱0x1af1bb0)→"search"；否则 "llm"。样本回流：拆分+解析成功即
+// go func1（0xe9ae60 newproc，conf 判定之前——低置信样本也入库）。map err 键勘误：ELF
+// 箱 0x1af1ba0 直读无尾空格（报告"res : "系 GSKR 键盒混同，随轮披露）。
+func (m *middleware) GetIntentResultNew(c gin_core.Context, param chat_service.CompletionsParam) string {
+	response := new(openai_model_entity.OpenaiNotStreamResponse) // newobject 0x107e860（0xe9a300）
+	history, elems := intentBuildHistory(param)
+	promptContent := intentPromptParam{
+		PromptId:             "a610797043991969792", // 19B@0x1101fad（0xe9a758）
+		PromptTemplateParams: intentPromptTplParam{History: history},
+	}
+	promptBytes, _ := json.Marshal(promptContent) // Marshal 0xfe7120（0xe9a792-0xe9a7a1）；err 未检
+	messages := []openai_model_entity.Message{
+		{Role: "user", Content: string(promptBytes)}, // [1]Message（0xe9a7b3-0xe9a7d6）
+	}
+	messagesJson, _ := json.Marshal(messages) // convTslice Marshal（0xe9a82d-0xe9a840）；err 未检
+	paramJson, err := json.Marshal(intentRequestModelParam{
+		Model:     "360gpt-turbo-intent-240823", // 26B@0x110b299（0xe9a869）
+		Messages:  json.RawMessage(messagesJson),
+		MaxTokens: 512, // 0x200（0xe9a89c）
+	})
+	if err != nil { // 0xe9a920 TEST RDI
+		log.Error(c, "post intent completions marshal param err", err.Error()) // 键盒 0x1af1b80（0xe9a960）
+		return "llm"
+	}
+	res, err, _ := m.llmModelApi.GetResult(c, paramJson, false) // fun[0]@+0x18（0xe9aa24）；R9=0
+	if err != nil {                                             // 0xe9aa27 TEST RDI
+		return "llm" // 0xe9ac61 静默（原图无日志）
+	}
+	if err := json.Unmarshal(res, response); err != nil { // Unmarshal 0x51b400@0xe9aa4c
+		log.Error(c, "unmarshal llm model response err res:", string(res)) // 键盒 0x1af1b90（0xe9abd8）
+		return "llm"
+	}
+	if len(response.Choices) == 0 { // 0xe9aa62 Choices.len@+0x08
+		log.Error(c, "unmarshal llm model response choice empty ", string(res)) // 键盒 0x1af1bc0（0xe9ab2e）
+		return "llm"
+	}
+	rstMap := new(struct { // 0xfb61e0（0xe9aa6d newobject；零写 0xe9aa79）
+		Intent string `json:"意图识别"`
+	})
+	if err := json.Unmarshal([]byte(flatContent(response.Choices[0].Message.Content)), rstMap); err != nil { // Content 三岔 0xe9aa9e-0xe9ac80（同族形态）
+		log.Error(c, "unmarshal llm model response map err res:", string(res)) // 键盒 0x1af1ba0（0xe9af0f）
+		return "llm"
+	}
+	val := rstMap.Intent
+	if val == "" { // len 门（0xe9acb5 TEST RSI）
+		return "llm"
+	}
+	if val[len(val)-1] == '}' { // memequal 1B@0x1aedd90（0xe9acd1-0xe9ace5）→手工剥尾
+		val = val[:len(val)-1] // DEC len（0xe9acee-0xe9acf6）
+	}
+	valArr := strings.Split(val, "RAG:") // 4B@0x10ea57f genSplit n=-1（0xe9ad09-0xe9ad29）
+	if len(valArr) != 2 {                // CMP RBX,0x2（0xe9ad2e）
+		return "llm" // 0xe9ae79 汇流
+	}
+	conf, err := strconv.ParseFloat(valArr[1], 64) // 0x487600（0xe9ad48）
+	if err != nil {
+		return "llm" // 0xe9ad50 JNZ 汇流
+	}
+	go func() { // func1 0xe9b840（源行 717；94 指令；newproc@0xe9ae60 在 conf 判定之前——
+		// 解析+拆分成功即采集，低置信样本也入库；funcval 七字 fn/history/val/elems/m/c）
+		defer recoverLog()                                  // func1.1 0xea1080（288B 模板实例，静态 funcval 0x19bfc68）
+		datasetId := "be59e408-e5ae-4e5b-b3f2-ca952984099e" // 36B@0x1119ab4（默认=单轮库；0xe9b8b9）
+		if len(elems) > 1 {                                 // CMP [RDX+0x30],0x1 CMOVG（0xe9b8b4）→多轮库（闭包捕获尾剥后 elems）
+			datasetId = "952aa6a8-b24d-48c8-b35f-423a60111131" // 36B@0x1119ad8
+		}
+		documentId := "640cb3fd-f29c-459f-8d98-a3aad72c85fa"                    // 36B@0x1119a90（0xe9b9f8 写死）
+		expire := time.Now().Add(0x9356907420000).Format("2006-01-02T15:04:05") // 0x4d7ac0 Add + 19B 布局@0x1101fc0（0xe9b8ec-0xe9b907）≈30.4 天
+		params := datasets_entity.BatchInsertParam{                             // [1]Segments newobject 0xf52220（0xe9b91c；字段写序 Content@+0x00/Answer@+0x10/Expires@+0x20——
+			// asm 0xe9b928-0xe9b9b6 三对写直证；受控命名=datasets_entity 已登记字段名 Answer/Expires）
+			Segments: []datasets_entity.BatchInsertParamSegments{{
+				Content: history, // +0x00（0xe9b954/0xe9b95c）
+				Answer:  val,     // +0x10（0xe9b983/0xe9b98f）
+				Expires: expire,  // +0x20（0xe9b9b6/0xe9b9ba）
+			}},
+		}
+		m.datasets.BatchInsert(c, datasetId, documentId, params, "intent_rag_moderation") // fun[0]@+0x18（0xe9b9c2-0xe9ba1c）；R10=21B@0x1104ad4 scene；结果忽略（原图多值不消费）
+	}()
+	if conf >= 0.6 { // UCOMISD vs f64 0.6@0x1af0f08（0xe9ae65-0xe9ae77）JNC→search
+		if !util.ContextIsNil(c) { // 0xd174c0（0xe9aea0）
+			c.Set("web_search_auto_intent", "搜索") // 键 22B@0x1105c80；值箱 0x1af1bb0（0xe9aec0-0xe9aeda）
+		}
+		return "search" // 6B@0x10f253c（0xe9aedc）
+	}
+	return "llm" // 3B@0x10e9964（0xe9ae79 汇流）
 }
 
 // GetSkillCategoryWithRagModeration — FUNC-0xe98f80 体（middle_process_web_search.go:498；

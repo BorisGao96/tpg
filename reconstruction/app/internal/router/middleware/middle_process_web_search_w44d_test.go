@@ -195,9 +195,15 @@ func TestW44dIntentRagThresholds(t *testing.T) {
 }
 
 // TestW44dGSCWRMRagHit — RAG 命中路：直透类别 + Set 键值；LLM goroutine 不阻塞主返回。
+// w45 巨核轮后 GSCWRM.func1 走真实现面：llm 桩 + gate 门——rag 命中即刻返回，func1 的
+// beego defaultSetting AddFilters 写（beego v2.1.6 全局共享 setting，非本函数缺陷）在
+// 主测试退出后仍可能与其余用例的 withCnf 写构成跨测试 race；stub resp="" 时 GetResult
+// 仍触达 AddFilters，故以永久 gate 停驻 func1 于 LLM 调用前（write-after-read 时序整形，
+// 生产字节零同步改动，ISSUE-P07-010 同族声明）。
 func TestW44dGSCWRMRagHit(t *testing.T) {
 	c, m := w44bCaptureCtx(t, "{}")
 	m.datasets = &w44bDatasetsStub{resp: w44dRagResp(`{"类别":"运维"}`)}
+	m.llmModelApi = &w45LlmStub{resp: w45Choices(`{"类别":"漏网"}`)} // rag 命中应直透，不消费
 	param := chat_service.CompletionsParam{Messages: []openai_model_entity.Message{{Role: "user", Content: "q"}}}
 	if got := m.GetSkillCategoryWithRagModeration(c, param); got != "运维" {
 		t.Fatalf("got %q", got)
@@ -207,10 +213,11 @@ func TestW44dGSCWRMRagHit(t *testing.T) {
 	}
 }
 
-// TestW44dGSCWRMRagEmpty — RAG 空→wg.Wait 等 LLM 路：前向声明桩返回 ""→整体 "" 且无 Set。
+// TestW44dGSCWRMRagEmpty — RAG 空→wg.Wait 等 LLM 路：真实现 LLM 类别空→整体 "" 且无 Set。
 func TestW44dGSCWRMRagEmpty(t *testing.T) {
 	c, m := w44bCaptureCtx(t, "{}")
 	m.datasets = &w44bDatasetsStub{}
+	m.llmModelApi = &w45LlmStub{resp: w45Choices(`{"类别":""}`)}
 	param := chat_service.CompletionsParam{Messages: []openai_model_entity.Message{{Role: "user", Content: "q"}}}
 	if got := m.GetSkillCategoryWithRagModeration(c, param); got != "" {
 		t.Fatalf("got %q", got)
