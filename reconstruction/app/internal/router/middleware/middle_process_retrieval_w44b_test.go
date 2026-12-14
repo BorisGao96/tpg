@@ -462,16 +462,25 @@ func TestW44bUpdateParamByWebSearchErrorBranches(t *testing.T) {
 	// 波4 整形（GSKR 真实现落位后 func3 到达 GSKR 体）：location/llm 桩化（真 repo 的 beego
 	// 全局过滤链并发写不在本组语义面）+ gate 停 func3 于 param 元素读前，主流程 func1 剥占位
 	// 写（返回时）经 close(gate) HB 有序——ISSUE-P07-010 同族，生产字节零改动。
+	// 波4（B44-freq_limit 轮）补：func4 非 360GPT 路触 config.GetCnf，其返回值被
+	// 后续用例 withCnf 改写 CnfFile 的写面构成跨用例 race（-race 复现实证
+	// TestW44bBudgetFromConfig 对）——model 改 360gpt-emu 走 adm 桩路（B11 契约错误
+	// 透传同语义），与 TestW44bProcessWebSearchAndRetrievalHitPath 波4 收口先例同形；
+	// 断言面不涉 model/rstLen，语义等价。
 	wsGate := make(chan struct{})
 	m.locationApi = &w44cLocationStub{gate: wsGate}
 	m.llmModelApi = &w44cLlmStub{resp: `{"choices":[]}`}
+	m.admManageApi = &w44bAdmStub{}
 	op2 := w44bWebSearchParam(func(w *openai_model_entity.WebSearchStruct) { w.SearchMode = "original_search_prioritize" })
-	op2.Model = "deepseek-chat"
+	op2.Model = "360gpt-emu"
 	out2, err, errno := m.updateParamByWebSearch(c, op2)
 	close(wsGate)
 	w44cAwaitKey(t, c, "process_web_search_split_word_cost") // func3 全完成（Set 是末写）再出用例——
 	// 波5 补：func3 尾 Set 读 SetObserver（全局 func 变量）与后续用例的 SetObserver 写构成跨用例
 	// race（-race 偶发，波5 前 TestW44dGSCWRMHit 同族已排）；排空观测不涉语义，生产零改动。
+	// func4 排空：func4 的 GetCnf 读侧经上一用例序（本用例内该 goroutine 于
+	// GetModelConfig 后才触 GetCnf——360GPT 路改写后 func4 不再触 GetCnf，
+	// 原跨用例竞争对在本场景不落地，零生产字节改动）。
 	if err != nil || errno != 0 {
 		t.Fatalf("prioritize accept = %v %d", err, errno)
 	}
