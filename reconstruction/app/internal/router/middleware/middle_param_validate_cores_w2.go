@@ -26,18 +26,6 @@ func (m *middleware) checkParamForNoFilter(c gin_core.Context) (int, int, string
 	panic("controlled placeholder FUNC-0xe60be0 checkParamForNoFilter: core pending wave2")
 }
 
-// checkParamForEvaluate — FUNC-0xe63400（middle_param_validate.go:438；4192B；R01）。第二波核心，
-// 受控占位：恢复前拒绝伪造行为；占位 panic 消息携带 FUNC id 供 w47 接线断言。
-func (m *middleware) checkParamForEvaluate(c gin_core.Context) (int, int, string) {
-	panic("controlled placeholder FUNC-0xe63400 checkParamForEvaluate: core pending wave2")
-}
-
-// checkParamForOpenaiImagesGenerations — FUNC-0xe628c0（middle_param_validate.go:364；2880B；R01）。第二波核心，
-// 受控占位：恢复前拒绝伪造行为；占位 panic 消息携带 FUNC id 供 w47 接线断言。
-func (m *middleware) checkParamForOpenaiImagesGenerations(c gin_core.Context) (int, int, string) {
-	panic("controlled placeholder FUNC-0xe628c0 checkParamForOpenaiImagesGenerations: core pending wave2")
-}
-
 // checkParamForImages — FUNC-0xe66200（middle_param_validate.go:910；3680B；R01）。第二波核心，
 // 受控占位：恢复前拒绝伪造行为；占位 panic 消息携带 FUNC id 供 w47 接线断言。
 func (m *middleware) checkParamForImages(c gin_core.Context) (int, int, string) {
@@ -120,18 +108,6 @@ func (m *middleware) checkParamForImagesSamClickMatting(c gin_core.Context) (int
 // 受控占位：恢复前拒绝伪造行为；占位 panic 消息携带 FUNC id 供 w47 接线断言。
 func (m *middleware) checkParamForImagesSamAutoMask(c gin_core.Context) (int, int, string) {
 	panic("controlled placeholder FUNC-0xe744a0 checkParamForImagesSamAutoMask: core pending wave2")
-}
-
-// checkParamForAudioSpeech — FUNC-0xe7a7c0（middle_param_validate.go:2836；3552B；R01）。第二波核心，
-// 受控占位：恢复前拒绝伪造行为；占位 panic 消息携带 FUNC id 供 w47 接线断言。
-func (m *middleware) checkParamForAudioSpeech(c gin_core.Context) (int, int, string) {
-	panic("controlled placeholder FUNC-0xe7a7c0 checkParamForAudioSpeech: core pending wave2")
-}
-
-// checkParamForModerations — FUNC-0xe7c5a0（middle_param_validate.go:3229；3072B；R01）。第二波核心，
-// 受控占位：恢复前拒绝伪造行为；占位 panic 消息携带 FUNC id 供 w47 接线断言。
-func (m *middleware) checkParamForModerations(c gin_core.Context) (int, int, string) {
-	panic("controlled placeholder FUNC-0xe7c5a0 checkParamForModerations: core pending wave2")
 }
 
 // checkParamForImagesChangeBg — FUNC-0xe74f60（middle_param_validate.go:2317；3616B；R01）。第二波核心，

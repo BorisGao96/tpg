@@ -1,9 +1,10 @@
 // P07-B44 param_validate 第一波交付测试（middle_param_validate.go 73 函数装配面）。
 // 36 wrapper 逐件接线断言：handler 非空 + 真实 stub mux dispatch 后 func1 精确命中
 // 目标 check 核心占位（panic 消息携带 FUNC id，recover 逐件对位）；Files 空 func1
-// 恒放行 body 透传断言。信封/放行门行为断言随第二波核心落码补齐；第二波 A 批已摘除
-// ProxyModelPermission 与 assistant/thread/run 族 9 核心占位（w47 表相应移除，
-// 接线断言由 w48 真实请求行为测试承接——dispatch 达核+三分支输出即最强接线证明）。
+// 恒放行 body 透传断言。信封/放行门行为断言随第二波核心落码补齐；第二波 A/B 批已摘除
+// ProxyModelPermission 与 assistant/thread/run 族 9 核心+AudioSpeech/Evaluate/Moderations/
+// OpenaiImagesGenerations 4 核心占位（w47 表相应移除，
+// 接线断言由 w48/w49 真实请求行为测试承接——dispatch 达核+三分支输出即最强接线证明；Moderations defer 接线件（占位 panic 断言形）随 B 批核心落码同步摘除，由 w49 defer-latency-no-panic 真分发承接）。
 package middleware
 
 import (
@@ -27,8 +28,6 @@ type w47Case struct {
 func w47Cases() []w47Case {
 	return []w47Case{
 		{"ParamValidateForNoFilter", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForNoFilter() }, "FUNC-0xe60be0"},
-		{"ParamValidateForEvaluate", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForEvaluate() }, "FUNC-0xe63400"},
-		{"ParamValidateForOpenaiImagesGenerations", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForOpenaiImagesGenerations() }, "FUNC-0xe628c0"},
 		{"ParamValidateForImages", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImages() }, "FUNC-0xe66200"},
 		{"ParamValidateForFiles", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForFiles() }, ""},
 		{"ParamValidateForImagesStyleTransfer", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImagesStyleTransfer() }, "FUNC-0xe675e0"},
@@ -44,8 +43,6 @@ func w47Cases() []w47Case {
 		{"ParamValidateForImagesExtractImageFeature", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImagesExtractImageFeature() }, "FUNC-0xe72c40"},
 		{"ParamValidateForImagesSamClickMatting", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImagesSamClickMatting() }, "FUNC-0xe735a0"},
 		{"ParamValidateForImagesSamAutoMask", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImagesSamAutoMask() }, "FUNC-0xe744a0"},
-		{"ParamValidateForAudioSpeech", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForAudioSpeech() }, "FUNC-0xe7a7c0"},
-		{"ParamValidateForModerations", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForModerations() }, "FUNC-0xe7c5a0"},
 		{"ParamValidateForImagesChangeBg", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImagesChangeBg() }, "FUNC-0xe74f60"},
 		{"ParamValidateForImagesColor", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImagesColor() }, "FUNC-0xe75d80"},
 		{"ParamValidateForImagesOcr", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImagesOcr() }, "FUNC-0xe76dc0"},
@@ -88,23 +85,5 @@ func TestW47WrapperWiring(t *testing.T) {
 				t.Fatalf("dispatch did not reach core %s: panic=%q", cs.core, panicked)
 			}
 		})
-	}
-}
-
-// TestW47ModerationsDeferWiring — Moderations func1 defer 打点接线：panic 路径同样
-// 经过 defer（LatencyLog 在核心占位 panic 前无法断言标签值，随第二波核心落码补齐；
-// 本件断言 panic 仍按 defer 语义穿透 mux 且命中目标核心）。
-func TestW47ModerationsDeferWiring(t *testing.T) {
-	logger := zap.NewNop()
-	tc := newTestCache()
-	m := New(logger, tc).(*middleware)
-	h := m.ParamValidateForModerations()
-	panicked := func() (msg string) {
-		defer func() { msg = fmt.Sprint(recover()) }()
-		w12Chain(t, logger, tc, []gin_core.HandlerFunc{h}, "/w12/echo", "", nil)
-		return ""
-	}()
-	if !strings.Contains(panicked, "FUNC-0xe7c5a0") {
-		t.Fatalf("moderations dispatch: %q", panicked)
 	}
 }
