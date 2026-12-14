@@ -66,7 +66,7 @@ func (m *middleware) processWebSearchAndRetrievalBody(c gin_core.Context) {
 // 错误合并 retrieval 优先；结果合并全量结构拷贝（typedmemmove 0x418b20 0xe9dd49/0xe9ddb5 直证）。
 //
 // forward 依赖：m.updateParamByWebSearch（0xe93500，middle_process_web_search.go:99，波3 面）——
-// 本轮按受控前置面 shim 落编译面（middle_process_web_search_forward.go 头注披露）。
+// 波3 已落真实现（middle_process_web_search.go），波2b 受控前置 shim 已删除。
 func (m *middleware) doProcessWebSearchAndRetrieval(c gin_core.Context) (int, int, string) {
 	var bodyBytes []byte
 	if c.Request().Body != nil { // fun[37]@+0x140（0xe9d4e0）

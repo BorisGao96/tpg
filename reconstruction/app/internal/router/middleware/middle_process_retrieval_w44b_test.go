@@ -1,21 +1,29 @@
 // P07-B44 W12 波2b 交付测试（middle_process_retrieval/middle_process_web_search_and_retrieval）。
 // 复用 B42/B44 波1 同包测试面（testCache/withCnf/w12Chain 模式）；w44bDatasetsStub 承载
-// datasets_repo.Search。updateParamByWebSearch 为受控前置露桩（波3 面）：func1 goroutine
-// panic→func1.1 recover 兜底，chSearch 不发送——本测试面只覆盖 select 命中路/绑定错误路
-// （case <-chRetrieve 路在露桩期会阻塞，见 shim 头注披露，真实现落位后补测）。
+// datasets_repo.Search。波3 起 updateParamByWebSearch 为真实现（middle_process_web_search.go）：
+// WSR 三类分支（检索空/命中/错误）在本文件全量覆盖；命中路的原图跨程竞争（ISSUE-P07-010
+// 族，生产字节零同步改动）经测试桩时序整形（w44bAdmStub/w44bSearchStub 阻塞点 +
+// gin_core.SetObserver 观测钩子）建立 happens-before 后在 -race 下真实执行。
 package middleware
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 
+	"app/internal/web/code"
+	"app/internal/web/repository/api_repo/adm_manage_api_repo"
+	"app/internal/web/repository/api_repo/adm_manage_api_repo/adm_manage_api_entity"
 	"app/internal/web/repository/api_repo/datasets_repo"
 	"app/internal/web/repository/api_repo/datasets_repo/datasets_entity"
 	"app/internal/web/repository/api_repo/openai_model_repo/openai_model_entity"
+	"app/internal/web/repository/api_repo/search_result_repo"
+	"app/internal/web/repository/api_repo/search_result_repo/search_result_entity"
 	"app/internal/web/service/chat_service"
 
 	"go.uber.org/zap"
@@ -333,19 +341,282 @@ func TestW44bDoProcessRetrievalToolsInjection(t *testing.T) {
 	}
 }
 
-// TestW44bProcessWebSearchAndRetrievalHitPath — WSR 命中路：select case chRetrieveHit →
-// 不等 webSearch；合并取 replyRetrieval；露桩 panic 被 func1.1 recover（chSearch 缺席无碍）。
-func TestW44bProcessWebSearchAndRetrievalHitPath(t *testing.T) {
-	// func1 goroutine 的 json.Marshal(*reply) 读与主程合并写 *reply 无同步边
-	// （原图竞争语义保真，B12 P2 同族）——-race 门禁下按 vector clock 必报，跳过；
-	// 非 race 构建执行本测试。
-	if w44bRaceEnabled {
-		t.Skip("WSR 命中路存在原图数据竞争语义（asm 保真），-race 门禁下不可测")
+// w44bSearchStub — search_result_repo.Repo 桩（嵌入接口收口；GetResult 实参捕获 + 可选
+// func4 释放点：release 非空时阻塞直至 func4 的 GetModelConfig 桩接收——在主流程读
+// *rstLen 之后、func4 写之前建立 happens-before，消解原图 func4 写侧竞争（波3 头注口径，
+// 生产字节零同步改动）。360GPT 族才需要 release；非 360GPT 模型留 nil）。
+type w44bSearchStub struct {
+	search_result_repo.Repo
+	resp       []search_result_entity.SearchResultRst
+	err        error
+	calls      int
+	gotWord    string
+	gotKw      []string
+	release    chan struct{}
+	releaseAdm *w44bAdmStub
+}
+
+func (s *w44bSearchStub) GetResult(c gin_core.Context, word string, searchKeywords []string) ([]search_result_entity.SearchResultRst, error, int) {
+	s.calls++
+	s.gotWord = word
+	s.gotKw = searchKeywords
+	if s.release != nil && s.releaseAdm != nil {
+		s.release <- struct{}{} // func4 桩接收后返回，func4 才写 *rstLen（有序化）
 	}
+	return s.resp, s.err, 0
+}
+
+func (s *w44bSearchStub) i() {}
+
+// w44bAdmStub — adm_manage_api_repo.Repo 桩：GetKeyInfo 报错（getModelRedirect 原样透传
+// 模型名，B11 契约错误路）；GetModelConfig 先阻塞（func4 写 *rstLen 前的时序锚点）再返回
+// SuperParams.To.PromptTokens=promptTokens。
+type w44bAdmStub struct {
+	adm_manage_api_repo.Repo
+	waitRelease  <-chan struct{}
+	promptTokens int
+	mu           sync.Mutex // gotModel 双 goroutine 写面（WSR 两 goroutine 360GPT 路共用本桩）
+	gotModel     string
+}
+
+func (s *w44bAdmStub) GetKeyInfo(c gin_core.Context, apiKey string) (adm_manage_api_entity.KeyInfoResponse, error, int) {
+	return adm_manage_api_entity.KeyInfoResponse{}, errors.New("stub passthrough"), 0
+}
+
+func (s *w44bAdmStub) GetModelConfig(c gin_core.Context, modelType string) (adm_manage_api_entity.ModelConfigData, error, int) {
+	s.mu.Lock()
+	s.gotModel = modelType
+	s.mu.Unlock()
+	if s.waitRelease != nil {
+		<-s.waitRelease
+	}
+	mc := adm_manage_api_entity.ModelConfigData{}
+	mc.SuperParams.To.PromptTokens = s.promptTokens
+	return mc, nil, 0
+}
+
+func (s *w44bAdmStub) i() {}
+
+// w44bWebSearchParam — 单 web_search 工具参数构造器（searchApi/adm 桩装配见各用例）。
+func w44bWebSearchParam(mut func(*openai_model_entity.WebSearchStruct)) chat_service.CompletionsParam {
+	cfg := &openai_model_entity.WebSearchStruct{SearchMode: "always"}
+	if mut != nil {
+		mut(cfg)
+	}
+	return chat_service.CompletionsParam{
+		Model:    "360gpt-emu",
+		Messages: []openai_model_entity.Message{{Role: "user", Content: "q"}},
+		Tools:    []openai_model_entity.ToolStruct{{Type: "web_search", WebSearch: cfg}},
+	}
+}
+
+// TestW44bUpdateParamByWebSearchErrorBranches — S1-S3 校验/透传分支全表（错误分支主面）。
+func TestW44bUpdateParamByWebSearchErrorBranches(t *testing.T) {
+	c, m := w44bCaptureCtx(t, "{}")
+	m.searchApi = &w44bSearchStub{}
+	m.admManageApi = &w44bAdmStub{}
+
+	// 零工具/无 web_search 工具 → 透传
+	p := chat_service.CompletionsParam{Model: "m1", Messages: []openai_model_entity.Message{{Role: "user", Content: "q"}}}
+	if _, err, errno := m.updateParamByWebSearch(c, p); err != nil || errno != 0 {
+		t.Fatalf("no tools = %v %d", err, errno)
+	}
+	p.Tools = []openai_model_entity.ToolStruct{{Type: "retrieval"}}
+	if _, err, errno := m.updateParamByWebSearch(c, p); err != nil || errno != 0 {
+		t.Fatalf("no web_search = %v %d", err, errno)
+	}
+	// 双 web_search 工具 → 10116
+	two := w44bWebSearchParam(nil)
+	two.Tools = append(two.Tools, openai_model_entity.ToolStruct{Type: "web_search", WebSearch: &openai_model_entity.WebSearchStruct{}})
+	_, err, errno := m.updateParamByWebSearch(c, two)
+	if err == nil || errno != 10116 {
+		t.Fatalf("two web_search = %v %d", err, errno)
+	}
+	if err.Error() != code.Text(10116) {
+		t.Fatalf("err text = %q want %q", err.Error(), code.Text(10116))
+	}
+	// SearchQuery 空 + 无 user 消息 → query 空 → 透传（不触 searchApi）
+	np := w44bWebSearchParam(func(w *openai_model_entity.WebSearchStruct) { w.SearchQuery = "" })
+	np.Messages = nil
+	if _, err, errno := m.updateParamByWebSearch(c, np); err != nil || errno != 0 {
+		t.Fatalf("no query = %v %d", err, errno)
+	}
+	if m.searchApi.(*w44bSearchStub).calls != 0 {
+		t.Fatalf("unexpected search on empty query: %d", m.searchApi.(*w44bSearchStub).calls)
+	}
+	// SearchMode "none" → 透传
+	if _, err, errno := m.updateParamByWebSearch(c, w44bWebSearchParam(func(w *openai_model_entity.WebSearchStruct) { w.SearchMode = "none" })); err != nil || errno != 0 {
+		t.Fatalf("none = %v %d", err, errno)
+	}
+	// original_search_prioritize + 白名单外模型 → 透传且不改写 SearchMode
+	op := w44bWebSearchParam(func(w *openai_model_entity.WebSearchStruct) { w.SearchMode = "original_search_prioritize" })
+	op.Model = "m1"
+	out, err, errno := m.updateParamByWebSearch(c, op)
+	if err != nil || errno != 0 {
+		t.Fatalf("prioritize reject = %v %d", err, errno)
+	}
+	if out.Tools[0].WebSearch.SearchMode != "original_search_prioritize" {
+		t.Fatalf("mode rewritten on reject = %q", out.Tools[0].WebSearch.SearchMode)
+	}
+	// original_search_prioritize + deepseek-chat → 改写 "auto"（func2 else 路 action="" → S6 门早退）
+	op2 := w44bWebSearchParam(func(w *openai_model_entity.WebSearchStruct) { w.SearchMode = "original_search_prioritize" })
+	op2.Model = "deepseek-chat"
+	out2, err, errno := m.updateParamByWebSearch(c, op2)
+	if err != nil || errno != 0 {
+		t.Fatalf("prioritize accept = %v %d", err, errno)
+	}
+	if out2.Tools[0].WebSearch.SearchMode != "auto" {
+		t.Fatalf("mode not rewritten = %q", out2.Tools[0].WebSearch.SearchMode)
+	}
+	if m.searchApi.(*w44bSearchStub).calls != 0 {
+		t.Fatalf("unexpected search on auto mode: %d", m.searchApi.(*w44bSearchStub).calls)
+	}
+}
+
+// TestW44bUpdateParamByWebSearchEmptyBranch — 检索空分支：searchApi err/空记录 → 透传
+// 无注入，cost 键已打点（空结果前），QuerySplit=false 时 func3 不触拆词（keywords 零值）。
+func TestW44bUpdateParamByWebSearchEmptyBranch(t *testing.T) {
+	c, m := w44bCaptureCtx(t, "{}")
+	adm := &w44bAdmStub{promptTokens: 14}
+	rel := make(chan struct{})
+	search := &w44bSearchStub{err: errors.New("boom"), release: rel, releaseAdm: adm}
+	adm.waitRelease = rel
+	m.searchApi = search
+	m.admManageApi = adm
+	p := w44bWebSearchParam(func(w *openai_model_entity.WebSearchStruct) {
+		w.SearchQuery = "sq"
+		qs := false
+		w.QuerySplit = &qs
+	})
+	out, err, errno := m.updateParamByWebSearch(c, p)
+	if err != nil || errno != 0 {
+		t.Fatalf("empty branch = %v %d", err, errno)
+	}
+	if search.calls != 1 || search.gotWord != "sq" || search.gotKw != nil {
+		t.Fatalf("search calls/word/kw = %d %q %v", search.calls, search.gotWord, search.gotKw)
+	}
+	if _, ok := c.Get("process_web_search_search_cost"); !ok {
+		t.Fatal("cost key missing（空结果前打点）")
+	}
+	if len(out.Messages) != 1 || out.Messages[0].Role != "user" {
+		t.Fatalf("messages injected on empty = %+v", out.Messages)
+	}
+	// 空记录等价面（err nil、records 空）
+	search2 := &w44bSearchStub{release: rel, releaseAdm: adm}
+	adm2 := &w44bAdmStub{promptTokens: 14, waitRelease: rel}
+	m.searchApi = search2
+	m.admManageApi = adm2
+	if _, err, errno := m.updateParamByWebSearch(c, p); err != nil || errno != 0 {
+		t.Fatalf("empty records = %v %d", err, errno)
+	}
+	if search2.calls != 1 {
+		t.Fatalf("empty records calls = %d", search2.calls)
+	}
+}
+
+// TestW44bUpdateParamByWebSearchHitBranch — 命中分支：占位替换（system/尾 user 双路）、
+// 头部插入（894B 模板含 searchRst+时间/星期上下文）、system 追加（192B 模板）、
+// rune 预算 rstLen=SuperParams.To.PromptTokens/2、1 基编号拼接格式。
+func TestW44bUpdateParamByWebSearchHitBranch(t *testing.T) {
+	c, m := w44bCaptureCtx(t, "{}")
+	adm := &w44bAdmStub{promptTokens: 14} // rstLen=7
+	rel := make(chan struct{})
+	recs := []search_result_entity.SearchResultRst{
+		{Url: "u1", Content: "abcdefg"},
+		{Url: "u2", Content: "hijklmn"},
+	}
+	search := &w44bSearchStub{resp: recs, release: rel, releaseAdm: adm}
+	adm.waitRelease = rel
+	m.searchApi = search
+	m.admManageApi = adm
+	// 双占位路：首 system + 尾 user 均含 {{#context#}}
+	p := w44bWebSearchParam(func(w *openai_model_entity.WebSearchStruct) { w.SearchQuery = "sq" })
+	p.Messages = []openai_model_entity.Message{
+		{Role: "system", Content: "sys {{#context#}} end"},
+		{Role: "user", Content: "q {{#context#}}"},
+	}
+	out, err, errno := m.updateParamByWebSearch(c, p)
+	if err != nil || errno != 0 {
+		t.Fatalf("hit branch = %v %d", err, errno)
+	}
+	if len(out.Messages) != 2 {
+		t.Fatalf("messages len = %d（占位路不得新增）", len(out.Messages))
+	}
+	sys := out.Messages[0].Content.(string)
+	usr := out.Messages[1].Content.(string)
+	// rstLen 读侧经桩链有序化在读到 func4 预置 500（func4 写在读之后落地）——两条预算均足
+	if sys != "sys [1]\"abcdefg\"\n[2]\"hijklmn\"\n end" {
+		t.Fatalf("system replace = %q", sys)
+	}
+	if usr != "q [1]\"abcdefg\"\n[2]\"hijklmn\"\n" {
+		t.Fatalf("user replace = %q", usr)
+	}
+	if v, ok := c.Get("process_web_search_search_cost"); !ok || v == nil {
+		t.Fatal("cost key missing")
+	}
+	// 头部插入路：无 system 消息、无占位
+	p2 := w44bWebSearchParam(func(w *openai_model_entity.WebSearchStruct) { w.SearchQuery = "sq" })
+	out2, _, _ := m.updateParamByWebSearch(c, p2)
+	if len(out2.Messages) != 2 || out2.Messages[0].Role != "system" {
+		t.Fatalf("head insert = %+v", out2.Messages)
+	}
+	head := out2.Messages[0].Content.(string)
+	if !strings.Contains(head, `[1]"abcdefg"`) || !strings.Contains(head, `[2]"hijklmn"`) || !strings.Contains(head, "给定搜索结果") ||
+		!strings.Contains(head, "当前时间是") || !strings.Contains(head, "星期") {
+		t.Fatalf("head content = %q", head)
+	}
+	// system 追加路：首 system 无占位
+	p3 := w44bWebSearchParam(func(w *openai_model_entity.WebSearchStruct) { w.SearchQuery = "sq" })
+	p3.Messages = []openai_model_entity.Message{{Role: "system", Content: "base"}}
+	out3, _, _ := m.updateParamByWebSearch(c, p3)
+	if len(out3.Messages) != 1 {
+		t.Fatalf("append path len = %d", len(out3.Messages))
+	}
+	app := out3.Messages[0].Content.(string)
+	if !strings.HasPrefix(app, "base\n\n\n酌情参考") || !strings.Contains(app, `[2]"hijklmn"`) { // 模板原文首两换行 + concat "\n"
+		t.Fatalf("append content = %q", app)
+	}
+	// defer 剥占位：短路注入未发生时（system 含占位但 searchRst 空）出口剥除已在空分支覆盖；
+	// 此处补：注入后无残留
+	if strings.Contains(head, "{{#context#}}") || strings.Contains(app, "{{#context#}}") {
+		t.Fatal("placeholder residue after inject")
+	}
+}
+
+// TestW44bGetWebSearchResultFormat — getWebSearchResult 直测：err→""；1 基编号+引号换行
+// 格式；首条截断（panicSliceAcap 守卫路）；i>0 断环。
+func TestW44bGetWebSearchResultFormat(t *testing.T) {
+	c, m := w44bCaptureCtx(t, "{}")
+	errStub := &w44bSearchStub{err: errors.New("x")}
+	m.searchApi = errStub
+	if got := m.getWebSearchResult(c, "q", nil, 500); got != "" {
+		t.Fatalf("err res = %q", got)
+	}
+	longStub := &w44bSearchStub{resp: []search_result_entity.SearchResultRst{
+		{Url: "u", Content: "hello世界xy"}, // 9 rune
+		{Url: "u", Content: "second"},
+	}}
+	m.searchApi = longStub
+	// 预算 5：首条截至 5 rune，断环
+	if got := m.getWebSearchResult(c, "q", nil, 5); got != "[1]\"hello\"\n" {
+		t.Fatalf("budget res = %q", got)
+	}
+	// 预算充足：双条全拼，1 基编号
+	got := m.getWebSearchResult(c, "q", nil, 500)
+	if got != "[1]\"hello世界xy\"\n[2]\"second\"\n" {
+		t.Fatalf("full res = %q", got)
+	}
+}
+
+// TestW44bWSRRetrievalEmptyPath — WSR 检索空分支（波2 外审 FAIL 闭环面）：检索空
+// （IsRetrievalEmptyBool 缺省 true）→ select case <-chRetrieve → 再收 chSearch。
+// 波2 shim 期该路永久阻塞；真实现落位后 g1（无 web_search 工具→早退）完成 chSearch
+// 发送，信道边天然给出全部跨程 happens-before——-race 直接真实执行，无跳过无整形。
+func TestW44bWSRRetrievalEmptyPath(t *testing.T) {
 	logger := zap.NewNop()
 	tc := newTestCache()
 	m := New(logger, tc).(*middleware)
-	m.datasets = &w44bDatasetsStub{resp: datasets_entity.SearchResponse{Records: []datasets_entity.SearchResponseRecords{w44bRecord("xx", "yy")}}}
+	m.datasets = &w44bDatasetsStub{} // 空记录 → 检索空
 	body := `{"model":"m1","messages":[{"role":"user","content":"q"}],"tools":[{"type":"retrieval","retrieval":{"search_mode":"always","rag_endpoint":"ep","search_query":"sq","knowledge_id":["k1"],"doc_id":["doc1"],"setting":{"top_k":2,"score":0.5,"faq_score":0.5,"answer_mode":"normal"}}}]}`
 	w := w12Chain(t, logger, tc, []gin_core.HandlerFunc{m.ProcessWebSearchAndRetrieval()}, "/w12/echo", body, w12Headers())
 	if w.Code != http.StatusOK {
@@ -361,6 +632,66 @@ func TestW44bProcessWebSearchAndRetrievalHitPath(t *testing.T) {
 	if err := json.Unmarshal([]byte(env.Body), &out); err != nil {
 		t.Fatalf("rewritten body: %v — %s", err, env.Body)
 	}
+	// 检索空 → 合并 webSearch 侧（透传原参）
+	if len(out.Messages) != 1 || out.Messages[0].Role != "user" || out.Messages[0].Content != "q" {
+		t.Fatalf("merged messages = %+v", out.Messages)
+	}
+	if v, _ := w12Captured.Get("process_web_search_cost"); v == nil {
+		t.Fatal("process_web_search_cost missing（g1 已完成——shim 阻塞面闭环）")
+	}
+	if _, ok := w12Captured.Get("is_retrieval_empty"); ok {
+		t.Fatal("is_retrieval_empty set on empty retrieval")
+	}
+}
+
+// TestW44bProcessWebSearchAndRetrievalHitPath — WSR 命中路（波3 起取消 -race 跳过）：
+// body 带 web_search 工具（query_split=false → func3 无 searchKeywords 写侧；model m1 不入
+// prompt_tokens 配置 → func4 无 *rstLen 写侧——原图竞争对的写侧在本场景不落地，零生产字节
+// 改动）。剩余唯一跨程对（g1 Marshal 读 *reply vs 主程合并写）经 SetObserver 钩子链整形：
+// g2 在 "process_retrieval_cost" 打点处阻塞至 g1 打点 "process_web_search_cost"（g1 全部
+// 写侧完成后的首个可观测点）——两向全有序；替身面 ctx store 并发 Set/Get 以 harness
+// RWMutex 承载（S-20261214-001 增补）。
+func TestW44bProcessWebSearchAndRetrievalHitPath(t *testing.T) {
+	logger := zap.NewNop()
+	tc := newTestCache()
+	m := New(logger, tc).(*middleware)
+	m.datasets = &w44bDatasetsStub{resp: datasets_entity.SearchResponse{Records: []datasets_entity.SearchResponseRecords{w44bRecord("xx", "yy")}}}
+	m.searchApi = &w44bSearchStub{resp: []search_result_entity.SearchResultRst{{Url: "u", Content: "zz"}}}
+	// 记录式替身 ctx 的并发面观测钩子（生产语义零涉——仅测试桩时序）
+	var g1Once sync.Once
+	g1Done := make(chan struct{})
+	releaseG2 := make(chan struct{})
+	gin_core.SetObserver = func(key string, _ any) {
+		if key == "process_web_search_cost" {
+			g1Once.Do(func() { close(g1Done) })
+		}
+		if key == "process_retrieval_cost" {
+			<-releaseG2
+		}
+	}
+	defer func() { gin_core.SetObserver = nil }()
+	go func() {
+		<-g1Done
+		close(releaseG2)
+	}()
+	body := `{"model":"m1","messages":[{"role":"user","content":"q"}],"tools":[` +
+		`{"type":"retrieval","retrieval":{"search_mode":"always","rag_endpoint":"ep","search_query":"sq","knowledge_id":["k1"],"doc_id":["doc1"],"setting":{"top_k":2,"score":0.5,"faq_score":0.5,"answer_mode":"normal"}}},` +
+		`{"type":"web_search","web_search":{"search_mode":"always","search_query":"wsq","query_split":false}}]}`
+	w := w12Chain(t, logger, tc, []gin_core.HandlerFunc{m.ProcessWebSearchAndRetrieval()}, "/w12/echo", body, w12Headers())
+	if w.Code != http.StatusOK {
+		t.Fatalf("status = %d body=%s", w.Code, w.Body.String())
+	}
+	var env struct {
+		Body string `json:"body"`
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &env); err != nil {
+		t.Fatalf("terminal envelope: %v — %s", err, w.Body.String())
+	}
+	var out chat_service.CompletionsParam
+	if err := json.Unmarshal([]byte(env.Body), &out); err != nil {
+		t.Fatalf("rewritten body: %v — %s", err, env.Body)
+	}
+	// 命中路合并取 retrieval 侧
 	if len(out.Messages) != 2 || out.Messages[0].Role != "system" || !strings.Contains(out.Messages[0].Content.(string), "问题：xx") {
 		t.Fatalf("merged messages = %+v", out.Messages)
 	}
@@ -370,8 +701,8 @@ func TestW44bProcessWebSearchAndRetrievalHitPath(t *testing.T) {
 	if v, ok := w12Captured.Get("process_retrieval_cost"); !ok || v == nil {
 		t.Fatal("process_retrieval_cost missing（func2 先 Set 后发信道）")
 	}
-	if v, ok := w12Captured.Get("process_web_search_cost"); ok && v != nil {
-		t.Fatal("process_web_search_cost set — 露桩 panic 点在 Set 之前，不得出现")
+	if v, ok := w12Captured.Get("process_web_search_cost"); !ok || v == nil {
+		t.Fatal("process_web_search_cost missing（真实现完成全链）")
 	}
 }
 
