@@ -23,14 +23,26 @@ import (
 	gin_core "v.src.corp.qihoo.net/soweb/go-lego/gin-core"
 )
 
-// w45LlmStub — llm_model_repo.Repo 桩（w44cLlmStub 同构）。
+// w45LlmStub — llm_model_repo.Repo 桩（w44cLlmStub 同构）。外审缺口整改（波5 外审非阻断
+// 缺口②）：捕获实际发出的 paramJson/useUserToken，使请求参数正确性由测试保障（断言面见
+// w45b 文件：prompt_id/model/max_tokens/键集结构/边界 Set 时序）。GSCWRM 路在 goroutine 内
+// 调用，捕获面以 mu 承载。
 type w45LlmStub struct {
 	llm_model_repo.Repo
-	resp string
-	err  error
+	resp      string
+	err       error
+	calls     int
+	mu        sync.Mutex
+	gotParams []json.RawMessage
+	gotFlags  []bool
 }
 
 func (s *w45LlmStub) GetResult(c gin_core.Context, paramJson json.RawMessage, useUserToken bool) (json.RawMessage, error, int) {
+	s.mu.Lock()
+	s.calls++
+	s.gotParams = append(s.gotParams, append(json.RawMessage(nil), paramJson...))
+	s.gotFlags = append(s.gotFlags, useUserToken)
+	s.mu.Unlock()
 	if s.err != nil {
 		return nil, s.err, 0
 	}
@@ -38,6 +50,12 @@ func (s *w45LlmStub) GetResult(c gin_core.Context, paramJson json.RawMessage, us
 }
 
 func (s *w45LlmStub) i() {}
+
+func (s *w45LlmStub) snapshot() (int, []json.RawMessage, []bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.calls, s.gotParams, s.gotFlags
+}
 
 // w45BatchStub — datasets_repo.Repo 桩：BatchInsert 参数捕获 + enter 同步（goroutine 完成
 // 观测；stub 内 mutex 提供 HB，生产语义零同步改动——ISSUE-P07-010 同族声明）。
