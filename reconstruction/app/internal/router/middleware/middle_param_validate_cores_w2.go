@@ -1,11 +1,17 @@
 // Reconstruction of app/internal/router/middleware — param_validate check 核心受控占位面
-// （P07-B44 param_validate 第一波范围外件：35 check 核心=第二波巨核，asm-first 逐语义
-// 恢复未落码。占位 panic 拒绝伪造行为（AGENTS 受控占位纪律）；第一波 func1 装配面
-// （wrapper/信封/放行门/打点）已按 E2/E5 证据交付于 middle_param_validate.go，
-// w47 接线测试以 recover 断言 func1→核心 目标 VA 逐件对位。
+// （P07-B44 param_validate 第二波：35 check 核心中 10 件已随 A 批真实现落码
+// （middle_param_validate_w2a_range.go / _w2a_cores_small.go / _w2a_cores_large.go），
+// 本占位面余 25 件待后续子波。占位 panic 拒绝伪造行为（AGENTS 受控占位纪律）；
+// 第一波 func1 装配面（wrapper/信封/放行门/打点）已按 E2/E5 证据交付于
+// middle_param_validate.go，w47 接线测试以 recover 断言 func1→核心 目标 VA 逐件对位。
 //
-// 第二波范围（按字节规模升序）：checkParamRangeForImagesSR(576B) .. checkParamForNoFilter(6688B)，
-// 35 核心+10 checkParamRange 叶/中继件共 45 函数（其中 35 核心有占位面）。
+// 第二波子波划分（45 函数；按字节升序、NoFilter 巨核收尾）：
+//
+//	A 批（已交付，14 函数）：checkParamRangeForImagesSR..CreateThreadAndRun 助手 4+
+//	  checkProxyModelPermission+assistant/thread/run 族 9 核心；
+//	B 批（待交付，10 函数）：AudioSpeech/Evaluate/Moderations/OpenaiImagesGenerations
+//	  4 核心 + ImagesSR/SimpleDraw/Images/ImagesInfer/AudioSpeech/Evaluate 助手 6；
+//	C 批（待交付，21 函数）：images 族 20 核心 + checkParamForNoFilter 巨核收尾。
 //
 // ISSUE-P07-010 保持 OPEN。§12 注记：本文件不含凭据/内网地址。
 package middleware
@@ -162,64 +168,4 @@ func (m *middleware) checkParamForImagesOcrTable(c gin_core.Context) (int, int, 
 // 受控占位：恢复前拒绝伪造行为；占位 panic 消息携带 FUNC id 供 w47 接线断言。
 func (m *middleware) checkParamForImagesSimpleDraw(c gin_core.Context) (int, int, string) {
 	panic("controlled placeholder FUNC-0xe79700 checkParamForImagesSimpleDraw: core pending wave2")
-}
-
-// checkParamForCreateAssistant — FUNC-0xe7e4e0（middle_param_validate.go:3429；2816B；R01）。第二波核心，
-// 受控占位：恢复前拒绝伪造行为；占位 panic 消息携带 FUNC id 供 w47 接线断言。
-func (m *middleware) checkParamForCreateAssistant(c gin_core.Context) (int, int, string) {
-	panic("controlled placeholder FUNC-0xe7e4e0 checkParamForCreateAssistant: core pending wave2")
-}
-
-// checkParamForListAssistants — FUNC-0xe7fe20（middle_param_validate.go:3545；2176B；R01）。第二波核心，
-// 受控占位：恢复前拒绝伪造行为；占位 panic 消息携带 FUNC id 供 w47 接线断言。
-func (m *middleware) checkParamForListAssistants(c gin_core.Context) (int, int, string) {
-	panic("controlled placeholder FUNC-0xe7fe20 checkParamForListAssistants: core pending wave2")
-}
-
-// checkParamForModifyAssistant — FUNC-0xe80960（middle_param_validate.go:3602；2848B；R01）。第二波核心，
-// 受控占位：恢复前拒绝伪造行为；占位 panic 消息携带 FUNC id 供 w47 接线断言。
-func (m *middleware) checkParamForModifyAssistant(c gin_core.Context) (int, int, string) {
-	panic("controlled placeholder FUNC-0xe80960 checkParamForModifyAssistant: core pending wave2")
-}
-
-// checkParamForCreateThread — FUNC-0xe81de0（middle_param_validate.go:3713；1920B；R01）。第二波核心，
-// 受控占位：恢复前拒绝伪造行为；占位 panic 消息携带 FUNC id 供 w47 接线断言。
-func (m *middleware) checkParamForCreateThread(c gin_core.Context) (int, int, string) {
-	panic("controlled placeholder FUNC-0xe81de0 checkParamForCreateThread: core pending wave2")
-}
-
-// checkParamForCreateMessage — FUNC-0xe82820（middle_param_validate.go:3770；1792B；R01）。第二波核心，
-// 受控占位：恢复前拒绝伪造行为；占位 panic 消息携带 FUNC id 供 w47 接线断言。
-func (m *middleware) checkParamForCreateMessage(c gin_core.Context) (int, int, string) {
-	panic("controlled placeholder FUNC-0xe82820 checkParamForCreateMessage: core pending wave2")
-}
-
-// checkParamForListMessages — FUNC-0xe831e0（middle_param_validate.go:3819；2272B；R01）。第二波核心，
-// 受控占位：恢复前拒绝伪造行为；占位 panic 消息携带 FUNC id 供 w47 接线断言。
-func (m *middleware) checkParamForListMessages(c gin_core.Context) (int, int, string) {
-	panic("controlled placeholder FUNC-0xe831e0 checkParamForListMessages: core pending wave2")
-}
-
-// checkParamForCreateRun — FUNC-0xe83d80（middle_param_validate.go:3876；3008B；R01）。第二波核心，
-// 受控占位：恢复前拒绝伪造行为；占位 panic 消息携带 FUNC id 供 w47 接线断言。
-func (m *middleware) checkParamForCreateRun(c gin_core.Context) (int, int, string) {
-	panic("controlled placeholder FUNC-0xe83d80 checkParamForCreateRun: core pending wave2")
-}
-
-// checkParamForCreateThreadAndRun — FUNC-0xe85180（middle_param_validate.go:3967；2944B；R01）。第二波核心，
-// 受控占位：恢复前拒绝伪造行为；占位 panic 消息携带 FUNC id 供 w47 接线断言。
-func (m *middleware) checkParamForCreateThreadAndRun(c gin_core.Context) (int, int, string) {
-	panic("controlled placeholder FUNC-0xe85180 checkParamForCreateThreadAndRun: core pending wave2")
-}
-
-// checkParamForListRuns — FUNC-0xe86340（middle_param_validate.go:4060；2176B；R01）。第二波核心，
-// 受控占位：恢复前拒绝伪造行为；占位 panic 消息携带 FUNC id 供 w47 接线断言。
-func (m *middleware) checkParamForListRuns(c gin_core.Context) (int, int, string) {
-	panic("controlled placeholder FUNC-0xe86340 checkParamForListRuns: core pending wave2")
-}
-
-// checkProxyModelPermission — FUNC-0xe86e80（middle_param_validate.go:4118；1152B；R01）。第二波核心，
-// 受控占位：恢复前拒绝伪造行为；占位 panic 消息携带 FUNC id 供 w47 接线断言。
-func (m *middleware) checkProxyModelPermission(c gin_core.Context) (int, int, string) {
-	panic("controlled placeholder FUNC-0xe86e80 checkProxyModelPermission: core pending wave2")
 }

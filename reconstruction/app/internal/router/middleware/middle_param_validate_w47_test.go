@@ -1,8 +1,9 @@
 // P07-B44 param_validate 第一波交付测试（middle_param_validate.go 73 函数装配面）。
 // 36 wrapper 逐件接线断言：handler 非空 + 真实 stub mux dispatch 后 func1 精确命中
 // 目标 check 核心占位（panic 消息携带 FUNC id，recover 逐件对位）；Files 空 func1
-// 恒放行 body 透传断言。信封/放行门行为断言随第二波核心落码补齐（如实披露：
-// 核心占位 panic 先于信封段，本轮不可达）。
+// 恒放行 body 透传断言。信封/放行门行为断言随第二波核心落码补齐；第二波 A 批已摘除
+// ProxyModelPermission 与 assistant/thread/run 族 9 核心占位（w47 表相应移除，
+// 接线断言由 w48 真实请求行为测试承接——dispatch 达核+三分支输出即最强接线证明）。
 package middleware
 
 import (
@@ -51,16 +52,8 @@ func w47Cases() []w47Case {
 		{"ParamValidateForImagesAutoRmWatermark", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImagesAutoRmWatermark() }, "FUNC-0xe77b00"},
 		{"ParamValidateForImagesOcrTable", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImagesOcrTable() }, "FUNC-0xe78840"},
 		{"ParamValidateForImagesSimpleDraw", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImagesSimpleDraw() }, "FUNC-0xe79700"},
-		{"ParamValidateForCreateAssistant", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForCreateAssistant() }, "FUNC-0xe7e4e0"},
-		{"ParamValidateForListAssistants", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForListAssistants() }, "FUNC-0xe7fe20"},
-		{"ParamValidateForModifyAssistant", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForModifyAssistant() }, "FUNC-0xe80960"},
-		{"ParamValidateForCreateThread", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForCreateThread() }, "FUNC-0xe81de0"},
-		{"ParamValidateForCreateMessage", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForCreateMessage() }, "FUNC-0xe82820"},
-		{"ParamValidateForListMessages", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForListMessages() }, "FUNC-0xe831e0"},
-		{"ParamValidateForCreateRun", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForCreateRun() }, "FUNC-0xe83d80"},
-		{"ParamValidateForCreateThreadAndRun", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForCreateThreadAndRun() }, "FUNC-0xe85180"},
-		{"ParamValidateForListRuns", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForListRuns() }, "FUNC-0xe86340"},
-		{"ParamValidateForProxyModelPermission", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForProxyModelPermission() }, "FUNC-0xe86e80"},
+		// ProxyModelPermission 核心已于第二波 A 批真实现落码（middle_param_validate_w2a_range.go），
+		// 空请求放行不再 panic——接线占位断言随摘除失效，行为断言移交 w48（披露）。
 	}
 }
 
