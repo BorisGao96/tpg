@@ -98,7 +98,11 @@ func chatHeaders() map[string]string {
 	}
 }
 
-const keyInfoJSON = `{"statusCode":0,"messages":[],"data":{"org_id":"org-42","basic_authorizations":["test-model"],"model_mapping":{}}}`
+// keyInfoJSON — 白名单数据源重锚（S-20261214-009 erratum 修复配套）：test-model 仅在
+// rate_limit 在册（rpm/tpm=freq 缺省 30/32 不改频率链行为），basic_authorizations 仅存
+// audit-only-model 负用例锚。原载荷 test-model 在 basic_authorizations 与旧实现同错互证
+// （假绿）：旧实现下本载荷 HappyPath 将拒绝、新实现放行=修复方向正向直证。
+const keyInfoJSON = `{"statusCode":0,"messages":[],"data":{"org_id":"org-42","basic_authorizations":["audit-only-model"],"model_mapping":{},"rate_limit":[{"model":"test-model","rpm":30,"tpm":32}]}}`
 
 // newTestChain — 真实 middleware.New 装配 + 五 getter 注册于 stub mux RouterGroup；
 // 返回（mux 分发面, 组, testCache, terminal 捕获的 Context 存储指针位）。
@@ -274,6 +278,23 @@ func TestChatChainModelNotAuthorized(t *testing.T) {
 	w := postChain(t, mux, `{"model":"other-model","messages":[{"role":"user","content":"hi"}]}`)
 	if w.Code != 400 {
 		t.Fatalf("code = %d, want 400", w.Code)
+	}
+	if !strings.Contains(w.Body.String(), "model参数对应模型未授权") {
+		t.Errorf("body = %s", w.Body.String())
+	}
+}
+
+// TestChatChainWhitelistSourceRateLimit — 白名单源清单 erratum 修复负用例
+// （S-20261214-009）：audit-only-model 仅在 basic_authorizations 在册、rate_limit 缺席
+// ——asm 裁决的 Data.RateLimit 白名单下必须拒绝；旧 BasicAuthorizations 实现下本用例
+// 假放行（同错互证面），本用例=修复方向反向直证，防假绿回潮。
+func TestChatChainWhitelistSourceRateLimit(t *testing.T) {
+	withCnf(t, map[string]any{})
+	withKeyInfoFallback(t, "aisg-key-42", keyInfoJSON)
+	mux, _, _ := newTestChain(t)
+	w := postChain(t, mux, `{"model":"audit-only-model","messages":[{"role":"user","content":"hi"}]}`)
+	if w.Code != 400 {
+		t.Fatalf("code = %d, want 400 (whitelist source = rate_limit only): %s", w.Code, w.Body.String())
 	}
 	if !strings.Contains(w.Body.String(), "model参数对应模型未授权") {
 		t.Errorf("body = %s", w.Body.String())

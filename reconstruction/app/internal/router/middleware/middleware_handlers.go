@@ -31,8 +31,9 @@
 //	   非 cnf 字段——w42c「恒取缺省 rpm/tpm」落码一并消除。
 //	2. freqLimitFunc 的 ZIncrBy member 串（FUNC-0xe46680 报告未决 1，置信 B）——以 model
 //	   承载（按 key+model 分桶计数语义）。
-//	3. checkParam 模型白名单字段（FUNC-0xe5f600 报告 keyInfo.模型白名单）——delivered
-//	   KeyInfoData 无该字段名，取 BasicAuthorizations []string（授权清单，语义同位）。
+//	3. checkParam 模型白名单字段——asm 裁决=Data.RateLimit（0xe5fc08/0xe5fc5c/0xe5fc7c；
+//	   S-20261214-009 erratum 修复：首版取 BasicAuthorizations 系报告面「语义同位」臆测，
+//	   wave2 简报 §6 披露后随整改轮翻正；测试面 keyInfoJSON 同步重锚防同错互证假绿）。
 //	4. checkParamRange 六项范围上下界取 SuperParams.From/To（FUNC-0xe64ce0 报告置信 B：
 //	   min/max 数值语义=实体默认表；From/To 为实体内唯一下界/上界形态字段对）。
 //	5. GetFreqInfo Data 命中时限值覆盖的文案/限值二次覆盖细节（FUNC-0xe45320 报告置信 B：
@@ -610,13 +611,14 @@ func (m *middleware) checkParam(c gin_core.Context) (int, int, string) {
 		return 500, errCode, code.Text(errCode)
 	}
 	if p.ContentFilter != nil && !*p.ContentFilter { // != nil && == false
-		log.Error(c, "check param part param not allow", "content_filter")
-		return 400, 1001, "非法参数content_filter" // 26B@0x110b195（0xe5fbfa）
+		log.Error(c, "check param part param not allow:", "content_filter") // 33B@0x1af1a10 冒号尾（0x1115440 ELF 直读；S-20261214-009 漂移修复）
+		return 400, 1001, "非法参数content_filter"                              // 26B@0x110b195（0xe5fbfa）
 	}
 	allowed := false
-	for _, am := range keyInfo.Data.BasicAuthorizations { // 模型白名单循环（披露 3：memequal 0xe5fca5；
-		// delivered KeyInfoData 授权清单字段承载）
-		if p.Model == am || intid.RequestModelString(c) == am { // RequestModelString 0xe5fd00
+	for _, mm := range keyInfo.Data.RateLimit { // 模型白名单循环（asm：副本基 0x4c0+0x30=Data.RateLimit、步长 0x20、
+		// 元素首字段 Model@+0x00 比较——0xe5fc08/0xe5fc5c/0xe5fc7c+0xe5fca5 memequal；S-20261214-009 erratum 修复：
+		// 原实现遍历 BasicAuthorizations（[]string 0x10 stride）与 asm 不符，30+ 同族调用点互证随 wave2 简报披露后翻正）
+		if p.Model == mm.Model || intid.RequestModelString(c) == mm.Model { // RequestModelString 0xe5fd00
 			allowed = true
 			break
 		}
@@ -630,8 +632,8 @@ func (m *middleware) checkParam(c gin_core.Context) (int, int, string) {
 		return 500, errCode2, code.Text(errCode2)
 	}
 	if bad {
-		log.Error(c, "check param range not allow", reason)
-		return 400, 1001, reason // 动态 reason；12B"非法参数"分支 0xe6020e 为入参 nil 补全路径回退值
+		log.Error(c, "check param range not allow ", reason) // 28B@0x1af1a40 尾空格（0x110df97 ELF 直读；S-20261214-009 漂移修复）
+		return 400, 1001, reason                             // 动态 reason；12B"非法参数"分支 0xe6020e 为入参 nil 补全路径回退值
 	}
 	promptTokens := intid.PromptTokensInt(c) // 0xe5ff3a
 	var totalLimit, promptLimit int
@@ -667,7 +669,7 @@ func (m *middleware) checkParam(c gin_core.Context) (int, int, string) {
 		return 400, 1001, "messages参数过长，消耗token长度需低于" + strconv.Itoa(promptLimit)
 	}
 	if orgTok := intid.PromptOrgTokensInt(c); promptLimit < orgTok { // 0xe60451
-		log.NewLogger(c).Info("tokenizer update affect", orgTok) // 0xe60479/0xe60514（convT64 0xe604cb）
+		log.NewLogger(c).Info("tokenizer update affect ", orgTok) // 24B@0x1af1a50={0x1108894,24} 尾空格 ELF 直读（S-20261214-009 漂移修复） // 0xe60479/0xe60514（convT64 0xe604cb）
 	}
 	if totalLimit < promptTokens+maxTokens || maxTokens < 1 {
 		if is360 { // 86B@0x1137d7e
@@ -675,7 +677,7 @@ func (m *middleware) checkParam(c gin_core.Context) (int, int, string) {
 		}
 	}
 	if orgTok2 := intid.PromptOrgTokensInt(c); totalLimit < maxTokens+orgTok2 {
-		log.NewLogger(c).Info("tokenizer update affect", orgTok2)
+		log.NewLogger(c).Info("tokenizer update affect ", orgTok2) // 同上尾空格
 	}
 	// VIP QID 静态表（makemap hint 9 + mapassign ×9；9 串 ELF rodata 0x10f7c78 连续直读）
 	vip := map[string]bool{
