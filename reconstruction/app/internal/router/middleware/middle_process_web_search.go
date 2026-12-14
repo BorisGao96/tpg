@@ -14,22 +14,31 @@
 // GetSearchKeywordsResult（FUNC-0xe9ba60，middle_process_web_search.go:756，1092 指令）
 // 波4 以真实现落位（见函数体注记）；func3 QuerySplit 非 false 路直呼。
 //
+// 波3 残量（本轮）：ProcessWebSearch 编排链（0xe92b00/0xe92b80/0xe92e00，do 层两处
+// 报告面勘误随轮披露）+ RAG/LLM 意图·技能分类族（0xe98f80/0xe99300/0xe99460/0xe99ca0/
+// 0xe994c0）；GetSkillCategoryResult（0xe97cc0，后续波次巨核）以受控零值前向声明收口
+// 编译面（GSCWRM.func1 唯一直呼方）。
+//
 // §12 注记：本文件不含凭据/内网地址；两段注入模板为 ELF 原文逐字节转录
 // （0x1140c28/894B、0x113bc5e/192B，无凭据面）。
 package middleware
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"app/internal/pkg/config"
 	"app/internal/pkg/log"
 	"app/internal/pkg/util"
 	"app/internal/web/code"
+	"app/internal/web/repository/api_repo/datasets_repo/datasets_entity"
 	"app/internal/web/repository/api_repo/openai_model_repo/openai_model_entity"
 	"app/internal/web/service/chat_service"
 
@@ -317,17 +326,17 @@ type searchKeywordRequestModelParam struct {
 // （0xe9c2e0/0xe9c4b5/0xe9c560/0xe9c659/0xe9c780）；llm 调用错误静默返回（0xe9c57a 原图
 // 无日志）；SearchQuery 空打日志不返回（0xe9c659 落穿）。
 func (m *middleware) GetSearchKeywordsResult(c gin_core.Context, query string, param chat_service.CompletionsParam) []string {
-	response := new(openai_model_entity.OpenaiNotStreamResponse) // newobject 0x107e860 @0xe9baa5（编译器前置提升）
-	rstMap := new(SearchQueryStu)                                // newobject 0xfe7260 @0xe9c386（前置提升）
+	response := new(openai_model_entity.OpenaiNotStreamResponse)           // newobject 0x107e860 @0xe9baa5（编译器前置提升）
+	rstMap := new(SearchQueryStu)                                          // newobject 0xfe7260 @0xe9c386（前置提升）
 	weekdays := [7]string{"星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"} // 静态表 0x1b06d10（duffcopy 0xe9bad2）
-	forwardFor := c.Request().Header.Get("X-Forwarded-For") // itab+0x140 Request 槽 0xe9bae3；15B 键 0x10fcde3
+	forwardFor := c.Request().Header.Get("X-Forwarded-For")                // itab+0x140 Request 槽 0xe9bae3；15B 键 0x10fcde3
 	ip := ""
 	if ipArr := strings.Split(forwardFor, ","); len(ipArr) > 0 { // genSplit "," @0xe9bb20；len 守卫 0xe9bb25
 		ip = ipArr[0]
 	}
 	location, _, _ := m.locationApi.GetResult(c, ip) // fun[0]@+0x18 0xe9bb68；err/int 返回丢弃（原图）
 	historyElems := []string{}
-	pending := "" // user 待拼段（寄存器跨迭代保活，assistant 拼接后清零——0xe9bdcf/0xe9ca78 直证）
+	pending := ""                        // user 待拼段（寄存器跨迭代保活，assistant 拼接后清零——0xe9bdcf/0xe9ca78 直证）
 	for _, val := range param.Messages { // 0xe9bbb0 循环（0x70 步长 Message）
 		if val.Role == "system" { // len6 0x74737973+0x6d65 0xe9bc09-0xe9bc19 → 跳过
 			continue
@@ -339,13 +348,13 @@ func (m *middleware) GetSearchKeywordsResult(c gin_core.Context, query string, p
 			pending = ""
 		}
 	}
-	history := strings.Join(historyElems, "\n") // 0x511f40 @0xe9be00
+	history := strings.Join(historyElems, "\n")                // 0x511f40 @0xe9be00
 	for len(historyElems) > 1 && len([]rune(history)) > 7000 { // 0xe9be98 JG + countrunes 0x468f20 vs 0x1b58 SETG
 		historyElems = historyElems[:len(historyElems)-1] // 尾剥 0xe9be1f-0xe9be44（panicSliceB 守卫 0xe9c9bc）
 		history = strings.Join(historyElems, "\n")        // 0xe9be60 重拼
 	}
-	dayOfWeek := int(time.Now().Weekday())                                                // 日历算术内联 0xe9bf14-0xe9bf71；≤7 守卫 0xe9bfa0
-	currentTime := time.Now().Format("2006-01-02 15:04:05") + " " + weekdays[dayOfWeek]   // 两次 Now 0xe9bf0f/0xe9bf79；布局 19B@0x1101b39；" "@0x1af0e58
+	dayOfWeek := int(time.Now().Weekday())                                              // 日历算术内联 0xe9bf14-0xe9bf71；≤7 守卫 0xe9bfa0
+	currentTime := time.Now().Format("2006-01-02 15:04:05") + " " + weekdays[dayOfWeek] // 两次 Now 0xe9bf0f/0xe9bf79；布局 19B@0x1101b39；" "@0x1af0e58
 	promptContent := searchKeywordPromptParam{
 		PromptId: "a581812506905804800", // 19B @0x1101fd3（prompt_id 业务字面量，非凭据面）
 		PromptTemplateParams: searchKeywordPromptTemplateParam{
@@ -358,12 +367,12 @@ func (m *middleware) GetSearchKeywordsResult(c gin_core.Context, query string, p
 	promptBytes, _ := json.Marshal(promptContent)  // Marshal 0x521c60@0xe9c0a0；err 未检（原图）
 	promptBytes2, _ := json.Marshal(promptContent) // 二次 Marshal 直证 0xe9c158（同 eface 重调，原图形态；输出确定性恒等）
 	messages := []openai_model_entity.Message{
-		{Role: "system", Content: string(promptBytes)},  // Role 6B@0x10f2512；convTstring 0xe9c0ec
-		{Role: "user", Content: string(promptBytes2)},   // Role 4B@0x10ea553；0xe9c160
+		{Role: "system", Content: string(promptBytes)}, // Role 6B@0x10f2512；convTstring 0xe9c0ec
+		{Role: "user", Content: string(promptBytes2)},  // Role 4B@0x10ea553；0xe9c160
 	}
 	messagesJson, _ := json.Marshal(messages) // convTslice eface Marshal 0xe9c1a9-0xe9c1b8；err 未检
 	paramJson, err := json.Marshal(searchKeywordRequestModelParam{
-		Model:    "360gpt-turbo-query-rewrite", // 26B@0x110b2b3 0xe9c1d8
+		Model:    "360gpt-turbo-query-rewrite",  // 26B@0x110b2b3 0xe9c1d8
 		Messages: json.RawMessage(messagesJson), // +0x10 三字写 0xe9c1f3-0xe9c203
 	})
 	if err != nil { // 0xe9c22e TEST RDI
@@ -371,7 +380,7 @@ func (m *middleware) GetSearchKeywordsResult(c gin_core.Context, query string, p
 		return nil
 	}
 	res, err, _ := m.llmModelApi.GetResult(c, paramJson, false) // fun[0]@+0x18 0xe9c333；R9=0 useUserToken=false 0xe9c31d
-	if err != nil { // 0xe9c336
+	if err != nil {                                             // 0xe9c336
 		return nil // 0xe9c57a 静默返回（原图无日志直证）
 	}
 	if err := json.Unmarshal(res, response); err != nil { // Unmarshal 0x51b400@0xe9c360
@@ -393,4 +402,208 @@ func (m *middleware) GetSearchKeywordsResult(c gin_core.Context, query string, p
 		c.Set("web_search_search_keywords", strings.Join(rstMap.SearchQuery, "|")) // 键 26B@0x110b17b；sep "|" 0x1aede20；Set 槽 +0x170 0xe9c6d2
 	}
 	return rstMap.SearchQuery
+}
+
+// ---------------------------------------------------------------------------
+// ProcessWebSearch 编排链 + RAG/LLM 意图·技能分类族（波3 残量，asm-first）
+// FUNC-0xe92b00/0xe92b80/0xe92e00 + 0xe98f80/0xe99300/0xe99460/0xe99ca0/0xe994c0
+// ---------------------------------------------------------------------------
+
+// ProcessWebSearch — FUNC-0xe92b00（middle_process_web_search.go:53；26 指令，与
+// ProcessRetrieval/ProcessPrompt wrapper 逐指令同构；无 CALL 入边——返回值经路由表
+// 间接消费）。
+func (m *middleware) ProcessWebSearch() gin_core.HandlerFunc {
+	return func(c gin_core.Context) { // func1 = FUNC-0xe92b80（源行 54；122 指令）
+		start := time.Now()                                                // 0xe92b?? Now×2+Sub+÷1e6 convT64
+		httpCode, errCode, reason := m.doProcessWebSearch(c)               // rel32 自证 @0xe92be0
+		c.Set("process_web_search_cost", time.Since(start).Milliseconds()) // 键 23B@0x1107317（ELF 直读）；200 前打点
+		if httpCode == 200 {                                               // CMP 0xc8（0xe92c72）
+			return
+		}
+		writeJSONContentType(c)                    // fun[42]@+0x168 + fun[2] Header mapassign + CanonicalMIMEHeaderKey + []string newobject（0xe92c?? 段，同族形态）
+		errRes := notStreamErrRes(errCode, reason) // convT 0xfc75a0 32B 双 string（0xe92d4a FormatInt 直证）
+		c.AbortWithStatusJSON(httpCode, errRes)    // fun[2]@+0x28（同 retrieval/prompt 槽位族）
+	}
+}
+
+// doProcessWebSearch — FUNC-0xe92e00 体（middle_process_web_search.go:71；324 指令）。
+// 骨架勘误两处（asm 直证，与 P06 报告面出入，随轮登记）：
+// ①重置仅两次——ReadAll 后 reset①（0xe92ec4-0xe92fc9，原文）与成功路 Marshal 后 reset③
+//
+//	（0xe933ad-0xe934b5，改写后 body）；bind 与 updateParamByWebSearch 之间无 reset②
+//	（报告 role 行"重置原始 body"为误）；
+//
+// ②成功路 `*reply = replyNew` 整体拷回（Model 单写 0xe9332e + duffcopy reply+8→
+//
+//	0xe93341，同 doProcessPrompt/Retrieval 形态），报告"仅 Model"为误。
+func (m *middleware) doProcessWebSearch(c gin_core.Context) (int, int, string) {
+	var bodyBytes []byte
+	if c.Request().Body != nil { // Body=nil → bodyBytes 零值直落 buffer（0xe92e42 分支）
+		bodyBytes, _ = io.ReadAll(c.Request().Body) // convI2I+ReadAll（0xe92e7a-0xe92e8e）；err 丢弃
+	}
+	c.Request().Body = io.NopCloser(bytes.NewBuffer(bodyBytes)) // ★ reset①（nopCloserWriterTo 二态 0x1afb398/0x1afb3c0）
+	reply := new(chat_service.CompletionsParam)                 // 0x10c59e0（0xe92fea）
+	if err := c.ShouldBindJSON(reply); err != nil {             // fun[50]@+0x1a8（0xe93022）
+		log.Error(c, err.Error(), c.Mid()) // fun[27]@+0xf0（0xe9305d）；[2]any
+		return 400, 1001, "请检查参数类型和必传参数"   // 36B@0x11199dc（0xe93136）
+	}
+	replyNew, errObj, errno := m.updateParamByWebSearch(c, *reply) // 0xe93500@0xe931cb（336B 栈值拷 0xe9314b-0xe931aa）
+	if errObj != nil {                                             // TEST RAX（0xe93253）
+		switch errno { // 五值 CMP 链 0xe93260-0xe93290：0x2784/85/87/2778/2779
+		case 10116, 10117, 10119, 10104, 10105:
+			return 400, 1001, code.Text(errno) // 400 路固定回 1001（0xe932ac-0xe932b1）
+		default:
+			return 500, errno, code.Text(errno) // 0x1f4（0xe932e1）
+		}
+	}
+	*reply = replyNew                                   // Model 单写 + 其余 duffcopy（0xe9331e-0xe93350；勘误②）
+	b, _ := json.Marshal(*reply)                        // convT 0x10c59e0 + Marshal（0xe93360-0xe9336f）
+	c.Request().Body = io.NopCloser(bytes.NewBuffer(b)) // ★ reset③（下游读改写后 body）
+	return 200, 0, ""                                   // 0xc8/0/0（0xe934b9-0xe934c0）
+}
+
+// GetSkillCategoryResult — FUNC-0xe97cc0（middle_process_web_search.go:??；4800B/五核心
+// 之一，后续波次）。受控零值前向声明收口编译面（本波唯一直呼方=GSCWRM.func1）；
+// 非最终语义，实现批以报告为准全量重建。
+func (m *middleware) GetSkillCategoryResult(c gin_core.Context, param chat_service.CompletionsParam) string {
+	return ""
+}
+
+// GetSkillCategoryWithRagModeration — FUNC-0xe98f80 体（middle_process_web_search.go:498；
+// 158 指令）。RAG 同步优先竞速：rag 命中即用（LLM goroutine 不等待——func1 继续跑完写
+// *category，原图无同步边保真）；rag 空→wg.Wait 等 LLM 路。
+func (m *middleware) GetSkillCategoryWithRagModeration(c gin_core.Context, param chat_service.CompletionsParam) string {
+	paramCopy := param        // 336B 堆拷（newobject 0xe98fc4 + typedmemmove/duffcopy）
+	category := new(string)   // 0xf3a4c0 + 零写（0xe99047）
+	wg := new(sync.WaitGroup) // 0x1009b20
+	wg.Add(1)                 // 0x480560 delta=1（0xe99062-0xe99067）
+	go func() {               // func1 0xe99300（源行 502；59 指令；funcval 七字 fn/wg/category/m/c/param）
+		defer recoverLog() // func1.1 0xea11a0（288B 模板第 4 实例，静态 funcval 0x19bfc70 直证）
+		defer wg.Done()    // func1.2 0xe99460（open-coded defer；LIFO：Done 先于 recover）
+		*category = m.GetSkillCategoryResult(c, paramCopy)
+	}()
+	rag := m.GetSkillCategoryByRagModeration(c, paramCopy) // 0xe99ca0@0xe99172 直呼 rel32
+	if rag != "" {                                         // TEST RBX len（0xe99180）
+		if !util.ContextIsNil(c) { // 0xd174c0（0xe991a9）
+			c.Set("web_search_auto_intent_category", rag) // 键 31B@0x111232d；convTstring+Set（0xe991c7-0xe991f7）
+		}
+		return rag // rag 命中→不等待 func1（0xe991f9 RET）
+	}
+	wg.Wait() // 0x4806a0（0xe9921a）
+	if *category != "" {
+		if !util.ContextIsNil(c) {
+			c.Set("web_search_auto_intent_category", *category) // 第二 Set 实例（0xe99249-0xe9928d）
+		}
+		return *category
+	}
+	return "" // 0xe992a7
+}
+
+// GetSkillCategoryByRagModeration — FUNC-0xe99ca0 体（middle_process_web_search.go:585；
+// 305 指令）。技能分类 RAG 路：尾 user 消息扁平化→datasets.Search（固定 datasetId 写死、
+// scene="intent_rag_moderation"）→Records[0].Segment.Answer 直解 {"类别":...}——无阈值/
+// 无 Split/无 Set，err 直透类别。
+func (m *middleware) GetSkillCategoryByRagModeration(c gin_core.Context, param chat_service.CompletionsParam) string {
+	if len(param.Messages) == 0 { // 0xe99cd5 TEST len（0x218 栈参）
+		return ""
+	}
+	last := param.Messages[len(param.Messages)-1] // 尾元素 0x70 步长（0xe99cf1 IMUL）
+	if last.Role != "user" {                      // len4==0x72657375（0xe99d00-0xe99d11）
+		return ""
+	}
+	query := flatContent(last.Content) // string 0x778cdb8 / []interface 0xd99de76（map 值串 concat，0xe99d20-0xe99d8e）→默认 ""
+	if query == "" {                   // TEST RDX（0xe99da0）
+		return ""
+	}
+	params := datasets_entity.SearchParam{
+		Query:      query,                                            // +0x00（0xe99dd3-0xe99ddb）
+		DatasetIds: []string{"7683fa07-b35e-454a-909a-3cee97257931"}, // 36B@0x1119a6c（0xe99df7）；无入参→写死
+		RetrievalModel: datasets_entity.SearchParamRetrievalModel{
+			SearchMethod:    "hybrid_search", // 13B@0x10faf65（0xe99e21）
+			RerankingEnable: true,            // 0xe99e3c
+			RerankingModel: datasets_entity.RetrievalModelReranking{
+				RerankingProviderName: "qiyuan",            // 6B@0x10f2536（0xe99e44）
+				RerankingModelName:    "bge-reranker-base", // 17B@0x10ff5bb（0xe99e5f）
+			},
+			TopK:                 1,    // 0xe99e7a
+			ScoreThresholdEnable: true, // 0xe99e86
+			ScoreThreshold:       0.95, // f64 0x3fee666666666666@0x1af0f18（ELF 直读，0xe99e8e）
+		},
+	}
+	resp, _, _ := m.datasets.Search(c, params, "intent_rag_moderation") // fun[2]@+0x28（0xe99eb2-0xe99ef3）；RDI/ESI=21B@0x1104ad4；err/code 不检（asm 无 TEST）
+	if len(resp.Records) == 0 {                                         // TEST RBX=Records.len（0xe99ef5）
+		return ""
+	}
+	rstMap := new(struct { // 0xfb6160 单 string 匿名结构
+		Category string `json:"类别"`
+	})
+	if err := json.Unmarshal([]byte(resp.Records[0].Segment.Answer), rstMap); err != nil { // stringtoslicebyte（0xe99f36）+Unmarshal（0xe99f4a）
+		log.Error(c, "unmarshal skill category rag moderation map err res:", resp.Records[0].Segment.Answer) // 键盒 0x1af1bf0；convTstring（0xe99f?? 段）
+		return ""
+	}
+	return rstMap.Category // err==nil→直透（0xe99ffa 对侧 RET；无阈值/无 Set——asm 直证）
+}
+
+// GetIntentResultByRagModeration — FUNC-0xe994c0 体（middle_process_web_search.go:530；
+// 370 指令）。意图 RAG 审核路：同 GSCBRM 骨架但 datasetIds/docIds 经入参传入；Answer 解
+// {"意图识别":...}→尾 "}" 剥除（memequal 手工语义）→Split("RAG:") 恰 2 段→ParseFloat→
+// conf<0.5→"llm"、≥0.5→"search"；其余全 ""（无 Set/无打点）。
+func (m *middleware) GetIntentResultByRagModeration(c gin_core.Context, param chat_service.CompletionsParam, datasetIds []string, docIds []string) string {
+	if len(param.Messages) == 0 {
+		return ""
+	}
+	last := param.Messages[len(param.Messages)-1]
+	if last.Role != "user" {
+		return ""
+	}
+	query := flatContent(last.Content) // 同 GSCBRM 三型抽取（0xe99620 段）
+	if query == "" {
+		return ""
+	}
+	params := datasets_entity.SearchParam{
+		Query:      query,      // +0x00（local_98/90）
+		DatasetIds: datasetIds, // 入参（local_88/80/78）
+		DocIds:     docIds,     // 入参（local_70/68/60）
+		RetrievalModel: datasets_entity.SearchParamRetrievalModel{
+			SearchMethod:    "hybrid_search",
+			RerankingEnable: true,
+			RerankingModel: datasets_entity.RetrievalModelReranking{
+				RerankingProviderName: "qiyuan",
+				RerankingModelName:    "bge-reranker-base",
+			},
+			TopK:                 1,
+			ScoreThresholdEnable: true,
+			ScoreThreshold:       0.95, // 0x1af0f18（0xe99700 MOVSD 同源）
+		},
+	}
+	resp, _, _ := m.datasets.Search(c, params, "intent_rag_moderation") // scene RDI/ESI@0xe9973e
+	if len(resp.Records) == 0 {
+		return ""
+	}
+	rstMap := new(struct {
+		Intent string `json:"意图识别"`
+	})
+	if err := json.Unmarshal([]byte(resp.Records[0].Segment.Answer), rstMap); err != nil {
+		log.Error(c, "unmarshal intent rag moderation map err res:", resp.Records[0].Segment.Answer) // 键盒 0x1af1be0（0xe998b7）
+		return ""
+	}
+	val := rstMap.Intent
+	if val == "" { // len 门（0xe997?? TEST）
+		return ""
+	}
+	if val[len(val)-1] == '}' { // memequal 1B@0x1aedd90（0xe997e4-0xe997f5）→ 手工剥尾
+		val = val[:len(val)-1] // DEC len（0xe99801）
+	}
+	valArr := strings.Split(val, "RAG:") // 4B@0x10ea57f genSplit n=-1（0xe9981a-0xe9982f）
+	if len(valArr) != 2 {                // CMP RBX,0x2（0xe99834）
+		return ""
+	}
+	conf, err := strconv.ParseFloat(valArr[1], 64) // 0x487600（0xe9984a）
+	if err != nil {
+		return ""
+	}
+	if conf < 0.5 { // UCOMISD vs f64 0.5@0x1af0f00（0xe99861-0xe9986d）；JC→3B "llm"@0x10e9964
+		return "llm"
+	}
+	return "search" // 6B@0x10f253c（0xe9986f）
 }
