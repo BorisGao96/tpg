@@ -31,3 +31,5 @@
 
 ## 证据
 E2 1060 指令全坐标；E5；置信 A（对照表各项）/B（未决 1、2）。
+
+【勘误 S-20261214-002（波5 7847574 披露，本轮 ELF 程序化直读复核）】map err 键串两盒混同勘误：本函数键盒 0x1af1ba0 ELF 直读="unmarshal llm model response map err res:"（冒号前无空格、无尾空格）；上段带尾空格的 "unmarshal llm model response map err res : " 实为 GSKR（FUNC-0xe9ba60）键盒 0x1af1c20 直读（其同族 err 键盒 0x1af1c10="unmarshal llm model response err res : "）——报告面行 18/27 的串与盒号系跨函数混同，以本注记为准。

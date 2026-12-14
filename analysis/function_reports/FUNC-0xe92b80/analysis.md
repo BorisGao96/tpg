@@ -31,3 +31,5 @@ func(c core.Context) {
 
 ## 证据
 E2 asm+伪代码全坐标（LEA+len 对自证 3 组）；E5；gin 槽位引 ART-P06-094。置信 A。
+
+【勘误 S-20261214-002（波3残量 526e87f 同族落码披露，asm 槽位亲证）】非 200 路信封形态：asm 实为 ResponseWriter(fun[42]@itab+0x168)→Header(+0x28) mapassign 写 Content-Type + AbortWithStatusJSON(fun[2]@+0x28)（ART-P06-094 表槽 2 记名 AbortWithStatusJSON）——上伪代码行 24 "AbortWithStatus" 记名不准，落码按同族 writeJSONContentType+AbortWithStatusJSON 形态。

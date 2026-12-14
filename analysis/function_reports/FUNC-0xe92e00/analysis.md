@@ -38,3 +38,5 @@ func (m *middleware) doProcessWebSearch(c core.Context) (httpCode, errCode int, 
 
 ## 证据
 E2 全坐标；E3 DB 边（caller 0xe92b80×1；callees 33 直呼）；E5。置信 A。
+
+【勘误 S-20261214-002（波3残量 526e87f 交付对拍，外审简报 d31dd8a 披露，asm 直证）】上伪代码两处以本注记为准：①body 复位仅两次——ReadAll 后 reset①（0xe92ec4-0xe92fc9）与成功路 Marshal 后 reset③（0xe933ad-0xe934b5）；bind 与 updateParamByWebSearch 之间无"第二次重置"（行 19 "第二次重置=原始字节"系报告面误记；行 35 前置链"读体→重置→绑定→…→重置"同误）。②成功路为 *reply=replyNew 整体拷回（Model 单写 0xe9332e + duffcopy 0xe93341，同 doProcessPrompt/doProcessRetrieval 形态），非仅 reply.Model 单字段 wbMove。
