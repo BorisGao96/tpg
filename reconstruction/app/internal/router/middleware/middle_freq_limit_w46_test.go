@@ -7,15 +7,19 @@
 package middleware
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"strconv"
 	"strings"
 	"testing"
 	"time"
 
 	"app/internal/web/code"
+	"app/internal/web/service/moderations_service"
 
+	"github.com/go-playground/validator/v10"
 	"github.com/go-redis/redis/v8"
 	"go.uber.org/zap"
 
@@ -344,3 +348,42 @@ func itoaNowMinus60() string {
 
 // codeText1003 — code.Text(1003) 观测面。
 func codeText1003() string { return code.Text(1003) }
+
+// TestW46ModerationsParamSchema — 外审整改（ModerationsParam schema 忠实恢复）三断言：
+// ①原字段名（safety_response_scope）能绑定；②错误字段名（safety_scope）不替代原字段名；
+// ③缺失 input 时 binding:"required" 绑定失败（validator.v10 binding tag=gin ShouldBindJSON
+// 校验语义；stub mux ShouldBindJSON 为纯解码不含校验器，required 断言在 validator 层落）。
+// 依据：GoReSym Types[88722] VA 0x1068320 Reconstructed + FUNC-0xe7c5a0 E1 schema 互证。
+func TestW46ModerationsParamSchema(t *testing.T) {
+	// ① 原字段名绑定（含 SafetyScope 原名）。
+	var p moderations_service.ModerationsParam
+	body := `{"model":"mm","input":["x"],"user":"u","scene":"s","security_level":1,"safety_response_scope":[1,2]}`
+	if err := json.Unmarshal([]byte(body), &p); err != nil {
+		t.Fatalf("bind: %v", err)
+	}
+	if p.Model != "mm" || len(p.Input) != 1 || p.Input[0] != "x" || p.User != "u" || p.Scene != "s" || p.SecurityLevel == nil || *p.SecurityLevel != 1 {
+		t.Fatalf("bind result = %+v", p)
+	}
+	if !reflect.DeepEqual(p.SafetyScope, []int{1, 2}) {
+		t.Fatalf("safety_response_scope = %v (want [1 2])", p.SafetyScope)
+	}
+	// ② 错误字段名（safety_scope）不替代原字段名绑定。
+	var p2 moderations_service.ModerationsParam
+	_ = json.Unmarshal([]byte(`{"safety_scope":[9]}`), &p2)
+	if p2.SafetyScope != nil {
+		t.Fatalf("wrong tag safety_scope bound: %v", p2.SafetyScope)
+	}
+	// ③ 缺失 input → binding:"required" 绑定失败；在位则通过。
+	v := validator.New()
+	v.SetTagName("binding")
+	var p3 moderations_service.ModerationsParam
+	_ = json.Unmarshal([]byte(`{"model":"mm"}`), &p3)
+	if err := v.Struct(p3); err == nil {
+		t.Fatal("missing input must fail binding:required")
+	}
+	var p4 moderations_service.ModerationsParam
+	_ = json.Unmarshal([]byte(`{"input":["x"]}`), &p4)
+	if err := v.Struct(p4); err != nil {
+		t.Fatalf("present input must pass binding: %v", err)
+	}
+}
