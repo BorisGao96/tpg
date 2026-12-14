@@ -459,9 +459,16 @@ func TestW44bUpdateParamByWebSearchErrorBranches(t *testing.T) {
 		t.Fatalf("mode rewritten on reject = %q", out.Tools[0].WebSearch.SearchMode)
 	}
 	// original_search_prioritize + deepseek-chat → 改写 "auto"（func2 else 路 action="" → S6 门早退）
+	// 波4 整形（GSKR 真实现落位后 func3 到达 GSKR 体）：location/llm 桩化（真 repo 的 beego
+	// 全局过滤链并发写不在本组语义面）+ gate 停 func3 于 param 元素读前，主流程 func1 剥占位
+	// 写（返回时）经 close(gate) HB 有序——ISSUE-P07-010 同族，生产字节零改动。
+	wsGate := make(chan struct{})
+	m.locationApi = &w44cLocationStub{gate: wsGate}
+	m.llmModelApi = &w44cLlmStub{resp: `{"choices":[]}`}
 	op2 := w44bWebSearchParam(func(w *openai_model_entity.WebSearchStruct) { w.SearchMode = "original_search_prioritize" })
 	op2.Model = "deepseek-chat"
 	out2, err, errno := m.updateParamByWebSearch(c, op2)
+	close(wsGate)
 	if err != nil || errno != 0 {
 		t.Fatalf("prioritize accept = %v %d", err, errno)
 	}
@@ -530,12 +537,21 @@ func TestW44bUpdateParamByWebSearchHitBranch(t *testing.T) {
 	m.searchApi = search
 	m.admManageApi = adm
 	// 双占位路：首 system + 尾 user 均含 {{#context#}}
+	// 波4 GSKR 整形（三连调用逐次 gate——func3 停于 param 元素读前，主流程 func1 剥占位写
+	// 返回后 close HB 放行；llm 桩回放 choices 空——ISSUE-P07-010 同族，生产字节零改动）：
+	wsGate1 := make(chan struct{})
+	llm1 := &w44cLlmStub{resp: w44cChoicesResp(`{"search_query":["r1"]}`)}
+	loc1 := &w44cLocationStub{gate: wsGate1}
+	m.locationApi = loc1
+	m.llmModelApi = llm1
 	p := w44bWebSearchParam(func(w *openai_model_entity.WebSearchStruct) { w.SearchQuery = "sq" })
 	p.Messages = []openai_model_entity.Message{
 		{Role: "system", Content: "sys {{#context#}} end"},
 		{Role: "user", Content: "q {{#context#}}"},
 	}
 	out, err, errno := m.updateParamByWebSearch(c, p)
+	close(wsGate1)
+	w44cAwaitKeywords(t, c, "r1") // func3(1) 全完成（Set 在桩字段读后）才能重装配桩面
 	if err != nil || errno != 0 {
 		t.Fatalf("hit branch = %v %d", err, errno)
 	}
@@ -554,9 +570,18 @@ func TestW44bUpdateParamByWebSearchHitBranch(t *testing.T) {
 	if v, ok := c.Get("process_web_search_search_cost"); !ok || v == nil {
 		t.Fatal("cost key missing")
 	}
-	// 头部插入路：无 system 消息、无占位
+	// 头部插入路：无 system 消息、无占位（波4 GSKR 整形逐次 gate 同上；head-insert append
+	// 写 param 头部须先于 func3 拷贝完成——search 桩入口等 location entered HB 边）
+	wsGate2 := make(chan struct{})
+	llm2 := &w44cLlmStub{resp: w44cChoicesResp(`{"search_query":["r2"]}`)}
+	loc2 := &w44cLocationStub{gate: wsGate2, entered: make(chan struct{})}
+	m.locationApi = loc2
+	m.llmModelApi = llm2
+	m.searchApi = &w44cSearchHook{w44bSearchStub: w44bSearchStub{resp: recs, release: rel, releaseAdm: adm}, entered: loc2.entered}
 	p2 := w44bWebSearchParam(func(w *openai_model_entity.WebSearchStruct) { w.SearchQuery = "sq" })
 	out2, _, _ := m.updateParamByWebSearch(c, p2)
+	close(wsGate2)
+	w44cAwaitKeywords(t, c, "r2")
 	if len(out2.Messages) != 2 || out2.Messages[0].Role != "system" {
 		t.Fatalf("head insert = %+v", out2.Messages)
 	}
@@ -565,10 +590,15 @@ func TestW44bUpdateParamByWebSearchHitBranch(t *testing.T) {
 		!strings.Contains(head, "当前时间是") || !strings.Contains(head, "星期") {
 		t.Fatalf("head content = %q", head)
 	}
-	// system 追加路：首 system 无占位
+	// system 追加路：首 system 无占位（波4 GSKR 整形逐次 gate 同上）
+	wsGate3 := make(chan struct{})
+	m.locationApi = &w44cLocationStub{gate: wsGate3}
+	m.llmModelApi = &w44cLlmStub{resp: w44cChoicesResp(`{"search_query":[]}`)}
 	p3 := w44bWebSearchParam(func(w *openai_model_entity.WebSearchStruct) { w.SearchQuery = "sq" })
 	p3.Messages = []openai_model_entity.Message{{Role: "system", Content: "base"}}
 	out3, _, _ := m.updateParamByWebSearch(c, p3)
+	close(wsGate3)
+	w44cAwaitKeywords(t, c, "") // choices 空 → SearchQuery 空 → Set("") 落盘即 func3 全完成
 	if len(out3.Messages) != 1 {
 		t.Fatalf("append path len = %d", len(out3.Messages))
 	}
@@ -657,6 +687,10 @@ func TestW44bProcessWebSearchAndRetrievalHitPath(t *testing.T) {
 	m := New(logger, tc).(*middleware)
 	m.datasets = &w44bDatasetsStub{resp: datasets_entity.SearchResponse{Records: []datasets_entity.SearchResponseRecords{w44bRecord("xx", "yy")}}}
 	m.searchApi = &w44bSearchStub{resp: []search_result_entity.SearchResultRst{{Url: "u", Content: "zz"}}}
+	// 波4 竞争面收口：model 改 360gpt-emu（webSearch func4 与 retrieval rstLen 同走 adm 桩路，
+	// 不再触 config.GetCnf——与后续用例 withCnf 写存在的跨用例潜在竞争原样消除；断言面
+	// 不涉 model/rstLen，语义等价）。
+	m.admManageApi = &w44bAdmStub{}
 	// 记录式替身 ctx 的并发面观测钩子（生产语义零涉——仅测试桩时序）
 	var g1Once sync.Once
 	g1Done := make(chan struct{})
@@ -674,7 +708,7 @@ func TestW44bProcessWebSearchAndRetrievalHitPath(t *testing.T) {
 		<-g1Done
 		close(releaseG2)
 	}()
-	body := `{"model":"m1","messages":[{"role":"user","content":"q"}],"tools":[` +
+	body := `{"model":"360gpt-emu","messages":[{"role":"user","content":"q"}],"tools":[` +
 		`{"type":"retrieval","retrieval":{"search_mode":"always","rag_endpoint":"ep","search_query":"sq","knowledge_id":["k1"],"doc_id":["doc1"],"setting":{"top_k":2,"score":0.5,"faq_score":0.5,"answer_mode":"normal"}}},` +
 		`{"type":"web_search","web_search":{"search_mode":"always","search_query":"wsq","query_split":false}}]}`
 	w := w12Chain(t, logger, tc, []gin_core.HandlerFunc{m.ProcessWebSearchAndRetrieval()}, "/w12/echo", body, w12Headers())

@@ -12,16 +12,14 @@
 // Context.Set 观测钩子）建立 happens-before，生产字节零同步改动。
 //
 // GetSearchKeywordsResult（FUNC-0xe9ba60，middle_process_web_search.go:756，1092 指令）
-// 仍为 R01_SOURCE_IDENTIFIED、不在本轮整改范围——按 B42/B44 受控前置面先例保留露桩占位
-// （func3 QuerySplit 非 false 路直呼；panic 由 func3.1 共享 recover 模板兜底，chSplit 不发送，
-// 主流程 case0 将阻塞——露桩代价与已删除 forward shim 同族，交付报告披露）。波3 余量批
-// 交付该函数时以真实现替换本占位（勿双声明）。
+// 波4 以真实现落位（见函数体注记）；func3 QuerySplit 非 false 路直呼。
 //
 // §12 注记：本文件不含凭据/内网地址；两段注入模板为 ELF 原文逐字节转录
 // （0x1140c28/894B、0x113bc5e/192B，无凭据面）。
 package middleware
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strconv"
@@ -29,6 +27,7 @@ import (
 	"time"
 
 	"app/internal/pkg/config"
+	"app/internal/pkg/log"
 	"app/internal/pkg/util"
 	"app/internal/web/code"
 	"app/internal/web/repository/api_repo/openai_model_repo/openai_model_entity"
@@ -169,7 +168,7 @@ func (m *middleware) updateParamByWebSearch(c gin_core.Context, param chat_servi
 		t0 := time.Now()
 		if webSearchCfg.QuerySplit == nil || *webSearchCfg.QuerySplit != false { // bool 指针解引用（0xe95e60 段）
 			paramCopy := param                                               // CompletionsParam 336B 全字段值拷（duffcopy 直证）
-			*searchKeywords = m.GetSearchKeywordsResult(c, query, paramCopy) // 0xe9ba60（波3 余量露桩）
+			*searchKeywords = m.GetSearchKeywordsResult(c, query, paramCopy) // 0xe9ba60（波4 真实现）
 		}
 		if !util.ContextIsNil(c) {
 			c.Set("process_web_search_split_word_cost", time.Since(t0).Milliseconds()) // 键 34B@0x1116cb2
@@ -277,9 +276,121 @@ func (m *middleware) getWebSearchResult(c gin_core.Context, query string, search
 	return res
 }
 
-// GetSearchKeywordsResult — FUNC-0xe9ba60 受控前置占位（波3 余量；R01_SOURCE_IDENTIFIED，
-// 1092 指令）。func3 QuerySplit 非 false 路直呼本方法——露桩不伪造行为，panic 本体即生产
-// 形态占位；func3.1 共享 recover 兜底（chSplit 不发送，主流程 case0 阻塞——头注披露）。
+// SearchQueryStu — LLM 拆词响应解析目标（goresym 0xfe7260；NeedSearch bool@+0x00 /
+// SearchQuery []string@+0x08——asm 0xe9c5b9 len 读 @+0x10 直证）。
+type SearchQueryStu struct {
+	NeedSearch  bool     `json:"need_search"`
+	SearchQuery []string `json:"search_query"`
+}
+
+// searchKeywordPromptParam — PromptJsonStruct.12（goresym 0xfe6f40；PromptId string@+0x00 +
+// PromptTemplateParams@+0x10）。middleware 包本地同名异型（与 middle_process_prompt.go
+// 0xfe6ea0 RawMessage 壳不同：本型内嵌 4 string 版 PromptTemplateParam，字段写序
+// 0xe9bff6-0xe9c076 直证 time/question/location/history——goresym 0x103e4e0 布局）。
+type searchKeywordPromptParam struct {
+	PromptId             string                           `json:"prompt_id"`
+	PromptTemplateParams searchKeywordPromptTemplateParam `json:"prompt_template_params"`
+}
+
+// searchKeywordPromptTemplateParam — PromptTemplateParam 同名异型（goresym 0x103e4e0）。
+type searchKeywordPromptTemplateParam struct {
+	Time     string `json:"time"`
+	Question string `json:"question"`
+	Location string `json:"location"`
+	History  string `json:"history"`
+}
+
+// searchKeywordRequestModelParam — RequestModelParam.13（goresym 0xfe71c0；Model@+0x00 +
+// Messages RawMessage@+0x10，0xe9c1d8-0xe9c203 五字写直证；同名异型与 0x103e5a0
+// 四字段版分叉）。
+type searchKeywordRequestModelParam struct {
+	Model    string          `json:"model"`
+	Messages json.RawMessage `json:"messages"`
+}
+
+// GetSearchKeywordsResult — FUNC-0xe9ba60 体（middle_process_web_search.go:756；1092 指令，
+// 波4 真实现落位）。检索词改写链：X-Forwarded-For→ip→locationApi.GetResult（槽0@+0x18）+
+// 星期/时间上下文→PromptJsonStruct.12→[system,user] 双消息→RequestModelParam.13
+// {360gpt-turbo-query-rewrite}→llmModelApi.GetResult（槽0，useUserToken=false）→
+// OpenaiNotStreamResponse 解析→Choices[0].Content 扁平化→SearchQueryStu Unmarshal→
+// c.Set("web_search_search_keywords", Join "|")→返回 SearchQuery。5 处 log.Error 契约
+// （0xe9c2e0/0xe9c4b5/0xe9c560/0xe9c659/0xe9c780）；llm 调用错误静默返回（0xe9c57a 原图
+// 无日志）；SearchQuery 空打日志不返回（0xe9c659 落穿）。
 func (m *middleware) GetSearchKeywordsResult(c gin_core.Context, query string, param chat_service.CompletionsParam) []string {
-	panic("not implemented: FUNC-0xe9ba60 GetSearchKeywordsResult (wave3 residual)")
+	response := new(openai_model_entity.OpenaiNotStreamResponse) // newobject 0x107e860 @0xe9baa5（编译器前置提升）
+	rstMap := new(SearchQueryStu)                                // newobject 0xfe7260 @0xe9c386（前置提升）
+	weekdays := [7]string{"星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"} // 静态表 0x1b06d10（duffcopy 0xe9bad2）
+	forwardFor := c.Request().Header.Get("X-Forwarded-For") // itab+0x140 Request 槽 0xe9bae3；15B 键 0x10fcde3
+	ip := ""
+	if ipArr := strings.Split(forwardFor, ","); len(ipArr) > 0 { // genSplit "," @0xe9bb20；len 守卫 0xe9bb25
+		ip = ipArr[0]
+	}
+	location, _, _ := m.locationApi.GetResult(c, ip) // fun[0]@+0x18 0xe9bb68；err/int 返回丢弃（原图）
+	historyElems := []string{}
+	pending := "" // user 待拼段（寄存器跨迭代保活，assistant 拼接后清零——0xe9bdcf/0xe9ca78 直证）
+	for _, val := range param.Messages { // 0xe9bbb0 循环（0x70 步长 Message）
+		if val.Role == "system" { // len6 0x74737973+0x6d65 0xe9bc09-0xe9bc19 → 跳过
+			continue
+		}
+		if val.Role == "user" { // len4 0x72657375 0xe9bc40-0xe9bc50
+			pending = "User:\"" + flatContent(val.Content) + "\"" // 6B "User:\"" 0x10f254e / 1B "\"" 0x1aedc40
+		} else if val.Role == "assistant" { // len9 0x6e61747369737361+0x74 0xe9bcff-0xe9bd16
+			historyElems = append(historyElems, pending+"\nAssistant:\""+flatContent(val.Content)+"\"") // concatstring4 0xe9c9c8-0xe9c9ef
+			pending = ""
+		}
+	}
+	history := strings.Join(historyElems, "\n") // 0x511f40 @0xe9be00
+	for len(historyElems) > 1 && len([]rune(history)) > 7000 { // 0xe9be98 JG + countrunes 0x468f20 vs 0x1b58 SETG
+		historyElems = historyElems[:len(historyElems)-1] // 尾剥 0xe9be1f-0xe9be44（panicSliceB 守卫 0xe9c9bc）
+		history = strings.Join(historyElems, "\n")        // 0xe9be60 重拼
+	}
+	dayOfWeek := int(time.Now().Weekday())                                                // 日历算术内联 0xe9bf14-0xe9bf71；≤7 守卫 0xe9bfa0
+	currentTime := time.Now().Format("2006-01-02 15:04:05") + " " + weekdays[dayOfWeek]   // 两次 Now 0xe9bf0f/0xe9bf79；布局 19B@0x1101b39；" "@0x1af0e58
+	promptContent := searchKeywordPromptParam{
+		PromptId: "a581812506905804800", // 19B @0x1101fd3（prompt_id 业务字面量，非凭据面）
+		PromptTemplateParams: searchKeywordPromptTemplateParam{
+			Time:     currentTime, // 0xe9c011/0xe9c019 写序
+			Question: query,       // 0xe9c021/0xe9c029
+			Location: location,    // 0xe9c041/0xe9c049
+			History:  history,     // 0xe9c05e/0xe9c066
+		},
+	}
+	promptBytes, _ := json.Marshal(promptContent)  // Marshal 0x521c60@0xe9c0a0；err 未检（原图）
+	promptBytes2, _ := json.Marshal(promptContent) // 二次 Marshal 直证 0xe9c158（同 eface 重调，原图形态；输出确定性恒等）
+	messages := []openai_model_entity.Message{
+		{Role: "system", Content: string(promptBytes)},  // Role 6B@0x10f2512；convTstring 0xe9c0ec
+		{Role: "user", Content: string(promptBytes2)},   // Role 4B@0x10ea553；0xe9c160
+	}
+	messagesJson, _ := json.Marshal(messages) // convTslice eface Marshal 0xe9c1a9-0xe9c1b8；err 未检
+	paramJson, err := json.Marshal(searchKeywordRequestModelParam{
+		Model:    "360gpt-turbo-query-rewrite", // 26B@0x110b2b3 0xe9c1d8
+		Messages: json.RawMessage(messagesJson), // +0x10 三字写 0xe9c1f3-0xe9c203
+	})
+	if err != nil { // 0xe9c22e TEST RDI
+		log.Error(c, "post generate search keyword completions marshal param err", err.Error()) // 键盒 0x1af1c00；log.Error 0xd1bea0@0xe9c2e0
+		return nil
+	}
+	res, err, _ := m.llmModelApi.GetResult(c, paramJson, false) // fun[0]@+0x18 0xe9c333；R9=0 useUserToken=false 0xe9c31d
+	if err != nil { // 0xe9c336
+		return nil // 0xe9c57a 静默返回（原图无日志直证）
+	}
+	if err := json.Unmarshal(res, response); err != nil { // Unmarshal 0x51b400@0xe9c360
+		log.Error(c, "unmarshal llm model response err res : ", string(res)) // 键盒 0x1af1c10@0xe9c560
+		return nil
+	}
+	if len(response.Choices) == 0 { // 0xe9c376 Choices.len@+0x08
+		log.Error(c, "unmarshal search keywords llm model response choice empty ", string(res)) // 键盒 0x1af1c40@0xe9c4b5
+		return nil
+	}
+	if err := json.Unmarshal([]byte(flatContent(response.Choices[0].Message.Content)), rstMap); err != nil { // Content 类型三岔 0xe9c3c0-0xe9c8d1（同 flatContent 六副本同构第 7 例）
+		log.Error(c, "unmarshal llm model response map err res : ", string(res)) // 键盒 0x1af1c20@0xe9c780
+		return nil
+	}
+	if len(rstMap.SearchQuery) == 0 { // 0xe9c5c1 len@+0x10
+		log.Error(c, "unmarshal llm model response search keywords empty ", string(res)) // 键盒 0x1af1c30@0xe9c659；不返回（落穿 0xe9c65e）
+	}
+	if !util.ContextIsNil(c) { // 0xd174c0@0xe9c66e；TEST AL 0xe9c673
+		c.Set("web_search_search_keywords", strings.Join(rstMap.SearchQuery, "|")) // 键 26B@0x110b17b；sep "|" 0x1aede20；Set 槽 +0x170 0xe9c6d2
+	}
+	return rstMap.SearchQuery
 }
