@@ -93,6 +93,29 @@ func (m *middleware) checkParam(c core.Context) (int, int, string) {
 | 上下文 Sets | default_max_tokens(18B)/completions_param_n(19B) convT64 装箱（fun[43]@+0x170） |
 | 规范化回写 | 0xe60953 Marshal→Buffer→NopCloser→[req+0x40/0x48]；返回 (0xc8,0,0) 0xe60a9d |
 
+## 白名单源清单裁决与纠错记录（S-20261214-010 外审证据同步；erratum S-20261214-008 披露、S-20261214-009 修复）
+
+本报告伪源码第 34 行 `keyInfo.模型白名单` 为字段身份未决的笼统记法（P06-B3 时点未展开）。现按 asm 直接证据裁决：
+
+**白名单源清单 = `keyInfo.Data.RateLimit`（元素 `.Model` 串比较）**。切片坐标证据（ELF 亲读 original/app，sha256 774c2207…d0e5bd）：
+
+| 坐标 | 指令（ELF 直读） | 含义 |
+|---|---|---|
+| 0xe5fb02 / 0xe5fb3b / 0xe5fb43 | `mov (%rsp),%rdx` / `mov %rdx,0x4c0(%rsp)` / `lea 0x4c8(%rsp),%rdi` | GetKeyInfo 栈返回拷贝 → [RSP+0x4c0] 拷贝基址（0xe5fb02/0xe5fb3b/0xe5fb43 三点钉扎） |
+| 0xe5fc08 | `mov 0x4f0(%rsp),%rdx` | 切片头 ptr 槽 = 拷贝基址 0x4c0 + 0x30 = Data(+0x20) + RateLimit(+0x10) |
+| 0xe5fc10 | `mov 0x4f8(%rsp),%r8` | 切片头 len 槽（循环界，转存 [RSP+0x330]） |
+| 0xe5fc5c | `add $0x20,%rdx` | 元素步长 0x20 = KeyInfoRateLimit 32B（Model 串 16B + RPM/TPM 各 8B） |
+| 0xe5fc7c | `mov 0x8(%rdx),%r9` | 元素首字段 Model 串头 len 槽装载 |
+| 0xe5fca5 | `callq runtime.memequal` | 元素 Model 串内容比较 |
+
+旁证：五 A 批核心与 20 images 核心（checkParamForXxx 族）同 0x20 步长形态 30+ 调用点互证（wave2 提审简报 4f7e329 §6）。若清单为 BasicAuthorizations（[]string，16B 步长），切片头应在拷贝基址 +0x68——asm 无此形态。
+
+**纠错记录**：交付面 reconstruction/app/internal/router/middleware/middleware_handlers.go 的 checkParam 初版循本报告笼统记法实现为遍历 `keyInfo.BasicAuthorizations`——行为面 erratum（chat 链白名单检查了错误字段：模型仅在 rate_limit 在册时被旧实现误拒）。S-20261214-008（wave2 C 批）asm 对照时披露并冻结四面向业主呈报；S-20261214-009（提交 558a88a，业主定夺）翻正：白名单循环改迭代 `keyInfo.Data.RateLimit`、元素 `.Model` 比较，与上表坐标一致（ART-P07-0225 v4；checkParamForNoFilter 同面已为 RateLimit 正确形态，零改动）。
+
+**测试重锚**：middleware_handlers_test.go keyInfoJSON 重锚（ART-P07-0226 v3）——test-model 仅置于 rate_limit（rpm/tpm=30/32 为频率链缺省值，不扰动限流断言）；basic_authorizations 仅存 audit-only-model 负锚（旧载荷 test-model-in-basic_authorizations 与旧实现构成同错互证，作废）；新负用例 TestChatChainWhitelistSourceRateLimit（audit-only-model 在 basic_authorizations 在册而 rate_limit 缺册 → 必须 400）。防假绿双向实证：harness 内临时翻回旧实现——HappyPath 假拒 400、负用例假放行 200，双 FAIL 记录后按 sha256 字节一致恢复。
+
+**报告面与 MIDDLEWARE 实现的对应关系**：本报告（P06-B3 分析面）是 P07 checkParam 实现的直接输入；伪源码"模型白名单"字段身份缺口是初版实现走错字段的根因。本节即 558a88a 整改轮外审要求的两面同步：报告面补齐 Data.RateLimit 裁决、原实现错误结论、纠错与测试重锚记录；实现面已于 558a88a 对齐（修复后终字节验证：middleware plain+-race count=1/2/3/8 全绿、internal 51 包 -race 0 FAIL）。转写勘误：历史登记面（SH 行等）曾出现 0xe7fc7c——ELF 亲读该 VA 不在 checkParam 体（body 排他端 0xe60bcc 之外），正确坐标为 0xe5fc7c，以本表为准。
+
 ## 未决问题（置信声明）
 1. `checkParamRange`（FUNC-0xe64ce0，下批依赖）内部范围规则未展开（frequency_penalty/repetition_penalty/max_tokens/top_k 等文案已在本函数 rodata 出现，属其动态 reason 集）。
 2. GetModelConfig 返回 `adm_manage_api_entity.ModelConfigData` 字段命名（Ghidra 局部名置信 B）。
