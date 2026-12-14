@@ -80,9 +80,9 @@
 // "messages参数过长，消耗token长度需低于"、86B@0x1137d7e="messages参数过长或max_tokens
 // 参数值过大，两者消耗token长度和需低于"、10B@0x10f7cd2="is_vip_qid"；静态串头 0x1af1a10=
 // {0x1115440,33}="check param part param not allow:"、0x1af1a20={0x10fbd8b,14}=
-// "content_filter"、0x1af1ac0={0x110b18c,20}="content_filter_azure"、0x1af1b00=
+// "content_filter"、0x1af1ac0={0x110350c,20}="content_filter_azure"、0x1af1b00=
 // {0x10fbd99,14}="safety_checker"、0x1af1a30={0x110df7b,28}="check param model not
-// allow:"、0x1af1ab0={0x110dfb5,28}="check param range not allow:"（冒号尾——与 A 批
+// allow:"、0x1af1ab0={0x110dfeb,28}="check param range not allow:"（冒号尾——与 A 批
 // 0x1af1a40 尾空格形异串）、zap msg 0x1af1960={…,37}="admManageApi GetKeyInfo response
 // err "（尾空格）/0x1af1b10={…,39}="admManageApi PreReportUse response err "（尾空格）、
 // zap 键 0x1af1980=" err"（4B 首空格）/0x1af1990=" errCode"（8B 首空格）；QPS 静态记录
@@ -108,6 +108,7 @@
 // middle_param_validate.go 交付（(int,int,string) 三返回对接，无 caller 变更）；B1 批
 // checkParamRangeForAudioSpeech/checkParamRangeForEvaluate 按值收参签名已交付对接。
 //
+// 勘误补记（S-20261214-008 C 批轮 ELF 全量复核）：本头注静态串头 2 处 ptr 值笔误随轮修正（0x1af1ab0 ptr 0x110dfb5→0x110dfeb、0x1af1ac0 ptr 0x110b18c→0x110350c；串内容结论不变，ELF 直读裁决）。
 // ISSUE-P07-010 保持 OPEN。§12 注记：本文件不含凭据/内网地址。
 package middleware
 
@@ -239,7 +240,7 @@ func (m *middleware) checkParamForEvaluate(c gin_core.Context) (int, int, string
 		return 400, 1001, "非法参数content_filter"                              // 0x190/0x3e9（0xe63a9a/0xe63a9f）+ 26B@0x110b195 len 0x1a（0xe63aa4/0xe63aab）
 	}
 	if reply.ContentFilterAzure != nil { // [reply+0xc8] CMP 0xe639b2 JNZ 0xe639db
-		log.Error(c, "check param part param not allow:", "content_filter_azure") // 静态串头 0x1af1a10/0x1af1ac0={0x110b18c,20}（0xe639f1/0xe63a00）；log.Error（0xe63a26，n=2）
+		log.Error(c, "check param part param not allow:", "content_filter_azure") // 静态串头 0x1af1a10/0x1af1ac0={0x110350c,20}（0xe639f1/0xe63a00）；log.Error（0xe63a26，n=2）
 		return 400, 1001, "非法参数content_filter_azure"                              // 0x190/0x3e9（0xe63a2b/0xe63a30）+ 32B@0x11139e5 len 0x20（0xe63a35/0xe63a3c）
 	}
 	allowed := false

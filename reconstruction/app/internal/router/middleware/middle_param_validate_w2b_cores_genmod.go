@@ -52,10 +52,10 @@
 // 26B@0x110b161="360gpt-turbo-riskdetection"、22B@0x1105cac="adm_pre_report_use_pid"、
 // 25B@0x1109d29="input元素数应>0，<=1"、43B@0x1122e7d="input中每个字符串长度应>0，<=1000"、
 // 30B@0x1110e57="security_level取值应>=0,<=2"、1B@0x1aedec0="x"（Split sep）、静态串头
-// 0x1af1a30={0x110df7b,28}="check param model not allow:"、0x1af1ab0={0x110dfb5,28}=
+// 0x1af1a30={0x110df7b,28}="check param model not allow:"、0x1af1ab0={0x110dfeb,28}=
 // "check param range not allow:"（★冒号尾——与 A 批四核 0x1af1a40 尾空格形是两个不同串，
-// 本核冒号形）、0x1af1a60={0x110fe81,29}="pre report apikey not enough "（尾空格）、
-// 0x1af1a70={0x110dfad,28}="pre report apikey day limit "（尾空格）、0x1af1b20={0x110e029,28}=
+// 本核冒号形）、0x1af1a60={0x110f601,29}="pre report apikey not enough "（尾空格）、
+// 0x1af1a70={0x110dfb3,28}="pre report apikey day limit "（尾空格）、0x1af1b20={0x110e03f,28}=
 // "moderations preReport error:"；callee 符号 nm/readelf 直证（memequal 0x407780/
 // genSplit 0x511740/Atoi 0x488980/countrunes 0x468f20/convT64 0x40fca0/convTstring 0x40fd20/
 // convT 0x40fac0/mapaccess1_fast64 0x416540/panicIndex 0x474060/RequestIdString 0xd17720/
@@ -70,6 +70,7 @@
 // 验证轮以独立 harness 副本摘占位完成（主仓 cores_w2.go 未触碰）。调用方 wrapper 两件已在
 // middle_param_validate.go 交付（(int,int,string) 三返回对接，无 caller 变更）。
 //
+// 勘误补记（S-20261214-008 C 批轮 ELF 全量复核）：本头注静态串头 4 处 ptr 值笔误随轮修正（0x1af1a60 ptr 0x110fe81→0x110f601、0x1af1a70 ptr 0x110dfad→0x110dfb3、0x1af1ab0 ptr 0x110dfb5→0x110dfeb、0x1af1b20 ptr 0x110e029→0x110e03f；串内容结论不变，ELF 直读裁决）。
 // ISSUE-P07-010 保持 OPEN。§12 注记：本文件不含凭据/内网地址。
 package middleware
 
@@ -224,7 +225,7 @@ func (m *middleware) checkParamForModerations(c gin_core.Context) (int, int, str
 	}
 	resp, err2, errCode2 := m.admManageApi.PreReportUse(c, pre) // fun[4]@itab+0x38（0xe7ce8a）；duffcopy 0x4746c2 144B（0xe7ceaa）；RAX=resp.Errno/RDI=resp.Data.Pid/RSI=err.itab/R9=errCode
 	if err2 != nil {                                            // TEST RSI（0xe7cec8）
-		log.Error(c, "moderations preReport error:", err2.Error()) // err.Error itab+0x18（0xe7cfa9/0xe7cfb0）；静态串头 0x1af1b20={0x110e029,28}（0xe7cfe0）+ convTstring（0xe7d000）；log.Error（0xe7d051，n=2）
+		log.Error(c, "moderations preReport error:", err2.Error()) // err.Error itab+0x18（0xe7cfa9/0xe7cfb0）；静态串头 0x1af1b20={0x110e03f,28}（0xe7cfe0）+ convTstring（0xe7d000）；log.Error（0xe7d051，n=2）
 		return 500, errCode2, code.Text(errCode2)                  // errCode=R9（0xe7cfa1 先存 0xc0）；mapaccess（0xe7d056-0xe7d06c）；EAX=0x1f4（0xe7d078）
 	}
 	if resp.Errno == 30104 { // CMP RAX,0x7598（0xe7ced1）——无日志直返（与 images 核差异）

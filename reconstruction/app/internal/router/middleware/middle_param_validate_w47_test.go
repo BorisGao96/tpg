@@ -1,10 +1,10 @@
 // P07-B44 param_validate 第一波交付测试（middle_param_validate.go 73 函数装配面）。
 // 36 wrapper 逐件接线断言：handler 非空 + 真实 stub mux dispatch 后 func1 精确命中
 // 目标 check 核心占位（panic 消息携带 FUNC id，recover 逐件对位）；Files 空 func1
-// 恒放行 body 透传断言。信封/放行门行为断言随第二波核心落码补齐；第二波 A/B 批已摘除
+// 恒放行 body 透传断言。信封/放行门行为断言随第二波核心落码补齐；第二波 A/B/C 批已摘除
 // ProxyModelPermission 与 assistant/thread/run 族 9 核心+AudioSpeech/Evaluate/Moderations/
 // OpenaiImagesGenerations 4 核心占位（w47 表相应移除，
-// 接线断言由 w48/w49 真实请求行为测试承接——dispatch 达核+三分支输出即最强接线证明；Moderations defer 接线件（占位 panic 断言形）随 B 批核心落码同步摘除，由 w49 defer-latency-no-panic 真分发承接）。
+// 接线断言由 w48/w49/w50 真实请求行为测试承接——dispatch 达核+三分支输出即最强接线证明；C 批 21 件摘除后占位断言面清零（本表仅存 Files 空实现特例行）。
 package middleware
 
 import (
@@ -27,28 +27,7 @@ type w47Case struct {
 
 func w47Cases() []w47Case {
 	return []w47Case{
-		{"ParamValidateForNoFilter", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForNoFilter() }, "FUNC-0xe60be0"},
-		{"ParamValidateForImages", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImages() }, "FUNC-0xe66200"},
 		{"ParamValidateForFiles", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForFiles() }, ""},
-		{"ParamValidateForImagesStyleTransfer", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImagesStyleTransfer() }, "FUNC-0xe675e0"},
-		{"ParamValidateForImagesDoodle", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImagesDoodle() }, "FUNC-0xe6a780"},
-		{"ParamValidateForImagesPanoramaGen", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImagesPanoramaGen() }, "FUNC-0xe6b7a0"},
-		{"ParamValidateForImagesBoxTextGen", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImagesBoxTextGen() }, "FUNC-0xe6c680"},
-		{"ParamValidateForImagesDocument", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImagesDocument() }, "FUNC-0xe6d620"},
-		{"ParamValidateForImagesIDPicture", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImagesIDPicture() }, "FUNC-0xe6e440"},
-		{"ParamValidateForImagesAdsPicture", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImagesAdsPicture() }, "FUNC-0xe6f240"},
-		{"ParamValidateForImagesSR", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImagesSR() }, "FUNC-0xe70180"},
-		{"ParamValidateForImagesInPaint", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImagesInPaint() }, "FUNC-0xe70f60"},
-		{"ParamValidateForImagesInfer", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImagesInfer() }, "FUNC-0xe71e60"},
-		{"ParamValidateForImagesExtractImageFeature", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImagesExtractImageFeature() }, "FUNC-0xe72c40"},
-		{"ParamValidateForImagesSamClickMatting", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImagesSamClickMatting() }, "FUNC-0xe735a0"},
-		{"ParamValidateForImagesSamAutoMask", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImagesSamAutoMask() }, "FUNC-0xe744a0"},
-		{"ParamValidateForImagesChangeBg", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImagesChangeBg() }, "FUNC-0xe74f60"},
-		{"ParamValidateForImagesColor", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImagesColor() }, "FUNC-0xe75d80"},
-		{"ParamValidateForImagesOcr", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImagesOcr() }, "FUNC-0xe76dc0"},
-		{"ParamValidateForImagesAutoRmWatermark", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImagesAutoRmWatermark() }, "FUNC-0xe77b00"},
-		{"ParamValidateForImagesOcrTable", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImagesOcrTable() }, "FUNC-0xe78840"},
-		{"ParamValidateForImagesSimpleDraw", func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImagesSimpleDraw() }, "FUNC-0xe79700"},
 		// ProxyModelPermission 核心已于第二波 A 批真实现落码（middle_param_validate_w2a_range.go），
 		// 空请求放行不再 panic——接线占位断言随摘除失效，行为断言移交 w48（披露）。
 	}
