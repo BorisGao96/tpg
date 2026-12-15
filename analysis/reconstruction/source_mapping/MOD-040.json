@@ -973,6 +973,894 @@
       ],
       "placeholder": null,
       "notes": "再生折叠：同工具链再生指令级等同（38 条到 retq）；测试锚=[2]zapcore.Core map 键往返"
+    },
+    {
+      "function_id": "FUNC-0xd0b400",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.newContext",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0b4a0",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.releaseContext",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0b540",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).init",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0b720",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).Param",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0b800",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).ShouldBindQuery",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0b880",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).ShouldBindPostForm",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0b900",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).ShouldBindForm",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0b980",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).ShouldBindJSON",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0ba20",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).ShouldBindURI",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0ba80",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).PostForm",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0bae0",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).FormFile",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0bb40",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).Redirect",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0bc00",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).Set",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0bc80",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).Get",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0bce0",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).Trace",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0bd60",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).setTrace",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0bde0",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).RequestID",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0be60",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).SetRequestID",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0bee0",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).disableTrace",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0bf20",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).Logger",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0bfa0",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).SetLoggerRequestID",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0c140",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).SetLoggerRequestID.Fields.func1",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0c1c0",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).SetLoggerTraceID",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0c360",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).SetLoggerTraceID.Fields.func1",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0c3e0",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).setLogger",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0c440",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).getPayload",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0c4a0",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).Payload",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0c500",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).GraphPayload",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0c560",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).String",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0c6a0",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).Data",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0c780",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).HTML",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0c820",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).JSONP",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0c880",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).JSON",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0c920",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).PureJSON",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0c9c0",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).AsciiJSON",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0ca60",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).Status",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0cac0",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).AbortWithStatus",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0cb00",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).AbortWithStatusJSON",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0cba0",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).Header",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0cd00",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).GetHeader",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0cd60",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).SetHeader",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0cde0",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).UserID",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0ce60",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).UserName",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0cee0",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).Cookie",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0cf40",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).SetCookie",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0d000",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).QiHooGUID",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0d040",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).Guid",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0d080",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).Mid",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0d240",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).AbortWithError",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0d300",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).abortError",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0d380",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).Alias",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0d400",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).RequestInputParams",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0d460",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).RequestPostFormParams",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0d4c0",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).Request",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0d4e0",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).RawData",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0d560",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).Method",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0d580",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).Host",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0d5a0",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).Path",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0d5c0",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).URI",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0d600",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).RequestContext",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0d740",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).ResponseWriter",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0d760",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).ClientIP",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0d7e0",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).setClientIP",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0d860",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).IsInner",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0d8e0",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).setIsInner",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0d940",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).GetQihooUser",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0da60",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).GetQihooQid",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0dbc0",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).DebugOutput",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0dea0",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).GetDebugOutput",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0df20",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).setDebugVal",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0dfa0",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).DebugVal",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0e020",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).IsDebug",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0e0a0",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).Copy",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0e120",
+      "file": "reconstruction/go-lego/gin-core/context.go + context_impl.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*context).Next",
+      "source_position": "W5",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
     }
   ],
   "types_reconstructed": [
@@ -997,7 +1885,9 @@
     "波2 受控命名披露：类型声明文件无 DWARF 函数证据（记录型归 trace.go/Dialog 归 dialog.go 受控布局）；Append* 形参名（d/s/r/g/req/resp/identifier）受控；New 的 ReadFull vs ReadAtLeast(min=len) 寄存器级联不可二值定谳（取 ReadFull 披露）",
     "波2 语义披露：AppendResponse void 签名（无接收者重载入 rax）且 Unlock 内联无 defer（与 Trace.Append* 族 defer 形态相反）；WithRequest/WithResponse 无锁单字段落；Trace.Append* nil 守卫先于锁（cache 注入面 nil-Redis 崩溃契约不受影响——nil 守卫只挡 nil 入参，cache 侧 opt.Redis 直接解引用仍按原程序崩）",
     "波3 披露：Init 为 void 且三路 panic（原始语义）；QpsCountLog/LatencyLog metric 获取错误→panic 非 error 返回（gopanic 形态直证）；Wrapper 原始无包级 init、nil Wrapper+校验通过即 panic（真实语义钉扎，测试面持 nil 回收断言）；LatencyLog api 不 Trim（与 QpsCountLog 不对称）；Observe 单位=毫秒（除 1e6 魔法数+指标名互证）；prometheus.v2 构造器=client_golang v1.18.0 原生 V2 值接收者方法（非 vendor 定制包，pclntab 符号 pkg.Type.Method 形态）；prometheus_test 面经上游可赋值 DefaultRegisterer 编排独立注册域（MustRegister 重名 panic 原始语义下的多 Init 重放）",
-    "波4 披露：logger 13 函数中 6 个闭包=上游 zap 构造器内联展开形态（zap.WithCaller/Fields/ErrorOutput 经 pkg/logger 包装调用，闭包在 pkg/logger 文本域再生——内联链名与原始一致；zap.Option/LevelEnabler 为 zap 内部接口，外部经 zap.* 构造器交付）；S/Info/Fatal=全量内联无独立符号（受控命名沿已冻结 app 面）；WithSentry 选项名受控（sentryOption 装配选项，消费面直证）；Fields 签名受控（(key,value string)，per-entry WithOptions 形态亲读）；NewJSONLogger 恒 nil err（asm 无 error 返回路）；vet 两处 lock-copy 警告=原始 96B 按值传参形态直接结果（原始源码同形，披露接受）；原始 zap Logger errorOutput@0x38 与上游 v1.24.0 @0x30 布局微差（原始 vendor zap 微调，语义面一致，如实披露）"
+    "波4 披露：logger 13 函数中 6 个闭包=上游 zap 构造器内联展开形态（zap.WithCaller/Fields/ErrorOutput 经 pkg/logger 包装调用，闭包在 pkg/logger 文本域再生——内联链名与原始一致；zap.Option/LevelEnabler 为 zap 内部接口，外部经 zap.* 构造器交付）；S/Info/Fatal=全量内联无独立符号（受控命名沿已冻结 app 面）；WithSentry 选项名受控（sentryOption 装配选项，消费面直证）；Fields 签名受控（(key,value string)，per-entry WithOptions 形态亲读）；NewJSONLogger 恒 nil err（asm 无 error 返回路）；vet 两处 lock-copy 警告=原始 96B 按值传参形态直接结果（原始源码同形，披露接受）；原始 zap Logger errorOutput@0x38 与上游 v1.24.0 @0x30 布局微差（原始 vendor zap 微调，语义面一致，如实披露）",
+    "波5 披露：包名 gincore 受控命名（目录 gin-core 非合法标识符）；GetQihooUser/GetQihooQid 返回型经 quc/entity.UserInfo（波3 已交付型）；HTML code 参数被 200 常量覆盖（asm 0xc8 直证——入参 code 无消费，行为面钉扎）；abortError 取回 error 断言（assertE2I 形态）对 AbortWithError 存的 err.Error() string 会 panic——原始真实语义保留无防御；RequestContext 返回 context.Background（trace/logger 装配栈字在返回面无消费——证据边界披露同 ReadFull 口径）；DisableTrace 导出别名（冻结 app 面消费名，itab fun[61] unexported disableTrace）；midParse 三段式（Atoi(parts[1])+cookie[2:start]+cookie[start+15:] 窗、len==32 位过滤）——语义经行为面测试钉扎，窗位拼合推导见简报复核焦点",
+    "波5 接口面：ResponseWriter 返回 http.ResponseWriter（冻结 app/repo 面 ResponseWriter() http.ResponseWriter 消费契约优先——asm 返回值仅透传 gin.Context.Writer，gin.ResponseWriter 实现 http.ResponseWriter 接口，接口面取冻结面口径如实披露）；Context 接口 = itab 0x1b13918 60 导出方法字典序 + itab 无而冻结面有的 DisableTrace/TraceDisabled（增补槽披露）"
   ],
-  "summary": "MOD-040 波1-4（S-20261215-003..006）：56/261 → 69/261 R06（W4=pkg/logger 13：11 业务+2 GENERATED .eq 再生折叠）。W3 外审通过；测试隔离整改随波落档：TestMetricsServerStartServes 主体移入子进程（listener/goroutine 进程退出即回收，父进程零残留，生产面零改动）。W4：NewJSONLogger 3648B 全序装配（EncoderConfig 键序 msg/level/time/logger/caller/stacktrace+Lowercase/Millis/ShortCaller funcval 亲读+EncodeTime timeLayout 闭包缺省 RFC3339+双核 stdout=[level,Error)/stderr=[Error,∞) 分流+rotation 核 MkdirAll 0o766+panic+sentry 核 idc=env.Active()+Fprintln error 分支+ReplaceGlobals 门）+WithFileRotationPConfig 96B 按值+6 闭包（zap 内联展开链名一致）+2 .eq 同工具链再生指令级等同（20/38 条）；deps 增 DEP-002 zapsentry v1.8.1/DEP-010 sentry-go v0.11.0（上游模块）。反假绿双翻转抓红（stdout/stderr 级别面对调+MetricsServerStart 摘 Handle——整改面检测力保持）；harness 合成模块（真实波1-4+未交付桩+Init-first 种子）消费面门禁：app build rc=0、middleware plain 5.583s+-race 阶梯全绿、internal 51 包 -race r1 一次 W46 频控负载抖动 fail（同波1 先例）单包重放+r3 全绿 32 ok/19 no-test/0 FAIL。"
+  "summary": "MOD-040 波1-5（S-20261215-003..007）：69/261 → 144/261 R06（W5=gin-core context 族 75：60 接口方法+9 未导出+newContext/releaseContext+midParse+2 闭包；另一核验整改=TestFatalExitsProcess 子进程钉扎 zap Fatal 退出语义——外审整改①）。W5 取证：context 结构 ELF 0xfc18a0 直读（单字段 ctx *gin.Context）+Context 接口 itab 0x1b13918 fun 序 60 方法字典序+17 数据键全串亲读+DWARF decl 行 268..748+消费锚（middleware/chat_handler/cache/log 全冻结面）。形态分类：gin 直呼 26/数据键存取 21/字段直读 5/复合 21+2 闭包。反假绿三翻转抓红（HTML code 200→500/midParse 32→30/disableTrace 哨兵→\"off\"）；Fatal 整改面防假绿（Fatal→Info 翻转→TestFatalExitsProcess os.Exit 判负）。harness 合成模块（真实波1-5+未交付 gin-core 路由桩+adapter 面——adapter 仅 harness，冻结测试文件零改动）消费面门禁：app build rc=0、middleware plain 5.592s+-race 阶梯 count=1/2/3/8 全绿、internal 51 包 -race 32 ok/19 no-test/0 FAIL 首跑即绿。"
 }

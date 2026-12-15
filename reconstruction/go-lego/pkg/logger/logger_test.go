@@ -2,6 +2,7 @@ package logger
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -148,18 +149,31 @@ func TestReplaceGlobalsGate(t *testing.T) {
 	_ = log2
 }
 
-// S/Info/Fatal 转发面（内联 zap.S 形态；全局态测试置尾）。
+// S/Info 转发面（内联 zap.S 形态；全局态测试置尾）。
 func TestPackageForwarders(t *testing.T) {
 	if S() != zap.S() {
 		t.Fatal("S must alias zap.S()")
 	}
 	Info("fwd-info") // 全局 logger 已被上一测试替换——仅验不 panic
-	defer func() {
-		if r := recover(); r != nil {
-			t.Fatalf("Fatal panicked unexpectedly: %v", r)
-		}
-	}()
-	_ = Fatal
+}
+
+// Fatal 退出行为真实验证（外审整改：波4 仅验"不 panic"未覆盖 zap Fatal
+// 退出语义——os.Exit(1) 无法在进程内 recover，子进程重放钉扎）。
+func TestFatalExitsProcess(t *testing.T) {
+	if os.Getenv("M040_FATAL_REPLAY") == "1" {
+		Fatal("fatal-exit-probe") // zap Fatal 语义：日志后 os.Exit(1)
+		return
+	}
+	cmd := exec.Command(os.Args[0], "-test.run", "^TestFatalExitsProcess$")
+	cmd.Env = append(os.Environ(), "M040_FATAL_REPLAY=1")
+	err := cmd.Run()
+	exitErr, ok := err.(*exec.ExitError)
+	if !ok {
+		t.Fatalf("Fatal replay must exit nonzero via os.Exit, got %v", err)
+	}
+	if code := exitErr.ExitCode(); code != 1 {
+		t.Fatalf("Fatal exit code = %d, want 1 (zap Fatal semantics)", code)
+	}
 }
 
 // GENERATED type:.eq.sentryOption（0xadf700）再生锚：值相等（dsn memequal+
