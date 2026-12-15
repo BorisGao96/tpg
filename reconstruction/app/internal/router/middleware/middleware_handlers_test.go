@@ -109,7 +109,7 @@ const keyInfoJSON = `{"statusCode":0,"messages":[],"data":{"org_id":"org-42","ba
 // newTestChain — 真实 middleware.New 装配 + 五 getter 注册于 stub mux RouterGroup；
 // 返回（mux 分发面, 组, testCache, terminal 捕获的 Context 存储指针位）。
 // terminal handler 把进入时的 gin_core.Context 记入 captured，供 context 键矩阵断言。
-func newTestChain(t *testing.T) (gin_core.Mux, *gin_core.RouterGroup, *testCache) {
+func newTestChain(t *testing.T) (gin_core.Mux, gin_core.RouterGroupExt, *testCache) {
 	t.Helper()
 	logger := zap.NewNop()
 	tc := newTestCache()

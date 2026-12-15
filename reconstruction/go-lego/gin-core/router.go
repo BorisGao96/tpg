@@ -1,7 +1,7 @@
 // Package gincore — MOD-040 波6（asm-first 重建第二部分）：router/mux 路由族
-// 31 函数。模板 A 动词族 8×3（GET/POST/DELETE/PATCH/PUT/OPTIONS/HEAD/Any +
-// wrapHandlers.func1 + func1.1）、模板 B Group 族 2×3（router/mux）、模板 C
-// mux.ServeHTTP。
+// 31 函数。模板 A 动词族 8×3（GET/POST/DELETE/PATCH/PUT/OPTIONS/HEAD 七动词 +
+// Any；各含 wrapHandlers.func1 + func1.1 回调闭包）、模板 B Group 族 2×3
+// （router/mux 的 Group）、模板 C mux.ServeHTTP。
 //
 // 类型 ELF 直读（goresym Types + structType 亲读）：router = 单字段 group
 // *gin.RouterGroup @0x0（desc 0xfc19a0，fields 0xfc1a00：name 0xeacb1c "group"、
@@ -14,21 +14,48 @@
 // 已非函数指针——方法集恰 9）；0x1afb838 go:itab.*mux→Mux（fun[0]=Group
 // 0xd0f7c0、fun[1]=ServeHTTP 0xd0f760 两方法亲读）。
 //
-// 受控命名披露：Mux 接口（冻结消费面 app/internal/router/router.go:42 字段
-// + middleware_handlers_test.go:112 gin_core.RouterGroup 消费 + itab
-// 0x1afb838 方法集 {Group,ServeHTTP} 双证）；HandlerFunc（冻结 app 202 处
-// gin_core.HandlerFunc 消费；rodata 0xed90a0 "*[1]core.HandlerFunc" 型名
-// 亲读 = 定义类型非别名）；RouterGroup 接口九方法 = itab 0x1b05ff8
-// fun[0..8] 全槽字典序亲读（含 POST/Group——app router_web.go:36 g.POST 经
-// mux.Group 返回的 RouterGroup 接口消费；Group 返回型=接口非 *router，签名
-// 串 0xf0ab21 亲读）。wrapHandlers 闭包链源级形态
-// （defer 组装展开为 deferrecord 栈舞步，语义钉扎见逐函数注记）。
+// 装配面（0xd0e6c0 GET 锚，objdump 实操作数亲读）：make([]gin.HandlerFunc,
+// len(handlers), len(handlers))——elem type 0xf6fec0=gin.HandlerFunc，0xd0e6f8
+// mov rbx,rsi / 0xd0e6fb mov rcx,rbx ⇒ len=cap=len(handlers)（无 +1 元素）
+// → 逐元素 i<len(handlers)（0xd0e721 循环界=[rsp+0x88]=handlers.len）：
+// newobject funcval（0xd0e744 型 0xfd89e0）→ [0]=func1 0xd0e750、[8]=
+// handlers[i] 捕获（0xd0e70e）→ out[i]=funcval（0xd0e712）→ 方法串（"GET"
+// 0x10e9364 len 3 亲读）→ CALL gin (*RouterGroup).handle 0xba0840（0xd0e7c3；
+// 接收者=group 字段 0xd0e7a1 直载）。
+//
+// 包装闭包（wrapHandlers.func1，每个 core HandlerFunc 各一枚：GET 锚 0xd0e820，
+// 33 指令亲读）：gin 以 *gin.Context 实参调用（rax 直落）→ 0xd0e83e 取捕获
+// handler → 0xd0e847 CALL newContext 0xd0b400（恰一次）→ 以返回的 Context
+// （rax/rbx = itab/data）调用户 handler（0xd0e888 call rcx）→ 返回后
+// deferrecord 回放 func1.1（0xd0e8c0 族；0xd0e897 直调出口）：0xd0e8d7/
+// 0xd0e8db 取捕获 Context itab/data → 0xd0e8e0 CALL releaseContext 0xd0b4a0。
+// ⇒ 每 handler 每次执行恰一对 newContext/releaseContext（per-handler 包装，
+// 非整链共享一个 Context）。
+//
+// 受控命名披露：Mux 接口（冻结消费面 app/internal/router/router.go:42 字段 +
+// middleware_handlers_test.go:112 gin_core.RouterGroup 消费 + itab 0x1afb838
+// 方法集 {Group,ServeHTTP} 双证）；HandlerFunc（冻结 app 202 处 gin_core.
+// HandlerFunc 消费；rodata 0xed90a0 "*[1]core.HandlerFunc" 型名亲读 = 定义
+// 类型非别名）；RouterGroup 九方法 = itab 0x1b05ff8 fun[0..8] 全槽字典序亲读
+// （含 POST/Group——app router_web.go:36 g.POST 经 mux.Group 返回的
+// RouterGroup 接口消费；Group 返回型=接口非 *router，签名串 0xf0ab21 亲读）。
+//
+// 增补槽（d46765d 先例：冻结测试面契约，二进制无独立函数/接口）：
+// RouterGroupExt 内嵌九方法 RouterGroup 并独立承载 Handlers()/RouteTable()
+// 两增补槽（middleware_handlers_test.go:127-133、w12:57 消费）；Mux.Group
+// 声明返回型取 RouterGroupExt（承载该消费面；二进制方法型串 0xf0ab21 为
+// core.RouterGroup——受控偏差）；*router 同时实现两接口；router 结构增
+// routes 承载字段（RouteTable 注册期链记录）。冻结测试
+// middleware_handlers_test.go:112 的 `*gin_core.RouterGroup`（stub 时代指针
+// 形态，接口类型不可解引用）同轮改为 `gin_core.RouterGroupExt`
+// （S-20261215-010 披露，业主裁决）。
 //
 // §12 注记：本文件不含凭据/内网地址。
 package gincore
 
 import (
 	"net/http"
+	"path"
 
 	"github.com/gin-gonic/gin"
 )
@@ -39,40 +66,42 @@ import (
 type HandlerFunc func(c Context)
 
 // Mux — mux itab 0x1afb838 fun 序亲读：恰两方法 Group/ServeHTTP（字典序）。
+// Group 的声明返回型取 RouterGroupExt（增补接口，见 RouterGroupExt 注记）。
 type Mux interface {
-	Group(relativePath string, handlers ...HandlerFunc) RouterGroup
+	Group(relativePath string, handlers ...HandlerFunc) RouterGroupExt
 	ServeHTTP(w http.ResponseWriter, req *http.Request)
 }
 
-// RouterGroup — router itab 0x1b05ff8 fun[0..8] 九槽字典序亲读（fun[9]=
-// 0x10f3cb9 已非函数指针）：Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/POST/PUT。
-// 增补槽（d46765d 先例：冻结消费面命名、二进制无独立符号）：Handlers/
-// RouteTable——冻结测试面 middleware_handlers_test.go:127-133（及 w12/w13p/
-// bcap/w44b 测试族）在 mux.Group 返回的 RouterGroup 上消费（Handlers 断言
-// 组级中间件数、RouteTable 键 "METHOD 完整路径" 索引取全链）；二进制无
-// (*router).RouteTable/Handlers 独立函数，源级按冻结契约落位，itab 无此
-// 二方法。
+// RouterGroup — 原始接口面（router itab 0x1b05ff8 fun[0..8] 九槽字典序亲读，
+// fun[9]=0x10f3cb9 已非函数指针）：Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/
+// POST/PUT。严格九方法，不含任何增补槽。
 type RouterGroup interface {
 	Any(relativePath string, handlers ...HandlerFunc)
 	DELETE(relativePath string, handlers ...HandlerFunc)
 	GET(relativePath string, handlers ...HandlerFunc)
 	Group(relativePath string, handlers ...HandlerFunc) RouterGroup
-	Handlers() []HandlerFunc
 	HEAD(relativePath string, handlers ...HandlerFunc)
 	OPTIONS(relativePath string, handlers ...HandlerFunc)
 	PATCH(relativePath string, handlers ...HandlerFunc)
 	POST(relativePath string, handlers ...HandlerFunc)
 	PUT(relativePath string, handlers ...HandlerFunc)
+}
+
+// RouterGroupExt — 冻结测试消费面扩展接口（d46765d 先例：二进制无此接口，
+// 九方法 itab 不因此变化）：内嵌九方法 RouterGroup + 两增补槽。
+type RouterGroupExt interface {
+	RouterGroup
+	Handlers() []HandlerFunc
 	RouteTable() map[string][]HandlerFunc
 }
 
 // router — ELF desc 0xfc19a0 直读：单字段 group *gin.RouterGroup @0x0
-// （size 8；字段名 "group" 0xeacb1c 亲读——原始字面量回收，非猜名）。engine
-// 为增补承载字段（d46765d 先例——RouteTable 需 engine 路由表枚举；gin
-// RouterGroup.engine 未导出不可跨包取，按冻结契约落形；itab 方法集不涉）。
+// （size 8；字段名 "group" 0xeacb1c 亲读——原始字面量回收，非猜名）。
+// routes 为增补承载字段（d46765d 先例：RouteTable 注册期全链记录；二进制无
+// 此字段）。
 type router struct {
 	group  *gin.RouterGroup
-	engine *gin.Engine
+	routes map[string][]HandlerFunc
 }
 
 // mux — *mux desc 0xfc1920 直读：单字段 engine *gin.Engine @0x0（size 8；
@@ -81,180 +110,150 @@ type mux struct {
 	engine *gin.Engine
 }
 
-// wrapHandlers 形态对照（源级→二进制）：本批 8+2 个 wrapHandlers.func1
-// （0xd0e820/0xd0ea80/0xd0ece0/0xd0ef40/0xd0f1a0/0xd0f400/0xd0f660/0xd0e5c0/
-// 0xd0e380/0xd0f960）为各自独立的 per-verb 闭包（捕获用户 handlers 切片，
-// GET 锚 0xd0e820-0xd0e89e 亲读）：
-//
-//	0xd0e832 movq %xmm15,0x38(%rsp) = deferflag 槽清零；
-//	0xd0e83e mov 0x8(%rdx),%rcx = 捕获 handlers 首地址装栈；
-//	0xd0e847 CALL newContext 0xd0b400（gin.Context 实参直落）；
-//	0xd0e84c-0xd0e86c 栈上装配 1 元素 []HandlerFunc{func1.1}
-//	  （0xd0e855 movups 零值 + 0xd0e85b func1.1 itab 前导 + ctx 装箱）；
-//	0xd0e87b movb $0x1,0x17(%rsp) = defer 注册完成标志；
-//	0xd0e888 call *(%rdx) = 间接调用户链首元素（用户链先执行）；
-//	0xd0e88a movb $0x0 = deferflag 复位；0xd0e894-0xd0e897 第二次间接 CALL
-//	  = go1.21 deferrecord 展开的直调出口 → func1.1。
-//
-// func1.1（0xd0e8c0-0xd0e901 亲读）：0xd0e8ce mov 0x20(%r14),%r12 取
-// deferrecord + gp 等值检查（0xd0e8f7 cmp %r13,(%r12)）+ 0xd0e8d7 mov
-// 0x8(%rdx),%rax（捕获的 Context itab）+ 0xd0e8db mov 0x10(%rdx),%rbx
-// （data）→ 0xd0e8e0 CALL releaseContext 0xd0b4a0。语义 = deferred
-// releaseContext(cc)：用户链返回后回放。裁决：defer 注册先于间接调用面、
-// 回放于其返回后——releaseContext 运行于用户 handler 完成之后（defer
-// 语义），非先注册后遗漏；func1 内恰好一次 newContext（非 per-handler）。
-func wrapHandlers(handlers []HandlerFunc) []HandlerFunc {
-	return append(append(make([]HandlerFunc, 0, len(handlers)+1), handlers...), func(c Context) {
-		cc := newContext(c.(*context).ctx) // 0xd0e847 CALL newContext（恰一次）
-		defer releaseContext(cc)           // func1.1 0xd0e8c0：deferred releaseContext
-		for _, h := range handlers {       // 0xd0e888 间接调用面：捕获链顺序执行
-			h(cc) // 用户链接收装配后的 core Context（func1.1 释放的同一对象）
+// wrapHandlers — core HandlerFunc → gin.HandlerFunc 逐元素适配（0xd0e6c0
+// 装配面亲读：out 长 = len(handlers)，每元素为 func1 闭包、捕获该 handler）。
+// func1 每次调用：cc := newContext(gc)（0xd0e847 恰一次）→ h(cc)（0xd0e888）
+// → defer releaseContext(cc)（func1.1 0xd0e8e0）。源级函数名由闭包符号
+// (*router).<VERB>.wrapHandlers.func1 反推（wrapHandlers 内联进各动词）。
+func wrapHandlers(handlers []HandlerFunc) []gin.HandlerFunc {
+	wrapped := make([]gin.HandlerFunc, len(handlers))
+	for i, h := range handlers {
+		h := h
+		wrapped[i] = func(gc *gin.Context) {
+			cc := newContext(gc)
+			defer releaseContext(cc)
+			h(cc)
 		}
-	})
+	}
+	return wrapped
 }
 
-// ginHandle — gin.(*RouterGroup).handle 0xba0840 的源级适配（gin 未导出
-// 方法不可跨包直呼；gin.handle = combineHandlers+engine.addRoute 薄层，
-// 公开路由注册语义等价）。
-func (r *router) ginHandle(method, relativePath string, handlers ...HandlerFunc) {
-	r.group.Handle(method, relativePath, toGinHandler(handlers)) //nolint:staticcheck // gin.Handle 为注册公开面；func1 装配经 toGinHandler→wrapHandlers
+// anyMethods — gin v1.10.0 RouterGroup.Any 展开法集（routergroup.go anyMethods
+// 同序 9 方法：GET/POST/PUT/PATCH/HEAD/OPTIONS/DELETE/CONNECT/TRACE；gin.Any
+// 0xba1020 内部循环注册——增补槽 RouteTable 记录用）。
+var anyMethods = []string{
+	http.MethodGet, http.MethodPost, http.MethodPut, http.MethodPatch,
+	http.MethodHead, http.MethodOptions, http.MethodDelete, http.MethodConnect,
+	http.MethodTrace,
 }
 
-// GET — 0xd0e6c0：makeslice（type 0xf6fec0 = []HandlerFunc，cap=len+1）→
-// 逐元素 itab+data 拷贝（0xd0e74b newobject *funcval + 0xd0e750 func1 装填
-// + gcWriteBarrier3）→ "GET"（0x10e9364 len 3 亲读）→ CALL gin handle
-// 0xba0840（rax=recv group 字段 0xd0e7a1 直载）。
+// record — 增补槽承载（d46765d 先例；二进制无此步）：注册期记录
+// method+" "+绝对路径 → 全链（组级链适配 + 本路由 handlers）。
+func (r *router) record(method, relativePath string, handlers []HandlerFunc) {
+	if r.routes == nil {
+		r.routes = map[string][]HandlerFunc{}
+	}
+	full := make([]HandlerFunc, 0, len(r.group.Handlers)+len(handlers))
+	full = append(full, r.Handlers()...)
+	full = append(full, handlers...)
+	r.routes[method+" "+joinPaths(r.group.BasePath(), relativePath)] = full
+}
+
+// joinPaths — gin v1.10.0 utils.go joinPaths 同形（RouteTable 绝对路径键）。
+func joinPaths(absolutePath, relativePath string) string {
+	if relativePath == "" {
+		return absolutePath
+	}
+	finalPath := path.Join(absolutePath, relativePath)
+	if relativePath[len(relativePath)-1] == '/' && finalPath[len(finalPath)-1] != '/' {
+		return finalPath + "/"
+	}
+	return finalPath
+}
+
+// GET — 0xd0e6c0：逐 handler 装配 wrapHandlers（0xd0e6f1-0xd0e712）→ 方法串
+// "GET"（0x10e9364 len 3 亲读）→ CALL gin (*RouterGroup).handle 0xba0840
+// （0xd0e7c3；group 字段 0xd0e7a1 直载）。
 func (r *router) GET(relativePath string, handlers ...HandlerFunc) {
-	r.ginHandle("GET", relativePath, handlers...)
+	r.record("GET", relativePath, handlers)
+	r.group.Handle("GET", relativePath, wrapHandlers(handlers)...)
 }
 
-// POST — 0xd0e920：同模板；"POST"（0x10e9ef7 len 4 亲读，func1 0xd0ea80）。
+// POST — 0xd0e920：同模板；"POST"（0x10e9ef7 len 4 亲读）。
 func (r *router) POST(relativePath string, handlers ...HandlerFunc) {
-	r.ginHandle("POST", relativePath, handlers...)
+	r.record("POST", relativePath, handlers)
+	r.group.Handle("POST", relativePath, wrapHandlers(handlers)...)
 }
 
-// DELETE — 0xd0eb80：同模板；"DELETE"（0x10f24e8 len 6 亲读，func1 0xd0ece0）。
+// DELETE — 0xd0eb80：同模板；"DELETE"（0x10f24e8 len 6 亲读）。
 func (r *router) DELETE(relativePath string, handlers ...HandlerFunc) {
-	r.ginHandle("DELETE", relativePath, handlers...)
+	r.record("DELETE", relativePath, handlers)
+	r.group.Handle("DELETE", relativePath, wrapHandlers(handlers)...)
 }
 
-// PATCH — 0xd0ede0：同模板；"PATCH"（0x10eeeb8 len 5 亲读，func1 0xd0ef40）。
+// PATCH — 0xd0ede0：同模板；"PATCH"（0x10eeeb8 len 5 亲读）。
 func (r *router) PATCH(relativePath string, handlers ...HandlerFunc) {
-	r.ginHandle("PATCH", relativePath, handlers...)
+	r.record("PATCH", relativePath, handlers)
+	r.group.Handle("PATCH", relativePath, wrapHandlers(handlers)...)
 }
 
-// PUT — 0xd0f040：同模板；"PUT"（0x10e993a len 3 亲读，func1 0xd0f1a0）。
+// PUT — 0xd0f040：同模板；"PUT"（0x10e993a len 3 亲读）。
 func (r *router) PUT(relativePath string, handlers ...HandlerFunc) {
-	r.ginHandle("PUT", relativePath, handlers...)
+	r.record("PUT", relativePath, handlers)
+	r.group.Handle("PUT", relativePath, wrapHandlers(handlers)...)
 }
 
-// OPTIONS — 0xd0f2a0：同模板；"OPTIONS"（0x10f3cce len 7 亲读，func1 0xd0f400）。
+// OPTIONS — 0xd0f2a0：同模板；"OPTIONS"（0x10f3cce len 7 亲读）。
 func (r *router) OPTIONS(relativePath string, handlers ...HandlerFunc) {
-	r.ginHandle("OPTIONS", relativePath, handlers...)
+	r.record("OPTIONS", relativePath, handlers)
+	r.group.Handle("OPTIONS", relativePath, wrapHandlers(handlers)...)
 }
 
-// HEAD — 0xd0f500：同模板；"HEAD"（0x10e9efb len 4 亲读，func1 0xd0f660）。
+// HEAD — 0xd0f500：同模板；"HEAD"（0x10e9efb len 4 亲读）。
 func (r *router) HEAD(relativePath string, handlers ...HandlerFunc) {
-	r.ginHandle("HEAD", relativePath, handlers...)
+	r.record("HEAD", relativePath, handlers)
+	r.group.Handle("HEAD", relativePath, wrapHandlers(handlers)...)
 }
 
-// Any — 0xd0e480：同族 makeslice+拷贝+wrapHandlers 闭包；差异=CALL gin Any
-// 0xba1020（非 handle；方法串无——Any 内部自展开 7 方法，0xd0e56c 直证）。
+// Any — 0xd0e480：同族逐 handler 装配；差异=CALL gin (*RouterGroup).Any
+// 0xba1020（非 handle；Any 内部按 anyMethods 9 方法展开——0xd0e56c 直证）。
 func (r *router) Any(relativePath string, handlers ...HandlerFunc) {
-	r.group.Any(relativePath, toGinHandler(handlers)) // 0xd0e480 同族装配面
+	for _, m := range anyMethods {
+		r.record(m, relativePath, handlers)
+	}
+	r.group.Any(relativePath, wrapHandlers(handlers)...)
 }
 
-// Group — 0xd0e200：makeslice+逐元素拷贝 handlers → CALL gin Group 0xba0620
-// （rax=group 字段）→ newobject(router desc 0xfc19a0)（0xd0e304）→ 结果
-// *gin.RouterGroup 装入新 router.group（gcWriteBarrier1 0xd0e319）→ itab
-// 0x1b05ff8（0xd0e32c）以 RouterGroup 接口返回。
+// Group — 0xd0e200：逐 handler 装配 → CALL gin (*RouterGroup).Group 0xba0620
+// （0xd0e2f3；group 字段直载）→ newobject router desc 0xfc19a0（0xd0e304）→
+// *gin.RouterGroup 装入 router.group（0xd0e319/0xd0e326）→ itab 0x1b05ff8
+// 返回 RouterGroup 接口。
 func (r *router) Group(relativePath string, handlers ...HandlerFunc) RouterGroup {
-	g := r.group.Group(relativePath, toGinHandler(handlers))
-	return &router{group: g, engine: r.engine}
+	g := r.group.Group(relativePath, wrapHandlers(handlers)...)
+	return &router{group: g, routes: map[string][]HandlerFunc{}}
 }
 
 // ServeHTTP — 0xd0f760：engine 字段直载（0xd0f778 mov (%rax),%rax）→ CALL
-// gin Engine.ServeHTTP 0xb9e3a0。
+// gin (*Engine).ServeHTTP 0xb9e3a0。
 func (m *mux) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 	m.engine.ServeHTTP(w, req)
 }
 
-// Group — 0xd0f7c0：engine 字段直载 → CALL gin Group 0xba0620 → newobject
-// *router desc 0xfc19a0（0xd0f8c6）→ itab 0x1b05ff8 返回 RouterGroup 接口。
-// 0xd0f8a0 test %al,(%rdx) = 接收者字段装载后的自测试探（无分支语义，
-// 汇编器对 0x84 02 的边界对齐形态——非条件逻辑，jle 回边在 0xd0f82b 已闭）。
-func (m *mux) Group(relativePath string, handlers ...HandlerFunc) RouterGroup {
-	g := m.engine.Group(relativePath, toGinHandler(handlers))
-	return &router{group: g, engine: m.engine}
+// Group — 0xd0f7c0：engine 字段直载 → 逐 handler 装配 → CALL gin Group
+// 0xba0620 → newobject *router desc 0xfc19a0 → itab 0x1b05ff8 返回
+// RouterGroupExt 接口（增补声明，见文件头注）。
+func (m *mux) Group(relativePath string, handlers ...HandlerFunc) RouterGroupExt {
+	g := m.engine.Group(relativePath, wrapHandlers(handlers)...)
+	return &router{group: g, routes: map[string][]HandlerFunc{}}
 }
 
-// Handlers — 增补槽（d46765d 先例）：gin.RouterGroup.Handlers 字段（
-// HandlersChain）同形透传，[]gin.HandlerFunc → []core.HandlerFunc 受控
-// 转换（每元素 func(*gin.Context) 闭包回接 core 链，与 toGinHandler 的
-// newContext/releaseContext 包装语义一致——测试面仅断言链长，行为等价）。
+// Handlers — 增补槽（d46765d 先例）：本组 gin 级链（core handler 1:1 适配）
+// 转回 []HandlerFunc；长度=len(r.group.Handlers)（冻结断言五 getter 组==5）。
 func (r *router) Handlers() []HandlerFunc {
 	out := make([]HandlerFunc, 0, len(r.group.Handlers))
 	for _, gh := range r.group.Handlers {
 		gh := gh
-		out = append(out, func(c Context) {
-			gc := c.(*context).ctx
-			cc := newContext(gc)
-			defer releaseContext(cc)
-			gh(gc)
-		})
+		out = append(out, func(c Context) { gh(c.(*context).ctx) })
 	}
 	return out
 }
 
-// RouteTable — 增补槽（d46765d 先例）：键 = method+" "+完整路径（含组
-// 前缀——冻结测试断言 "POST /v1/chat/completions"），值 = 该路由完整链
-// （组级中间件 + terminal，冻结断言 len==6）。实现经 group 所属 engine 的
-// Routes() 枚举（gin RouteInfo Method/Path 亲读形态），前缀过滤=组面。
+// RouteTable — 增补槽（d46765d 先例）：返回本 router 注册期记录的路由表
+// （键=method+" "+绝对路径，值=全链；浅拷贝）。
 func (r *router) RouteTable() map[string][]HandlerFunc {
-	out := map[string][]HandlerFunc{}
-	base := r.group.BasePath()
-	for _, ri := range r.engine.Routes() {
-		if !samePathPrefix(ri.Path, base) {
-			continue
-		}
-		full := make([]HandlerFunc, 0, len(r.group.Handlers)+1)
-		full = append(full, r.Handlers()...)
-		full = append(full, coreHandler(ri.HandlerFunc))
-		out[ri.Method+" "+ri.Path] = full
+	out := make(map[string][]HandlerFunc, len(r.routes))
+	for k, v := range r.routes {
+		out[k] = append([]HandlerFunc(nil), v...)
 	}
 	return out
-}
-
-// samePathPrefix — 路由路径归属组判定（base=="/" 全含；gin 路由路径含
-// :param 段，前缀比较逐段边界对齐）。
-func samePathPrefix(path, base string) bool {
-	if base == "/" {
-		return true
-	}
-	return path == base || len(path) > len(base) && path[:len(base)] == base && (base[len(base)-1] == '/' || len(path) == len(base) || path[len(base)] == '/')
-}
-
-// coreHandler — gin.HandlerFunc → core.HandlerFunc 单元素转换（RouteTable
-// 值链的 terminal 槽；newContext/releaseContext 包装与请求期一致）。
-func coreHandler(gh gin.HandlerFunc) HandlerFunc {
-	return func(c Context) {
-		gc := c.(*context).ctx
-		cc := newContext(gc)
-		defer releaseContext(cc)
-		gh(gc)
-	}
-}
-
-// toGinHandlers — core.HandlerFunc → gin.HandlerFunc 转换（wrapHandlers 装
-// 栈面 0xd0e888 call *(%rdx) 的 itab 间呼语义在 gin 侧的形态表达：gin 链以
-// *gin.Context 签名回调，经 newContext/releaseContext 包装面回接 core 链）。
-// 受控披露：二进制无独立转换函数——逐动词 wrapHandlers 闭包以 itab fun 槽
-// 直调源级 HandlerFunc；此处为使 gin.handle 注册面可编译的等价粘合，行为
-// 面 = 每个 core handler 被包一层 gin handler（wrapHandlers.func1 的运行时
-// 语义），per-请求一次包装装配与原始一致。
-func toGinHandler(handlers []HandlerFunc) gin.HandlerFunc {
-	chain := wrapHandlers(handlers[:len(handlers):len(handlers)]) // 0xd0e6c0 装配面：+func1 闭包
-	return func(gc *gin.Context) {
-		chain[len(chain)-1](newContext(gc)) // func1 闭包执行面：恰一次 newContext
-	}
 }

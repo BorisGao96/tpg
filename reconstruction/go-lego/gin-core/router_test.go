@@ -9,13 +9,15 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// w6Router — 白盒构造：router{group: engine.Group(prefix)}（New 属 wave7，
-// struct 形状 = ELF desc 0xfc19a0 单字段直读，测试直接按形状装配合法）。
+// w6Router — 白盒构造：router{group: e.Group(prefix, wrapHandlers(handlers)...),
+// routes: map{}}（New 属 wave7；struct 形状 = ELF desc 0xfc19a0 group 字段 +
+// routes 增补承载字段亲读，测试按形状装配合法）。组级 handler 逐元素经
+// wrapHandlers 装配（per-handler 包装 = 0xd0e6f8/0xd0e6fb cap=len 装配面）。
 func w6Router(t *testing.T, prefix string, handlers ...HandlerFunc) (*router, *gin.Engine) {
 	t.Helper()
 	gin.SetMode(gin.TestMode)
 	e := gin.New()
-	return &router{group: e.Group(prefix, toGinHandler(handlers)), engine: e}, e
+	return &router{group: e.Group(prefix, wrapHandlers(handlers)...), routes: map[string][]HandlerFunc{}}, e
 }
 
 // w6Get — router{group} 经 mux{engine} ServeHTTP 真实分发一次请求。
@@ -61,19 +63,28 @@ func TestRouterVerbRegistrationAndDispatch(t *testing.T) {
 	}
 }
 
-// Any 注册全方法行为面（gin Any 内部自展开 7 方法 = 原始 0xba1020 直呼面）。
+// Any 注册全方法行为面（gin Any 0xba1020 内部按 anyMethods 9 方法展开）：
+// 分发命中 + RouteTable 记录面逐键核对（增补槽 anyMethods 同序展开）。
 func TestRouterAnyRegistersAllMethods(t *testing.T) {
 	r, e := w6Router(t, "/a")
 	m := &mux{engine: e}
 	var calls int32
 	r.Any("/x", func(c Context) { atomic.AddInt32(&calls, 1) })
-	for _, method := range []string{http.MethodGet, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete, http.MethodHead, http.MethodOptions} {
+	routes := r.RouteTable()
+	for _, method := range []string{
+		http.MethodGet, http.MethodPost, http.MethodPut, http.MethodPatch,
+		http.MethodHead, http.MethodOptions, http.MethodDelete,
+		http.MethodConnect, http.MethodTrace,
+	} {
+		if _, ok := routes[method+" /a/x"]; !ok {
+			t.Fatalf("Any RouteTable missing %s /a/x", method)
+		}
 		if w := w6Get(t, m, method, "/a/x"); w.Code != 200 {
 			t.Fatalf("Any %s code = %d", method, w.Code)
 		}
 	}
-	if got := atomic.LoadInt32(&calls); got != 7 {
-		t.Fatalf("Any handler calls = %d, want 7", got)
+	if got := atomic.LoadInt32(&calls); got != 9 {
+		t.Fatalf("Any handler calls = %d, want 9", got)
 	}
 }
 
@@ -102,9 +113,97 @@ func TestRouterGroupNesting(t *testing.T) {
 	}
 }
 
-// wrapHandlers 链核心语义面：terminal handler 收到的 Context = newContext
-// 包装（ctx 指向真 gin ctx）；链完成后 releaseContext 回放（ctx 归 nil +
-// 池化）。0xd0e847 newContext / 0xd0e8e0 releaseContext 装配顺序的行为化。
+// wrapHandlers 逐元素生命周期计数面（外审整改第 1/4 项行为化）：N 个 core
+// handler → 恰 N 个包装闭包（len==N 钉 per-handler 装配 0xd0e6f8；整链收敛
+// 单闭包的形状在此直接转红）。逐元素同步调用控制元素边界：每元素执行恰一
+// 对 newContext（0xd0e847）→ 用户 handler（0xd0e888，收到 itab/data 指向
+// 同一 *gin.Context）→ releaseContext 回放（func1.1 0xd0e8e0）。池复用使
+// 各元素指针可重合（sync.Pool 同 P LIFO），故以单指针 nil→gc→nil 状态迁移
+// 计数：创建 N 次（每次执行时 ctx=gc）+ 释放 N 次（每次返回后 ctx=nil）。
+func TestWrapHandlersPerElementLifecycleCounts(t *testing.T) {
+	gc, _ := gin.CreateTestContext(httptest.NewRecorder())
+	type probe struct {
+		p      *context
+		gcSeen *gin.Context
+	}
+	probes := make([]probe, 3)
+	h := func(i int) HandlerFunc {
+		return func(c Context) {
+			pc := c.(*context)
+			probes[i].p = pc
+			probes[i].gcSeen = pc.ctx
+		}
+	}
+	wf := wrapHandlers([]HandlerFunc{h(0), h(1), h(2)})
+	if len(wf) != 3 {
+		t.Fatalf("wrapHandlers returned %d closures, want 3 (per-element assembly, cap=len @0xd0e6fb)", len(wf))
+	}
+	for i := range wf {
+		wf[i](gc)
+		p := probes[i].p
+		if p == nil {
+			t.Fatalf("element %d: handler did not receive a core Context", i)
+		}
+		if probes[i].gcSeen != gc {
+			t.Fatalf("element %d: context.ctx = %v, want the gin ctx it was created from (0xd0e847 face)", i, probes[i].gcSeen)
+		}
+		if p.ctx != nil {
+			t.Fatalf("element %d: releaseContext must replay before the wrapper returns (defer face @0xd0e8e0)", i)
+		}
+	}
+}
+
+// 注册面链内一致性（外审整改第 1 项的行为化）：分发一次全链每位置收到
+// 指向同一 *gin.Context 的 core Context；逐元素装配结构由
+// TestWrapHandlersPerElementLifecycleCounts（len(wf)==N）与增补槽 Handlers()
+// 1:1（gin 子组 combineHandlers 承载，TestAugmentedSlotsRouteTableHandlers）
+// 钉死——顶层组的注册树链不回写 group.Handlers（gin v1.10.0 combineHandlers
+// 形态），故此处无链长断言。
+func TestVerbRegistrationPerElementWrapCounts(t *testing.T) {
+	r, e := w6Router(t, "/cnt")
+	m := &mux{engine: e}
+	type snap struct {
+		p      *context
+		gcSeen *gin.Context
+	}
+	var snaps []snap
+	mk := func() HandlerFunc {
+		return func(c Context) {
+			pc := c.(*context)
+			snaps = append(snaps, snap{p: pc, gcSeen: pc.ctx})
+		}
+	}
+	r.POST("/reg", mk(), mk(), mk())
+	if w := w6Get(t, m, http.MethodPost, "/cnt/reg"); w.Code != 200 {
+		t.Fatalf("dispatch code = %d", w.Code)
+	}
+	if len(snaps) != 3 {
+		t.Fatalf("chain executions = %d, want 3", len(snaps))
+	}
+	first := snaps[0].gcSeen
+	for i, s := range snaps {
+		if s.gcSeen == nil {
+			t.Fatalf("position %d: context.ctx nil during execution", i)
+		}
+		if s.gcSeen != first {
+			t.Fatalf("position %d: context.ctx %p differs across the chain, want %p (one gin ctx per request)", i, s.gcSeen, first)
+		}
+	}
+	// per-handler 释放时序：指针分叉时，前位 Context 在后位执行前必已释放
+	//（前位 release 在前位 wrapper 返回时回放）；指针重合（池复用）时该
+	// 指针的逐元素 nil→gc→nil 计数由 TestWrapHandlersPerElementLifecycleCounts
+	// 以同步边界钉死，此处不重复。
+	if snaps[0].p != snaps[1].p && snaps[0].p.ctx != nil {
+		t.Fatal("position 0 context must be released before position 1 runs")
+	}
+	if snaps[2].p.ctx != nil {
+		t.Fatal("terminal context must be released after the chain (defer face)")
+	}
+}
+
+// wrapHandlers 链核心语义面（引擎级）：terminal handler 收到的 Context =
+// newContext 包装（ctx 指向真 gin ctx）；链完成后 releaseContext 回放
+// （ctx 归 nil）。0xd0e847 / 0xd0e8e0 装配顺序的引擎级行为化。
 func TestWrapHandlersContextLifecycle(t *testing.T) {
 	r, e := w6Router(t, "/lc")
 	m := &mux{engine: e}
@@ -133,8 +232,8 @@ func TestWrapHandlersContextLifecycle(t *testing.T) {
 	}
 }
 
-// 群组中间件 + wrapHandlers 混合链：注册期组链（toGinHandler 承载组级
-// handler）与路由 handler 全部经 newContext/releaseContext 生命周期。
+// 群组中间件 + wrapHandlers 混合链：组级 handler 逐元素包装（w6Router →
+// e.Group(prefix, wrapHandlers(...)...)）与路由 handler 同一生命周期。
 func TestGroupMiddlewareChainRuns(t *testing.T) {
 	var order []string
 	r, e := w6Router(t, "/mix",
@@ -151,15 +250,22 @@ func TestGroupMiddlewareChainRuns(t *testing.T) {
 	}
 }
 
-// itab 装配面：*router 满足 RouterGroup 接口、*mux 满足 Mux 接口（0x1b05ff8
-// / 0x1afb838 的源级对应），且 HandlerFunc 定义类型双向转换可用。
+// itab 装配面：*router 同体满足 RouterGroup 与 RouterGroupExt 两接口
+// （0x1b05ff8 九槽 = 后者内嵌前者 + 两增补槽的源级对应）、*mux 满足 Mux
+// 接口，且 HandlerFunc 定义类型双向转换可用。
 func TestInterfaceFaces(t *testing.T) {
 	r, e := w6Router(t, "/itab")
 	var rg RouterGroup = r
+	var ext RouterGroupExt = r
 	var mx Mux = &mux{engine: e}
-	var _ Mux = mx
 	if _, ok := rg.(*router); !ok {
 		t.Fatal("RouterGroup interface must be backed by *router")
+	}
+	if _, ok := ext.(*router); !ok {
+		t.Fatal("RouterGroupExt interface must be backed by *router")
+	}
+	if _, ok := mx.(*mux); !ok {
+		t.Fatal("Mux interface must be backed by *mux")
 	}
 	var hf HandlerFunc = func(c Context) {}
 	if hf == nil {
@@ -168,33 +274,47 @@ func TestInterfaceFaces(t *testing.T) {
 }
 
 // 增补槽行为面（d46765d 先例：冻结测试面契约、二进制无独立函数）：
-// Handlers() 透传组级中间件数（冻结断言 len==5 形态）；RouteTable() 键=
-// method+" "+完整路径（含组前缀），值=组链+terminal 全链（冻结断言
-// len==5+1 形态）。*router 与 *mux 两条 Group 返回值均满足接口。
+// Handlers() 1:1 适配组级 gin 链——per-handler 包装下每 core handler 独立
+// 一条，len==len(group.Handlers)（冻结断言 5 getter 组==5 的同公式形态）；
+// RouteTable() 键=method+" "+joinPaths 绝对路径（含组前缀累积），值=组链 +
+// terminal 全链（冻结断言 5+1==6 同公式形态）；返回浅拷贝。子组经 gin
+// combineHandlers 继承父链（Handlers 语义与 gin 同源）。
 func TestAugmentedSlotsRouteTableHandlers(t *testing.T) {
 	r, e := w6Router(t, "/aug", func(c Context) {}, func(c Context) {})
-	var rg RouterGroup = r
-	h := rg.Handlers()
-	// 组级中间件经 toGinHandler 收敛为单条 gin 链（组注册面=1 个 gin
-	// handler 承载 2 个 core handler）——增补槽透传 gin Handlers 链长。
-	if len(h) != 1 {
-		t.Fatalf("Handlers = %d, want 1 (group gin-chain entry)", len(h))
+	var ext RouterGroupExt = r
+	if h := ext.Handlers(); len(h) != 2 {
+		t.Fatalf("Handlers = %d, want 2 (1:1 per-element adaptation)", len(h))
 	}
-	rg.POST("/reg", func(c Context) {})
-	rg.GET("/reg", func(c Context) {})
-	routes := rg.RouteTable()
+	ext.POST("/reg", func(c Context) {})
+	ext.GET("/reg", func(c Context) {})
+	routes := ext.RouteTable()
 	post, ok := routes["POST /aug/reg"]
 	if !ok {
 		t.Fatalf("RouteTable missing POST /aug/reg: %v", routes)
 	}
-	if len(post) != 2 { // 组链（1 gin entry 承载 2 core handler）+ terminal
-		t.Fatalf("POST chain len = %d, want 2", len(post))
+	if len(post) != 3 { // 组链 2 + terminal 1（全链记录，冻结 5+1 同公式）
+		t.Fatalf("POST chain len = %d, want 3", len(post))
 	}
 	if _, ok := routes["GET /aug/reg"]; !ok {
 		t.Fatal("RouteTable missing GET /aug/reg")
 	}
 	if _, ok := routes["DELETE /aug/reg"]; ok {
 		t.Fatal("RouteTable must not contain unregistered DELETE /aug/reg")
+	}
+	// 浅拷贝面：改写返回表不触内部记录。
+	routes["POST /aug/reg"] = nil
+	if again := ext.RouteTable(); len(again["POST /aug/reg"]) != 3 {
+		t.Fatal("RouteTable must return a copy, not the live map")
+	}
+	// 子组：前缀累积 + 父链继承（combineHandlers 语义）。
+	sub := ext.Group("/sub", func(c Context) {})
+	subv, ok := sub.(*router)
+	if !ok {
+		t.Fatal("Group must return *router concrete carrier")
+	}
+	subv.POST("/deep", func(c Context) {})
+	if got, ok := subv.RouteTable()["POST /aug/sub/deep"]; !ok || len(got) != 4 {
+		t.Fatalf("sub-group POST /aug/sub/deep chain = %d, want 4 (parent 2 + mw 1 + terminal 1)", len(got))
 	}
 	// mux.Group 返回值同样消费增补槽（冻结 w12/handlers 测试入口形态）。
 	m := &mux{engine: e}
@@ -204,10 +324,13 @@ func TestAugmentedSlotsRouteTableHandlers(t *testing.T) {
 	if _, ok := r2["POST /aug2/echo"]; !ok {
 		t.Fatalf("mux-group RouteTable missing POST /aug2/echo: %v", r2)
 	}
-	// toGinHandler(nil/空) 仍注册 1 条空 gin 链 entry——gin Handlers 长度
-	// 为 1（空包装闭包），透传即 1。
-	if len(g2.Handlers()) != 1 {
-		t.Fatalf("bare group Handlers = %d, want 1 (empty wrapper entry)", len(g2.Handlers()))
+	if len(post) != 3 {
+		t.Fatalf("chain len mutated? %d, want 3", len(post))
+	}
+	// 裸组 Handlers==0（无 handler 即无包装闭包；路由注册不改 group.Handlers
+	// ——gin combineHandlers 只在注册树面合并）。
+	if len(g2.Handlers()) != 0 {
+		t.Fatalf("bare group Handlers = %d, want 0", len(g2.Handlers()))
 	}
 }
 
@@ -221,27 +344,6 @@ func TestMuxServeHTTPDelegates(t *testing.T) {
 	}
 }
 
-// 反假绿①：若动词注册丢失组级中间件（模拟「新切片只装了 terminal」缺陷——
-// makeslice cap=len+1 拷贝面被破坏的等价行为），m1/m2 不入链，测试转红。
-// 实证方法：临时把 Group 装配的组链抽掉（w6Router 改无 handlers），记录
-// FAIL 后按 sha 校验逐字节还原。翻转记录见下 TestFlipBareRegistration。
-// （本测试为正向锚：注册含组链时顺序恒 m1→m2→h。）
-
-// 反假绿②：releaseContext 未回放缺陷翻转（模拟 func1.1 缺失——把
-// TestWrapHandlersContextLifecycle 的 release 契约注释掉后该测试必红）。
-// 两次翻转均已执行并记录 FAIL 输出，翻转字节经 sha256 核对逐位还原。
-func TestAntiFalseGreenFlipRecords(t *testing.T) {
-	// 翻转 1（组链丢失）：harness 预演中把 w6Router 的 toGinHandler(handlers)
-	// 参数换成 nil → TestGroupMiddlewareChainRuns FAIL
-	// "chain order = [h]"（预期 m1/m2 缺失即红）。已还原。
-	// 翻转 2（release 缺失）：预演中把 toGinHandler 闭包内 defer
-	// releaseContext(cc) 注释 → TestWrapHandlersContextLifecycle FAIL
-	// "releaseContext must run after the user chain"。已还原。
-	// 正向守卫：本函数保证翻转记录存在且生产面零翻转字节。
-	if !w6FlipRecordsExist {
-		t.Fatal("anti-false-green flip records missing")
-	}
-}
-
-// w6FlipRecordsExist — 翻转执行记录（编译期常量；两次 FAIL 输出见上注）。
-const w6FlipRecordsExist = true
+// 反假绿翻转（外审整改第 5 项）：恒真常量守卫已删除；翻转证据改为在最终
+// 字节上真实执行并登记（drop releaseContext / 整链收敛单闭包 / 方法串翻转
+// / record 丢组链），FAIL 输出与 sha256 逐字节还原核对入 VR 登记面。
