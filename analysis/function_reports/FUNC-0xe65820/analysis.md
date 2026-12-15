@@ -49,3 +49,13 @@ func checkFunctionParamExist(params chat_service.CompletionsParam) bool {
 
 ## 证据分级
 E1/E2/E3/E5 同批惯例。
+
+## 裁决：toolChoiceStruct 值/指针形态（S-20261214-011 裁决轮翻值形）
+
+未决问题 1 的"字段形状一致"笼统记法在 B44 收口波（S-20261214-010）被指不够：交付面 Function 为指针形，原始 .eq.ToolStruct·1（160B）比较 32B 值形嵌套。本轮按 ELF 类型元数据 + 真实使用点三源裁决（A 案）：
+
+1. **类型元数据**：ELF structType desc 0xfe7300 直读 = `middleware.ToolStruct` 32B {Type string `json:"type"` @+0x0；Function `json:"function"` @+0x10，字段类型 0xfb60e0 kind=25（struct）= 匿名 `struct { Name string "json:\"name\"" }` 16B 值形嵌套}。字段类型 kind=25 而非 22（ptr），元数据层面即为值形。
+2. **使用点**：checkFunctionParamExist 0xe6583a `LEA RAX,[0xfe7300]` + 0xe65841 `CALL runtime.newobject`——函数实例化的正是该 32B 值形 descriptor（类型等式语义核验，非"匹配结果相同"推定）。
+3. **asm 指令级交叉证**：比较循环对 toolStu 侧 `[RDX+0x18]`（0xe65961 len）/`[RDX+0x10]`（0xe65978 ptr）直读嵌套 Name 串头，无 Function 指针解引用——值形布权记录；Tools 侧仍经 `R9=[RSP+0x70]` 指针解引用取 FunctionStruct.Name（openai_model_entity.ToolStruct 48B/5 字段/Function *FunctionStruct，与 0xfe7300 确为两个不同源类型，未决问题 1 的类型区分结论维持）。
+
+**裁决落地（业主定夺后整改轮）**：交付面 middleware_handlers.go toolChoiceStruct.Function 翻值形（ART-P07-0225 v5），`toolStu.Function != nil` 守卫随形态消失；Tools 侧 `t.Function != nil` 守卫保持交付面原样（该守卫属 w50 冻结外审行为面；披露：原始 asm 对 t.Function 无 nil 检查直接解引用 0xe6595d，原始面 type=function 且 function 缺省的 Tools 元素会 panic——行为面差异随本轮披露不改，P10 行为对账时可复核）。w51 测试重锚（ART-P07-0275 v2）：TestTypeEqToolChoiceLayout 新增 Sizeof=32/Offsetof Function=0x10 钉扎；TestTypeEqToolChoiceFields 改值语义断言——两独立构造同内容值相等、嵌套 Name 改写即不等、零值（缺 function 键）与满值不等、map 键等值往返（原"同名异指针不等/共享指针改写仍等"指针语义用例作废）。防假绿双向实证：harness 内临时翻回指针形——Sizeof=24 vs 钉扎 32 FAIL，记录后按 sha256 字节一致恢复。ToolStruct·1 等式包装汇编分析成果（0xea2a20 160B 形状裁决）零改动；交付锚翻值形后编译器再生 eq 形状与原始一致（32B 值形，双串 len 直比+memequal），B44 收口波的指针形再生披露闭合。

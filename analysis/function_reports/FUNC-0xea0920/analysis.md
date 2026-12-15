@@ -83,3 +83,9 @@ slot74；不在 chat 五链——image_and_audio 路由组打点成员（LogScen
 
 ## 证据分级
 E1 结构类型全字段解码；E2 asm；E3 DB 边（24 直呼+2 间接）；E5 反编译一致。
+
+## 勘误：multiModelApiTraceStruct omitempty 族（S-20261214-011 整改轮修复）
+
+上表 json tag 列为前缀实证（截断记法）。B44 收口波（S-20261214-010）全字段解码披露：ELF structType desc 0x10a1320 直读 omitempty 恰 9 项——ApiUser(+0x30)/Qid(+0x40)/Mid(+0x50)/MMApiTextSensiCost(+0x60)/MMApiImgSensiCost(+0x68)/MMApiModelCost(+0x70)/MMApiS3Cost(+0x78)/MMApiModelName(+0x88)/MMApiKeyName(+0x98)；LogScene/RequestId/ApiKey/MMApiTotalCost(+0x80) 无 omitempty。交付面此前仅 Qid/Mid 带之，缺 7 处——trace 日志零值字段多打行为面 erratum。
+
+**修复记录（业主定夺后整改轮）**：交付面 middle_update_log.go 按上列 9 项补齐 omitempty（TotalCost 经 ELF 亲读确认不属 9 项，保持无 omitempty——避免反向过度整改）（ART-P07-0231 v2）。测试重锚：middleware_w12_test.go 新增 TestUpdateLogTraceOmitEmpty——零值结构 Marshal 仅 log_scene/request_id/api_key/mm_api_total_cost 四键在场、满字段结构 13 键全在场。防假绿双向实证：harness 内临时撤销 7 项 omitempty——零值结构假红（多打 mm_api_s3_cost/mm_api_key_name 等 7 键），FAIL 记录后按 sha256 字节一致恢复。

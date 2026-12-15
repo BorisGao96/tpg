@@ -371,3 +371,33 @@ func TestServeHTTPNotFound(t *testing.T) {
 		t.Fatalf("code = %d, want 404", w.Code)
 	}
 }
+
+// TestResolveAppMetadataTagBinding — S-20261214-011 tag 勘误轮：appInfo json tag 必须绑定
+// 原始 ELF 键名 appId/externalId/appName（structType desc 0x10096a0 直读）。正向=三字段
+// 全绑定（AppId 覆盖 rawApp）；负向=旧错误键名 app_id 族必须不绑定（app 回退 rawApp、
+// 外键/应用名落空）——旧实现与旧 tag 互证时负向本会假绿，翻正后即为判别用例。
+func TestResolveAppMetadataTagBinding(t *testing.T) {
+	tc := newTestCache()
+	tc.m["llmsec.cache.app_info:app-pos"] = `{"appId":"appA","externalId":"ext1","appName":"名称A"}`
+	app, ext, name := resolveAppMetadata(tc, "app-pos")
+	if app != "appA" || ext != "ext1" || name != "名称A" {
+		t.Fatalf("positive binding: got (%q,%q,%q), want (appA,ext1,名称A)", app, ext, name)
+	}
+	// 部分键：AppId 缺席 → rawApp 回退，其余键仍绑定。
+	tc.m["llmsec.cache.app_info:app-partial"] = `{"externalId":"ext2","appName":"名称B"}`
+	app, ext, name = resolveAppMetadata(tc, "app-partial")
+	if app != "app-partial" || ext != "ext2" || name != "名称B" {
+		t.Fatalf("partial binding: got (%q,%q,%q), want (app-partial,ext2,名称B)", app, ext, name)
+	}
+	// 负向：错误键名（旧交付面 app_id 族）不得绑定。
+	tc.m["llmsec.cache.app_info:app-neg"] = `{"app_id":"wrong","external_id":"wrong","app_name":"wrong"}`
+	app, ext, name = resolveAppMetadata(tc, "app-neg")
+	if app != "app-neg" || ext != "" || name != "" {
+		t.Fatalf("negative binding: got (%q,%q,%q), want (app-neg,,)", app, ext, name)
+	}
+	// 空缓存回退五路之一：键缺失 → (rawApp,"","")。
+	app, ext, name = resolveAppMetadata(tc, "app-missing")
+	if app != "app-missing" || ext != "" || name != "" {
+		t.Fatalf("missing-key fallback: got (%q,%q,%q)", app, ext, name)
+	}
+}

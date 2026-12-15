@@ -490,11 +490,13 @@ type appInfoGetter interface {
 	Get(key string) (string, error)
 }
 
-// appInfo — 三字段结构（报告未决 1：完整 rtype 命名留类型清单批次）。
+// appInfo — 三字段结构（ELF structType desc 0x10096a0 直读：48B/3 串字段，tag 区
+// =appId/externalId/appName；S-20261214-011 勘误轮由 app_id 族翻正——tag 错时缓存值
+// 解析落空，ExternalId/AppName 丢失、AppId 回退 rawApp）。
 type appInfo struct {
-	AppId      string `json:"app_id"`
-	ExternalId string `json:"external_id"`
-	AppName    string `json:"app_name"`
+	AppId      string `json:"appId"`
+	ExternalId string `json:"externalId"`
+	AppName    string `json:"appName"`
 }
 
 // resolveAppMetadata — (app, externalApp, appName)；失败五路均 (rawApp,"","")。
@@ -749,11 +751,15 @@ func (m *middleware) checkParamRange(c gin_core.Context, p *chat_service.Complet
 	return p, false, "", nil, 0 // 0xe6573c-0xe65789 放行
 }
 
-// toolChoiceStruct — middleware 本地 ToolStruct 型（FUNC-0xe65820 报告：Type + Function.Name，
-// 与 openai_model_entity.ToolStruct 为两个不同类型，置信 A）。
+// toolChoiceStruct — middleware 本地 ToolStruct 型（ELF structType desc 0xfe7300 直读：
+// 32B {Type string `json:"type"`; Function struct{Name string `json:"name"`}
+// `json:"function"` 值形嵌套}；使用点 0xe6583a LEA [0xfe7300]+newobject 直证对应本型，
+// 与 openai_model_entity.ToolStruct（48B/Function *FunctionStruct）为两个不同源类型。
+// S-20261214-011 裁决轮由 Function 指针形翻值形——asm 交叉证：比较循环对 toolStu 侧
+// [RDX+0x10]/[RDX+0x18] 直读嵌套 Name 串头（无 nil 解引用），Tools 侧仍经指针解引用）。
 type toolChoiceStruct struct {
 	Type     string `json:"type"`
-	Function *struct {
+	Function struct {
 		Name string `json:"name"`
 	} `json:"function"`
 }
@@ -775,7 +781,7 @@ func checkFunctionParamExist(params chat_service.CompletionsParam) bool {
 	}
 	if toolStu.Type == "function" { // len==8 + 0x6e6f6974636e7566（0xe65980）
 		for _, t := range params.Tools {
-			if t.Type == "function" && t.Function != nil && toolStu.Function != nil && t.Function.Name == toolStu.Function.Name {
+			if t.Type == "function" && t.Function != nil && t.Function.Name == toolStu.Function.Name {
 				return true // 命中 → 通过
 			}
 		}

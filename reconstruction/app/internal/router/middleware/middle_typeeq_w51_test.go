@@ -16,7 +16,8 @@
 //	·PromptJsonStruct·12(0xea27c0, 80B)       → searchKeywordPromptParam
 //	·PromptJsonStruct·3/6/9(0xea2840/28e0/2980, 32B×3) → intentPromptParam（三副本折叠单型，
 //	  再生 1 份 vs 原始 3 份同构副本——折叠披露随轮）
-//	·ToolStruct·1(0xea2a20, 32B)        → toolChoiceStruct（Function 指针形 vs 原始值形——披露随轮）
+//	·ToolStruct·1(0xea2a20, 32B)        → toolChoiceStruct（S-20261214-011 裁决轮翻值形，
+//	  与原始 32B 值形同构——原指针形披露已闭合）
 //	·appInfo(0xea2ac0, 48B)             → appInfo（resolveAppMetadata Unmarshal）
 //	·struct{Intent;Category}(0xea2b80, 32B)   → 匿名结构就地构造（GetIntentResult 族）
 //	·[1]BatchInsertParamSegments(0xea2c20, 48B) → [1] 元素内联比较（GetIntentResultNew.func1
@@ -263,19 +264,30 @@ func TestTypeEqIntentPromptFields(t *testing.T) {
 }
 
 // --- 6. type:.eq.ToolStruct·1（0xea2a20；32B {Type, Function struct{Name}}；交付面
-//     toolChoiceStruct 为 Function 指针形（披露随轮）：等式含 Type + Function 槽整体） ---
+//     toolChoiceStruct 经 S-20261214-011 裁决轮翻值形（ELF desc 0xfe7300 kind=25 +
+//     使用点 0xe6583a LEA 直证）——等式含 Type + 嵌套 Name 两串值语义比较 ---
+
+func TestTypeEqToolChoiceLayout(t *testing.T) {
+	if got := unsafe.Sizeof(toolChoiceStruct{}); got != 32 { // 0x20 desc 0xfe7300
+		t.Fatalf("toolChoiceStruct size = %d, want 32", got)
+	}
+	if got := unsafe.Offsetof(toolChoiceStruct{}.Function); got != 0x10 {
+		t.Fatalf("Function offset = %#x, want 0x10", got)
+	}
+}
 
 func TestTypeEqToolChoiceFields(t *testing.T) {
-	base := toolChoiceStruct{Type: "function", Function: &struct {
-		Name string `json:"name"`
-	}{Name: "n"}}
+	base := toolChoiceStruct{Type: "function"}
+	base.Function.Name = "n"
 	if base != base {
 		t.Fatal("self equality failed")
 	}
-	// 指针形披露：交付面 Function 为 *struct —— == 比较指针身份而非 Name 内容
-	// （原始 ToolStruct·1 值形比较两串 memequal，同名异指针在原始面相等）。
-	if got := base; got != base {
-		t.Fatal("shared pointer copy must be equal")
+	// 值语义（原始 ToolStruct·1 同形）：同名异值即相等——两独立构造的同内容值必须相等，
+	// 比较的是 Type 串 + 嵌套 Name 串内容（160B eq：len 直比 + memequal），非指针身份。
+	other := toolChoiceStruct{Type: "function"}
+	other.Function.Name = "n"
+	if other != base {
+		t.Fatal("equal value constructions must be equal (value-form semantics)")
 	}
 	got := base
 	got.Type = "x"
@@ -283,16 +295,17 @@ func TestTypeEqToolChoiceFields(t *testing.T) {
 		t.Fatal("perturbed Type must be unequal")
 	}
 	got = base
-	got.Function = &struct {
-		Name string `json:"name"`
-	}{Name: "n"} // 同名异指针
+	got.Function.Name = "x" // 值形：嵌套 Name 改写即不等（原指针形经共享指针改写仍相等——已废弃语义）
 	if got == base {
-		t.Fatal("different Function pointer must be unequal (pointer-form semantics)")
+		t.Fatal("perturbed nested Function.Name must be unequal (value-form semantics)")
 	}
-	got = base              // 恢复共享指针前置
-	got.Function.Name = "x" // 经共享指针改写 Name
-	if got != base {
-		t.Fatal("name mutation via shared pointer must stay equal (pointer-form semantics)")
+	zero := toolChoiceStruct{} // ToolChoice 缺 function 键 → 值形零串（原指针形为 nil 指针——已废弃语义）
+	if zero == base {
+		t.Fatal("zero value must differ from populated value")
+	}
+	m := map[toolChoiceStruct]int{base: 1}
+	if v, ok := m[other]; !ok || v != 1 {
+		t.Fatal("map round-trip with equal-valued key failed")
 	}
 }
 

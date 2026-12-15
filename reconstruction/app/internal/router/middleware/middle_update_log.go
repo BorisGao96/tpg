@@ -23,20 +23,22 @@ import (
 
 // multiModelApiTraceStruct — FUNC-0xea0920 报告字段表（structType 0x10a1320，偏移
 // +0x00..+0x98；json tag 于 ELF 0xee6a55 起连续区）。middleware 包本地型。
+// S-20261214-011 勘误轮按 ELF desc 直读补齐 omitempty（9 项：ApiUser/Qid/Mid/四 int
+// 成本/S3/ModelName/KeyName；TotalCost 与前三串不在其中——零值 trace 不再多打字段）。
 type multiModelApiTraceStruct struct {
-	LogScene           string `json:"log_scene"`              // +0x00
-	RequestId          string `json:"request_id"`             // +0x10
-	ApiKey             string `json:"api_key"`                // +0x20
-	ApiUser            string `json:"api_user"`               // +0x30
-	Qid                string `json:"qid,omitempty"`          // +0x40
-	Mid                string `json:"mid,omitempty"`          // +0x50
-	MMApiTextSensiCost int    `json:"mm_api_text_sensi_cost"` // +0x60
-	MMApiImgSensiCost  int    `json:"mm_api_img_sensi_cost"`  // +0x68
-	MMApiModelCost     int    `json:"mm_api_model_cost"`      // +0x70
-	MMApiS3Cost        int    `json:"mm_api_s3_cost"`         // +0x78（=DoProcessCost−ModelCost 派生，SUB@0xea0b7d）
-	MMApiTotalCost     int    `json:"mm_api_total_cost"`      // +0x80
-	MMApiModelName     string `json:"mm_api_model_name"`      // +0x88（实装 modelAction，asm 实证）
-	MMApiKeyName       string `json:"mm_api_key_name"`        // +0x98
+	LogScene           string `json:"log_scene"`                        // +0x00
+	RequestId          string `json:"request_id"`                       // +0x10
+	ApiKey             string `json:"api_key"`                          // +0x20
+	ApiUser            string `json:"api_user,omitempty"`               // +0x30
+	Qid                string `json:"qid,omitempty"`                    // +0x40
+	Mid                string `json:"mid,omitempty"`                    // +0x50
+	MMApiTextSensiCost int    `json:"mm_api_text_sensi_cost,omitempty"` // +0x60
+	MMApiImgSensiCost  int    `json:"mm_api_img_sensi_cost,omitempty"`  // +0x68
+	MMApiModelCost     int    `json:"mm_api_model_cost,omitempty"`      // +0x70
+	MMApiS3Cost        int    `json:"mm_api_s3_cost,omitempty"`         // +0x78（=DoProcessCost−ModelCost 派生，SUB@0xea0b7d）
+	MMApiTotalCost     int    `json:"mm_api_total_cost"`                // +0x80（ELF 无 omitempty）
+	MMApiModelName     string `json:"mm_api_model_name,omitempty"`      // +0x88（实装 modelAction，asm 实证）
+	MMApiKeyName       string `json:"mm_api_key_name,omitempty"`        // +0x98
 }
 
 // updateLogHandler — FUNC-0xea0920 体（middle_update_log.go:33）。

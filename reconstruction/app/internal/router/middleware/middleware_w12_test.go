@@ -402,3 +402,46 @@ func TestW12CheckApikeyLimitForImagesV2(t *testing.T) {
 		t.Fatal("RequestContext() nil — stub 槽载体缺失")
 	}
 }
+
+// TestUpdateLogTraceOmitEmpty — S-20261214-011 omitempty 勘误轮：trace 结构 Marshal 面
+// 按 ELF desc 0x10a1320 九项 omitempty 钉扎——零值字段不得出现（原交付面缺失 7 项会
+// 多打零值键）；log_scene/request_id/api_key/mm_api_total_cost 无 omitempty，恒在场。
+func TestUpdateLogTraceOmitEmpty(t *testing.T) {
+	b, err := json.Marshal(multiModelApiTraceStruct{})
+	if err != nil {
+		t.Fatalf("marshal: %v", err)
+	}
+	var got map[string]any
+	if err := json.Unmarshal(b, &got); err != nil {
+		t.Fatalf("unmarshal: %v", err)
+	}
+	wantPresent := map[string]bool{
+		"log_scene": true, "request_id": true, "api_key": true, "mm_api_total_cost": true,
+	}
+	for k := range got {
+		if !wantPresent[k] {
+			t.Errorf("zero value emitted %q; only log_scene/request_id/api_key/mm_api_total_cost expected", k)
+		}
+		delete(wantPresent, k)
+	}
+	if len(wantPresent) != 0 {
+		t.Errorf("missing always-present keys: %v", wantPresent)
+	}
+	// 满字段面：13 键全在场（含零值仍必打的 4 键与其余 9 项非零绑定）。
+	full := multiModelApiTraceStruct{
+		LogScene: "image_and_audio_api", RequestId: "rid", ApiKey: "ak", ApiUser: "au",
+		Qid: "q", Mid: "mid",
+		MMApiTextSensiCost: 1, MMApiImgSensiCost: 2, MMApiModelCost: 3, MMApiS3Cost: 4, MMApiTotalCost: 5,
+		MMApiModelName: "mn", MMApiKeyName: "kn",
+	}
+	b, err = json.Marshal(full)
+	if err != nil {
+		t.Fatalf("marshal full: %v", err)
+	}
+	if err := json.Unmarshal(b, &got); err != nil {
+		t.Fatalf("unmarshal full: %v", err)
+	}
+	if len(got) != 13 {
+		t.Fatalf("full trace keys = %d, want 13: %v", len(got), got)
+	}
+}
