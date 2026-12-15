@@ -126,3 +126,30 @@ REG 8 bump：0225 v5/0231 v2/0226 v4/0237 v3/0275 v2（源码+测试五文件重
   3. §3 防假绿三轮 FAIL 实证与 §4 终字节复跑口径（-race 阶梯执行于 sha256 恒等字节面+终字节 count=1 再确认的合并口径是否可接受）；
   4. §5 COMPLETED 判定重下四依据（整改后字节面无误收官是否成立；R07 留 P09 口径下判据完备性）；
   5. §6 披露一分级（原始 asm 无 nil 检查的 panic 行为差异留 P10 对账是否可接受，或需本轮随改——改则违冻结面不动约束，请明示取舍）。
+
+---
+
+## 增补节：t.Function 守卫还原裁决轮（S-20261215-002，提交 cdf1601）
+
+外审复核焦点第 5 项（§6 披露一：原始 asm 无 nil 检查的行为差异留 P10 对账或本轮随改）由**业主裁决**：删 `checkFunctionParamExist` 的 `t.Function != nil` 守卫，忠实还原原始行为——不保留防御分支。本轮即该裁决落地，随附本节记录。
+
+### A.1 还原内容与语义
+
+- **源码**（middleware_handlers.go，ART-P07-0225 v6，sha256 `90fc895042c456798515dec80be2f35fff9e33c88ff5283314d5722bfca82dd3`）：比较条件 `t.Type == "function" && t.Function != nil && t.Function.Name == toolStu.Function.Name` → `t.Type == "function" && t.Function.Name == toolStu.Function.Name`。短路序与原始 asm 一致：0xe65946/0xe6594c Type len+内容检查先行（Type≠"function" 不求值 Function，不 panic），0xe6595d 对 Function==nil 直接解引用 `[R9+0x8]` panic——**type="function" 且 Function==nil 的请求载荷沿原始二进制行为 panic**，panic 传播面随原始保真（P10 集成验证时按生产框架复核上游恢复语义）。
+- **测试**（middleware_handlers_test.go，ART-P07-0226 v5，sha256 `328d3c3f9075f43c4b7ef94228c8f53aac68270674b087098010dab377b02e4a`）：TestCheckFunctionParamExistNilFunctionPanics——nil Function 输入断言 panic（recover()==nil 即 Fatal），同名命中 true/异名不命中 false 正负对照（防仅测 panic 路径的假覆盖）。
+- **防假绿实证**：harness 内临时加回守卫——panic 断言变红（`type=function with nil Function must panic (original asm 0xe6595d deref semantics, owner-adjudicated)`），FAIL 记录后 sha256 字节一致恢复。
+- **同面转录勘误**：源码注释会话 id 笔误 S-20261214-011→S-20261215-001（五文件，实现/断言体零改动；0231 v3/0237 v4/0275 v3 随行重钉）。
+
+### A.2 披露翻转与判定重下
+
+- §6 披露一『交付面 t.Function != nil 冻结外审守卫保持不改，P10 行为对账可复核』**按裁决翻转为已还原**：FP FUNC-0xe65820 注记翻转、报告面 FUNC-0xe65820/analysis.md append-only 勘误（二次）节（ART-P06-158 v4，sha256 `8cd7b3a708bae73b31a51812028662df3496c75b023dbfae1ca1d660fb9cb716`）；§2.3 的『Tools 侧守卫保持』表述同样由本节取代。
+- MOD-011 COMPLETED 判定依据按还原后口径重下（MT 注记）：280/280 全 R06（e65820 行为面从守卫偏差面翻为原始保真面）；零 panic 墓碑口径不变（函数内 panic=原始行为保真，非占位墓碑）；门禁终字节全绿；登记自洽（REG 7 bump+P02-002 v78+036 v158，VAL-P06-003 PASS 4166 行+self-test PASS+终 bare gate 4166/4166 全检）。
+
+### A.3 终字节门禁（真实执行，harness=b44r2）
+
+- middleware plain `ok 5.599s`；`-race count=1/2/3/8` ok **6.870s/12.646s/18.253s/47.027s**（本轮阶梯直接执行于最终字节，无恒等字节面换算环节）。
+- internal 全树 `-race -count=1`：51 包 **32 ok / 19 no-test / 0 FAIL**；scoped vet rc=0；gofmt clean；§12 零命中（w12 既有形状串白名单不变）。
+
+### A.4 增补节范围声明
+
+本节为纯文档增补（0255 先例，登记随下一实质轮次合并）；ISSUE-P07-010 保持 OPEN 零改动；11 个 .eq 汇编分析成果零触碰；提审字节=main@cdf1601（本节文件所在提交为其后的简报增补提交）。
