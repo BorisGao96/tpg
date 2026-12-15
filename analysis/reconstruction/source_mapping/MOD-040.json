@@ -1,0 +1,507 @@
+{
+  "module_id": "MOD-040",
+  "produced_by": "P07-B45（S-20261215-003 MOD-040 首波交付轮：叶子小函数族 9 包 30 函数 asm-first R06 + 反假绿九包翻转实证 + 再生折叠 2 GENERATED .eq + harness 合成模块消费面门禁 + 主会话登记）",
+  "package": "v.src.corp.qihoo.net/soweb/go-lego/{pkg/errno,pkg/md5,pkg/color,pkg/browser,pkg/time_parse,pkg/env,pkg/shutdown,ip-tools,prometheus/middlewares}（重建模块根 reconstruction/go-lego，独立 go.mod——app 侧接线留 P09 沿 DEP-082 边界口径）",
+  "source_file": "reconstruction/go-lego/pkg/errno/errno.go+errno_test.go + pkg/md5/md5.go+md5_test.go + pkg/color/string_linux.go+string_linux_test.go + pkg/browser/browser.go+browser_test.go + pkg/time_parse/time_parse.go+time_parse_test.go + pkg/env/env.go+env_test.go + pkg/shutdown/shutdown.go+shutdown_test.go + ip-tools/ip.go+ip_test.go + prometheus/middlewares/middlewares.go+middlewares_test.go",
+  "mappings": [
+    {
+      "function_id": "FUNC-0xba87c0",
+      "file": "reconstruction/go-lego/pkg/errno/errno.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/errno.(*err).WithErr",
+      "source_position": "errno.go WithErr（DWARF decl 45；行距 45→50 双行体同证）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 本轮亲读（objdump 全文逐指令 + ELF structType/全局串/切片直读 + goresym Types/接口表 + DWARF decl 行），无报告转写依赖"
+      ],
+      "placeholder": null,
+      "notes": "nil 路径显式落 nil 接口（0x20/0x28 双零存）= errors.WithStack(nil)==nil 内联展开（callers 0xa58220+newobject(withStack 0x1021280)+itab 0x1af7780）；非显式 else"
+    },
+    {
+      "function_id": "FUNC-0xba88c0",
+      "file": "reconstruction/go-lego/pkg/errno/errno.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/errno.(*err).GetHttpCode",
+      "source_position": "errno.go GetHttpCode（DWARF decl 50）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 本轮亲读（objdump 全文逐指令 + ELF structType/全局串/切片直读 + goresym Types/接口表 + DWARF decl 行），无报告转写依赖"
+      ],
+      "placeholder": null,
+      "notes": "mov (%rax) 直读 HttpCode@0x0"
+    },
+    {
+      "function_id": "FUNC-0xba88e0",
+      "file": "reconstruction/go-lego/pkg/errno/errno.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/errno.(*err).GetBusinessCode",
+      "source_position": "errno.go GetBusinessCode（DWARF decl 54）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 本轮亲读（objdump 全文逐指令 + ELF structType/全局串/切片直读 + goresym Types/接口表 + DWARF decl 行），无报告转写依赖"
+      ],
+      "placeholder": null,
+      "notes": "mov 0x8(%rax) 直读 BusinessCode@0x8"
+    },
+    {
+      "function_id": "FUNC-0xba8900",
+      "file": "reconstruction/go-lego/pkg/errno/errno.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/errno.(*err).GetMsg",
+      "source_position": "errno.go GetMsg（DWARF decl 58）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 本轮亲读（objdump 全文逐指令 + ELF structType/全局串/切片直读 + goresym Types/接口表 + DWARF decl 行），无报告转写依赖"
+      ],
+      "placeholder": null,
+      "notes": "Message 串头 0x10/0x18 双寄存器返回"
+    },
+    {
+      "function_id": "FUNC-0xba8920",
+      "file": "reconstruction/go-lego/pkg/errno/errno.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/errno.(*err).GetErr",
+      "source_position": "errno.go GetErr（DWARF decl 62）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 本轮亲读（objdump 全文逐指令 + ELF structType/全局串/切片直读 + goresym Types/接口表 + DWARF decl 行），无报告转写依赖"
+      ],
+      "placeholder": null,
+      "notes": "Err 接口 0x20/0x28 双寄存器返回"
+    },
+    {
+      "function_id": "FUNC-0xba8940",
+      "file": "reconstruction/go-lego/pkg/errno/errno.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/errno.(*err).ToString",
+      "source_position": "errno.go ToString（DWARF decl 67）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 本轮亲读（objdump 全文逐指令 + ELF structType/全局串/切片直读 + goresym Types/接口表 + DWARF decl 行），无报告转写依赖"
+      ],
+      "placeholder": null,
+      "notes": "newobject(0x1003740 匿名 Marshal 结构)+逐字段拷贝（HttpCode/BusinessCode/Message，Err 不入）→ json.Marshal（err 丢弃）→ slicebytetostring"
+    },
+    {
+      "function_id": "FUNC-0xba89e0",
+      "file": "reconstruction/go-lego/pkg/errno/errno.go",
+      "symbol": "type:.eq.v.src.corp.qihoo.net/soweb/go-lego/pkg/errno.err",
+      "source_position": "GENERATED（编译器再生）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 本轮亲读（objdump 全文逐指令 + ELF structType/全局串/切片直读 + goresym Types/接口表 + DWARF decl 行），无报告转写依赖",
+        "d",
+        "e",
+        "s",
+        "c",
+        " ",
+        "0",
+        "x",
+        "1",
+        "0",
+        "4",
+        "3",
+        "1",
+        "6",
+        "0",
+        " ",
+        "e",
+        "q",
+        "u",
+        "a",
+        "l",
+        " ",
+        "槽",
+        "→",
+        ".",
+        "r",
+        "o",
+        "d",
+        "a",
+        "t",
+        "a",
+        " ",
+        "簇",
+        " ",
+        "0",
+        "x",
+        "e",
+        "a",
+        "f",
+        "6",
+        "1",
+        "8",
+        "→",
+        "e",
+        "q",
+        " ",
+        "体",
+        "反",
+        "查",
+        "链",
+        "全",
+        "落",
+        "地",
+        "；",
+        "测",
+        "试",
+        "锚",
+        "=",
+        "e",
+        "r",
+        "r",
+        " ",
+        "值",
+        "比",
+        "较",
+        "+",
+        "m",
+        "a",
+        "p",
+        "[",
+        "e",
+        "r",
+        "r",
+        "]",
+        " ",
+        "往",
+        "返"
+      ],
+      "placeholder": null,
+      "notes": "再生折叠：go1.21.5 test binary 同工具链再生符号在册（nm 0x50fd60），指令级逐条等同原始 0xba89e0（160B/160B：cmp@0/8/0x18+memequal@0x10 对+cmp tab@0x20+ifaceeq@0x28）"
+    },
+    {
+      "function_id": "FUNC-0xba8a80",
+      "file": "reconstruction/go-lego/pkg/errno/errno.go",
+      "symbol": "type:.eq.struct { HttpCode int \"json:\\\"http_code\\\"\"; BusinessCode int \"json:\\\"business_code\\\"\"; Message string \"json:\\\"message\\\"\" }",
+      "source_position": "GENERATED（编译器再生）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 本轮亲读（objdump 全文逐指令 + ELF structType/全局串/切片直读 + goresym Types/接口表 + DWARF decl 行），无报告转写依赖",
+        "d",
+        "e",
+        "s",
+        "c",
+        " ",
+        "0",
+        "x",
+        "1",
+        "0",
+        "0",
+        "3",
+        "7",
+        "4",
+        "0",
+        " ",
+        "e",
+        "q",
+        "u",
+        "a",
+        "l",
+        " ",
+        "槽",
+        "→",
+        ".",
+        "r",
+        "o",
+        "d",
+        "a",
+        "t",
+        "a",
+        " ",
+        "簇",
+        " ",
+        "0",
+        "x",
+        "e",
+        "a",
+        "f",
+        "6",
+        "2",
+        "0",
+        "→",
+        "e",
+        "q",
+        " ",
+        "体",
+        "反",
+        "查",
+        "链",
+        "；",
+        "测",
+        "试",
+        "锚",
+        "=",
+        "匿",
+        "名",
+        "结",
+        "构",
+        " ",
+        "m",
+        "a",
+        "p",
+        " ",
+        "键",
+        "往",
+        "返"
+      ],
+      "placeholder": null,
+      "notes": "再生折叠：同工具链再生（nm 0x50fe00），指令级等同原始 0xba8a80（128B/128B：cmp@0/8/0x18+memequal@0x10 对）；json tag ELF 亲读（desc 0x1003740 三字段 tag 逐串）"
+    },
+    {
+      "function_id": "FUNC-0xdf4940",
+      "file": "reconstruction/go-lego/pkg/md5/md5.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/md5.(*md5).Encrypt",
+      "source_position": "md5.go Encrypt（DWARF decl 24）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 本轮亲读（objdump 全文逐指令 + ELF structType/全局串/切片直读 + goresym Types/接口表 + DWARF decl 行），无报告转写依赖"
+      ],
+      "placeholder": null,
+      "notes": "digest 栈装配（0xefcdab8967452301/0x1032547698badcfe=md5.New 内联常量）→stringtoslicebyte→(*digest).Write→Sum(nil)→makeslice(len*2)+hexTable 双 nibble 循环（0x10fe098 \"0123456789abcdef\" 亲读；encode/hex.Encode go1.21 不可内联而循环在体内→源级手写）→slicebytetostring"
+    },
+    {
+      "function_id": "FUNC-0xc3b000",
+      "file": "reconstruction/go-lego/pkg/color/string_linux.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/color.init",
+      "source_position": "string_linux.go var _ = RandomColor() 行锚",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 本轮亲读（objdump 全文逐指令 + ELF structType/全局串/切片直读 + goresym Types/接口表 + DWARF decl 行），无报告转写依赖"
+      ],
+      "placeholder": null,
+      "notes": "call RandomColor 后弃值零存储=`_` 弃值保留调用副作用形态；DWARF init@11=var 行"
+    },
+    {
+      "function_id": "FUNC-0xc3af80",
+      "file": "reconstruction/go-lego/pkg/color/string_linux.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/color.RandomColor",
+      "source_position": "string_linux.go RandomColor（DWARF decl 14）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 本轮亲读（objdump 全文逐指令 + ELF structType/全局串/切片直读 + goresym Types/接口表 + DWARF decl 行），无报告转写依赖"
+      ],
+      "placeholder": null,
+      "notes": "rand.Intn(0x1000000)→strconv.FormatInt(..,16)→convTstring→fmt.Sprintf(\"#%s\",..)（格式串 0x10e9b3b 3B 亲读，无补零）"
+    },
+    {
+      "function_id": "FUNC-0xc3ae60",
+      "file": "reconstruction/go-lego/pkg/browser/browser.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/browser.init",
+      "source_position": "browser.go commands 表",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 本轮亲读（objdump 全文逐指令 + ELF structType/全局串/切片直读 + goresym Types/接口表 + DWARF decl 行），无报告转写依赖"
+      ],
+      "placeholder": null,
+      "notes": "makemap_small+三键值对（0x10f40ef/0x10ef381=windows/start、0x10f27e2/0x10ea5db=darwin/open、0x10eef3a/0x10f5cb7=linux/xdg-open 逐串亲读）→全局 0x22624c8"
+    },
+    {
+      "function_id": "FUNC-0xc3ad60",
+      "file": "reconstruction/go-lego/pkg/browser/browser.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/browser.Open",
+      "source_position": "browser.go Open（DWARF decl 15）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 本轮亲读（objdump 全文逐指令 + ELF structType/全局串/切片直读 + goresym Types/接口表 + DWARF decl 行），无报告转写依赖"
+      ],
+      "placeholder": null,
+      "notes": "commands[GOOS 常量折叠 \"linux\"]（mapaccess2_faststr）→exec.Command(cmd,url).Start() err 直通；平台错误分支 GOOS=linux 死分支（44B 串亲读），形态沿 github.com/pkg/browser 变体"
+    },
+    {
+      "function_id": "FUNC-0xa58b00",
+      "file": "reconstruction/go-lego/pkg/time_parse/time_parse.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/time_parse.init.0",
+      "source_position": "time_parse.go init（DWARF decl 16）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 本轮亲读（objdump 全文逐指令 + ELF structType/全局串/切片直读 + goresym Types/接口表 + DWARF decl 行），无报告转写依赖"
+      ],
+      "placeholder": null,
+      "notes": "LoadLocation(\"Asia/Shanghai\" 0x10fb38f 13B)→cst 0x2262348 写屏障落全局；err 非nil→gopanic（iface→eface itab._type 转换 0xa58b4f mov 0x8(%rbx) 形态）"
+    },
+    {
+      "function_id": "FUNC-0xa58b80",
+      "file": "reconstruction/go-lego/pkg/time_parse/time_parse.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/time_parse.CSTLayoutString",
+      "source_position": "time_parse.go CSTLayoutString（DWARF decl 36）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 本轮亲读（objdump 全文逐指令 + ELF structType/全局串/切片直读 + goresym Types/接口表 + DWARF decl 行），无报告转写依赖"
+      ],
+      "placeholder": null,
+      "notes": "time.Now().In(cst).Format(\"2006-01-02 15:04:05\" 0x1101b39 19B)；nil-cst panic 串（0x1af1750→\"time: missing Location in call to Time.In\"）=time.Time.In 内联体自带非源级判空"
+    },
+    {
+      "function_id": "FUNC-0xade380",
+      "file": "reconstruction/go-lego/pkg/env/env.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/env.(*environment).Value",
+      "source_position": "env.go environment.Value（DWARF decl 27）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 本轮亲读（objdump 全文逐指令 + ELF structType/全局串/切片直读 + goresym Types/接口表 + DWARF decl 行），无报告转写依赖"
+      ],
+      "placeholder": null,
+      "notes": "value@0x0 串头双寄存器返回"
+    },
+    {
+      "function_id": "FUNC-0xade3a0",
+      "file": "reconstruction/go-lego/pkg/env/env.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/env.(*environment).IsDev",
+      "source_position": "env.go environment.IsDev（DWARF decl 31）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 本轮亲读（objdump 全文逐指令 + ELF structType/全局串/切片直读 + goresym Types/接口表 + DWARF decl 行），无报告转写依赖"
+      ],
+      "placeholder": null,
+      "notes": "len==3+\"de\"+[2]=='v' 内联形态"
+    },
+    {
+      "function_id": "FUNC-0xade3c0",
+      "file": "reconstruction/go-lego/pkg/env/env.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/env.(*environment).IsPro",
+      "source_position": "env.go environment.IsPro（DWARF decl 35）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 本轮亲读（objdump 全文逐指令 + ELF structType/全局串/切片直读 + goresym Types/接口表 + DWARF decl 行），无报告转写依赖"
+      ],
+      "placeholder": null,
+      "notes": "IsDev 取反同形（!IsDev 内联等价不可二值定谳，取直等式披露）"
+    },
+    {
+      "function_id": "FUNC-0xade400",
+      "file": "reconstruction/go-lego/pkg/env/env.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/env.init.0",
+      "source_position": "env.go init（DWARF decl 41）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 本轮亲读（objdump 全文逐指令 + ELF structType/全局串/切片直读 + goresym Types/接口表 + DWARF decl 行），无报告转写依赖"
+      ],
+      "placeholder": null,
+      "notes": "Getenv(\"QIHOO_IDC\" 0x10f6803 9B)→TrimSpace→ToLower→\"dev\" 命中拷贝 dev 静态接口（0x2242c90/8）/否则 newobject(0xfc0ba0)+itab 0x1b009a8 装配→active 0x2263160/8"
+    },
+    {
+      "function_id": "FUNC-0xea9480",
+      "file": "reconstruction/go-lego/pkg/shutdown/shutdown.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/shutdown.NewHook",
+      "source_position": "shutdown.go NewHook（DWARF decl 25）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 本轮亲读（objdump 全文逐指令 + ELF structType/全局串/切片直读 + goresym Types/接口表 + DWARF decl 行），无报告转写依赖"
+      ],
+      "placeholder": null,
+      "notes": "makechan(0xf3e980,size1)→newobject(hook)→栈数组[2,15]=SIGINT/SIGTERM 循环逐个 Notify（两次独立调用非单次变参）"
+    },
+    {
+      "function_id": "FUNC-0xea9580",
+      "file": "reconstruction/go-lego/pkg/shutdown/shutdown.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/shutdown.(*hook).WithSignals",
+      "source_position": "shutdown.go hook.WithSignals（DWARF decl 33，decl_file 空如实披露）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 本轮亲读（objdump 全文逐指令 + ELF structType/全局串/切片直读 + goresym Types/接口表 + DWARF decl 行），无报告转写依赖"
+      ],
+      "placeholder": null,
+      "notes": "变参切片循环逐个 Notify；回链同一 *hook（itab 0x1afb4f0 fun[1]）"
+    },
+    {
+      "function_id": "FUNC-0xea9660",
+      "file": "reconstruction/go-lego/pkg/shutdown/shutdown.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/shutdown.(*hook).Close",
+      "source_position": "shutdown.go hook.Close（DWARF decl 41）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 本轮亲读（objdump 全文逐指令 + ELF structType/全局串/切片直读 + goresym Types/接口表 + DWARF decl 行），无报告转写依赖"
+      ],
+      "placeholder": null,
+      "notes": "chanrecv1 收值弃置（等首个信号）→signal.Stop→回调 funcval 间呼循环；itab 0x1afb4f0 fun[0]"
+    },
+    {
+      "function_id": "FUNC-0xc3a8c0",
+      "file": "reconstruction/go-lego/ip-tools/ip.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/ip-tools.GetClientIP",
+      "source_position": "ip.go GetClientIP（DWARF decl 22）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 本轮亲读（objdump 全文逐指令 + ELF structType/全局串/切片直读 + goresym Types/接口表 + DWARF decl 行），无报告转写依赖"
+      ],
+      "placeholder": null,
+      "notes": "Header.Get(\"X-Forwarded-For\" 0x10fcde3 15B)→getTrustedClientIPByXFF→ok&&ip!=nil 双检→String()/getRemoteIP(req).String()；消费锚=gin-core.New.func2 0xd11320 CALL"
+    },
+    {
+      "function_id": "FUNC-0xc3a940",
+      "file": "reconstruction/go-lego/ip-tools/ip.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/ip-tools.getRemoteIP",
+      "source_position": "ip.go getRemoteIP（DWARF decl 34）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 本轮亲读（objdump 全文逐指令 + ELF structType/全局串/切片直读 + goresym Types/接口表 + DWARF decl 行），无报告转写依赖"
+      ],
+      "placeholder": null,
+      "notes": "RemoteAddr(0xb0/0xb8)→TrimSpace→SplitHostPort（err 即 nil 早退）→ParseIP（parseIP 直调=ParseIP 内联展开；newobject(0xf4d0e0 [16]byte)+拷贝=IP(addr[:]) 逃逸形态）"
+    },
+    {
+      "function_id": "FUNC-0xc3aa20",
+      "file": "reconstruction/go-lego/ip-tools/ip.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/ip-tools.IsInnerIP",
+      "source_position": "ip.go IsInnerIP（DWARF decl 48）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 本轮亲读（objdump 全文逐指令 + ELF structType/全局串/切片直读 + goresym Types/接口表 + DWARF decl 行），无报告转写依赖"
+      ],
+      "placeholder": null,
+      "notes": "validIP 早退→innerIpCidr(0x2247100 四表亲读)循环 ParseCIDR（err 丢弃，ipNet 仅表非法时 nil——表为包内常量静态安全披露）→ParseIP(ipStr)→Contains"
+    },
+    {
+      "function_id": "FUNC-0xc3ab40",
+      "file": "reconstruction/go-lego/ip-tools/ip.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/ip-tools.getTrustedClientIPByXFF",
+      "source_position": "ip.go getTrustedClientIPByXFF（DWARF decl 64）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 本轮亲读（objdump 全文逐指令 + ELF structType/全局串/切片直读 + goresym Types/接口表 + DWARF decl 行），无报告转写依赖"
+      ],
+      "placeholder": null,
+      "notes": "genSplit(0x1aed9f8 1B \",\")→空切片早退→尾元素 vs trustedProxies(0x22470e0 两项亲读) len+memequal（命中 break，索引<len 即信任位）→ParseIP(parts[0]) 无条件执行→返回(IP,信任位)——未信任路 IP 可非nil bool=false（asm 双路返回形态）"
+    },
+    {
+      "function_id": "FUNC-0xc3ace0",
+      "file": "reconstruction/go-lego/ip-tools/ip.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/ip-tools.validIP",
+      "source_position": "ip.go validIP（DWARF decl 83）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 本轮亲读（objdump 全文逐指令 + ELF structType/全局串/切片直读 + goresym Types/接口表 + DWARF decl 行），无报告转写依赖"
+      ],
+      "placeholder": null,
+      "notes": "ParseIP 内联形态（parseIP 直调+ok 位）判非nil"
+    },
+    {
+      "function_id": "FUNC-0xcf9fe0",
+      "file": "reconstruction/go-lego/prometheus/middlewares/middlewares.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/prometheus/middlewares.inArray",
+      "source_position": "middlewares.go inArray（DWARF decl_file 空/行 11）",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 本轮亲读（objdump 全文逐指令 + ELF structType/全局串/切片直读 + goresym Types/接口表 + DWARF decl 行），无报告转写依赖"
+      ],
+      "placeholder": null,
+      "notes": "签名序=调用点寄存器形态裁决（gin-core PrometheusAccessLogger.func7.1 0xd145c0：rax/rbx=string、rcx/rdi/rsi=[]string）——s 先 arr 后；len 预比+memequal"
+    }
+  ],
+  "types_reconstructed": [
+    "errno.Error 接口（goresym Types 0xffde80 六方法+itab 0x1b04b78 fun 序字典序双源）",
+    "errno.err 48B 四字段（ELF structType 0x1043160 直读：HttpCode@0/BusinessCode@8/Message@0x10/Err@0x20，无 json tag——tag 在 ToString 匿名 Marshal 结构上）",
+    "ToString 匿名 Marshal 结构 32B（desc 0x1003740 直读：http_code/business_code/message 三 tag 逐串亲读）",
+    "env.Environment 接口（goresym Types 0xfd3be0 三方法字典序+itab 0x1b009a8 fun[0..2] 双证）",
+    "env.environment 16B（desc 0xfc0ba0 直读单字段 value string；dev 静态装配 0x2242c90/8；active 接口全局 0x2263160/8）",
+    "shutdown.Hook 接口（itab 0x1afb4f0 fun[0]=Close/fun[1]=WithSignals 字典序；hook.done=chan os.Signal 0xf3e980 size1 缓冲）",
+    "ip-tools 数据表：trustedProxies 0x22470e0=[224.3.6.0,224.33.66.0]、innerIpCidr 0x2247100=[10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,127.0.0.0/8]（切片头+元素逐串 ELF 亲读）",
+    "browser.commands 0x22624c8 三键值（windows/start、darwin/open、linux/xdg-open）",
+    "time_parse.cst 0x2262348 *time.Location（Asia/Shanghai 0x10fb38f）"
+  ],
+  "deviations_from_task_brief": [
+    "受控命名披露（二进制无痕迹可回收，消费面/槽位锚点在案）：包名 iptools（目录 ip-tools 非合法标识符）；md5.Md5 别名（chat_service 0xdf8ce4 零值局部 LEA 实证导出构造面）；env 包级 Active/IsTest/IsDev/Value（全量内联无独立符号；槽位锚 0xd3403c fun[2]/0xd26262 fun[0]/0xd4398f fun[0]）+ActiveOverride/IsTestOverride 桩注入面契约（frozen app 测试依赖，非二进制面）；middlewares.InArray 导出包装（gin-core 0xd145c0 跨包直呼 inArray=包装内联展开形态）",
+    "env.IsPro 取 !IsDev 与直等式两形态不可二值定谳（取 e.value!=\"dev\" 直等式）",
+    "time_parse.go 16→36 行间距区段未编译出独立函数（内联族或注释），如实未决",
+    "IsInnerIP ParseCIDR err 丢弃（asm 无检查）；ipNet nil 仅当 cidr 非法——四表为包内常量静态安全",
+    "md5 Encrypt 源级手写 hex 循环（encode/hex.Encode go1.21 不可内联而原始循环在 Encrypt 体内）；crypto/md5 导入别名受控（包内类型名 md5 冲突）",
+    "browser.Open 平台错误分支为 GOOS=linux 编译期死分支（报错串与 %s 实参同串同址 0x10eef3a 互证）",
+    "2 个 GENERATED .eq 经同工具链（go1.21.5）再生折叠：指令级逐条等同（160B/128B），超越 w51 语义集比对口径（该口径受跨工具链调度噪音限制）"
+  ],
+  "summary": "MOD-040 波1（叶子小函数族）：9 包 28 业务函数 asm-first R06 + 2 GENERATED .eq 同工具链再生折叠 R06，合计 30/261（261 全景与后续波次方案见 reports/p07_mod040_wave1_review_brief.md）。全部函数为包内零依赖叶（errno→github.com/pkg/errors v0.9.1 DEP-039 单外部依赖），消费面锚点在案（gin-core.New.func2→GetClientIP、gin-core func7.1→inArray、chat_service getStreamId→Encrypt、datasets/robot/openai_model/so_model/sensitive_word/middleware→env 访问器、cache/redis→CSTLayoutString）。防假绿：9 包独立翻转实证 13 FAIL 行后 sha256 一致恢复再生。harness 合成模块（真实波1包+未交付包桩）消费面门禁：app build rc=0、middleware plain 5.573s+-race 阶梯 count=1/2/3/8 全绿、internal 51 包 -race 32 ok/19 no-test/0 FAIL（r2；r1 一次 W46 频控负载抖动 fail 如实披露，单测重放与 r2 全绿）。"
+}

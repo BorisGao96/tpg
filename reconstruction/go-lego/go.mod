@@ -1,0 +1,12 @@
+// Reconstruction of v.src.corp.qihoo.net/soweb/go-lego v1.12.38 (DEP-082,
+// vendor framework of original/app binary_id
+// sha256:774c220730deda330cc6d42658b5bb8d12f0acf2cf7355813597ceaa82d0e5bd).
+// P07-MOD-040 first wave (S-20261215-003): leaf packages errno/md5/color/
+// browser/time_parse/env/shutdown/ip-tools/prometheus-middlewares, asm-first
+// per AGENTS.md. Whole-module app wiring stays P09 per the DEP-082 boundary
+// caliber (R07/B44 precedent).
+module v.src.corp.qihoo.net/soweb/go-lego
+
+go 1.21.5
+
+require github.com/pkg/errors v0.9.1 // DEP-039（errno.WithErr errors.WithStack 内联展开实证：callers+newobject(withStack{error,stack *stack})）
