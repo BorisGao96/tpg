@@ -11,7 +11,18 @@ go 1.21.5
 
 require (
 	github.com/pkg/errors v0.9.1 // DEP-039（errno.WithErr errors.WithStack 内联展开实证：callers+newobject(withStack{error,stack *stack})）
+	github.com/prometheus/client_golang v1.18.0 // DEP-040（prom.counter/histogram 字段类型 desc name 亲读 + V2 构造器/UnconstrainedLabels/MustRegister 调用面）
 	google.golang.org/grpc v1.65.0 // DEP-074（trace.Grpc Meta 字段 metadata.MD；map[string][]string 形态 ELF desc 0x1088bc0+map desc key/elem kind 亲读）
 )
 
-require golang.org/x/sys v0.20.0 // indirect
+require (
+	github.com/beorn7/perks v1.0.1 // indirect
+	github.com/cespare/xxhash/v2 v2.3.0 // indirect
+	github.com/davecgh/go-spew v1.1.1 // indirect
+	github.com/matttproud/golang_protobuf_extensions/v2 v2.0.0 // indirect
+	github.com/prometheus/client_model v0.5.0 // indirect
+	github.com/prometheus/common v0.45.0 // indirect
+	github.com/prometheus/procfs v0.12.0 // indirect
+	golang.org/x/sys v0.20.0 // indirect
+	google.golang.org/protobuf v1.34.1 // indirect
+)

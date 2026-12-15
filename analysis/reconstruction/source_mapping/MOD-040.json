@@ -492,7 +492,7 @@
         "asm-first 波2 亲读（objdump 逐指令 + ELF structType/全局串直读 + goresym Types/接口 0x1005f40 + DWARF decl 行 dialog.go@24 / trace.go@60..150）"
       ],
       "placeholder": null,
-      "notes": "identifier 空串→crypto/rand 10B（ReadAtLeast=rand.Reader,buf,10）→手写 hex 双 nibble 循环（makeslice 20+共享 hexTable 0x10fe098）→20 位小写十六进制；双路收敛单对象装配（Identifier@8/0x10）；ReadFull/ReadAtLeast min=len 两形态寄存器级联不可定谳，取 ReadFull 披露"
+      "notes": "identifier 空串→crypto/rand 10B（ReadAtLeast=rand.Reader,buf,10）→手写 hex 双 nibble 循环（makeslice 20+共享 hexTable 0x10fe098）→20 位小写十六进制；双路收敛单对象装配（Identifier@8/0x10）；ReadFull/ReadAtLeast min=len 两形态寄存器级联不可定谳，取 ReadFull 披露；【S-20261215-005 外审整改①证据边界标注】io.ReadFull/io.ReadAtLeast(min=len) 机器码不可分（寄存器级联两形态同机器码）——该形态判定不计为已完全确认的原始源码事实，交付取 ReadFull 为受控等价形态，行为面由测试钉扎"
     },
     {
       "function_id": "FUNC-0xa5ccc0",
@@ -721,6 +721,102 @@
       ],
       "placeholder": null,
       "notes": "再生折叠：指令级等同（57 条；memequal×3+int64/float64 直比）"
+    },
+    {
+      "function_id": "FUNC-0xcf9160",
+      "file": "reconstruction/go-lego/prometheus/prometheus.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/prometheus.Init",
+      "source_position": "W3",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波3 亲读（objdump 逐指令 + ELF structType 0x1056760/0x1056840/0x10b0240 直读 + 常量串/itab/调用边亲读 + goresym Types 双源 + DWARF decl 行）"
+      ],
+      "placeholder": null,
+      "notes": "Init(appname,idc string, watchPath []string, buckets []float64) void（gin-core 调用点 0xd10998 不消费 rax）：appname/idc TrimSpace 空判→panic（三串 0x1af40f0/0x100/0x110 亲读 38/34/46B）+buckets len==0→panic；V2.NewCounterVec（module_responses/六标签 app,method,code,idc 序=app,module,api,method,code,idc 逐串亲读）+V2.NewHistogramVec（response_duration_milliseconds/五标签/buckets）；DefaultRegisterer.MustRegister 两次独立调用（itab *CounterVec/*HistogramVec→Collector+fun[0] 变参直证）；prom 装配（Appname/Idc 落原始未 Trim 值——Trim 仅校验不回写 asm 直证）落 Wrapper 全局 0x22623b0；上游 API 形态等价交付（V2 构造器/UnconstrainedLabels/MustRegister = client_golang v1.18.0 DEP-040 上游原生）"
+    },
+    {
+      "function_id": "FUNC-0xcf9740",
+      "file": "reconstruction/go-lego/prometheus/prometheus.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/prometheus.MetricsServerStart",
+      "source_position": "W3",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波3 亲读（objdump 逐指令 + ELF structType 0x1056760/0x1056840/0x10b0240 直读 + 常量串/itab/调用边亲读 + goresym Types 双源 + DWARF decl 行）"
+      ],
+      "placeholder": null,
+      "notes": "MetricsServerStart(metricsPath string, metricsPort int)：闭包（ctx+8=path/+0x10=len/+0x18=port）→ go func：DefaultServeMux.Handle(path, promhttp.Handler())（http.Handle 内联形态）→ &http.Server{Addr: Sprintf(\":%d\",port)}.ListenAndServe()（返回无检查）→ Fprintf(os.Stdout, 53B 串 0x112bf7e 亲读含字面 '/metrics', port) 无条件执行；gin-core 调用点默认链（0xd10980：len==0→10、ptr==0→0x10f7d22、port==0→0x46a1=18081）属 gin-core 波次"
+    },
+    {
+      "function_id": "FUNC-0xcf97e0",
+      "file": "reconstruction/go-lego/prometheus/prometheus.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/prometheus.MetricsServerStart.func1",
+      "source_position": "W3",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波3 亲读（objdump 逐指令 + ELF structType 0x1056760/0x1056840/0x10b0240 直读 + 常量串/itab/调用边亲读 + goresym Types 双源 + DWARF decl 行）"
+      ],
+      "placeholder": null,
+      "notes": "启动闭包（ctx 三捕获值；Handle/ListenAndServe/Fprintf 序列）"
+    },
+    {
+      "function_id": "FUNC-0xcf9920",
+      "file": "reconstruction/go-lego/prometheus/prometheus.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/prometheus.GetWrapper",
+      "source_position": "W3",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波3 亲读（objdump 逐指令 + ELF structType 0x1056760/0x1056840/0x10b0240 直读 + 常量串/itab/调用边亲读 + goresym Types 双源 + DWARF decl 行）"
+      ],
+      "placeholder": null,
+      "notes": "0x22623b0 全局单寄存器直读返回"
+    },
+    {
+      "function_id": "FUNC-0xcf9940",
+      "file": "reconstruction/go-lego/prometheus/prometheus.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/prometheus.(*prom).QpsCountLog",
+      "source_position": "W3",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波3 亲读（objdump 逐指令 + ELF structType 0x1056760/0x1056840/0x10b0240 直读 + 常量串/itab/调用边亲读 + goresym Types 双源 + DWARF decl 行）"
+      ],
+      "placeholder": null,
+      "notes": "QpsCountLog(rec QPSRecord) (int, error)（单值实参寄存器展开：Times→xmm0/Api→rbx,rcx/Module→rdi,rsi/Method→r8,r9/Code→r10）：api TrimSpace 空判先于一切（errors.New(\"QPSRecord.Api Can't Be Empty\") 28B 亲读=fundamental+callers 形态）；times<=0 默认 1（0x3ff0000000000000）；module 空 \"self\"/method 空 \"GET\"；code==0→200→FormatInt 基 10；GetMetricWithLabelValues(Appname,module,api,method,codeStr,Idc) 六标签位序=计数标签名序；metric 获取错误→gopanic（iface→eface itab._type 形态，非 error 返回）；Counter fun[0]=Add 落值；成功恒 (1, nil)；消费锚=gin-core func7.1 0xd14676/log.Error 0xd1bfc9/httplib_filter 0xd1d991 等直接 CALL 族"
+    },
+    {
+      "function_id": "FUNC-0xcf9c60",
+      "file": "reconstruction/go-lego/prometheus/prometheus.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/prometheus.(*prom).LatencyLog",
+      "source_position": "W3",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波3 亲读（objdump 逐指令 + ELF structType 0x1056760/0x1056840/0x10b0240 直读 + 常量串/itab/调用边亲读 + goresym Types 双源 + DWARF decl 行）"
+      ],
+      "placeholder": null,
+      "notes": "LatencyLog(rec LatencyRecord) (int, error)：Time<=0 先于一切（\"LatencyRecord.Time Must Greater Than 0\" 38B 亲读）；module/method 空 \"self\"/\"GET\"；api 不 Trim 不默认（asm 无此段——与 QpsCountLog 不对称逐函数如实区分）；GetMetricWithLabelValues(Appname,module,api,method,Idc) 五标签；错误→gopanic；Observer fun[0]=Observe（单方法接口）落 float64(Time/1e6)——魔法数 0x431bde82d7b634db+sar 0x12=有符号除 1e6（毫秒，与指标名 _milliseconds 互证）；成功恒 (1, nil)"
+    },
+    {
+      "function_id": "FUNC-0xcf9f00",
+      "file": "reconstruction/go-lego/prometheus/prometheus.go",
+      "symbol": "type:.eq.v.src.corp.qihoo.net/soweb/go-lego/prometheus.QPSRecord",
+      "source_position": "W3",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波3 亲读（objdump 逐指令 + ELF structType 0x1056760/0x1056840/0x10b0240 直读 + 常量串/itab/调用边亲读 + goresym Types 双源 + DWARF decl 行）"
+      ],
+      "placeholder": null,
+      "notes": "再生折叠：go1.21.5 同工具链再生指令级等同（52 条到 retq；float64 位比较+三串 memequal+int 直比）"
+    },
+    {
+      "function_id": "FUNC-0xadf760",
+      "file": "reconstruction/go-lego/quc/entity/entity.go",
+      "symbol": "type:.eq.v.src.corp.qihoo.net/soweb/go-lego/quc/entity.UserInfo",
+      "source_position": "W3",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波3 亲读（objdump 逐指令 + ELF structType 0x1056760/0x1056840/0x10b0240 直读 + 常量串/itab/调用边亲读 + goresym Types 双源 + DWARF decl 行）"
+      ],
+      "placeholder": null,
+      "notes": "再生折叠：同工具链再生指令级等同（206 条到 retq；15 串 memequal+2 int 直比）；UserInfo 类型面=ELF structType 0x10b0240 直读（0x100 十七字段+17 json tag 逐串）+goresym 0x10b0240 双源零偏差；包面唯一成员=.eq（类型面即包面，无编译函数）"
     }
   ],
   "types_reconstructed": [
@@ -743,7 +839,8 @@
     "browser.Open 平台错误分支为 GOOS=linux 编译期死分支（报错串与 %s 实参同串同址 0x10eef3a 互证）",
     "2 个 GENERATED .eq 经同工具链（go1.21.5）再生折叠：指令级逐条等同（160B/128B），超越 w51 语义集比对口径（该口径受跨工具链调度噪音限制）",
     "波2 受控命名披露：类型声明文件无 DWARF 函数证据（记录型归 trace.go/Dialog 归 dialog.go 受控布局）；Append* 形参名（d/s/r/g/req/resp/identifier）受控；New 的 ReadFull vs ReadAtLeast(min=len) 寄存器级联不可二值定谳（取 ReadFull 披露）",
-    "波2 语义披露：AppendResponse void 签名（无接收者重载入 rax）且 Unlock 内联无 defer（与 Trace.Append* 族 defer 形态相反）；WithRequest/WithResponse 无锁单字段落；Trace.Append* nil 守卫先于锁（cache 注入面 nil-Redis 崩溃契约不受影响——nil 守卫只挡 nil 入参，cache 侧 opt.Redis 直接解引用仍按原程序崩）"
+    "波2 语义披露：AppendResponse void 签名（无接收者重载入 rax）且 Unlock 内联无 defer（与 Trace.Append* 族 defer 形态相反）；WithRequest/WithResponse 无锁单字段落；Trace.Append* nil 守卫先于锁（cache 注入面 nil-Redis 崩溃契约不受影响——nil 守卫只挡 nil 入参，cache 侧 opt.Redis 直接解引用仍按原程序崩）",
+    "波3 披露：Init 为 void 且三路 panic（原始语义）；QpsCountLog/LatencyLog metric 获取错误→panic 非 error 返回（gopanic 形态直证）；Wrapper 原始无包级 init、nil Wrapper+校验通过即 panic（真实语义钉扎，测试面持 nil 回收断言）；LatencyLog api 不 Trim（与 QpsCountLog 不对称）；Observe 单位=毫秒（除 1e6 魔法数+指标名互证）；prometheus.v2 构造器=client_golang v1.18.0 原生 V2 值接收者方法（非 vendor 定制包，pclntab 符号 pkg.Type.Method 形态）；prometheus_test 面经上游可赋值 DefaultRegisterer 编排独立注册域（MustRegister 重名 panic 原始语义下的多 Init 重放）"
   ],
-  "summary": "MOD-040 波1+波2（S-20261215-003/004）：叶子小函数族 9 包 28 函数 + pkg/trace 20 函数（15 业务+5 GENERATED .eq 再生折叠）= 48/261 R06。波2 外审焦点=Trace/Dialog/Append 真实调用语义：nil 守卫先于锁（持锁 nil 追加不死锁，测试面持锁超时钉扎）、AppendResponse void+内联 Unlock 无 defer、WithRequest/WithResponse 无锁、Append 族 defer Unlock（func1 闭包）；消费面=gin-core.New.func2（New）+cache Del/Incr/IncrBy 延迟闭包（AppendRedis 直接 CALL）+trace.T itab 分派族。browser 测试整改随波落档：TestOpenLinuxFoundPath 隔离化（PATH 注入 t.TempDir() 假执行体，宿主程序零执行），TestOpenStartErrPassthrough 新增，防假绿（url 参数摘除→10s 有界等待抓红）后交付面零改动。波2 门禁：go-lego 模块 plain+-race 10 包全绿、vet/gofmt clean、5 .eq 再生指令级等同、反假绿 2 翻转抓红（nil 守卫摘除→2s 死锁判负+摘锁→DATA RACE）；harness 合成模块 app build rc=0、middleware plain 5.565s+-race 阶梯全绿、internal 51 包 32 ok/19 no-test/0 FAIL。"
+  "summary": "MOD-040 波1-3（S-20261215-003/004/005）：48/261 → 56/261 R06（W3=prometheus 7+quc/entity .eq 1）。W2 外审通过；两点核验整改随波落档：①New 的 ReadFull/ReadAtLeast 机器码不可分——FP/Mapping 面标注证据边界（不计为已完全确认的原始源码事实）；②TestNewGeneratedIDShape 删除随机性断言；③外审建议 Trace 整体序列化验证已补（TestTraceWholeSerialization 全字段逐字节钉扎）。W3：prom.Init/MetricsServerStart/GetWrapper/QpsCountLog/LatencyLog asm-first（三 panic 串+默认链+六/五标签序+毫秒魔法数全亲读）+quc/entity.UserInfo17 字段双源+2 GENERATED .eq 同工具链再生指令级等同（52/206 条）；client_golang v1.18.0（DEP-040）上游 API形态等价交付（V2 构造器原生）。反假绿双翻转抓红（times 默认摘除+Init buckets 判摘除）；harness 合成模块（真实波1-3+未交付桩+Init-first 种子）消费面门禁：app build rc=0、middleware plain 5.596s+-race 阶梯全绿、internal 51 包 32 ok/19 no-test/0 FAIL 首跑即绿。"
 }

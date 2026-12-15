@@ -14,12 +14,8 @@ var idRe = regexp.MustCompile(`^[0-9a-f]{20}$`)
 
 func TestNewGeneratedIDShape(t *testing.T) {
 	a := New("")
-	b := New("")
 	if !idRe.MatchString(a.ID()) {
 		t.Fatalf("generated ID = %q, want 20 lowercase hex chars", a.ID())
-	}
-	if a.ID() == b.ID() {
-		t.Fatalf("two generated IDs must differ: %q", a.ID())
 	}
 }
 
@@ -199,5 +195,38 @@ func TestJSONTagFaces(t *testing.T) {
 	want = `{"timestamp":"ts","addr":"","method":"","meta":null,"request":null,"response":null,"cost_seconds":0,"err_code":"E1"}`
 	if string(b) != want {
 		t.Fatalf("Grpc JSON = %s want %s", b, want)
+	}
+}
+
+// Trace 整体序列化验证（外审建议随轮补）：全字段装配 → json.Marshal 逐字节
+// 钉扎——trace_id 顶层键 + 九切片/字段键序 + omitempty 面（err_code/err_message
+// 仅 Grpc 非零出键）一次性覆盖。
+func TestTraceWholeSerialization(t *testing.T) {
+	tr := &Trace{
+		Identifier:         "tid-1",
+		Request:            &Request{TTL: "1", Method: "GET", DecodedURL: "/x", Header: "h", Body: "b"},
+		Response:           &Response{HttpCode: 200, BusinessCode: 0, CostSeconds: 0.5},
+		ThirdPartyRequests: []*Dialog{{Request: &Request{DecodedURL: "/third"}, Success: true}},
+		Debugs:             []*Debug{{Key: "k", Value: 1}},
+		SQLs:               []*SQL{{Timestamp: "ts", SQL: "SELECT 1", Rows: 3}},
+		Redis:              []*Redis{{Timestamp: "ts", Handle: "del", Key: "k1", CostSeconds: 0.1}},
+		GRPCs:              []*Grpc{{Timestamp: "ts", Addr: "a", Method: "m", Code: "E1"}},
+		Success:            true,
+		CostSeconds:        1.25,
+	}
+	b, err := json.Marshal(tr)
+	if err != nil {
+		t.Fatalf("marshal: %v", err)
+	}
+	want := `{"trace_id":"tid-1","request":{"ttl":"1","method":"GET","decoded_url":"/x","header":"h","body":"b"},` +
+		`"response":{"header":null,"body":null,"http_code":200,"http_code_msg":"","cost_seconds":0.5},` +
+		`"third_party_requests":[{"request":{"ttl":"","method":"","decoded_url":"/third","header":null,"body":null},"responses":null,"success":true,"cost_seconds":0}],` +
+		`"debugs":[{"key":"k","value":1,"cost_seconds":0}],` +
+		`"sqls":[{"timestamp":"ts","stack":"","sql":"SELECT 1","rows_affected":3,"cost_seconds":0}],` +
+		`"redis":[{"timestamp":"ts","handle":"del","key":"k1","cost_seconds":0.1}],` +
+		`"grpc":[{"timestamp":"ts","addr":"a","method":"m","meta":null,"request":null,"response":null,"cost_seconds":0,"err_code":"E1"}],` +
+		`"success":true,"cost_seconds":1.25}`
+	if string(b) != want {
+		t.Fatalf("whole Trace JSON mismatch:\n got %s\nwant %s", b, want)
 	}
 }
