@@ -481,6 +481,246 @@
       ],
       "placeholder": null,
       "notes": "签名序=调用点寄存器形态裁决（gin-core PrometheusAccessLogger.func7.1 0xd145c0：rax/rbx=string、rcx/rdi/rsi=[]string）——s 先 arr 后；len 预比+memequal"
+    },
+    {
+      "function_id": "FUNC-0xa5cb60",
+      "file": "reconstruction/go-lego/pkg/trace/trace.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/trace.New",
+      "source_position": "pkg/trace",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波2 亲读（objdump 逐指令 + ELF structType/全局串直读 + goresym Types/接口 0x1005f40 + DWARF decl 行 dialog.go@24 / trace.go@60..150）"
+      ],
+      "placeholder": null,
+      "notes": "identifier 空串→crypto/rand 10B（ReadAtLeast=rand.Reader,buf,10）→手写 hex 双 nibble 循环（makeslice 20+共享 hexTable 0x10fe098）→20 位小写十六进制；双路收敛单对象装配（Identifier@8/0x10）；ReadFull/ReadAtLeast min=len 两形态寄存器级联不可定谳，取 ReadFull 披露"
+    },
+    {
+      "function_id": "FUNC-0xa5ccc0",
+      "file": "reconstruction/go-lego/pkg/trace/trace.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/trace.(*Trace).ID",
+      "source_position": "pkg/trace",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波2 亲读（objdump 逐指令 + ELF structType/全局串直读 + goresym Types/接口 0x1005f40 + DWARF decl 行 dialog.go@24 / trace.go@60..150）"
+      ],
+      "placeholder": null,
+      "notes": "Identifier 串头双寄存器直读返回"
+    },
+    {
+      "function_id": "FUNC-0xa5cce0",
+      "file": "reconstruction/go-lego/pkg/trace/trace.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/trace.(*Trace).WithRequest",
+      "source_position": "pkg/trace",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波2 亲读（objdump 逐指令 + ELF structType/全局串直读 + goresym Types/接口 0x1005f40 + DWARF decl 行 dialog.go@24 / trace.go@60..150）"
+      ],
+      "placeholder": null,
+      "notes": "无锁单字段落 Request@0x18，回链接收者"
+    },
+    {
+      "function_id": "FUNC-0xa5cd40",
+      "file": "reconstruction/go-lego/pkg/trace/trace.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/trace.(*Trace).WithResponse",
+      "source_position": "pkg/trace",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波2 亲读（objdump 逐指令 + ELF structType/全局串直读 + goresym Types/接口 0x1005f40 + DWARF decl 行 dialog.go@24 / trace.go@60..150）"
+      ],
+      "placeholder": null,
+      "notes": "无锁单字段落 Response@0x20，回链接收者"
+    },
+    {
+      "function_id": "FUNC-0xa5cda0",
+      "file": "reconstruction/go-lego/pkg/trace/trace.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/trace.(*Trace).AppendDialog",
+      "source_position": "pkg/trace",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波2 亲读（objdump 逐指令 + ELF structType/全局串直读 + goresym Types/接口 0x1005f40 + DWARF decl 行 dialog.go@24 / trace.go@60..150）"
+      ],
+      "placeholder": null,
+      "notes": "nil 入参先于锁早退（test rbx/je 在 lock cmpxchg 之前）→Lock→defer Unlock（func1 闭包）→append ThirdPartyRequests@0x28（growslice elem *Dialog 0xfa9920）→回链；消费锚=gin-core.New.func2 0xd11320（New）+cache Del/Incr/IncrBy 闭包族经 trace.T itab 分派"
+    },
+    {
+      "function_id": "FUNC-0xa5cf20",
+      "file": "reconstruction/go-lego/pkg/trace/trace.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/trace.(*Trace).AppendDialog.func1",
+      "source_position": "pkg/trace",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波2 亲读（objdump 逐指令 + ELF structType/全局串直读 + goresym Types/接口 0x1005f40 + DWARF decl 行 dialog.go@24 / trace.go@60..150）"
+      ],
+      "placeholder": null,
+      "notes": "defer Unlock 闭包（ctx+8=mutex 指针→Mutex.Unlock）"
+    },
+    {
+      "function_id": "FUNC-0xa5cf80",
+      "file": "reconstruction/go-lego/pkg/trace/trace.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/trace.(*Trace).AppendDebug",
+      "source_position": "pkg/trace",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波2 亲读（objdump 逐指令 + ELF structType/全局串直读 + goresym Types/接口 0x1005f40 + DWARF decl 行 dialog.go@24 / trace.go@60..150）"
+      ],
+      "placeholder": null,
+      "notes": "同族形态（Debugs@0x40；elem *Debug 0xf14520）"
+    },
+    {
+      "function_id": "FUNC-0xa5d100",
+      "file": "reconstruction/go-lego/pkg/trace/trace.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/trace.(*Trace).AppendDebug.func1",
+      "source_position": "pkg/trace",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波2 亲读（objdump 逐指令 + ELF structType/全局串直读 + goresym Types/接口 0x1005f40 + DWARF decl 行 dialog.go@24 / trace.go@60..150）"
+      ],
+      "placeholder": null,
+      "notes": "defer Unlock 闭包"
+    },
+    {
+      "function_id": "FUNC-0xa5d160",
+      "file": "reconstruction/go-lego/pkg/trace/trace.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/trace.(*Trace).AppendSQL",
+      "source_position": "pkg/trace",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波2 亲读（objdump 逐指令 + ELF structType/全局串直读 + goresym Types/接口 0x1005f40 + DWARF decl 行 dialog.go@24 / trace.go@60..150）"
+      ],
+      "placeholder": null,
+      "notes": "同族形态（SQLs@0x58；elem *SQL 0xf14620）"
+    },
+    {
+      "function_id": "FUNC-0xa5d2e0",
+      "file": "reconstruction/go-lego/pkg/trace/trace.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/trace.(*Trace).AppendSQL.func1",
+      "source_position": "pkg/trace",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波2 亲读（objdump 逐指令 + ELF structType/全局串直读 + goresym Types/接口 0x1005f40 + DWARF decl 行 dialog.go@24 / trace.go@60..150）"
+      ],
+      "placeholder": null,
+      "notes": "defer Unlock 闭包"
+    },
+    {
+      "function_id": "FUNC-0xa5d340",
+      "file": "reconstruction/go-lego/pkg/trace/trace.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/trace.(*Trace).AppendRedis",
+      "source_position": "pkg/trace",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波2 亲读（objdump 逐指令 + ELF structType/全局串直读 + goresym Types/接口 0x1005f40 + DWARF decl 行 dialog.go@24 / trace.go@60..150）"
+      ],
+      "placeholder": null,
+      "notes": "同族形态（Redis@0x70；elem *Redis 0xf145e0）；消费锚=cache Del/Incr/IncrBy 延迟闭包 0xa5f120/0xa5f4a0/0xa5f840（直接 CALL 边）"
+    },
+    {
+      "function_id": "FUNC-0xa5d4c0",
+      "file": "reconstruction/go-lego/pkg/trace/trace.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/trace.(*Trace).AppendRedis.func1",
+      "source_position": "pkg/trace",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波2 亲读（objdump 逐指令 + ELF structType/全局串直读 + goresym Types/接口 0x1005f40 + DWARF decl 行 dialog.go@24 / trace.go@60..150）"
+      ],
+      "placeholder": null,
+      "notes": "defer Unlock 闭包"
+    },
+    {
+      "function_id": "FUNC-0xa5d520",
+      "file": "reconstruction/go-lego/pkg/trace/trace.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/trace.(*Trace).AppendGRPC",
+      "source_position": "pkg/trace",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波2 亲读（objdump 逐指令 + ELF structType/全局串直读 + goresym Types/接口 0x1005f40 + DWARF decl 行 dialog.go@24 / trace.go@60..150）"
+      ],
+      "placeholder": null,
+      "notes": "同族形态（GRPCs@0x88；elem *Grpc 0xf145a0；416B=调度差非语义差）"
+    },
+    {
+      "function_id": "FUNC-0xa5d6c0",
+      "file": "reconstruction/go-lego/pkg/trace/trace.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/trace.(*Trace).AppendGRPC.func1",
+      "source_position": "pkg/trace",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波2 亲读（objdump 逐指令 + ELF structType/全局串直读 + goresym Types/接口 0x1005f40 + DWARF decl 行 dialog.go@24 / trace.go@60..150）"
+      ],
+      "placeholder": null,
+      "notes": "defer Unlock 闭包"
+    },
+    {
+      "function_id": "FUNC-0xa5ca40",
+      "file": "reconstruction/go-lego/pkg/trace/dialog.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/trace.(*Dialog).AppendResponse",
+      "source_position": "pkg/trace",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波2 亲读（objdump 逐指令 + ELF structType/全局串直读 + goresym Types/接口 0x1005f40 + DWARF decl 行 dialog.go@24 / trace.go@60..150）"
+      ],
+      "placeholder": null,
+      "notes": "nil 入参先于锁早退→Lock→append Responses@0x10（elem *Response 0xf144e0）→Unlock 内联快路径（lock xadd+unlockSlow，无 defer 记录——与 Trace.Append* defer 形态相反，逐函数如实区分）；void 签名裁决（asm 末尾无接收者重载入 rax）"
+    },
+    {
+      "function_id": "FUNC-0xa5d720",
+      "file": "reconstruction/go-lego/pkg/trace/trace.go",
+      "symbol": "type:.eq.v.src.corp.qihoo.net/soweb/go-lego/pkg/trace.Response",
+      "source_position": "pkg/trace",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波2 亲读（objdump 逐指令 + ELF structType/全局串直读 + goresym Types/接口 0x1005f40 + DWARF decl 行 dialog.go@24 / trace.go@60..150）"
+      ],
+      "placeholder": null,
+      "notes": "再生折叠：go1.21.5 同工具链再生指令级等同（67 条到 retq 全同；memequal×2+efaceeq×2+逐字段 cmp/ucomisd 序）"
+    },
+    {
+      "function_id": "FUNC-0xa5d840",
+      "file": "reconstruction/go-lego/pkg/trace/trace.go",
+      "symbol": "type:.eq.v.src.corp.qihoo.net/soweb/go-lego/pkg/trace.Debug",
+      "source_position": "pkg/trace",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波2 亲读（objdump 逐指令 + ELF structType/全局串直读 + goresym Types/接口 0x1005f40 + DWARF decl 行 dialog.go@24 / trace.go@60..150）"
+      ],
+      "placeholder": null,
+      "notes": "再生折叠：指令级等同（42 条；memequal+efaceeq）"
+    },
+    {
+      "function_id": "FUNC-0xa5d900",
+      "file": "reconstruction/go-lego/pkg/trace/trace.go",
+      "symbol": "type:.eq.v.src.corp.qihoo.net/soweb/go-lego/pkg/trace.Request",
+      "source_position": "pkg/trace",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波2 亲读（objdump 逐指令 + ELF structType/全局串直读 + goresym Types/接口 0x1005f40 + DWARF decl 行 dialog.go@24 / trace.go@60..150）"
+      ],
+      "placeholder": null,
+      "notes": "再生折叠：指令级等同（68 条；memequal×3+efaceeq×2）"
+    },
+    {
+      "function_id": "FUNC-0xa5da20",
+      "file": "reconstruction/go-lego/pkg/trace/trace.go",
+      "symbol": "type:.eq.v.src.corp.qihoo.net/soweb/go-lego/pkg/trace.Redis",
+      "source_position": "pkg/trace",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波2 亲读（objdump 逐指令 + ELF structType/全局串直读 + goresym Types/接口 0x1005f40 + DWARF decl 行 dialog.go@24 / trace.go@60..150）"
+      ],
+      "placeholder": null,
+      "notes": "再生折叠：指令级等同（70 条；memequal×4+float TTL/CostSeconds ucomisd+jp 序）"
+    },
+    {
+      "function_id": "FUNC-0xa5db60",
+      "file": "reconstruction/go-lego/pkg/trace/trace.go",
+      "symbol": "type:.eq.v.src.corp.qihoo.net/soweb/go-lego/pkg/trace.SQL",
+      "source_position": "pkg/trace",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波2 亲读（objdump 逐指令 + ELF structType/全局串直读 + goresym Types/接口 0x1005f40 + DWARF decl 行 dialog.go@24 / trace.go@60..150）"
+      ],
+      "placeholder": null,
+      "notes": "再生折叠：指令级等同（57 条；memequal×3+int64/float64 直比）"
     }
   ],
   "types_reconstructed": [
@@ -501,7 +741,9 @@
     "IsInnerIP ParseCIDR err 丢弃（asm 无检查）；ipNet nil 仅当 cidr 非法——四表为包内常量静态安全",
     "md5 Encrypt 源级手写 hex 循环（encode/hex.Encode go1.21 不可内联而原始循环在 Encrypt 体内）；crypto/md5 导入别名受控（包内类型名 md5 冲突）",
     "browser.Open 平台错误分支为 GOOS=linux 编译期死分支（报错串与 %s 实参同串同址 0x10eef3a 互证）",
-    "2 个 GENERATED .eq 经同工具链（go1.21.5）再生折叠：指令级逐条等同（160B/128B），超越 w51 语义集比对口径（该口径受跨工具链调度噪音限制）"
+    "2 个 GENERATED .eq 经同工具链（go1.21.5）再生折叠：指令级逐条等同（160B/128B），超越 w51 语义集比对口径（该口径受跨工具链调度噪音限制）",
+    "波2 受控命名披露：类型声明文件无 DWARF 函数证据（记录型归 trace.go/Dialog 归 dialog.go 受控布局）；Append* 形参名（d/s/r/g/req/resp/identifier）受控；New 的 ReadFull vs ReadAtLeast(min=len) 寄存器级联不可二值定谳（取 ReadFull 披露）",
+    "波2 语义披露：AppendResponse void 签名（无接收者重载入 rax）且 Unlock 内联无 defer（与 Trace.Append* 族 defer 形态相反）；WithRequest/WithResponse 无锁单字段落；Trace.Append* nil 守卫先于锁（cache 注入面 nil-Redis 崩溃契约不受影响——nil 守卫只挡 nil 入参，cache 侧 opt.Redis 直接解引用仍按原程序崩）"
   ],
-  "summary": "MOD-040 波1（叶子小函数族）：9 包 28 业务函数 asm-first R06 + 2 GENERATED .eq 同工具链再生折叠 R06，合计 30/261（261 全景与后续波次方案见 reports/p07_mod040_wave1_review_brief.md）。全部函数为包内零依赖叶（errno→github.com/pkg/errors v0.9.1 DEP-039 单外部依赖），消费面锚点在案（gin-core.New.func2→GetClientIP、gin-core func7.1→inArray、chat_service getStreamId→Encrypt、datasets/robot/openai_model/so_model/sensitive_word/middleware→env 访问器、cache/redis→CSTLayoutString）。防假绿：9 包独立翻转实证 13 FAIL 行后 sha256 一致恢复再生。harness 合成模块（真实波1包+未交付包桩）消费面门禁：app build rc=0、middleware plain 5.573s+-race 阶梯 count=1/2/3/8 全绿、internal 51 包 -race 32 ok/19 no-test/0 FAIL（r2；r1 一次 W46 频控负载抖动 fail 如实披露，单测重放与 r2 全绿）。"
+  "summary": "MOD-040 波1+波2（S-20261215-003/004）：叶子小函数族 9 包 28 函数 + pkg/trace 20 函数（15 业务+5 GENERATED .eq 再生折叠）= 48/261 R06。波2 外审焦点=Trace/Dialog/Append 真实调用语义：nil 守卫先于锁（持锁 nil 追加不死锁，测试面持锁超时钉扎）、AppendResponse void+内联 Unlock 无 defer、WithRequest/WithResponse 无锁、Append 族 defer Unlock（func1 闭包）；消费面=gin-core.New.func2（New）+cache Del/Incr/IncrBy 延迟闭包（AppendRedis 直接 CALL）+trace.T itab 分派族。browser 测试整改随波落档：TestOpenLinuxFoundPath 隔离化（PATH 注入 t.TempDir() 假执行体，宿主程序零执行），TestOpenStartErrPassthrough 新增，防假绿（url 参数摘除→10s 有界等待抓红）后交付面零改动。波2 门禁：go-lego 模块 plain+-race 10 包全绿、vet/gofmt clean、5 .eq 再生指令级等同、反假绿 2 翻转抓红（nil 守卫摘除→2s 死锁判负+摘锁→DATA RACE）；harness 合成模块 app build rc=0、middleware plain 5.565s+-race 阶梯全绿、internal 51 包 32 ok/19 no-test/0 FAIL。"
 }
