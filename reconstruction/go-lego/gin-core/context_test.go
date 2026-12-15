@@ -95,6 +95,40 @@ func TestContextStoreKeysRoundTrip(t *testing.T) {
 	}
 	cc.SetLoggerRequestID("r1")
 	cc.SetLoggerTraceID("t1")
+	// _logger_ 未命中：零 Logger 直入 zap clone（0xd0bfef 无 nil 早退——
+	// zap 内部解引用 panic = 原始收敛路径）。需独立 gin ctx（本 cc 已 setLogger）。
+	{
+		c2, _ := ginCtx("")
+		cc2 := newContext(c2).(*context)
+		defer releaseContext(cc2)
+		func() {
+			defer func() {
+				if r := recover(); r == nil {
+					t.Fatal("SetLoggerRequestID with no _logger_ must panic via nil logger (0xd0bfef no-early-return)")
+				}
+			}()
+			cc2.SetLoggerRequestID("no-logger")
+		}()
+	}
+	// _logger_ 存错误类型：断言失配 panic（0xd0c0f2 panicdottypeE）。
+	c.Set("_logger_", "not-a-logger")
+	func() {
+		defer func() {
+			if r := recover(); r == nil {
+				t.Fatal("SetLoggerRequestID on wrong-typed _logger_ must panic (0xd0c0f2)")
+			}
+		}()
+		cc.SetLoggerRequestID("wrong-type")
+	}()
+	c.Set("_logger_", 42)
+	func() {
+		defer func() {
+			if r := recover(); r == nil {
+				t.Fatal("SetLoggerTraceID on wrong-typed _logger_ must panic (0xd0c312)")
+			}
+		}()
+		cc.SetLoggerTraceID("wrong-type")
+	}()
 
 	tr := &fakeTraceT{}
 	cc.setTrace(tr)
@@ -186,6 +220,28 @@ func TestDebugOutputGates(t *testing.T) {
 	if len(entries) != 1 || entries[0][0] != "n2" || entries[0][1] != "v2" {
 		t.Fatalf("entries = %v", entries)
 	}
+	// _debug_info 存错误类型：[][]any 断言失配 panic（0xd0de38 panicdottypeE，
+	// 原始无防御语义——非空切片吞断言）。
+	c.Set("_debug_info", "wrong-type")
+	func() {
+		defer func() {
+			if r := recover(); r == nil {
+				t.Fatal("DebugOutput on wrong-typed _debug_info must panic (0xd0de38)")
+			}
+		}()
+		cc.DebugOutput("n3", "v3")
+	}()
+	// _inner_ip_ 存错误类型：bool 断言失配 panic（0xd0de29 panicdottypeE）。
+	c.Set("_debug_info", [][]any{})
+	c.Set("_inner_ip_", "yes")
+	func() {
+		defer func() {
+			if r := recover(); r == nil {
+				t.Fatal("DebugOutput on wrong-typed _inner_ip_ must panic (0xd0de29)")
+			}
+		}()
+		cc.DebugOutput("n4", "v4")
+	}()
 }
 
 // midParse 全路（0xd0d0e0）：分段/数字/窗长面。

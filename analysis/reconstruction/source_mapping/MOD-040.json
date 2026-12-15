@@ -1224,7 +1224,7 @@
         "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
       ],
       "placeholder": null,
-      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）；S-20261215-008 外审整改②：类型断言 panic 语义回正（SetLoggerRequestID 失配路 panicdottypeE 0xd0c0f2 直证；未命中路双路汇合 0xd0bfef/0xd0c20f 无 nil 早退——原始无防御语义），测试面 4 组 panic 钉扎（ART-P07-0308 v2/0309 v2）"
     },
     {
       "function_id": "FUNC-0xd0c140",
@@ -1248,7 +1248,7 @@
         "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
       ],
       "placeholder": null,
-      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）；S-20261215-008 外审整改②：类型断言 panic 语义回正（SetLoggerTraceID 失配路 panicdottypeE 0xd0c312 直证；未命中路双路汇合 0xd0bfef/0xd0c20f 无 nil 早退——原始无防御语义），测试面 4 组 panic 钉扎（ART-P07-0308 v2/0309 v2）"
     },
     {
       "function_id": "FUNC-0xd0c360",
@@ -1788,7 +1788,7 @@
         "asm-first 波5 亲读（objdump 逐指令 + ELF structType 0xfc18a0/itab 0x1b13918 直读 + 17 数据键逐串亲读 + DWARF decl 行 context.go 268..748 + goresym Types 双源）"
       ],
       "placeholder": null,
-      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+      "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）；S-20261215-008 外审整改②：类型断言 panic 语义回正（DebugOutput 失配路 panicdottypeE 0xd0de38 直证；未命中路双路汇合 0xd0bfef/0xd0c20f 无 nil 早退——原始无防御语义），测试面 4 组 panic 钉扎（ART-P07-0308 v2/0309 v2）"
     },
     {
       "function_id": "FUNC-0xd0dea0",
@@ -1889,5 +1889,5 @@
     "波5 披露：包名 gincore 受控命名（目录 gin-core 非合法标识符）；GetQihooUser/GetQihooQid 返回型经 quc/entity.UserInfo（波3 已交付型）；HTML code 参数被 200 常量覆盖（asm 0xc8 直证——入参 code 无消费，行为面钉扎）；abortError 取回 error 断言（assertE2I 形态）对 AbortWithError 存的 err.Error() string 会 panic——原始真实语义保留无防御；RequestContext 返回 context.Background（trace/logger 装配栈字在返回面无消费——证据边界披露同 ReadFull 口径）；DisableTrace 导出别名（冻结 app 面消费名，itab fun[61] unexported disableTrace）；midParse 三段式（Atoi(parts[1])+cookie[2:start]+cookie[start+15:] 窗、len==32 位过滤）——语义经行为面测试钉扎，窗位拼合推导见简报复核焦点",
     "波5 接口面：ResponseWriter 返回 http.ResponseWriter（冻结 app/repo 面 ResponseWriter() http.ResponseWriter 消费契约优先——asm 返回值仅透传 gin.Context.Writer，gin.ResponseWriter 实现 http.ResponseWriter 接口，接口面取冻结面口径如实披露）；Context 接口 = itab 0x1b13918 60 导出方法字典序 + itab 无而冻结面有的 DisableTrace/TraceDisabled（增补槽披露）"
   ],
-  "summary": "MOD-040 波1-5（S-20261215-003..007）：69/261 → 144/261 R06（W5=gin-core context 族 75：60 接口方法+9 未导出+newContext/releaseContext+midParse+2 闭包；另一核验整改=TestFatalExitsProcess 子进程钉扎 zap Fatal 退出语义——外审整改①）。W5 取证：context 结构 ELF 0xfc18a0 直读（单字段 ctx *gin.Context）+Context 接口 itab 0x1b13918 fun 序 60 方法字典序+17 数据键全串亲读+DWARF decl 行 268..748+消费锚（middleware/chat_handler/cache/log 全冻结面）。形态分类：gin 直呼 26/数据键存取 21/字段直读 5/复合 21+2 闭包。反假绿三翻转抓红（HTML code 200→500/midParse 32→30/disableTrace 哨兵→\"off\"）；Fatal 整改面防假绿（Fatal→Info 翻转→TestFatalExitsProcess os.Exit 判负）。harness 合成模块（真实波1-5+未交付 gin-core 路由桩+adapter 面——adapter 仅 harness，冻结测试文件零改动）消费面门禁：app build rc=0、middleware plain 5.592s+-race 阶梯 count=1/2/3/8 全绿、internal 51 包 -race 32 ok/19 no-test/0 FAIL 首跑即绿。"
+  "summary": "MOD-040 波1-5（S-20261215-003..007）：69/261 → 144/261 R06（W5=gin-core context 族 75：60 接口方法+9 未导出+newContext/releaseContext+midParse+2 闭包；另一核验整改=TestFatalExitsProcess 子进程钉扎 zap Fatal 退出语义——外审整改①）。W5 取证：context 结构 ELF 0xfc18a0 直读（单字段 ctx *gin.Context）+Context 接口 itab 0x1b13918 fun 序 60 方法字典序+17 数据键全串亲读+DWARF decl 行 268..748+消费锚（middleware/chat_handler/cache/log 全冻结面）。形态分类：gin 直呼 26/数据键存取 21/字段直读 5/复合 21+2 闭包。反假绿三翻转抓红（HTML code 200→500/midParse 32→30/disableTrace 哨兵→\"off\"）；Fatal 整改面防假绿（Fatal→Info 翻转→TestFatalExitsProcess os.Exit 判负）。harness 合成模块（真实波1-5+未交付 gin-core 路由桩+adapter 面——adapter 仅 harness，冻结测试文件零改动）消费面门禁：app build rc=0、middleware plain 5.592s+-race 阶梯 count=1/2/3/8 全绿、internal 51 包 -race 32 ok/19 no-test/0 FAIL 首跑即绿。外审整改②（S-20261215-008）：三函数类型断言 panic 语义回正（DebugOutput _debug_info/_inner_ip_ 裸断言；SetLoggerRequestID/TraceID 双路汇合无 nil 早退）+异常分支测试 4 组——外审 FAIL 三条全闭合。"
 }

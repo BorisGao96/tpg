@@ -179,14 +179,15 @@ func (c *context) Logger() *zap.Logger {
 func (c *context) setLogger(l *zap.Logger) { c.ctx.Set(keyLogger, l) }
 
 // SetLoggerRequestID — 0xd0bfa0：Get("_logger_") 断言 *zap.Logger（失配
-// panicdottypeE；未命中→零 Logger 路径）→ zap.String("request_id",id)
-// （Type=15 StringType 亲读）→ WithOptions（func1=core.With 闭包形态）→
-// Set("_logger_", 更新后 logger)。
+// panicdottypeE；未命中→零 Logger 路径，两路汇合 0xd0bfef 无 nil 早退）→
+// zap.String("request_id",id)（Type=15 StringType 亲读）→ WithOptions
+// （func1=core.With 闭包形态；nil 接收方在 zap clone 解引用 panic——原始
+// 收敛路径）→ Set("_logger_", 更新后 logger)。
 func (c *context) SetLoggerRequestID(requestID string) {
-	log, _ := c.ctx.Get(keyLogger)
-	l, _ := log.(*zap.Logger)
-	if l == nil {
-		return
+	log, ok := c.ctx.Get(keyLogger)
+	var l *zap.Logger
+	if ok {
+		l = log.(*zap.Logger)
 	}
 	l = l.With(zap.String("request_id", requestID))
 	c.ctx.Set(keyLogger, l)
@@ -194,10 +195,10 @@ func (c *context) SetLoggerRequestID(requestID string) {
 
 // SetLoggerTraceID — 0xd0c1c0：同族（键 "trace_id" 0x10f5687 8B 亲读）。
 func (c *context) SetLoggerTraceID(traceID string) {
-	log, _ := c.ctx.Get(keyLogger)
-	l, _ := log.(*zap.Logger)
-	if l == nil {
-		return
+	log, ok := c.ctx.Get(keyLogger)
+	var l *zap.Logger
+	if ok {
+		l = log.(*zap.Logger)
 	}
 	l = l.With(zap.String("trace_id", traceID))
 	c.ctx.Set(keyLogger, l)
@@ -464,22 +465,20 @@ func (c *context) GetQihooQid() string {
 }
 
 // DebugOutput — 0xd0dbc0：IsDebug() 门（false 早退）→ Get("_inner_ip_")
-// bool 断言（false 早退）→ Get("_debug_info")[][]any 断言（panicdottypeE）
-// → append(entry{name:a, args:b 装箱}) → Set("_debug_info", 更新切片)。
+// bool 断言（0xd0de29 panicdottypeE——失配即 panic，非早退）→
+// Get("_debug_info")[][]any 断言（0xd0de38 panicdottypeE）→ append(entry{name:a,
+// args:b 装箱}) → Set("_debug_info", 更新切片)。
 // 入口实参面（rax/rbx/rcx=string1、rdi/rsi=string2——受控命名 a/b）。
 func (c *context) DebugOutput(a, b string) {
 	if !c.IsDebug() {
 		return
 	}
-	if v, ok := c.ctx.Get(keyInnerIP); ok {
-		if inner, isBool := v.(bool); !isBool || !inner {
-			return
-		}
-	} else {
+	v, ok := c.ctx.Get(keyInnerIP)
+	if !ok || !v.(bool) { // bool 断言失配 panic（0xd0de29，原始无防御）
 		return
 	}
 	info, _ := c.ctx.Get(keyDebugInfo)
-	entries, _ := info.([][]any)
+	entries := info.([][]any) // 失配 panicdottypeE（0xd0de38 直证，原始无防御）
 	entry := []any{a, b}
 	entries = append(entries, entry)
 	c.ctx.Set(keyDebugInfo, entries)
