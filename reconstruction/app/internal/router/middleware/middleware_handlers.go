@@ -491,7 +491,7 @@ type appInfoGetter interface {
 }
 
 // appInfo — 三字段结构（ELF structType desc 0x10096a0 直读：48B/3 串字段，tag 区
-// =appId/externalId/appName；S-20261214-011 勘误轮由 app_id 族翻正——tag 错时缓存值
+// =appId/externalId/appName；S-20261215-001 勘误轮由 app_id 族翻正——tag 错时缓存值
 // 解析落空，ExternalId/AppName 丢失、AppId 回退 rawApp）。
 type appInfo struct {
 	AppId      string `json:"appId"`
@@ -755,7 +755,7 @@ func (m *middleware) checkParamRange(c gin_core.Context, p *chat_service.Complet
 // 32B {Type string `json:"type"`; Function struct{Name string `json:"name"`}
 // `json:"function"` 值形嵌套}；使用点 0xe6583a LEA [0xfe7300]+newobject 直证对应本型，
 // 与 openai_model_entity.ToolStruct（48B/Function *FunctionStruct）为两个不同源类型。
-// S-20261214-011 裁决轮由 Function 指针形翻值形——asm 交叉证：比较循环对 toolStu 侧
+// S-20261215-001 裁决轮由 Function 指针形翻值形——asm 交叉证：比较循环对 toolStu 侧
 // [RDX+0x10]/[RDX+0x18] 直读嵌套 Name 串头（无 nil 解引用），Tools 侧仍经指针解引用）。
 type toolChoiceStruct struct {
 	Type     string `json:"type"`
@@ -781,7 +781,10 @@ func checkFunctionParamExist(params chat_service.CompletionsParam) bool {
 	}
 	if toolStu.Type == "function" { // len==8 + 0x6e6f6974636e7566（0xe65980）
 		for _, t := range params.Tools {
-			if t.Type == "function" && t.Function != nil && t.Function.Name == toolStu.Function.Name {
+			// 业主裁决轮（S-20261215-002）守卫摘除：原始 asm 0xe6594c Type 检查后
+			// 0xe6595d 直接解引用 [R9+0x8]（无 nil 检查）——t.Type=="function" 且
+			// t.Function==nil 时按原始语义 panic，不保留防御分支。
+			if t.Type == "function" && t.Function.Name == toolStu.Function.Name {
 				return true // 命中 → 通过
 			}
 		}

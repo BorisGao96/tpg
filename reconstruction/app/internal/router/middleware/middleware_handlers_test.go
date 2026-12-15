@@ -25,6 +25,8 @@ import (
 	"app/internal/pkg/cache"
 	"app/internal/pkg/config"
 	"app/internal/web/code"
+	"app/internal/web/repository/api_repo/openai_model_repo/openai_model_entity"
+	"app/internal/web/service/chat_service"
 
 	"go.uber.org/zap"
 	gin_core "v.src.corp.qihoo.net/soweb/go-lego/gin-core"
@@ -372,7 +374,7 @@ func TestServeHTTPNotFound(t *testing.T) {
 	}
 }
 
-// TestResolveAppMetadataTagBinding — S-20261214-011 tag 勘误轮：appInfo json tag 必须绑定
+// TestResolveAppMetadataTagBinding — S-20261215-001 tag 勘误轮：appInfo json tag 必须绑定
 // 原始 ELF 键名 appId/externalId/appName（structType desc 0x10096a0 直读）。正向=三字段
 // 全绑定（AppId 覆盖 rawApp）；负向=旧错误键名 app_id 族必须不绑定（app 回退 rawApp、
 // 外键/应用名落空）——旧实现与旧 tag 互证时负向本会假绿，翻正后即为判别用例。
@@ -400,4 +402,37 @@ func TestResolveAppMetadataTagBinding(t *testing.T) {
 	if app != "app-missing" || ext != "" || name != "" {
 		t.Fatalf("missing-key fallback: got (%q,%q,%q)", app, ext, name)
 	}
+}
+
+// TestCheckFunctionParamExistNilFunctionPanics — 业主裁决轮（S-20261215-002）：t.Function
+// 防御守卫摘除，原始 asm 0xe6595d 语义还原——Tools 元素 Type=="function" 且 Function==nil
+// 时解引用 panic，不保留防御分支。正向对照：同名命中 true / 同型异名 false（防仅测
+// panic 路径的假覆盖）；防假绿：harness 内临时加回守卫本测试变红（recover()==nil 分支）。
+func TestCheckFunctionParamExistNilFunctionPanics(t *testing.T) {
+	match := chat_service.CompletionsParam{
+		ToolChoice: map[string]any{"type": "function", "function": map[string]any{"name": "n"}},
+		Tools:      []openai_model_entity.ToolStruct{{Type: "function", Function: &openai_model_entity.FunctionStruct{Name: "n"}}},
+	}
+	if !checkFunctionParamExist(match) {
+		t.Fatal("same-name function tool must match")
+	}
+	miss := chat_service.CompletionsParam{
+		ToolChoice: map[string]any{"type": "function", "function": map[string]any{"name": "n"}},
+		Tools:      []openai_model_entity.ToolStruct{{Type: "function", Function: &openai_model_entity.FunctionStruct{Name: "other"}}},
+	}
+	if checkFunctionParamExist(miss) {
+		t.Fatal("different-name function tool must not match")
+	}
+	nilFn := chat_service.CompletionsParam{
+		ToolChoice: map[string]any{"type": "function", "function": map[string]any{"name": "n"}},
+		Tools:      []openai_model_entity.ToolStruct{{Type: "function"}}, // Function nil——原始 0xe6595d 直接解引用
+	}
+	func() {
+		defer func() {
+			if recover() == nil {
+				t.Fatal("type=function with nil Function must panic (original asm 0xe6595d deref semantics, owner-adjudicated)")
+			}
+		}()
+		checkFunctionParamExist(nilFn)
+	}()
 }

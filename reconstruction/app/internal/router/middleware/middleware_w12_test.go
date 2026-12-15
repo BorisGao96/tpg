@@ -403,7 +403,7 @@ func TestW12CheckApikeyLimitForImagesV2(t *testing.T) {
 	}
 }
 
-// TestUpdateLogTraceOmitEmpty — S-20261214-011 omitempty 勘误轮：trace 结构 Marshal 面
+// TestUpdateLogTraceOmitEmpty — S-20261215-001 omitempty 勘误轮：trace 结构 Marshal 面
 // 按 ELF desc 0x10a1320 九项 omitempty 钉扎——零值字段不得出现（原交付面缺失 7 项会
 // 多打零值键）；log_scene/request_id/api_key/mm_api_total_cost 无 omitempty，恒在场。
 func TestUpdateLogTraceOmitEmpty(t *testing.T) {

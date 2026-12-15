@@ -16,7 +16,7 @@
 //	·PromptJsonStruct·12(0xea27c0, 80B)       → searchKeywordPromptParam
 //	·PromptJsonStruct·3/6/9(0xea2840/28e0/2980, 32B×3) → intentPromptParam（三副本折叠单型，
 //	  再生 1 份 vs 原始 3 份同构副本——折叠披露随轮）
-//	·ToolStruct·1(0xea2a20, 32B)        → toolChoiceStruct（S-20261214-011 裁决轮翻值形，
+//	·ToolStruct·1(0xea2a20, 32B)        → toolChoiceStruct（S-20261215-001 裁决轮翻值形，
 //	  与原始 32B 值形同构——原指针形披露已闭合）
 //	·appInfo(0xea2ac0, 48B)             → appInfo（resolveAppMetadata Unmarshal）
 //	·struct{Intent;Category}(0xea2b80, 32B)   → 匿名结构就地构造（GetIntentResult 族）
@@ -264,7 +264,7 @@ func TestTypeEqIntentPromptFields(t *testing.T) {
 }
 
 // --- 6. type:.eq.ToolStruct·1（0xea2a20；32B {Type, Function struct{Name}}；交付面
-//     toolChoiceStruct 经 S-20261214-011 裁决轮翻值形（ELF desc 0xfe7300 kind=25 +
+//     toolChoiceStruct 经 S-20261215-001 裁决轮翻值形（ELF desc 0xfe7300 kind=25 +
 //     使用点 0xe6583a LEA 直证）——等式含 Type + 嵌套 Name 两串值语义比较 ---
 
 func TestTypeEqToolChoiceLayout(t *testing.T) {

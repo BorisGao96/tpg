@@ -23,7 +23,7 @@ import (
 
 // multiModelApiTraceStruct — FUNC-0xea0920 报告字段表（structType 0x10a1320，偏移
 // +0x00..+0x98；json tag 于 ELF 0xee6a55 起连续区）。middleware 包本地型。
-// S-20261214-011 勘误轮按 ELF desc 直读补齐 omitempty（9 项：ApiUser/Qid/Mid/四 int
+// S-20261215-001 勘误轮按 ELF desc 直读补齐 omitempty（9 项：ApiUser/Qid/Mid/四 int
 // 成本/S3/ModelName/KeyName；TotalCost 与前三串不在其中——零值 trace 不再多打字段）。
 type multiModelApiTraceStruct struct {
 	LogScene           string `json:"log_scene"`                        // +0x00
