@@ -103,3 +103,20 @@
 ## 7. 登记对账
 
 REG 4197→4201（+ART-P07-0307..0310）；ART-P07-0294 v5（Mapping 143 映射）；ART-P07-0295/0296 v5（go.mod/go.sum gin 树）；ART-P07-0306 v2（整改①）；P02-002 v82→v83（FP 75 行随文件同步）；ART-P06-036 v162→v163（快照重生成 snapshot_gate 全字段校验）；FP 75 行 R00→R06；MT MOD-040 追注（144/261）；BT +P07-B49（75 函数 COMPLETED，dependency P07-B48）；SH +S-20261215-007；CK current_batch=P07-B49；MF 尾注追加。ISSUE-P07-010 保持 OPEN，零生产同步机制新增。
+
+## 8. 整改②外审复审结论（S-20261215-008，646b32bf）
+
+**结论：整改②复审通过；Wave 5 有条件通过，不要求返工整个批次。**
+
+外审逐项确认：
+
+1. **三处类型断言语义缺陷全部修复**（DebugOutput `[][]any` 裸断言 / `_inner_ip_` bool 裸断言 / SetLoggerRequestID+SetLoggerTraceID 裸断言+双路汇合无 nil 早退）——外审明确肯定"不能为防御性安全改写原始二进制 panic 行为"的整改方向，指令保留不回退。
+2. **异常分支测试有效**（4 组 panic 面+独立 gin ctx 防池化态污染）——非数量性补测。
+3. **Wave 5 逆向质量点肯定**：GetQihooUser 值拷贝与 GetQihooQid 活指针未合并处理；RequestContext 证据不足面未包装成已完全确认的原始源码事实。
+
+外审同时声明的边界（登记时如实保留）：
+
+- **75 函数未经外审方逐函数独立反汇编复核**——不得记为"全部 75 函数已获独立外审确认"；逐函数二进制等价性以原始反汇编证据为最终依据。
+- 遗留低/中位项（均已有披露，不阻塞）：panic 测试仅验发生不验类型（可后续补强）；SetLoggerTraceID 缺失键由同族覆盖；ResponseWriter 接口面（http.ResponseWriter，中，已有披露）；DisableTrace/TraceDisabled 冻结消费面兼容扩展（中，已有披露）；RequestContext 装配证据边界（中，已有披露）。
+
+后续处理指令：①保留三处整改不回退；②不重跑 Wave 5；③后续重点复核 ResponseWriter/RequestContext/复合函数的原始汇编证据；④panic 测试类型断言可在后续轮补强，不重开批次。
