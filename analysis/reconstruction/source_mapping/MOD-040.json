@@ -1861,6 +1861,378 @@
       ],
       "placeholder": null,
       "notes": "context 族方法 asm-first 重建（形态分类：gin 直呼 26/数据键存取 21/字段直读 5/闭包展开 2/复合 21；逐函数坐标见 context_impl.go 注记）"
+    },
+    {
+      "function_id": "FUNC-0xd0e6c0",
+      "file": "reconstruction/go-lego/gin-core/router.go + router_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).GET",
+      "source_position": "W6",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波6 亲读（w6_router_asm.jsonl 1358 指令逐条 + objdump .text 复核 + ELF structType/itab/rodata 直读：router desc 0xfc19a0 fields 0xfc1a00 字段名 group 0xeacb1c、mux desc 0xfc1920 fields 0xfc1980 字段名 engine 0xeae0c8、itab 0x1b05ff8 fun[0..8]=Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/POST/PUT 九槽（fun[9]=0x10f3cb9 已非函数指针）、itab 0x1afb838 fun[0..1]=Group/ServeHTTP、方法串 0x10e9364/0x10e9ef7/0x10f24e8/0x10eeeb8/0x10e993a/0x10f3cce/0x10e9efb 逐串+长度亲读）"
+      ],
+      "placeholder": null,
+      "notes": "动词模板族（0xd0e6c0 锚）：makeslice type 0xf6fec0 cap=len+1（0xd0e6f1）→ 逐元素 newobject *funcval + wrapHandlers.func1 装填 + gcWriteBarrier3（0xd0e74b）→ 方法串 \"GET\"（0x10e9364 len 3 亲读）→ CALL gin (*RouterGroup).handle 0xba0840（接收者=group 字段 0xd0e7a1 直载）。源级 = router.ginHandle → gin.Handle + toGinHandler 粘合（受控披露：gin.handle 未导出不可直呼，注册语义等价）。测试：TestRouterVerbRegistrationAndDispatch GET 路真实分发命中。【增补槽披露（d46765d 先例：冻结测试面契约、二进制无独立函数、itab 0x1b05ff8 方法集仍为九槽）】RouterGroup 接口增 Handlers()/RouteTable() 两槽（middleware_handlers_test.go:127-133 消费：Handlers 断言组级中间件数、RouteTable 键=method+完整路径索引取全链）；router 结构增 engine 承载字段（RouteTable 枚举所需，gin RouterGroup.engine 未导出）。"
+    },
+    {
+      "function_id": "FUNC-0xd0e920",
+      "file": "reconstruction/go-lego/gin-core/router.go + router_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).POST",
+      "source_position": "W6",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波6 亲读（w6_router_asm.jsonl 1358 指令逐条 + objdump .text 复核 + ELF structType/itab/rodata 直读：router desc 0xfc19a0 fields 0xfc1a00 字段名 group 0xeacb1c、mux desc 0xfc1920 fields 0xfc1980 字段名 engine 0xeae0c8、itab 0x1b05ff8 fun[0..8]=Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/POST/PUT 九槽（fun[9]=0x10f3cb9 已非函数指针）、itab 0x1afb838 fun[0..1]=Group/ServeHTTP、方法串 0x10e9364/0x10e9ef7/0x10f24e8/0x10eeeb8/0x10e993a/0x10f3cce/0x10e9efb 逐串+长度亲读）"
+      ],
+      "placeholder": null,
+      "notes": "动词模板族（0xd0e920 锚）：makeslice type 0xf6fec0 cap=len+1（0xd0e951）→ 逐元素 newobject *funcval + wrapHandlers.func1 装填 + gcWriteBarrier3（0xd0e9ab）→ 方法串 \"POST\"（0x10e9ef7 len 4 亲读）→ CALL gin (*RouterGroup).handle 0xba0840（接收者=group 字段 0xd0ea01 直载）。源级 = router.ginHandle → gin.Handle + toGinHandler 粘合（受控披露：gin.handle 未导出不可直呼，注册语义等价）。测试：TestRouterVerbRegistrationAndDispatch POST 路真实分发命中。【增补槽披露（d46765d 先例：冻结测试面契约、二进制无独立函数、itab 0x1b05ff8 方法集仍为九槽）】RouterGroup 接口增 Handlers()/RouteTable() 两槽（middleware_handlers_test.go:127-133 消费：Handlers 断言组级中间件数、RouteTable 键=method+完整路径索引取全链）；router 结构增 engine 承载字段（RouteTable 枚举所需，gin RouterGroup.engine 未导出）。"
+    },
+    {
+      "function_id": "FUNC-0xd0eb80",
+      "file": "reconstruction/go-lego/gin-core/router.go + router_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).DELETE",
+      "source_position": "W6",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波6 亲读（w6_router_asm.jsonl 1358 指令逐条 + objdump .text 复核 + ELF structType/itab/rodata 直读：router desc 0xfc19a0 fields 0xfc1a00 字段名 group 0xeacb1c、mux desc 0xfc1920 fields 0xfc1980 字段名 engine 0xeae0c8、itab 0x1b05ff8 fun[0..8]=Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/POST/PUT 九槽（fun[9]=0x10f3cb9 已非函数指针）、itab 0x1afb838 fun[0..1]=Group/ServeHTTP、方法串 0x10e9364/0x10e9ef7/0x10f24e8/0x10eeeb8/0x10e993a/0x10f3cce/0x10e9efb 逐串+长度亲读）"
+      ],
+      "placeholder": null,
+      "notes": "动词模板族（0xd0eb80 锚）：makeslice type 0xf6fec0 cap=len+1（0xd0ebb1）→ 逐元素 newobject *funcval + wrapHandlers.func1 装填 + gcWriteBarrier3（0xd0ec0b）→ 方法串 \"DELETE\"（0x10f24e8 len 6 亲读）→ CALL gin (*RouterGroup).handle 0xba0840（接收者=group 字段 0xd0ec61 直载）。源级 = router.ginHandle → gin.Handle + toGinHandler 粘合（受控披露：gin.handle 未导出不可直呼，注册语义等价）。测试：TestRouterVerbRegistrationAndDispatch DELETE 路真实分发命中。"
+    },
+    {
+      "function_id": "FUNC-0xd0ede0",
+      "file": "reconstruction/go-lego/gin-core/router.go + router_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).PATCH",
+      "source_position": "W6",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波6 亲读（w6_router_asm.jsonl 1358 指令逐条 + objdump .text 复核 + ELF structType/itab/rodata 直读：router desc 0xfc19a0 fields 0xfc1a00 字段名 group 0xeacb1c、mux desc 0xfc1920 fields 0xfc1980 字段名 engine 0xeae0c8、itab 0x1b05ff8 fun[0..8]=Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/POST/PUT 九槽（fun[9]=0x10f3cb9 已非函数指针）、itab 0x1afb838 fun[0..1]=Group/ServeHTTP、方法串 0x10e9364/0x10e9ef7/0x10f24e8/0x10eeeb8/0x10e993a/0x10f3cce/0x10e9efb 逐串+长度亲读）"
+      ],
+      "placeholder": null,
+      "notes": "动词模板族（0xd0ede0 锚）：makeslice type 0xf6fec0 cap=len+1（0xd0ee11）→ 逐元素 newobject *funcval + wrapHandlers.func1 装填 + gcWriteBarrier3（0xd0ee6b）→ 方法串 \"PATCH\"（0x10eeeb8 len 5 亲读）→ CALL gin (*RouterGroup).handle 0xba0840（接收者=group 字段 0xd0eec1 直载）。源级 = router.ginHandle → gin.Handle + toGinHandler 粘合（受控披露：gin.handle 未导出不可直呼，注册语义等价）。测试：TestRouterVerbRegistrationAndDispatch PATCH 路真实分发命中。"
+    },
+    {
+      "function_id": "FUNC-0xd0f040",
+      "file": "reconstruction/go-lego/gin-core/router.go + router_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).PUT",
+      "source_position": "W6",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波6 亲读（w6_router_asm.jsonl 1358 指令逐条 + objdump .text 复核 + ELF structType/itab/rodata 直读：router desc 0xfc19a0 fields 0xfc1a00 字段名 group 0xeacb1c、mux desc 0xfc1920 fields 0xfc1980 字段名 engine 0xeae0c8、itab 0x1b05ff8 fun[0..8]=Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/POST/PUT 九槽（fun[9]=0x10f3cb9 已非函数指针）、itab 0x1afb838 fun[0..1]=Group/ServeHTTP、方法串 0x10e9364/0x10e9ef7/0x10f24e8/0x10eeeb8/0x10e993a/0x10f3cce/0x10e9efb 逐串+长度亲读）"
+      ],
+      "placeholder": null,
+      "notes": "动词模板族（0xd0f040 锚）：makeslice type 0xf6fec0 cap=len+1（0xd0f071）→ 逐元素 newobject *funcval + wrapHandlers.func1 装填 + gcWriteBarrier3（0xd0f0cb）→ 方法串 \"PUT\"（0x10e993a len 3 亲读）→ CALL gin (*RouterGroup).handle 0xba0840（接收者=group 字段 0xd0f121 直载）。源级 = router.ginHandle → gin.Handle + toGinHandler 粘合（受控披露：gin.handle 未导出不可直呼，注册语义等价）。测试：TestRouterVerbRegistrationAndDispatch PUT 路真实分发命中。"
+    },
+    {
+      "function_id": "FUNC-0xd0f2a0",
+      "file": "reconstruction/go-lego/gin-core/router.go + router_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).OPTIONS",
+      "source_position": "W6",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波6 亲读（w6_router_asm.jsonl 1358 指令逐条 + objdump .text 复核 + ELF structType/itab/rodata 直读：router desc 0xfc19a0 fields 0xfc1a00 字段名 group 0xeacb1c、mux desc 0xfc1920 fields 0xfc1980 字段名 engine 0xeae0c8、itab 0x1b05ff8 fun[0..8]=Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/POST/PUT 九槽（fun[9]=0x10f3cb9 已非函数指针）、itab 0x1afb838 fun[0..1]=Group/ServeHTTP、方法串 0x10e9364/0x10e9ef7/0x10f24e8/0x10eeeb8/0x10e993a/0x10f3cce/0x10e9efb 逐串+长度亲读）"
+      ],
+      "placeholder": null,
+      "notes": "动词模板族（0xd0f2a0 锚）：makeslice type 0xf6fec0 cap=len+1（0xd0f2d1）→ 逐元素 newobject *funcval + wrapHandlers.func1 装填 + gcWriteBarrier3（0xd0f32b）→ 方法串 \"OPTIONS\"（0x10f3cce len 7 亲读）→ CALL gin (*RouterGroup).handle 0xba0840（接收者=group 字段 0xd0f381 直载）。源级 = router.ginHandle → gin.Handle + toGinHandler 粘合（受控披露：gin.handle 未导出不可直呼，注册语义等价）。测试：TestRouterVerbRegistrationAndDispatch OPTIONS 路真实分发命中。"
+    },
+    {
+      "function_id": "FUNC-0xd0f500",
+      "file": "reconstruction/go-lego/gin-core/router.go + router_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).HEAD",
+      "source_position": "W6",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波6 亲读（w6_router_asm.jsonl 1358 指令逐条 + objdump .text 复核 + ELF structType/itab/rodata 直读：router desc 0xfc19a0 fields 0xfc1a00 字段名 group 0xeacb1c、mux desc 0xfc1920 fields 0xfc1980 字段名 engine 0xeae0c8、itab 0x1b05ff8 fun[0..8]=Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/POST/PUT 九槽（fun[9]=0x10f3cb9 已非函数指针）、itab 0x1afb838 fun[0..1]=Group/ServeHTTP、方法串 0x10e9364/0x10e9ef7/0x10f24e8/0x10eeeb8/0x10e993a/0x10f3cce/0x10e9efb 逐串+长度亲读）"
+      ],
+      "placeholder": null,
+      "notes": "动词模板族（0xd0f500 锚）：makeslice type 0xf6fec0 cap=len+1（0xd0f531）→ 逐元素 newobject *funcval + wrapHandlers.func1 装填 + gcWriteBarrier3（0xd0f58b）→ 方法串 \"HEAD\"（0x10e9efb len 4 亲读）→ CALL gin (*RouterGroup).handle 0xba0840（接收者=group 字段 0xd0f5e1 直载）。源级 = router.ginHandle → gin.Handle + toGinHandler 粘合（受控披露：gin.handle 未导出不可直呼，注册语义等价）。测试：TestRouterVerbRegistrationAndDispatch HEAD 路真实分发命中。"
+    },
+    {
+      "function_id": "FUNC-0xd0e480",
+      "file": "reconstruction/go-lego/gin-core/router.go + router_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).Any",
+      "source_position": "W6",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波6 亲读（w6_router_asm.jsonl 1358 指令逐条 + objdump .text 复核 + ELF structType/itab/rodata 直读：router desc 0xfc19a0 fields 0xfc1a00 字段名 group 0xeacb1c、mux desc 0xfc1920 fields 0xfc1980 字段名 engine 0xeae0c8、itab 0x1b05ff8 fun[0..8]=Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/POST/PUT 九槽（fun[9]=0x10f3cb9 已非函数指针）、itab 0x1afb838 fun[0..1]=Group/ServeHTTP、方法串 0x10e9364/0x10e9ef7/0x10f24e8/0x10eeeb8/0x10e993a/0x10f3cce/0x10e9efb 逐串+长度亲读）"
+      ],
+      "placeholder": null,
+      "notes": "Any 与动词模板差异=CALL gin (*RouterGroup).Any 0xba1020（0xd0e56c 直证，非 handle；方法串无——Any 内部自展开 7 方法）。源级 = router.Any → gin.Any + toGinHandler。测试：TestRouterAnyRegistersAllMethods 七方法全命中计数=7。【增补槽披露（d46765d 先例：冻结测试面契约、二进制无独立函数、itab 0x1b05ff8 方法集仍为九槽）】RouterGroup 接口增 Handlers()/RouteTable() 两槽（middleware_handlers_test.go:127-133 消费：Handlers 断言组级中间件数、RouteTable 键=method+完整路径索引取全链）；router 结构增 engine 承载字段（RouteTable 枚举所需，gin RouterGroup.engine 未导出）。"
+    },
+    {
+      "function_id": "FUNC-0xd0e5c0",
+      "file": "reconstruction/go-lego/gin-core/router.go + router_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).Any.wrapHandlers.func1",
+      "source_position": "W6",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波6 亲读（w6_router_asm.jsonl 1358 指令逐条 + objdump .text 复核 + ELF structType/itab/rodata 直读：router desc 0xfc19a0 fields 0xfc1a00 字段名 group 0xeacb1c、mux desc 0xfc1920 fields 0xfc1980 字段名 engine 0xeae0c8、itab 0x1b05ff8 fun[0..8]=Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/POST/PUT 九槽（fun[9]=0x10f3cb9 已非函数指针）、itab 0x1afb838 fun[0..1]=Group/ServeHTTP、方法串 0x10e9364/0x10e9ef7/0x10f24e8/0x10eeeb8/0x10e993a/0x10f3cce/0x10e9efb 逐串+长度亲读）"
+      ],
+      "placeholder": null,
+      "notes": "Any 注册期包装闭包：0xd0e5c0a8 deferflag 槽清零（movq xmm15）→ 0xd0e5c0de 捕获 handlers 首地址装栈 → CALL newContext 0xd0b400 → 栈上装配 1 元素 []HandlerFunc{func1.1}（movups 零值+func1.1 前导+ctx 装箱）→ deferflag 置位 movb $0x1 → 间接 call *(%rdx) 用户链先执行 → deferflag 复位 → 第二次间接 CALL = go1.21 deferrecord 展开直调出口。源级收敛于 wrapHandlers 辅助（同构语义复用，per-verb funcval 恒等性由各动词 newobject+func1 装填面直证）。"
+    },
+    {
+      "function_id": "FUNC-0xd0ea80",
+      "file": "reconstruction/go-lego/gin-core/router.go + router_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).POST.wrapHandlers.func1",
+      "source_position": "W6",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波6 亲读（w6_router_asm.jsonl 1358 指令逐条 + objdump .text 复核 + ELF structType/itab/rodata 直读：router desc 0xfc19a0 fields 0xfc1a00 字段名 group 0xeacb1c、mux desc 0xfc1920 fields 0xfc1980 字段名 engine 0xeae0c8、itab 0x1b05ff8 fun[0..8]=Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/POST/PUT 九槽（fun[9]=0x10f3cb9 已非函数指针）、itab 0x1afb838 fun[0..1]=Group/ServeHTTP、方法串 0x10e9364/0x10e9ef7/0x10f24e8/0x10eeeb8/0x10e993a/0x10f3cce/0x10e9efb 逐串+长度亲读）"
+      ],
+      "placeholder": null,
+      "notes": "POST 注册期包装闭包：0xd0ea80a8 deferflag 槽清零（movq xmm15）→ 0xd0ea80de 捕获 handlers 首地址装栈 → CALL newContext 0xd0b400 → 栈上装配 1 元素 []HandlerFunc{func1.1}（movups 零值+func1.1 前导+ctx 装箱）→ deferflag 置位 movb $0x1 → 间接 call *(%rdx) 用户链先执行 → deferflag 复位 → 第二次间接 CALL = go1.21 deferrecord 展开直调出口。源级收敛于 wrapHandlers 辅助（同构语义复用，per-verb funcval 恒等性由各动词 newobject+func1 装填面直证）。"
+    },
+    {
+      "function_id": "FUNC-0xd0ece0",
+      "file": "reconstruction/go-lego/gin-core/router.go + router_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).DELETE.wrapHandlers.func1",
+      "source_position": "W6",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波6 亲读（w6_router_asm.jsonl 1358 指令逐条 + objdump .text 复核 + ELF structType/itab/rodata 直读：router desc 0xfc19a0 fields 0xfc1a00 字段名 group 0xeacb1c、mux desc 0xfc1920 fields 0xfc1980 字段名 engine 0xeae0c8、itab 0x1b05ff8 fun[0..8]=Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/POST/PUT 九槽（fun[9]=0x10f3cb9 已非函数指针）、itab 0x1afb838 fun[0..1]=Group/ServeHTTP、方法串 0x10e9364/0x10e9ef7/0x10f24e8/0x10eeeb8/0x10e993a/0x10f3cce/0x10e9efb 逐串+长度亲读）"
+      ],
+      "placeholder": null,
+      "notes": "DELETE 注册期包装闭包：0xd0ece0a8 deferflag 槽清零（movq xmm15）→ 0xd0ece0de 捕获 handlers 首地址装栈 → CALL newContext 0xd0b400 → 栈上装配 1 元素 []HandlerFunc{func1.1}（movups 零值+func1.1 前导+ctx 装箱）→ deferflag 置位 movb $0x1 → 间接 call *(%rdx) 用户链先执行 → deferflag 复位 → 第二次间接 CALL = go1.21 deferrecord 展开直调出口。源级收敛于 wrapHandlers 辅助（同构语义复用，per-verb funcval 恒等性由各动词 newobject+func1 装填面直证）。"
+    },
+    {
+      "function_id": "FUNC-0xd0ef40",
+      "file": "reconstruction/go-lego/gin-core/router.go + router_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).PATCH.wrapHandlers.func1",
+      "source_position": "W6",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波6 亲读（w6_router_asm.jsonl 1358 指令逐条 + objdump .text 复核 + ELF structType/itab/rodata 直读：router desc 0xfc19a0 fields 0xfc1a00 字段名 group 0xeacb1c、mux desc 0xfc1920 fields 0xfc1980 字段名 engine 0xeae0c8、itab 0x1b05ff8 fun[0..8]=Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/POST/PUT 九槽（fun[9]=0x10f3cb9 已非函数指针）、itab 0x1afb838 fun[0..1]=Group/ServeHTTP、方法串 0x10e9364/0x10e9ef7/0x10f24e8/0x10eeeb8/0x10e993a/0x10f3cce/0x10e9efb 逐串+长度亲读）"
+      ],
+      "placeholder": null,
+      "notes": "PATCH 注册期包装闭包：0xd0ef40a8 deferflag 槽清零（movq xmm15）→ 0xd0ef40de 捕获 handlers 首地址装栈 → CALL newContext 0xd0b400 → 栈上装配 1 元素 []HandlerFunc{func1.1}（movups 零值+func1.1 前导+ctx 装箱）→ deferflag 置位 movb $0x1 → 间接 call *(%rdx) 用户链先执行 → deferflag 复位 → 第二次间接 CALL = go1.21 deferrecord 展开直调出口。源级收敛于 wrapHandlers 辅助（同构语义复用，per-verb funcval 恒等性由各动词 newobject+func1 装填面直证）。"
+    },
+    {
+      "function_id": "FUNC-0xd0f1a0",
+      "file": "reconstruction/go-lego/gin-core/router.go + router_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).PUT.wrapHandlers.func1",
+      "source_position": "W6",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波6 亲读（w6_router_asm.jsonl 1358 指令逐条 + objdump .text 复核 + ELF structType/itab/rodata 直读：router desc 0xfc19a0 fields 0xfc1a00 字段名 group 0xeacb1c、mux desc 0xfc1920 fields 0xfc1980 字段名 engine 0xeae0c8、itab 0x1b05ff8 fun[0..8]=Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/POST/PUT 九槽（fun[9]=0x10f3cb9 已非函数指针）、itab 0x1afb838 fun[0..1]=Group/ServeHTTP、方法串 0x10e9364/0x10e9ef7/0x10f24e8/0x10eeeb8/0x10e993a/0x10f3cce/0x10e9efb 逐串+长度亲读）"
+      ],
+      "placeholder": null,
+      "notes": "PUT 注册期包装闭包：0xd0f1a0a8 deferflag 槽清零（movq xmm15）→ 0xd0f1a0de 捕获 handlers 首地址装栈 → CALL newContext 0xd0b400 → 栈上装配 1 元素 []HandlerFunc{func1.1}（movups 零值+func1.1 前导+ctx 装箱）→ deferflag 置位 movb $0x1 → 间接 call *(%rdx) 用户链先执行 → deferflag 复位 → 第二次间接 CALL = go1.21 deferrecord 展开直调出口。源级收敛于 wrapHandlers 辅助（同构语义复用，per-verb funcval 恒等性由各动词 newobject+func1 装填面直证）。"
+    },
+    {
+      "function_id": "FUNC-0xd0f400",
+      "file": "reconstruction/go-lego/gin-core/router.go + router_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).OPTIONS.wrapHandlers.func1",
+      "source_position": "W6",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波6 亲读（w6_router_asm.jsonl 1358 指令逐条 + objdump .text 复核 + ELF structType/itab/rodata 直读：router desc 0xfc19a0 fields 0xfc1a00 字段名 group 0xeacb1c、mux desc 0xfc1920 fields 0xfc1980 字段名 engine 0xeae0c8、itab 0x1b05ff8 fun[0..8]=Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/POST/PUT 九槽（fun[9]=0x10f3cb9 已非函数指针）、itab 0x1afb838 fun[0..1]=Group/ServeHTTP、方法串 0x10e9364/0x10e9ef7/0x10f24e8/0x10eeeb8/0x10e993a/0x10f3cce/0x10e9efb 逐串+长度亲读）"
+      ],
+      "placeholder": null,
+      "notes": "OPTIONS 注册期包装闭包：0xd0f400a8 deferflag 槽清零（movq xmm15）→ 0xd0f400de 捕获 handlers 首地址装栈 → CALL newContext 0xd0b400 → 栈上装配 1 元素 []HandlerFunc{func1.1}（movups 零值+func1.1 前导+ctx 装箱）→ deferflag 置位 movb $0x1 → 间接 call *(%rdx) 用户链先执行 → deferflag 复位 → 第二次间接 CALL = go1.21 deferrecord 展开直调出口。源级收敛于 wrapHandlers 辅助（同构语义复用，per-verb funcval 恒等性由各动词 newobject+func1 装填面直证）。"
+    },
+    {
+      "function_id": "FUNC-0xd0f660",
+      "file": "reconstruction/go-lego/gin-core/router.go + router_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).HEAD.wrapHandlers.func1",
+      "source_position": "W6",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波6 亲读（w6_router_asm.jsonl 1358 指令逐条 + objdump .text 复核 + ELF structType/itab/rodata 直读：router desc 0xfc19a0 fields 0xfc1a00 字段名 group 0xeacb1c、mux desc 0xfc1920 fields 0xfc1980 字段名 engine 0xeae0c8、itab 0x1b05ff8 fun[0..8]=Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/POST/PUT 九槽（fun[9]=0x10f3cb9 已非函数指针）、itab 0x1afb838 fun[0..1]=Group/ServeHTTP、方法串 0x10e9364/0x10e9ef7/0x10f24e8/0x10eeeb8/0x10e993a/0x10f3cce/0x10e9efb 逐串+长度亲读）"
+      ],
+      "placeholder": null,
+      "notes": "HEAD 注册期包装闭包：0xd0f660a8 deferflag 槽清零（movq xmm15）→ 0xd0f660de 捕获 handlers 首地址装栈 → CALL newContext 0xd0b400 → 栈上装配 1 元素 []HandlerFunc{func1.1}（movups 零值+func1.1 前导+ctx 装箱）→ deferflag 置位 movb $0x1 → 间接 call *(%rdx) 用户链先执行 → deferflag 复位 → 第二次间接 CALL = go1.21 deferrecord 展开直调出口。源级收敛于 wrapHandlers 辅助（同构语义复用，per-verb funcval 恒等性由各动词 newobject+func1 装填面直证）。"
+    },
+    {
+      "function_id": "FUNC-0xd0e660",
+      "file": "reconstruction/go-lego/gin-core/router.go + router_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).Any.wrapHandlers.func1.1",
+      "source_position": "W6",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波6 亲读（w6_router_asm.jsonl 1358 指令逐条 + objdump .text 复核 + ELF structType/itab/rodata 直读：router desc 0xfc19a0 fields 0xfc1a00 字段名 group 0xeacb1c、mux desc 0xfc1920 fields 0xfc1980 字段名 engine 0xeae0c8、itab 0x1b05ff8 fun[0..8]=Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/POST/PUT 九槽（fun[9]=0x10f3cb9 已非函数指针）、itab 0x1afb838 fun[0..1]=Group/ServeHTTP、方法串 0x10e9364/0x10e9ef7/0x10f24e8/0x10eeeb8/0x10e993a/0x10f3cce/0x10e9efb 逐串+长度亲读）"
+      ],
+      "placeholder": null,
+      "notes": "Any 延迟面闭包：mov 0x20(%r14) 取 deferrecord + gp 等值检查（0xd0e660f7 cmp）→ mov 0x8(%rdx)/0x10(%rdx) 取捕获 Context itab/data → CALL releaseContext 0xd0b4a0。语义=deferred releaseContext：用户链返回后回放、恰好一次。测试：TestWrapHandlersContextLifecycle 钉 newContext 装配+链后回放（ctx 归 nil）契约。"
+    },
+    {
+      "function_id": "FUNC-0xd0eb20",
+      "file": "reconstruction/go-lego/gin-core/router.go + router_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).POST.wrapHandlers.func1.1",
+      "source_position": "W6",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波6 亲读（w6_router_asm.jsonl 1358 指令逐条 + objdump .text 复核 + ELF structType/itab/rodata 直读：router desc 0xfc19a0 fields 0xfc1a00 字段名 group 0xeacb1c、mux desc 0xfc1920 fields 0xfc1980 字段名 engine 0xeae0c8、itab 0x1b05ff8 fun[0..8]=Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/POST/PUT 九槽（fun[9]=0x10f3cb9 已非函数指针）、itab 0x1afb838 fun[0..1]=Group/ServeHTTP、方法串 0x10e9364/0x10e9ef7/0x10f24e8/0x10eeeb8/0x10e993a/0x10f3cce/0x10e9efb 逐串+长度亲读）"
+      ],
+      "placeholder": null,
+      "notes": "POST 延迟面闭包：mov 0x20(%r14) 取 deferrecord + gp 等值检查（0xd0eb20f7 cmp）→ mov 0x8(%rdx)/0x10(%rdx) 取捕获 Context itab/data → CALL releaseContext 0xd0b4a0。语义=deferred releaseContext：用户链返回后回放、恰好一次。测试：TestWrapHandlersContextLifecycle 钉 newContext 装配+链后回放（ctx 归 nil）契约。"
+    },
+    {
+      "function_id": "FUNC-0xd0ed80",
+      "file": "reconstruction/go-lego/gin-core/router.go + router_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).DELETE.wrapHandlers.func1.1",
+      "source_position": "W6",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波6 亲读（w6_router_asm.jsonl 1358 指令逐条 + objdump .text 复核 + ELF structType/itab/rodata 直读：router desc 0xfc19a0 fields 0xfc1a00 字段名 group 0xeacb1c、mux desc 0xfc1920 fields 0xfc1980 字段名 engine 0xeae0c8、itab 0x1b05ff8 fun[0..8]=Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/POST/PUT 九槽（fun[9]=0x10f3cb9 已非函数指针）、itab 0x1afb838 fun[0..1]=Group/ServeHTTP、方法串 0x10e9364/0x10e9ef7/0x10f24e8/0x10eeeb8/0x10e993a/0x10f3cce/0x10e9efb 逐串+长度亲读）"
+      ],
+      "placeholder": null,
+      "notes": "DELETE 延迟面闭包：mov 0x20(%r14) 取 deferrecord + gp 等值检查（0xd0ed80f7 cmp）→ mov 0x8(%rdx)/0x10(%rdx) 取捕获 Context itab/data → CALL releaseContext 0xd0b4a0。语义=deferred releaseContext：用户链返回后回放、恰好一次。测试：TestWrapHandlersContextLifecycle 钉 newContext 装配+链后回放（ctx 归 nil）契约。"
+    },
+    {
+      "function_id": "FUNC-0xd0efe0",
+      "file": "reconstruction/go-lego/gin-core/router.go + router_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).PATCH.wrapHandlers.func1.1",
+      "source_position": "W6",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波6 亲读（w6_router_asm.jsonl 1358 指令逐条 + objdump .text 复核 + ELF structType/itab/rodata 直读：router desc 0xfc19a0 fields 0xfc1a00 字段名 group 0xeacb1c、mux desc 0xfc1920 fields 0xfc1980 字段名 engine 0xeae0c8、itab 0x1b05ff8 fun[0..8]=Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/POST/PUT 九槽（fun[9]=0x10f3cb9 已非函数指针）、itab 0x1afb838 fun[0..1]=Group/ServeHTTP、方法串 0x10e9364/0x10e9ef7/0x10f24e8/0x10eeeb8/0x10e993a/0x10f3cce/0x10e9efb 逐串+长度亲读）"
+      ],
+      "placeholder": null,
+      "notes": "PATCH 延迟面闭包：mov 0x20(%r14) 取 deferrecord + gp 等值检查（0xd0efe0f7 cmp）→ mov 0x8(%rdx)/0x10(%rdx) 取捕获 Context itab/data → CALL releaseContext 0xd0b4a0。语义=deferred releaseContext：用户链返回后回放、恰好一次。测试：TestWrapHandlersContextLifecycle 钉 newContext 装配+链后回放（ctx 归 nil）契约。"
+    },
+    {
+      "function_id": "FUNC-0xd0f240",
+      "file": "reconstruction/go-lego/gin-core/router.go + router_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).PUT.wrapHandlers.func1.1",
+      "source_position": "W6",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波6 亲读（w6_router_asm.jsonl 1358 指令逐条 + objdump .text 复核 + ELF structType/itab/rodata 直读：router desc 0xfc19a0 fields 0xfc1a00 字段名 group 0xeacb1c、mux desc 0xfc1920 fields 0xfc1980 字段名 engine 0xeae0c8、itab 0x1b05ff8 fun[0..8]=Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/POST/PUT 九槽（fun[9]=0x10f3cb9 已非函数指针）、itab 0x1afb838 fun[0..1]=Group/ServeHTTP、方法串 0x10e9364/0x10e9ef7/0x10f24e8/0x10eeeb8/0x10e993a/0x10f3cce/0x10e9efb 逐串+长度亲读）"
+      ],
+      "placeholder": null,
+      "notes": "PUT 延迟面闭包：mov 0x20(%r14) 取 deferrecord + gp 等值检查（0xd0f240f7 cmp）→ mov 0x8(%rdx)/0x10(%rdx) 取捕获 Context itab/data → CALL releaseContext 0xd0b4a0。语义=deferred releaseContext：用户链返回后回放、恰好一次。测试：TestWrapHandlersContextLifecycle 钉 newContext 装配+链后回放（ctx 归 nil）契约。"
+    },
+    {
+      "function_id": "FUNC-0xd0f4a0",
+      "file": "reconstruction/go-lego/gin-core/router.go + router_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).OPTIONS.wrapHandlers.func1.1",
+      "source_position": "W6",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波6 亲读（w6_router_asm.jsonl 1358 指令逐条 + objdump .text 复核 + ELF structType/itab/rodata 直读：router desc 0xfc19a0 fields 0xfc1a00 字段名 group 0xeacb1c、mux desc 0xfc1920 fields 0xfc1980 字段名 engine 0xeae0c8、itab 0x1b05ff8 fun[0..8]=Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/POST/PUT 九槽（fun[9]=0x10f3cb9 已非函数指针）、itab 0x1afb838 fun[0..1]=Group/ServeHTTP、方法串 0x10e9364/0x10e9ef7/0x10f24e8/0x10eeeb8/0x10e993a/0x10f3cce/0x10e9efb 逐串+长度亲读）"
+      ],
+      "placeholder": null,
+      "notes": "OPTIONS 延迟面闭包：mov 0x20(%r14) 取 deferrecord + gp 等值检查（0xd0f4a0f7 cmp）→ mov 0x8(%rdx)/0x10(%rdx) 取捕获 Context itab/data → CALL releaseContext 0xd0b4a0。语义=deferred releaseContext：用户链返回后回放、恰好一次。测试：TestWrapHandlersContextLifecycle 钉 newContext 装配+链后回放（ctx 归 nil）契约。"
+    },
+    {
+      "function_id": "FUNC-0xd0f700",
+      "file": "reconstruction/go-lego/gin-core/router.go + router_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).HEAD.wrapHandlers.func1.1",
+      "source_position": "W6",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波6 亲读（w6_router_asm.jsonl 1358 指令逐条 + objdump .text 复核 + ELF structType/itab/rodata 直读：router desc 0xfc19a0 fields 0xfc1a00 字段名 group 0xeacb1c、mux desc 0xfc1920 fields 0xfc1980 字段名 engine 0xeae0c8、itab 0x1b05ff8 fun[0..8]=Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/POST/PUT 九槽（fun[9]=0x10f3cb9 已非函数指针）、itab 0x1afb838 fun[0..1]=Group/ServeHTTP、方法串 0x10e9364/0x10e9ef7/0x10f24e8/0x10eeeb8/0x10e993a/0x10f3cce/0x10e9efb 逐串+长度亲读）"
+      ],
+      "placeholder": null,
+      "notes": "HEAD 延迟面闭包：mov 0x20(%r14) 取 deferrecord + gp 等值检查（0xd0f700f7 cmp）→ mov 0x8(%rdx)/0x10(%rdx) 取捕获 Context itab/data → CALL releaseContext 0xd0b4a0。语义=deferred releaseContext：用户链返回后回放、恰好一次。测试：TestWrapHandlersContextLifecycle 钉 newContext 装配+链后回放（ctx 归 nil）契约。"
+    },
+    {
+      "function_id": "FUNC-0xd0e820",
+      "file": "reconstruction/go-lego/gin-core/router.go + router_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).GET.wrapHandlers.func1",
+      "source_position": "W6",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波6 亲读（w6_router_asm.jsonl 1358 指令逐条 + objdump .text 复核 + ELF structType/itab/rodata 直读：router desc 0xfc19a0 fields 0xfc1a00 字段名 group 0xeacb1c、mux desc 0xfc1920 fields 0xfc1980 字段名 engine 0xeae0c8、itab 0x1b05ff8 fun[0..8]=Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/POST/PUT 九槽（fun[9]=0x10f3cb9 已非函数指针）、itab 0x1afb838 fun[0..1]=Group/ServeHTTP、方法串 0x10e9364/0x10e9ef7/0x10f24e8/0x10eeeb8/0x10e993a/0x10f3cce/0x10e9efb 逐串+长度亲读）"
+      ],
+      "placeholder": null,
+      "notes": "GET 注册期包装闭包（模板锚，33 指令全亲读）：形态同 0xd0e5c0 族注记；0xd0e847 CALL newContext、0xd0e888 call *(%rdx)、0xd0e897 二次间呼=defer 回放出口。"
+    },
+    {
+      "function_id": "FUNC-0xd0e8c0",
+      "file": "reconstruction/go-lego/gin-core/router.go + router_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).GET.wrapHandlers.func1.1",
+      "source_position": "W6",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波6 亲读（w6_router_asm.jsonl 1358 指令逐条 + objdump .text 复核 + ELF structType/itab/rodata 直读：router desc 0xfc19a0 fields 0xfc1a00 字段名 group 0xeacb1c、mux desc 0xfc1920 fields 0xfc1980 字段名 engine 0xeae0c8、itab 0x1b05ff8 fun[0..8]=Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/POST/PUT 九槽（fun[9]=0x10f3cb9 已非函数指针）、itab 0x1afb838 fun[0..1]=Group/ServeHTTP、方法串 0x10e9364/0x10e9ef7/0x10f24e8/0x10eeeb8/0x10e993a/0x10f3cce/0x10e9efb 逐串+长度亲读）"
+      ],
+      "placeholder": null,
+      "notes": "GET 延迟面闭包（22 指令全亲读）：deferrecord gp 检查（0xd0e8f7 cmp %r13,(%r12) 等值写回形态）+ CALL releaseContext 0xd0b4a0（0xd0e8e0）。"
+    },
+    {
+      "function_id": "FUNC-0xd0e200",
+      "file": "reconstruction/go-lego/gin-core/router.go + router_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).Group",
+      "source_position": "W6",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波6 亲读（w6_router_asm.jsonl 1358 指令逐条 + objdump .text 复核 + ELF structType/itab/rodata 直读：router desc 0xfc19a0 fields 0xfc1a00 字段名 group 0xeacb1c、mux desc 0xfc1920 fields 0xfc1980 字段名 engine 0xeae0c8、itab 0x1b05ff8 fun[0..8]=Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/POST/PUT 九槽（fun[9]=0x10f3cb9 已非函数指针）、itab 0x1afb838 fun[0..1]=Group/ServeHTTP、方法串 0x10e9364/0x10e9ef7/0x10f24e8/0x10eeeb8/0x10e993a/0x10f3cce/0x10e9efb 逐串+长度亲读）"
+      ],
+      "placeholder": null,
+      "notes": "Group：makeslice+逐元素拷贝 handlers → CALL gin (*RouterGroup).Group 0xba0620（0xd0e2f3，接收者=group 字段 0xd0e2dd 直载）→ newobject(router desc 0xfc19a0)（0xd0e304）→ *gin.RouterGroup 装入新 router.group （gcWriteBarrier1 0xd0e319）→ itab 0x1b05ff8 装配（0xd0e32c）以 RouterGroup 接口返回（签名串 0xf0ab21 \"func(string, ...core.HandlerFunc) core.RouterGroup\" 亲读）。测试：TestRouterGroupNesting 嵌套前缀+链序。【S-20261215-008 后增补槽整改】RouterGroup 接口增 Handlers/RouteTable 两槽（d46765d 先例：冻结测试面 middleware_handlers_test.go:127-133 消费、二进制无独立函数）+ router 结构增补 engine 承载字段（RouteTable 经 gin Engine.Routes() 枚举所需；gin RouterGroup.engine 未导出不可跨包取）——itab 0x1b05ff8 方法集仍为九槽，增补槽不入 itab。【增补槽披露（d46765d 先例：冻结测试面契约、二进制无独立函数、itab 0x1b05ff8 方法集仍为九槽）】RouterGroup 接口增 Handlers()/RouteTable() 两槽（middleware_handlers_test.go:127-133 消费：Handlers 断言组级中间件数、RouteTable 键=method+完整路径索引取全链）；router 结构增 engine 承载字段（RouteTable 枚举所需，gin RouterGroup.engine 未导出）。"
+    },
+    {
+      "function_id": "FUNC-0xd0e380",
+      "file": "reconstruction/go-lego/gin-core/router.go + router_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).Group.wrapHandlers.func1",
+      "source_position": "W6",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波6 亲读（w6_router_asm.jsonl 1358 指令逐条 + objdump .text 复核 + ELF structType/itab/rodata 直读：router desc 0xfc19a0 fields 0xfc1a00 字段名 group 0xeacb1c、mux desc 0xfc1920 fields 0xfc1980 字段名 engine 0xeae0c8、itab 0x1b05ff8 fun[0..8]=Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/POST/PUT 九槽（fun[9]=0x10f3cb9 已非函数指针）、itab 0x1afb838 fun[0..1]=Group/ServeHTTP、方法串 0x10e9364/0x10e9ef7/0x10f24e8/0x10eeeb8/0x10e993a/0x10f3cce/0x10e9efb 逐串+长度亲读）"
+      ],
+      "placeholder": null,
+      "notes": "Group 注册期包装闭包：与动词族同构（0xd0e3a7 CALL newContext、0xd0e3e8/0xd0e3f7 间接调用二面）。"
+    },
+    {
+      "function_id": "FUNC-0xd0e420",
+      "file": "reconstruction/go-lego/gin-core/router.go + router_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*router).Group.wrapHandlers.func1.1",
+      "source_position": "W6",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波6 亲读（w6_router_asm.jsonl 1358 指令逐条 + objdump .text 复核 + ELF structType/itab/rodata 直读：router desc 0xfc19a0 fields 0xfc1a00 字段名 group 0xeacb1c、mux desc 0xfc1920 fields 0xfc1980 字段名 engine 0xeae0c8、itab 0x1b05ff8 fun[0..8]=Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/POST/PUT 九槽（fun[9]=0x10f3cb9 已非函数指针）、itab 0x1afb838 fun[0..1]=Group/ServeHTTP、方法串 0x10e9364/0x10e9ef7/0x10f24e8/0x10eeeb8/0x10e993a/0x10f3cce/0x10e9efb 逐串+长度亲读）"
+      ],
+      "placeholder": null,
+      "notes": "Group 延迟面闭包：deferrecord gp 检查 + CALL releaseContext（0xd0e440）。"
+    },
+    {
+      "function_id": "FUNC-0xd0f7c0",
+      "file": "reconstruction/go-lego/gin-core/router.go + router_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*mux).Group",
+      "source_position": "W6",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波6 亲读（w6_router_asm.jsonl 1358 指令逐条 + objdump .text 复核 + ELF structType/itab/rodata 直读：router desc 0xfc19a0 fields 0xfc1a00 字段名 group 0xeacb1c、mux desc 0xfc1920 fields 0xfc1980 字段名 engine 0xeae0c8、itab 0x1b05ff8 fun[0..8]=Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/POST/PUT 九槽（fun[9]=0x10f3cb9 已非函数指针）、itab 0x1afb838 fun[0..1]=Group/ServeHTTP、方法串 0x10e9364/0x10e9ef7/0x10f24e8/0x10eeeb8/0x10e993a/0x10f3cce/0x10e9efb 逐串+长度亲读）"
+      ],
+      "placeholder": null,
+      "notes": "mux.Group：engine 字段直载（0xd0f89d）→ CALL gin Group 0xba0620（0xd0f8b5）→ newobject *router desc 0xfc19a0 （0xd0f8c6）→ itab 0x1b05ff8 返回 RouterGroup 接口。0xd0f8a0 test %al,(%rdx) 裁决=接收者字段装载后的对齐试探 （0x84 02 无分支语义，非条件逻辑；jle 回边 0xd0f82b 已闭）——非防御分支，源级不落形。测试：TestRouterGroupNesting g2 面。【S-20261215-008 后增补槽整改】RouterGroup 接口增 Handlers/RouteTable 两槽（d46765d 先例：冻结测试面 middleware_handlers_test.go:127-133 消费、二进制无独立函数）+ router 结构增补 engine 承载字段（RouteTable 经 gin Engine.Routes() 枚举所需；gin RouterGroup.engine 未导出不可跨包取）——itab 0x1b05ff8 方法集仍为九槽，增补槽不入 itab。【增补槽披露（d46765d 先例：冻结测试面契约、二进制无独立函数、itab 0x1b05ff8 方法集仍为九槽）】RouterGroup 接口增 Handlers()/RouteTable() 两槽（middleware_handlers_test.go:127-133 消费：Handlers 断言组级中间件数、RouteTable 键=method+完整路径索引取全链）；router 结构增 engine 承载字段（RouteTable 枚举所需，gin RouterGroup.engine 未导出）。"
+    },
+    {
+      "function_id": "FUNC-0xd0f960",
+      "file": "reconstruction/go-lego/gin-core/router.go + router_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*mux).Group.wrapHandlers.func1",
+      "source_position": "W6",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波6 亲读（w6_router_asm.jsonl 1358 指令逐条 + objdump .text 复核 + ELF structType/itab/rodata 直读：router desc 0xfc19a0 fields 0xfc1a00 字段名 group 0xeacb1c、mux desc 0xfc1920 fields 0xfc1980 字段名 engine 0xeae0c8、itab 0x1b05ff8 fun[0..8]=Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/POST/PUT 九槽（fun[9]=0x10f3cb9 已非函数指针）、itab 0x1afb838 fun[0..1]=Group/ServeHTTP、方法串 0x10e9364/0x10e9ef7/0x10f24e8/0x10eeeb8/0x10e993a/0x10f3cce/0x10e9efb 逐串+长度亲读）"
+      ],
+      "placeholder": null,
+      "notes": "mux.Group 注册期包装闭包：与动词族同构（0xd0f987 CALL newContext、0xd0f9c8/0xd0f9d7 间接调用二面）。"
+    },
+    {
+      "function_id": "FUNC-0xd0fa00",
+      "file": "reconstruction/go-lego/gin-core/router.go + router_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*mux).Group.wrapHandlers.func1.1",
+      "source_position": "W6",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波6 亲读（w6_router_asm.jsonl 1358 指令逐条 + objdump .text 复核 + ELF structType/itab/rodata 直读：router desc 0xfc19a0 fields 0xfc1a00 字段名 group 0xeacb1c、mux desc 0xfc1920 fields 0xfc1980 字段名 engine 0xeae0c8、itab 0x1b05ff8 fun[0..8]=Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/POST/PUT 九槽（fun[9]=0x10f3cb9 已非函数指针）、itab 0x1afb838 fun[0..1]=Group/ServeHTTP、方法串 0x10e9364/0x10e9ef7/0x10f24e8/0x10eeeb8/0x10e993a/0x10f3cce/0x10e9efb 逐串+长度亲读）"
+      ],
+      "placeholder": null,
+      "notes": "mux.Group 延迟面闭包：deferrecord gp 检查 + CALL releaseContext（0xd0fa20）。"
+    },
+    {
+      "function_id": "FUNC-0xd0f760",
+      "file": "reconstruction/go-lego/gin-core/router.go + router_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*mux).ServeHTTP",
+      "source_position": "W6",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波6 亲读（w6_router_asm.jsonl 1358 指令逐条 + objdump .text 复核 + ELF structType/itab/rodata 直读：router desc 0xfc19a0 fields 0xfc1a00 字段名 group 0xeacb1c、mux desc 0xfc1920 fields 0xfc1980 字段名 engine 0xeae0c8、itab 0x1b05ff8 fun[0..8]=Any/DELETE/GET/Group/HEAD/OPTIONS/PATCH/POST/PUT 九槽（fun[9]=0x10f3cb9 已非函数指针）、itab 0x1afb838 fun[0..1]=Group/ServeHTTP、方法串 0x10e9364/0x10e9ef7/0x10f24e8/0x10eeeb8/0x10e993a/0x10f3cce/0x10e9efb 逐串+长度亲读）"
+      ],
+      "placeholder": null,
+      "notes": "mux.ServeHTTP：engine 字段直载（0xd0f778 mov (%rax),%rax）→ CALL gin (*Engine).ServeHTTP 0xb9e3a0（0xd0f780）。源级单行委托。测试：TestMuxServeHTTPDelegates 未注册路径 404=gin 引擎缺省语义。"
     }
   ],
   "types_reconstructed": [
@@ -1889,5 +2261,5 @@
     "波5 披露：包名 gincore 受控命名（目录 gin-core 非合法标识符）；GetQihooUser/GetQihooQid 返回型经 quc/entity.UserInfo（波3 已交付型）；HTML code 参数被 200 常量覆盖（asm 0xc8 直证——入参 code 无消费，行为面钉扎）；abortError 取回 error 断言（assertE2I 形态）对 AbortWithError 存的 err.Error() string 会 panic——原始真实语义保留无防御；RequestContext 返回 context.Background（trace/logger 装配栈字在返回面无消费——证据边界披露同 ReadFull 口径）；DisableTrace 导出别名（冻结 app 面消费名，itab fun[61] unexported disableTrace）；midParse 三段式（Atoi(parts[1])+cookie[2:start]+cookie[start+15:] 窗、len==32 位过滤）——语义经行为面测试钉扎，窗位拼合推导见简报复核焦点",
     "波5 接口面：ResponseWriter 返回 http.ResponseWriter（冻结 app/repo 面 ResponseWriter() http.ResponseWriter 消费契约优先——asm 返回值仅透传 gin.Context.Writer，gin.ResponseWriter 实现 http.ResponseWriter 接口，接口面取冻结面口径如实披露）；Context 接口 = itab 0x1b13918 60 导出方法字典序 + itab 无而冻结面有的 DisableTrace/TraceDisabled（增补槽披露）"
   ],
-  "summary": "MOD-040 波1-5（S-20261215-003..007）：69/261 → 144/261 R06（W5=gin-core context 族 75：60 接口方法+9 未导出+newContext/releaseContext+midParse+2 闭包；另一核验整改=TestFatalExitsProcess 子进程钉扎 zap Fatal 退出语义——外审整改①）。W5 取证：context 结构 ELF 0xfc18a0 直读（单字段 ctx *gin.Context）+Context 接口 itab 0x1b13918 fun 序 60 方法字典序+17 数据键全串亲读+DWARF decl 行 268..748+消费锚（middleware/chat_handler/cache/log 全冻结面）。形态分类：gin 直呼 26/数据键存取 21/字段直读 5/复合 21+2 闭包。反假绿三翻转抓红（HTML code 200→500/midParse 32→30/disableTrace 哨兵→\"off\"）；Fatal 整改面防假绿（Fatal→Info 翻转→TestFatalExitsProcess os.Exit 判负）。harness 合成模块（真实波1-5+未交付 gin-core 路由桩+adapter 面——adapter 仅 harness，冻结测试文件零改动）消费面门禁：app build rc=0、middleware plain 5.592s+-race 阶梯 count=1/2/3/8 全绿、internal 51 包 -race 32 ok/19 no-test/0 FAIL 首跑即绿。外审整改②（S-20261215-008）：三函数类型断言 panic 语义回正（DebugOutput _debug_info/_inner_ip_ 裸断言；SetLoggerRequestID/TraceID 双路汇合无 nil 早退）+异常分支测试 4 组——外审 FAIL 三条全闭合。"
+  "summary": "MOD-040 波1-5（S-20261215-003..007）：69/261 → 144/261 R06（W5=gin-core context 族 75：60 接口方法+9 未导出+newContext/releaseContext+midParse+2 闭包；另一核验整改=TestFatalExitsProcess 子进程钉扎 zap Fatal 退出语义——外审整改①）。W5 取证：context 结构 ELF 0xfc18a0 直读（单字段 ctx *gin.Context）+Context 接口 itab 0x1b13918 fun 序 60 方法字典序+17 数据键全串亲读+DWARF decl 行 268..748+消费锚（middleware/chat_handler/cache/log 全冻结面）。形态分类：gin 直呼 26/数据键存取 21/字段直读 5/复合 21+2 闭包。反假绿三翻转抓红（HTML code 200→500/midParse 32→30/disableTrace 哨兵→\"off\"）；Fatal 整改面防假绿（Fatal→Info 翻转→TestFatalExitsProcess os.Exit 判负）。harness 合成模块（真实波1-5+未交付 gin-core 路由桩+adapter 面——adapter 仅 harness，冻结测试文件零改动）消费面门禁：app build rc=0、middleware plain 5.592s+-race 阶梯 count=1/2/3/8 全绿、internal 51 包 -race 32 ok/19 no-test/0 FAIL 首跑即绿。外审整改②（S-20261215-008）：三函数类型断言 panic 语义回正（DebugOutput _debug_info/_inner_ip_ 裸断言；SetLoggerRequestID/TraceID 双路汇合无 nil 早退）+异常分支测试 4 组——外审 FAIL 三条全闭合。波6（S-20261215-009）：+31 router/mux 族（动词模板 8×3+Group 族 2×3+mux.ServeHTTP；itab 0x1b05ff8 九槽/0x1afb838 两槽亲读；增补槽 Handlers/RouteTable d46765d 先例；反假绿五翻转全抓红），144→175/261。"
 }
