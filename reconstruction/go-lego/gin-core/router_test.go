@@ -5,19 +5,21 @@ import (
 	"net/http/httptest"
 	"sync/atomic"
 	"testing"
+	"unsafe"
 
 	"github.com/gin-gonic/gin"
 )
 
-// w6Router — 白盒构造：router{group: e.Group(prefix, wrapHandlers(handlers)...),
-// routes: map{}}（New 属 wave7；struct 形状 = ELF desc 0xfc19a0 group 字段 +
-// routes 增补承载字段亲读，测试按形状装配合法）。组级 handler 逐元素经
-// wrapHandlers 装配（per-handler 包装 = 0xd0e6f8/0xd0e6fb cap=len 装配面）。
+// w6Router — 白盒构造：router{group: e.Group(prefix, wrapHandlers(handlers)...)}
+// （New 属 wave7；struct 形状 = ELF desc 0xfc19a0 单字段 group 亲读，测试按
+// 形状装配合法；路由记录入 routeRecords 辅助存储，不入结构体）。组级 handler
+// 逐元素经 wrapHandlers 装配（per-handler 包装 = 0xd0e6f8/0xd0e6fb cap=len
+// 装配面）。
 func w6Router(t *testing.T, prefix string, handlers ...HandlerFunc) (*router, *gin.Engine) {
 	t.Helper()
 	gin.SetMode(gin.TestMode)
 	e := gin.New()
-	return &router{group: e.Group(prefix, wrapHandlers(handlers)...), routes: map[string][]HandlerFunc{}}, e
+	return &router{group: e.Group(prefix, wrapHandlers(handlers)...)}, e
 }
 
 // w6Get — router{group} 经 mux{engine} ServeHTTP 真实分发一次请求。
@@ -96,11 +98,7 @@ func TestRouterGroupNesting(t *testing.T) {
 	m := &mux{engine: e}
 	var order []string
 	sub := r.Group("/g1", func(c Context) { order = append(order, "mw") })
-	subv, ok := sub.(*router)
-	if !ok {
-		t.Fatal("Group must return *router concrete carrier")
-	}
-	var rgIf RouterGroup = subv
+	var rgIf RouterGroup = sub
 	rgIf.POST("/echo", func(c Context) { order = append(order, "h") }) // 接口面 POST
 	// mux.Group 与 router.Group 同族装配（0xd0f8b5 / 0xd0e2f3 同 CALL 目标）。
 	g2 := m.Group("/g2")
@@ -306,21 +304,26 @@ func TestAugmentedSlotsRouteTableHandlers(t *testing.T) {
 	if again := ext.RouteTable(); len(again["POST /aug/reg"]) != 3 {
 		t.Fatal("RouteTable must return a copy, not the live map")
 	}
-	// 子组：前缀累积 + 父链继承（combineHandlers 语义）。
+	// 子组：前缀累积 + 父链继承（combineHandlers 语义）；Group 原始签名返回
+	// RouterGroup 静态型，扩展槽经 AsExt 适配层取回（外审 R4H 第 3 项面）。
 	sub := ext.Group("/sub", func(c Context) {})
-	subv, ok := sub.(*router)
+	subExt, ok := AsExt(sub)
 	if !ok {
-		t.Fatal("Group must return *router concrete carrier")
+		t.Fatal("nested Group must carry RouterGroupExt via AsExt adapter")
 	}
-	subv.POST("/deep", func(c Context) {})
-	if got, ok := subv.RouteTable()["POST /aug/sub/deep"]; !ok || len(got) != 4 {
+	subExt.POST("/deep", func(c Context) {})
+	if got, ok := subExt.RouteTable()["POST /aug/sub/deep"]; !ok || len(got) != 4 {
 		t.Fatalf("sub-group POST /aug/sub/deep chain = %d, want 4 (parent 2 + mw 1 + terminal 1)", len(got))
 	}
-	// mux.Group 返回值同样消费增补槽（冻结 w12/handlers 测试入口形态）。
+	// mux.Group 返回值同样经 AsExt 消费增补槽（冻结 w12/handlers 测试入口形态）。
 	m := &mux{engine: e}
 	g2 := m.Group("/aug2")
 	g2.POST("/echo", func(c Context) {})
-	r2 := g2.RouteTable()
+	g2ext, ok := AsExt(g2)
+	if !ok {
+		t.Fatal("mux.Group must carry RouterGroupExt via AsExt adapter")
+	}
+	r2 := g2ext.RouteTable()
 	if _, ok := r2["POST /aug2/echo"]; !ok {
 		t.Fatalf("mux-group RouteTable missing POST /aug2/echo: %v", r2)
 	}
@@ -329,8 +332,83 @@ func TestAugmentedSlotsRouteTableHandlers(t *testing.T) {
 	}
 	// 裸组 Handlers==0（无 handler 即无包装闭包；路由注册不改 group.Handlers
 	// ——gin combineHandlers 只在注册树面合并）。
-	if len(g2.Handlers()) != 0 {
-		t.Fatalf("bare group Handlers = %d, want 0", len(g2.Handlers()))
+	if len(g2ext.Handlers()) != 0 {
+		t.Fatalf("bare group Handlers = %d, want 0", len(g2ext.Handlers()))
+	}
+}
+
+// 结构布局面（外审 R4H 第 2 项）：router 恢复 ELF desc 0xfc19a0 单字段形态
+// ——size 8B、group @0x0；mux 同面（desc 0xfc1920 单字段 engine）。增补记录
+// 不入结构体（routeRecords 辅助存储承载）。
+func TestRouterStructLayoutFace(t *testing.T) {
+	if unsafe.Sizeof(router{}) != 8 {
+		t.Fatalf("router size = %d, want 8 (ELF desc 0xfc19a0 single field)", unsafe.Sizeof(router{}))
+	}
+	var r router
+	if unsafe.Offsetof(r.group) != 0 {
+		t.Fatalf("router.group offset = %d, want 0", unsafe.Offsetof(r.group))
+	}
+	if unsafe.Sizeof(mux{}) != 8 {
+		t.Fatalf("mux size = %d, want 8 (ELF desc 0xfc1920 single field)", unsafe.Sizeof(mux{}))
+	}
+	var mx mux
+	if unsafe.Offsetof(mx.engine) != 0 {
+		t.Fatalf("mux.engine offset = %d, want 0", unsafe.Offsetof(mx.engine))
+	}
+}
+
+// Mux.Group 声明返回型面（外审 R4H 第 1 项）：编译期钉 Mux.Group 返回
+// RouterGroup（签名串 0xf0ab21 core.RouterGroup 精确一致）与九方法 Group
+// 签名。返回 RouterGroupExt 或任何其他型在两行钉上编译失败。
+func TestMuxGroupReturnSignatureFace(t *testing.T) {
+	m := Mux(&mux{engine: gin.New()})
+	var rg RouterGroup = m.Group("/sig")
+	if rg == nil {
+		t.Fatal("Mux.Group must return a RouterGroup interface value")
+	}
+	var _ func(RouterGroup, string, ...HandlerFunc) RouterGroup = RouterGroup.Group
+}
+
+// 嵌套 Group 扩展能力传递面（外审 R4H 第 3 项）：mux.Group → AsExt → 子组
+// （ext.Group 静态返回 RouterGroup，原始签名不变）→ 再 AsExt → 扩展槽可用
+// （RouteTable 前缀累积/链继承/Handlers）。经具体类型断言绕过的形态在此
+// 无效（断言目标=扩展接口非 *router）。
+func TestNestedGroupExtAdapterFace(t *testing.T) {
+	_, e := w6Router(t, "")
+	m := &mux{engine: e}
+	top, ok := AsExt(m.Group("/v1", func(c Context) {}))
+	if !ok {
+		t.Fatal("top-level Group must carry RouterGroupExt")
+	}
+	sub := top.Group("/chat", func(c Context) {}) // 静态 RouterGroup（九方法 Group 原始签名）
+	subExt, ok := AsExt(sub)
+	if !ok {
+		t.Fatal("nested Group must carry RouterGroupExt via AsExt adapter")
+	}
+	subExt.POST("/deep", func(c Context) {})
+	got, ok := subExt.RouteTable()["POST /v1/chat/deep"]
+	if !ok || len(got) != 3 {
+		t.Fatalf("nested RouteTable chain = %d, want 3 (top 1 + sub mw 1 + terminal 1)", len(got))
+	}
+	if h := top.Handlers(); len(h) != 1 {
+		t.Fatalf("top Handlers = %d, want 1", len(h))
+	}
+}
+
+// 记录隔离面：两 router 各自记录互不污染；裸组 RouteTable 返回非 nil 空表
+// （与 v2 结构体字段形态观测一致）；记录随 router 不泄漏由 routeRecords 键
+// 设计承载（*gin.RouterGroup 键 + SetFinalizer，见 router.go 注）。
+func TestRouteTableRecordIsolation(t *testing.T) {
+	_, e := w6Router(t, "")
+	m := &mux{engine: e}
+	a, _ := AsExt(m.Group("/a"))
+	b, _ := AsExt(m.Group("/b"))
+	a.POST("/reg", func(c Context) {})
+	if _, ok := b.RouteTable()["POST /a/reg"]; ok {
+		t.Fatal("router b must not see router a's record")
+	}
+	if got := b.RouteTable(); got == nil || len(got) != 0 {
+		t.Fatalf("fresh router RouteTable = %v, want non-nil empty", got)
 	}
 }
 

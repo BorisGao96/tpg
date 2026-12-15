@@ -49,12 +49,16 @@ func w12Chain(t *testing.T, logger *zap.Logger, tc *testCache, getters []gin_cor
 		t.Fatalf("gin_core.New: %v", err)
 	}
 	g := mux.Group("/w12", getters...)
+	ext, ok := gin_core.AsExt(g)
+	if !ok {
+		t.Fatalf("w12 chain group must carry the RouterGroupExt augmentation via gin_core.AsExt")
+	}
 	g.POST("/echo", func(c gin_core.Context) {
 		w12Captured = c
 		b, _ := io.ReadAll(c.Request().Body)
 		c.JSON(http.StatusOK, map[string]string{"body": string(b)})
 	})
-	routes := g.RouteTable()
+	routes := ext.RouteTable()
 	if _, ok := routes["POST /w12/echo"]; !ok {
 		t.Fatalf("route table missing POST /w12/echo: %v", routes)
 	}

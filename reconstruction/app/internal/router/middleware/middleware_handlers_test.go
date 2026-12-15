@@ -120,19 +120,23 @@ func newTestChain(t *testing.T) (gin_core.Mux, gin_core.RouterGroupExt, *testCac
 		t.Fatalf("gin_core.New: %v", err)
 	}
 	g := mux.Group("/v1/chat", m.InitParam(), m.Whitelist(), m.FreqLimit(), m.ModelRedirect(), m.ParamValidate())
+	ext, ok := gin_core.AsExt(g)
+	if !ok {
+		t.Fatalf("mux.Group must carry the RouterGroupExt augmentation via gin_core.AsExt")
+	}
 	g.POST("/completions", func(c gin_core.Context) { // terminal handler
 		chatChainCaptured = c
 		c.JSON(http.StatusOK, map[string]string{"ok": "true", "request_id": c.Request().Header.Get("X-Request-ID")})
 	})
-	routes := g.RouteTable()
+	routes := ext.RouteTable()
 	terminal, ok := routes["POST /v1/chat/completions"]
 	if !ok || len(terminal) != 6 { // 五组级中间件 + terminal（wrapHandlers 注册期组链）
 		t.Fatalf("route table = %v", routes)
 	}
-	if len(g.Handlers()) != 5 {
-		t.Fatalf("group handlers = %d, want 5", len(g.Handlers()))
+	if len(ext.Handlers()) != 5 {
+		t.Fatalf("group handlers = %d, want 5", len(ext.Handlers()))
 	}
-	return mux, g, tc
+	return mux, ext, tc
 }
 
 // chatChainCaptured — ServeHTTP 分发链中 terminal handler 捕获的 Context（键矩阵断言面）。

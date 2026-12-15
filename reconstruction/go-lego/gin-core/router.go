@@ -33,22 +33,25 @@
 // 非整链共享一个 Context）。
 //
 // 受控命名披露：Mux 接口（冻结消费面 app/internal/router/router.go:42 字段 +
-// middleware_handlers_test.go:112 gin_core.RouterGroup 消费 + itab 0x1afb838
-// 方法集 {Group,ServeHTTP} 双证）；HandlerFunc（冻结 app 202 处 gin_core.
+// middleware_handlers_test.go:112 gin_core.Mux 消费（:122 mux.Group 返回
+// RouterGroup 静态型）+ itab 0x1afb838 方法集 {Group,ServeHTTP} 双证）；HandlerFunc（冻结 app 202 处 gin_core.
 // HandlerFunc 消费；rodata 0xed90a0 "*[1]core.HandlerFunc" 型名亲读 = 定义
 // 类型非别名）；RouterGroup 九方法 = itab 0x1b05ff8 fun[0..8] 全槽字典序亲读
 // （含 POST/Group——app router_web.go:36 g.POST 经 mux.Group 返回的
 // RouterGroup 接口消费；Group 返回型=接口非 *router，签名串 0xf0ab21 亲读）。
 //
 // 增补槽（d46765d 先例：冻结测试面契约，二进制无独立函数/接口）：
-// RouterGroupExt 内嵌九方法 RouterGroup 并独立承载 Handlers()/RouteTable()
-// 两增补槽（middleware_handlers_test.go:127-133、w12:57 消费）；Mux.Group
-// 声明返回型取 RouterGroupExt（承载该消费面；二进制方法型串 0xf0ab21 为
-// core.RouterGroup——受控偏差）；*router 同时实现两接口；router 结构增
-// routes 承载字段（RouteTable 注册期链记录）。冻结测试
-// middleware_handlers_test.go:112 的 `*gin_core.RouterGroup`（stub 时代指针
-// 形态，接口类型不可解引用）同轮改为 `gin_core.RouterGroupExt`
-// （S-20261215-010 披露，业主裁决）。
+// RouterGroupExt 为独立扩展接口（内嵌九方法 RouterGroup + Handlers/RouteTable
+// 两增补槽；不入 itab——0x1b05ff8 九槽不因此变化）。Mux.Group 声明返回型=
+// RouterGroup（与二进制方法型串 0xf0ab21 core.RouterGroup 精确一致——受控
+// 偏差撤销，S-20261215-011 外审 R4H 第 1 项）；router 结构恢复 ELF desc
+// 0xfc19a0 单字段形态（size 8B、group @0x0——R4H 第 2 项），注册期路由记录
+// 移辅助存储 routeRecords（包级 sync.Map，键=*gin.RouterGroup 与本 router
+// 1:1、SetFinalizer 随 *router 不可达删除条目、内层 mu 并发锁）。嵌套 Group
+// 的扩展能力传递不改原始 Group 签名（仍返回 RouterGroup 静态型）——扩展槽
+// 经 AsExt 适配器取回（R4H 第 3 项）；冻结测试消费点经 gin_core.AsExt 显式
+// 断言（middleware_handlers_test.go:122-139 与 middleware_w12_test.go:51-61
+// 消费点适配，0226 v7/0237 v5）。
 //
 // §12 注记：本文件不含凭据/内网地址。
 package gincore
@@ -56,6 +59,8 @@ package gincore
 import (
 	"net/http"
 	"path"
+	"runtime"
+	"sync"
 
 	"github.com/gin-gonic/gin"
 )
@@ -66,9 +71,10 @@ import (
 type HandlerFunc func(c Context)
 
 // Mux — mux itab 0x1afb838 fun 序亲读：恰两方法 Group/ServeHTTP（字典序）。
-// Group 的声明返回型取 RouterGroupExt（增补接口，见 RouterGroupExt 注记）。
+// Group 声明返回型=RouterGroup（签名串 0xf0ab21 core.RouterGroup 亲读精确
+// 一致，见文件头注）。
 type Mux interface {
-	Group(relativePath string, handlers ...HandlerFunc) RouterGroupExt
+	Group(relativePath string, handlers ...HandlerFunc) RouterGroup
 	ServeHTTP(w http.ResponseWriter, req *http.Request)
 }
 
@@ -88,19 +94,38 @@ type RouterGroup interface {
 }
 
 // RouterGroupExt — 冻结测试消费面扩展接口（d46765d 先例：二进制无此接口，
-// 九方法 itab 不因此变化）：内嵌九方法 RouterGroup + 两增补槽。
+// 不入 itab——0x1b05ff8 九槽不因此变化）：内嵌九方法 RouterGroup + 两增补槽。
 type RouterGroupExt interface {
 	RouterGroup
 	Handlers() []HandlerFunc
 	RouteTable() map[string][]HandlerFunc
 }
 
+// AsExt — 增补适配器（d46765d 先例；二进制无此函数）：RouterGroup 接口值 →
+// RouterGroupExt 扩展承载。九方法 Group 原始签名不变的扩展能力传递面——
+// 嵌套 Group 返回 RouterGroup 静态型，扩展槽经本适配层取回（外审 R4H 第 3 项）。
+func AsExt(g RouterGroup) (RouterGroupExt, bool) {
+	e, ok := g.(RouterGroupExt)
+	return e, ok
+}
+
 // router — ELF desc 0xfc19a0 直读：单字段 group *gin.RouterGroup @0x0
-// （size 8；字段名 "group" 0xeacb1c 亲读——原始字面量回收，非猜名）。
-// routes 为增补承载字段（d46765d 先例：RouteTable 注册期全链记录；二进制无
-// 此字段）。
+// （size 8；字段名 "group" 0xeacb1c 亲读——原始字面量回收，非猜名）。恢复
+// 单字段形态（R4H 第 2 项）；路由记录不入结构体，由 routeRecords 辅助存储
+// 承载（见下注）。
 type router struct {
-	group  *gin.RouterGroup
+	group *gin.RouterGroup
+}
+
+// routeRecords — 增补承载存储（d46765d 先例；二进制无此存储）：键=
+// *gin.RouterGroup（与本 router 1:1——每 router 的 group 由 gin Group() 新建
+// 不共享），值=注册期路由记录。外层 sync.Map 并发安全，内层 mu 保护写读。
+// 生命周期：SetFinalizer 随 *router 不可达删除条目——键不持 *router（持 gin
+// group），router 可达性不被记录延长，辅助记录不泄漏（外审 R4H 第 2 项）。
+var routeRecords sync.Map // map[*gin.RouterGroup]*routerRoutes
+
+type routerRoutes struct {
+	mu     sync.Mutex
 	routes map[string][]HandlerFunc
 }
 
@@ -138,15 +163,20 @@ var anyMethods = []string{
 }
 
 // record — 增补槽承载（d46765d 先例；二进制无此步）：注册期记录
-// method+" "+绝对路径 → 全链（组级链适配 + 本路由 handlers）。
+// method+" "+绝对路径 → 全链（组级链适配 + 本路由 handlers），入辅助存储
+// routeRecords（键=r.group；首记时挂 SetFinalizer 生命周期，见存储注）。
 func (r *router) record(method, relativePath string, handlers []HandlerFunc) {
-	if r.routes == nil {
-		r.routes = map[string][]HandlerFunc{}
+	v, loaded := routeRecords.LoadOrStore(r.group, &routerRoutes{routes: map[string][]HandlerFunc{}})
+	rec := v.(*routerRoutes)
+	if !loaded {
+		runtime.SetFinalizer(r, func(rr *router) { routeRecords.Delete(rr.group) })
 	}
+	rec.mu.Lock()
+	defer rec.mu.Unlock()
 	full := make([]HandlerFunc, 0, len(r.group.Handlers)+len(handlers))
 	full = append(full, r.Handlers()...)
 	full = append(full, handlers...)
-	r.routes[method+" "+joinPaths(r.group.BasePath(), relativePath)] = full
+	rec.routes[method+" "+joinPaths(r.group.BasePath(), relativePath)] = full
 }
 
 // joinPaths — gin v1.10.0 utils.go joinPaths 同形（RouteTable 绝对路径键）。
@@ -220,7 +250,7 @@ func (r *router) Any(relativePath string, handlers ...HandlerFunc) {
 // 返回 RouterGroup 接口。
 func (r *router) Group(relativePath string, handlers ...HandlerFunc) RouterGroup {
 	g := r.group.Group(relativePath, wrapHandlers(handlers)...)
-	return &router{group: g, routes: map[string][]HandlerFunc{}}
+	return &router{group: g}
 }
 
 // ServeHTTP — 0xd0f760：engine 字段直载（0xd0f778 mov (%rax),%rax）→ CALL
@@ -231,10 +261,10 @@ func (m *mux) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 
 // Group — 0xd0f7c0：engine 字段直载 → 逐 handler 装配 → CALL gin Group
 // 0xba0620 → newobject *router desc 0xfc19a0 → itab 0x1b05ff8 返回
-// RouterGroupExt 接口（增补声明，见文件头注）。
-func (m *mux) Group(relativePath string, handlers ...HandlerFunc) RouterGroupExt {
+// RouterGroup 接口（签名串 0xf0ab21 精确一致，见文件头注）。
+func (m *mux) Group(relativePath string, handlers ...HandlerFunc) RouterGroup {
 	g := m.engine.Group(relativePath, wrapHandlers(handlers)...)
-	return &router{group: g, routes: map[string][]HandlerFunc{}}
+	return &router{group: g}
 }
 
 // Handlers — 增补槽（d46765d 先例）：本组 gin 级链（core handler 1:1 适配）
@@ -249,11 +279,17 @@ func (r *router) Handlers() []HandlerFunc {
 }
 
 // RouteTable — 增补槽（d46765d 先例）：返回本 router 注册期记录的路由表
-// （键=method+" "+绝对路径，值=全链；浅拷贝）。
+// （键=method+" "+绝对路径，值=全链；浅拷贝；读辅助存储 routeRecords——
+// 无记录时返回非 nil 空表，与 v2 结构体字段形态观测一致）。
 func (r *router) RouteTable() map[string][]HandlerFunc {
-	out := make(map[string][]HandlerFunc, len(r.routes))
-	for k, v := range r.routes {
-		out[k] = append([]HandlerFunc(nil), v...)
+	out := make(map[string][]HandlerFunc)
+	if v, ok := routeRecords.Load(r.group); ok {
+		rec := v.(*routerRoutes)
+		rec.mu.Lock()
+		for k, chain := range rec.routes {
+			out[k] = append([]HandlerFunc(nil), chain...)
+		}
+		rec.mu.Unlock()
 	}
 	return out
 }
