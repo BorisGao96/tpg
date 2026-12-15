@@ -744,7 +744,7 @@
         "asm-first 波3 亲读（objdump 逐指令 + ELF structType 0x1056760/0x1056840/0x10b0240 直读 + 常量串/itab/调用边亲读 + goresym Types 双源 + DWARF decl 行）"
       ],
       "placeholder": null,
-      "notes": "MetricsServerStart(metricsPath string, metricsPort int)：闭包（ctx+8=path/+0x10=len/+0x18=port）→ go func：DefaultServeMux.Handle(path, promhttp.Handler())（http.Handle 内联形态）→ &http.Server{Addr: Sprintf(\":%d\",port)}.ListenAndServe()（返回无检查）→ Fprintf(os.Stdout, 53B 串 0x112bf7e 亲读含字面 '/metrics', port) 无条件执行；gin-core 调用点默认链（0xd10980：len==0→10、ptr==0→0x10f7d22、port==0→0x46a1=18081）属 gin-core 波次"
+      "notes": "MetricsServerStart(metricsPath string, metricsPort int)：闭包（ctx+8=path/+0x10=len/+0x18=port）→ go func：DefaultServeMux.Handle(path, promhttp.Handler())（http.Handle 内联形态）→ &http.Server{Addr: Sprintf(\":%d\",port)}.ListenAndServe()（返回无检查）→ Fprintf(os.Stdout, 53B 串 0x112bf7e 亲读含字面 '/metrics', port) 无条件执行；gin-core 调用点默认链（0xd10980：len==0→10、ptr==0→0x10f7d22、port==0→0x46a1=18081）属 gin-core 波次；【S-20261215-006 外审整改随波落档】TestMetricsServerStartServes 隔离化（ART-P07-0302 v2）：主体移入子进程（M040_METRICS_REPLAY 环境门），进程退出即回收 listener/goroutine——父进程零跨用例泄漏；生产面零改动（服务无停机句柄为原始真实语义）"
     },
     {
       "function_id": "FUNC-0xcf97e0",
@@ -817,6 +817,162 @@
       ],
       "placeholder": null,
       "notes": "再生折叠：同工具链再生指令级等同（206 条到 retq；15 串 memequal+2 int 直比）；UserInfo 类型面=ELF structType 0x10b0240 直读（0x100 十七字段+17 json tag 逐串）+goresym 0x10b0240 双源零偏差；包面唯一成员=.eq（类型面即包面，无编译函数）"
+    },
+    {
+      "function_id": "FUNC-0xade660",
+      "file": "reconstruction/go-lego/pkg/logger/logger.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/logger.NewJSONLogger",
+      "source_position": "W4",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波4 亲读（objdump 逐指令 + ELF structType 0x1072800/0xfe6860 直读 + EncoderConfig 静态模板 0x1b0c9e8/常量串/funcval 0xa9e100/0xa9f280/0xa9f5e0 亲读 + DWARF decl 行 logger.go/options.go/factory.go + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "NewJSONLogger(opts ...Option) (*zap.Logger, error) 恒 nil err：opts 循环（rax=&options）→ JSON EncoderConfig（键序 MessageKey=msg/LevelKey=level/TimeKey=time/NameKey=logger/CallerKey=caller/StacktraceKey=stacktrace+LineEnding=\\n 全串亲读；EncodeLevel=LowercaseLevelEncoder/EncodeDuration=MillisDurationEncoder/EncodeCaller=ShortCallerEncoder funcval 0xa9e100/0xa9f280/0xa9f5e0 亲读；EncodeTime=func1 闭包 t.Format(timeLayout 缺省 RFC3339 25B 亲读)）→ 双核 stdout=[level,Error)/stderr=[max(level,Error),∞)（func2 0xadf640/func3 0xadf620 cmp 方向亲读；zapcore.Lock 包装）→ disableConsole→NopCore（0xade973 zerobase+nopCore itab）→ rotation 追加核（options.file 断言 WriteSyncer 否则 writerWrapper=AddSync；func4 0xadf600=[level,∞)）→ sentry 追加核（options.sentryOption.dsn 非空：idc=env.active fun[2] 直呼标签表+zapsentry.NewCore(Configuration{Tags,Level=options+0x48},factory) err→Fprintln(os.Stdout,\"error\",err) 5B 串亲读 core 不变）→ zap.New(core,AddCaller,ErrorOutput(stderr)) 两 optionFunc → fields map 逐项 WithOptions（func7=core.With 形态）→ disableGlobalLogger 门→ReplaceGlobals（返回丢弃）"
+    },
+    {
+      "function_id": "FUNC-0xadf660",
+      "file": "reconstruction/go-lego/pkg/logger/logger.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/logger.NewJSONLogger.func1",
+      "source_position": "W4",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波4 亲读（objdump 逐指令 + ELF structType 0x1072800/0xfe6860 直读 + EncoderConfig 静态模板 0x1b0c9e8/常量串/funcval 0xa9e100/0xa9f280/0xa9f5e0 亲读 + DWARF decl 行 logger.go/options.go/factory.go + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "EncodeTime 闭包：t.Format(captured timeLayout) → AppendString（itab fun 槽亲读）"
+    },
+    {
+      "function_id": "FUNC-0xadf640",
+      "file": "reconstruction/go-lego/pkg/logger/logger.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/logger.NewJSONLogger.func2",
+      "source_position": "W4",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波4 亲读（objdump 逐指令 + ELF structType 0x1072800/0xfe6860 直读 + EncoderConfig 静态模板 0x1b0c9e8/常量串/funcval 0xa9e100/0xa9f280/0xa9f5e0 亲读 + DWARF decl 行 logger.go/options.go/factory.go + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "stdout 核 LevelEnablerFunc：enabled = l>=options.level && l<ErrorLevel（cmp 方向+setl 亲读）"
+    },
+    {
+      "function_id": "FUNC-0xadf620",
+      "file": "reconstruction/go-lego/pkg/logger/logger.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/logger.NewJSONLogger.func3",
+      "source_position": "W4",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波4 亲读（objdump 逐指令 + ELF structType 0x1072800/0xfe6860 直读 + EncoderConfig 静态模板 0x1b0c9e8/常量串/funcval 0xa9e100/0xa9f280/0xa9f5e0 亲读 + DWARF decl 行 logger.go/options.go/factory.go + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "stderr 核 LevelEnablerFunc：enabled = l>=options.level && l>=ErrorLevel（setge 亲读）"
+    },
+    {
+      "function_id": "FUNC-0xadf600",
+      "file": "reconstruction/go-lego/pkg/logger/logger.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/logger.NewJSONLogger.func4",
+      "source_position": "W4",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波4 亲读（objdump 逐指令 + ELF structType 0x1072800/0xfe6860 直读 + EncoderConfig 静态模板 0x1b0c9e8/常量串/funcval 0xa9e100/0xa9f280/0xa9f5e0 亲读 + DWARF decl 行 logger.go/options.go/factory.go + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "rotation 核 LevelEnablerFunc：enabled = l>=options.level（setle 亲读）"
+    },
+    {
+      "function_id": "FUNC-0xadf4a0",
+      "file": "reconstruction/go-lego/pkg/logger/logger.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/logger.NewJSONLogger.Fields.func7",
+      "source_position": "W4",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波4 亲读（objdump 逐指令 + ELF structType 0x1072800/0xfe6860 直读 + EncoderConfig 静态模板 0x1b0c9e8/常量串/funcval 0xa9e100/0xa9f280/0xa9f5e0 亲读 + DWARF decl 行 logger.go/options.go/factory.go + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "zap.Fields optionFunc（=core.With(fields) 形态；zap.String Type=15 StringType 亲读）——zap.WithCaller/Fields 内联展开闭包链名（NewJSONLogger.Fields.func7）"
+    },
+    {
+      "function_id": "FUNC-0xadf520",
+      "file": "reconstruction/go-lego/pkg/logger/logger.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/logger.NewJSONLogger.ErrorOutput.func6",
+      "source_position": "W4",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波4 亲读（objdump 逐指令 + ELF structType 0x1072800/0xfe6860 直读 + EncoderConfig 静态模板 0x1b0c9e8/常量串/funcval 0xa9e100/0xa9f280/0xa9f5e0 亲读 + DWARF decl 行 logger.go/options.go/factory.go + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "zap.ErrorOutput optionFunc（errorOutput 字段落位；原始 zap Logger errorOutput@0x38——上游 v1.24.0 @0x30 布局微差如实披露，语义面一致）"
+    },
+    {
+      "function_id": "FUNC-0xadf580",
+      "file": "reconstruction/go-lego/pkg/logger/logger.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/logger.NewJSONLogger.AddCaller.WithCaller.func8",
+      "source_position": "W4",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波4 亲读（objdump 逐指令 + ELF structType 0x1072800/0xfe6860 直读 + EncoderConfig 静态模板 0x1b0c9e8/常量串/funcval 0xa9e100/0xa9f280/0xa9f5e0 亲读 + DWARF decl 行 logger.go/options.go/factory.go + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "zap.WithCaller(true) 内联展开闭包（log.addCaller 字节直写=zap 内部接口）"
+    },
+    {
+      "function_id": "FUNC-0xadf5a0",
+      "file": "reconstruction/go-lego/pkg/logger/logger.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/logger.NewJSONLogger.NewSentryClientFromDSN.func5",
+      "source_position": "W4",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波4 亲读（objdump 逐指令 + ELF structType 0x1072800/0xfe6860 直读 + EncoderConfig 静态模板 0x1b0c9e8/常量串/funcval 0xa9e100/0xa9f280/0xa9f5e0 亲读 + DWARF decl 行 logger.go/options.go/factory.go + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "NewSentryClientFromDSN 闭包（zapsentry factory.go:7 同形：sentry.NewClient(ClientOptions{Dsn})）"
+    },
+    {
+      "function_id": "FUNC-0xade500",
+      "file": "reconstruction/go-lego/pkg/logger/logger.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/logger.WithFileRotationPConfig",
+      "source_position": "W4",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波4 亲读（objdump 逐指令 + ELF structType 0x1072800/0xfe6860 直读 + EncoderConfig 静态模板 0x1b0c9e8/常量串/funcval 0xa9e100/0xa9f280/0xa9f5e0 亲读 + DWARF decl 行 logger.go/options.go/factory.go + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "WithFileRotationPConfig(cfg lumberjack.Logger) Option（96B 按值 wbMove 亲读=已冻结 app 面 96B 传参形态）：filepath.Dir(Filename)+os.MkdirAll(0x1f6=0o766 常量亲读) err→gopanic；func1 闭包 o.file=io.Writer(&拷贝)（itab *lumberjack.Logger→io.Writer 亲读）"
+    },
+    {
+      "function_id": "FUNC-0xade600",
+      "file": "reconstruction/go-lego/pkg/logger/logger.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/pkg/logger.WithFileRotationPConfig.func1",
+      "source_position": "W4",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波4 亲读（objdump 逐指令 + ELF structType 0x1072800/0xfe6860 直读 + EncoderConfig 静态模板 0x1b0c9e8/常量串/funcval 0xa9e100/0xa9f280/0xa9f5e0 亲读 + DWARF decl 行 logger.go/options.go/factory.go + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "Option 闭包（o.file 装配）"
+    },
+    {
+      "function_id": "FUNC-0xadf700",
+      "file": "reconstruction/go-lego/pkg/logger/logger.go",
+      "symbol": "type:.eq.v.src.corp.qihoo.net/soweb/go-lego/pkg/logger.sentryOption",
+      "source_position": "W4",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波4 亲读（objdump 逐指令 + ELF structType 0x1072800/0xfe6860 直读 + EncoderConfig 静态模板 0x1b0c9e8/常量串/funcval 0xa9e100/0xa9f280/0xa9f5e0 亲读 + DWARF decl 行 logger.go/options.go/factory.go + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "再生折叠：go1.21.5 同工具链再生指令级等同（20 条到 retq）；sentryOption=ELF desc 0xfe6860 直读 {dsn string@0, level@0x10}（字段名亲读）"
+    },
+    {
+      "function_id": "FUNC-0xada720",
+      "file": "reconstruction/go-lego/pkg/logger/logger.go",
+      "symbol": "type:.eq.[2]go.uber.org/zap/zapcore.Core",
+      "source_position": "W4",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波4 亲读（objdump 逐指令 + ELF structType 0x1072800/0xfe6860 直读 + EncoderConfig 静态模板 0x1b0c9e8/常量串/funcval 0xa9e100/0xa9f280/0xa9f5e0 亲读 + DWARF decl 行 logger.go/options.go/factory.go + goresym Types 双源）"
+      ],
+      "placeholder": null,
+      "notes": "再生折叠：同工具链再生指令级等同（38 条到 retq）；测试锚=[2]zapcore.Core map 键往返"
     }
   ],
   "types_reconstructed": [
@@ -840,7 +996,8 @@
     "2 个 GENERATED .eq 经同工具链（go1.21.5）再生折叠：指令级逐条等同（160B/128B），超越 w51 语义集比对口径（该口径受跨工具链调度噪音限制）",
     "波2 受控命名披露：类型声明文件无 DWARF 函数证据（记录型归 trace.go/Dialog 归 dialog.go 受控布局）；Append* 形参名（d/s/r/g/req/resp/identifier）受控；New 的 ReadFull vs ReadAtLeast(min=len) 寄存器级联不可二值定谳（取 ReadFull 披露）",
     "波2 语义披露：AppendResponse void 签名（无接收者重载入 rax）且 Unlock 内联无 defer（与 Trace.Append* 族 defer 形态相反）；WithRequest/WithResponse 无锁单字段落；Trace.Append* nil 守卫先于锁（cache 注入面 nil-Redis 崩溃契约不受影响——nil 守卫只挡 nil 入参，cache 侧 opt.Redis 直接解引用仍按原程序崩）",
-    "波3 披露：Init 为 void 且三路 panic（原始语义）；QpsCountLog/LatencyLog metric 获取错误→panic 非 error 返回（gopanic 形态直证）；Wrapper 原始无包级 init、nil Wrapper+校验通过即 panic（真实语义钉扎，测试面持 nil 回收断言）；LatencyLog api 不 Trim（与 QpsCountLog 不对称）；Observe 单位=毫秒（除 1e6 魔法数+指标名互证）；prometheus.v2 构造器=client_golang v1.18.0 原生 V2 值接收者方法（非 vendor 定制包，pclntab 符号 pkg.Type.Method 形态）；prometheus_test 面经上游可赋值 DefaultRegisterer 编排独立注册域（MustRegister 重名 panic 原始语义下的多 Init 重放）"
+    "波3 披露：Init 为 void 且三路 panic（原始语义）；QpsCountLog/LatencyLog metric 获取错误→panic 非 error 返回（gopanic 形态直证）；Wrapper 原始无包级 init、nil Wrapper+校验通过即 panic（真实语义钉扎，测试面持 nil 回收断言）；LatencyLog api 不 Trim（与 QpsCountLog 不对称）；Observe 单位=毫秒（除 1e6 魔法数+指标名互证）；prometheus.v2 构造器=client_golang v1.18.0 原生 V2 值接收者方法（非 vendor 定制包，pclntab 符号 pkg.Type.Method 形态）；prometheus_test 面经上游可赋值 DefaultRegisterer 编排独立注册域（MustRegister 重名 panic 原始语义下的多 Init 重放）",
+    "波4 披露：logger 13 函数中 6 个闭包=上游 zap 构造器内联展开形态（zap.WithCaller/Fields/ErrorOutput 经 pkg/logger 包装调用，闭包在 pkg/logger 文本域再生——内联链名与原始一致；zap.Option/LevelEnabler 为 zap 内部接口，外部经 zap.* 构造器交付）；S/Info/Fatal=全量内联无独立符号（受控命名沿已冻结 app 面）；WithSentry 选项名受控（sentryOption 装配选项，消费面直证）；Fields 签名受控（(key,value string)，per-entry WithOptions 形态亲读）；NewJSONLogger 恒 nil err（asm 无 error 返回路）；vet 两处 lock-copy 警告=原始 96B 按值传参形态直接结果（原始源码同形，披露接受）；原始 zap Logger errorOutput@0x38 与上游 v1.24.0 @0x30 布局微差（原始 vendor zap 微调，语义面一致，如实披露）"
   ],
-  "summary": "MOD-040 波1-3（S-20261215-003/004/005）：48/261 → 56/261 R06（W3=prometheus 7+quc/entity .eq 1）。W2 外审通过；两点核验整改随波落档：①New 的 ReadFull/ReadAtLeast 机器码不可分——FP/Mapping 面标注证据边界（不计为已完全确认的原始源码事实）；②TestNewGeneratedIDShape 删除随机性断言；③外审建议 Trace 整体序列化验证已补（TestTraceWholeSerialization 全字段逐字节钉扎）。W3：prom.Init/MetricsServerStart/GetWrapper/QpsCountLog/LatencyLog asm-first（三 panic 串+默认链+六/五标签序+毫秒魔法数全亲读）+quc/entity.UserInfo17 字段双源+2 GENERATED .eq 同工具链再生指令级等同（52/206 条）；client_golang v1.18.0（DEP-040）上游 API形态等价交付（V2 构造器原生）。反假绿双翻转抓红（times 默认摘除+Init buckets 判摘除）；harness 合成模块（真实波1-3+未交付桩+Init-first 种子）消费面门禁：app build rc=0、middleware plain 5.596s+-race 阶梯全绿、internal 51 包 32 ok/19 no-test/0 FAIL 首跑即绿。"
+  "summary": "MOD-040 波1-4（S-20261215-003..006）：56/261 → 69/261 R06（W4=pkg/logger 13：11 业务+2 GENERATED .eq 再生折叠）。W3 外审通过；测试隔离整改随波落档：TestMetricsServerStartServes 主体移入子进程（listener/goroutine 进程退出即回收，父进程零残留，生产面零改动）。W4：NewJSONLogger 3648B 全序装配（EncoderConfig 键序 msg/level/time/logger/caller/stacktrace+Lowercase/Millis/ShortCaller funcval 亲读+EncodeTime timeLayout 闭包缺省 RFC3339+双核 stdout=[level,Error)/stderr=[Error,∞) 分流+rotation 核 MkdirAll 0o766+panic+sentry 核 idc=env.Active()+Fprintln error 分支+ReplaceGlobals 门）+WithFileRotationPConfig 96B 按值+6 闭包（zap 内联展开链名一致）+2 .eq 同工具链再生指令级等同（20/38 条）；deps 增 DEP-002 zapsentry v1.8.1/DEP-010 sentry-go v0.11.0（上游模块）。反假绿双翻转抓红（stdout/stderr 级别面对调+MetricsServerStart 摘 Handle——整改面检测力保持）；harness 合成模块（真实波1-4+未交付桩+Init-first 种子）消费面门禁：app build rc=0、middleware plain 5.583s+-race 阶梯全绿、internal 51 包 -race r1 一次 W46 频控负载抖动 fail（同波1 先例）单包重放+r3 全绿 32 ok/19 no-test/0 FAIL。"
 }

@@ -3,6 +3,8 @@ package prometheus
 import (
 	"net"
 	"net/http"
+	"os"
+	"os/exec"
 	"strconv"
 	"strings"
 	"testing"
@@ -25,7 +27,18 @@ func freshRegistry(t *testing.T) {
 // MetricsServerStart 集成面（0xcf9740/func1）：本机环回真 HTTP——指端经
 // net.Listen(:0) 预取空闲端口后释放再复用（测试内自建自连，无外部副作用）；
 // /metrics 面 = DefaultServeMux + promhttp（默认注册域含 Init 指标）。
+// 隔离化整改（外审点名：服务 goroutine/listener 原实现未关停，跨用例泄漏）：
+// 主体移入子进程（M040_METRICS_REPLAY=1）——进程退出即回收 listener 与
+// goroutine，父进程零残留；原始生产面零改动（服务无停机句柄，真实语义）。
 func TestMetricsServerStartServes(t *testing.T) {
+	if os.Getenv("M040_METRICS_REPLAY") != "1" {
+		cmd := exec.Command(os.Args[0], "-test.run", "^TestMetricsServerStartServes$")
+		cmd.Env = append(os.Environ(), "M040_METRICS_REPLAY=1")
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("metrics replay failed:\n%s", out)
+		}
+		return
+	}
 	defer func(w *prom) { Wrapper = w }(Wrapper)
 	Init("app3", "idc3", nil, []float64{1})
 	// CounterVec/HistogramVec 无子序列不出现在 /metrics 面——先打一点。
