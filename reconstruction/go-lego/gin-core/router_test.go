@@ -482,6 +482,74 @@ func TestRouteTableSurvivesFailedRegistration(t *testing.T) {
 	}
 }
 
+func TestAnyPartialRegistrationConsistency(t *testing.T) {
+	r, e := w6Router(t, "/part")
+	m := &mux{engine: e}
+	var hit string
+	first := func(c Context) { hit = "first" }
+	anyH := func(c Context) { hit = "any" }
+	r.POST("/x", first)
+	func() {
+		defer func() {
+			if recover() == nil {
+				t.Fatal("Any over an existing POST must panic (gin anyMethods order face)")
+			}
+		}()
+		r.Any("/x", anyH)
+	}()
+	rt := r.RouteTable()
+	if len(rt) != 2 {
+		t.Fatalf("RouteTable keys = %d, want 2 (first POST + the partial GET)", len(rt))
+	}
+	post, ok := rt["POST /part/x"]
+	if !ok || len(post) != 1 {
+		t.Fatalf("POST /part/x record = %v, want exactly the first registration", post)
+	}
+	hit = ""
+	post[0](nil)
+	if hit != "first" {
+		t.Fatalf("recorded POST /part/x handler ran as %q, want first", hit)
+	}
+	get, ok := rt["GET /part/x"]
+	if !ok || len(get) != 1 {
+		t.Fatalf("partial Any must record the registered GET prefix, table = %v", rt)
+	}
+	hit = ""
+	get[0](nil)
+	if hit != "any" {
+		t.Fatalf("recorded GET /part/x handler ran as %q, want any", hit)
+	}
+	if w := w6Get(t, m, http.MethodGet, "/part/x"); w.Code != 200 || hit != "any" {
+		t.Fatalf("partial GET dispatch code=%d hit=%q, want 200 any", w.Code, hit)
+	}
+	if w := w6Get(t, m, http.MethodPost, "/part/x"); w.Code != 200 || hit != "first" {
+		t.Fatalf("POST dispatch code=%d hit=%q, want 200 first (gin keeps the first registration)", w.Code, hit)
+	}
+	r2, _ := w6Router(t, "/part2")
+	r2.GET("/z", first)
+	func() {
+		defer func() {
+			if recover() == nil {
+				t.Fatal("Any over an existing GET must panic at the first method")
+			}
+		}()
+		r2.Any("/z", anyH)
+	}()
+	rt2 := r2.RouteTable()
+	if len(rt2) != 1 {
+		t.Fatalf("RouteTable keys = %d, want 1 (no registration before the first-method conflict)", len(rt2))
+	}
+	g2, ok := rt2["GET /part2/z"]
+	if !ok || len(g2) != 1 {
+		t.Fatalf("GET /part2/z record = %v, want exactly the first registration", g2)
+	}
+	hit = ""
+	g2[0](nil)
+	if hit != "first" {
+		t.Fatalf("recorded GET /part2/z handler ran as %q, want first", hit)
+	}
+}
+
 func w6RecordedRouterKey(t *testing.T, e *gin.Engine, prefix, rel string) *gin.RouterGroup {
 	t.Helper()
 	r := &router{group: e.Group(prefix)}

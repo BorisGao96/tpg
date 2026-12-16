@@ -235,11 +235,14 @@ func (r *router) HEAD(relativePath string, handlers ...HandlerFunc) {
 	r.record("HEAD", relativePath, handlers)
 }
 
-// Any — 0xd0e480：同族逐 handler 装配；差异=CALL gin (*RouterGroup).Any
-// 0xba1020（非 handle；Any 内部按 anyMethods 9 方法展开——0xd0e56c 直证）。
+// Any — 0xd0e480：同族逐 handler 装配。受控偏差（S-20261216-002）：gin.Any
+// 0xba1020 调用展开为 anyMethods 同序逐方法 Handle 0xba0840 + record——gin
+// v1.10.0 routergroup.go Any 即该循环（行为等价；部分失败时 RouteTable 与
+// gin 树逐方法一致）。
 func (r *router) Any(relativePath string, handlers ...HandlerFunc) {
-	r.group.Any(relativePath, wrapHandlers(handlers)...)
+	wrapped := wrapHandlers(handlers)
 	for _, m := range anyMethods {
+		r.group.Handle(m, relativePath, wrapped...)
 		r.record(m, relativePath, handlers)
 	}
 }
