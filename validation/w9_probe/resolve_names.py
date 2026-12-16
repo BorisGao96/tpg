@@ -1,7 +1,8 @@
+import os
 # Resolve the type names of the found descriptors via typelink and name offsets.
 import struct
 
-data = open('/home/bas/Projects/tpg/original/app','rb').read()
+data = open(os.environ.get('TPG_ORIG', '/home/bas/Projects/tpg/original/app'),'rb').read()
 RODATA_VA, RODATA_OFF, RODATA_SZ = 0xeab000, 0xaab000, 13259824
 TYPELINK_VA, TYPELINK_OFF, TYPELINK_SZ = 0x1b51120, 0x1751120, 31740
 BASE = 0x401000  # moduledata base for type offsets (types base = first typelink target usually)

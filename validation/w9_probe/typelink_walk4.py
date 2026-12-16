@@ -1,5 +1,6 @@
+import os
 import struct
-data = open('/home/bas/Projects/tpg/original/app','rb').read()
+data = open(os.environ.get('TPG_ORIG', '/home/bas/Projects/tpg/original/app'),'rb').read()
 # typelink offsets are relative to types base. But maybe they're relative to something else.
 # Try: interpret entries as offsets from rodata start (common non-PIE layout: types live in rodata? no).
 # Instead read moduledata.typelinks ptr + len directly to find where entries point.

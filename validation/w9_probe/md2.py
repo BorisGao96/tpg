@@ -1,5 +1,6 @@
+import os
 import struct
-data = open('/home/bas/Projects/tpg/original/app','rb').read()
+data = open(os.environ.get('TPG_ORIG', '/home/bas/Projects/tpg/original/app'),'rb').read()
 NOPTR_VA, NOPTR_OFF = 0x21fa0e0, 0x1dfa0e0
 MD = 0x2206900
 def rd(off): return struct.unpack_from('<Q', data, NOPTR_OFF + (MD+off-NOPTR_VA))[0]

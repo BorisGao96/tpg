@@ -642,7 +642,6 @@ func TestNewContextPanicAssertShape(t *testing.T) {
 		t.Fatal("post-pollution context must wire gin ctx")
 	}
 	releaseContext(cc3)
-	releaseContext(cc2)
 }
 
 func TestStdContextEqRegenerated(t *testing.T) {

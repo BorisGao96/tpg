@@ -1,5 +1,6 @@
+import os
 import struct
-data = open('/home/bas/Projects/tpg/original/app','rb').read()
+data = open(os.environ.get('TPG_ORIG', '/home/bas/Projects/tpg/original/app'),'rb').read()
 RO_VA, RO_OFF, RO_SZ = 0xeab000, 0xaab000, 13259824
 def rd64(va):
     return struct.unpack_from('<Q', data, RO_OFF + (va-RO_VA))[0]

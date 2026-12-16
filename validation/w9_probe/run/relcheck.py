@@ -11,7 +11,7 @@ def parse(text):
         if m: rows.append({'va':int(m.group(1),16),'bytes':m.group(2),'mn':m.group(3),'op':m.group(4).strip()})
     return rows
 E=lambda s: re.escape(s)
-ORIG='/home/bas/Projects/tpg/original/app'; PROBE='/home/bas/Projects/tpg/validation/w9_probe/build/probe_test'
+ORIG=os.environ.get('TPG_ORIG', '/home/bas/Projects/tpg/original/app'); PROBE=os.environ.get('TPG_PROBE', '/home/bas/Projects/tpg/validation/w9_probe/build/probe_test')
 syms=['type:.eq.go.opentelemetry.io/otel/attribute.Value','type:.eq.go.opentelemetry.io/otel/attribute.KeyValue','type:.eq.[2]go.opentelemetry.io/otel/attribute.KeyValue']
 for s in syms:
     o=parse(objdump(ORIG,E(s))); p=parse(objdump(PROBE,E(s)))

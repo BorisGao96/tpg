@@ -1,5 +1,6 @@
+import os
 import struct
-data = open('/home/bas/Projects/tpg/original/app','rb').read()
+data = open(os.environ.get('TPG_ORIG', '/home/bas/Projects/tpg/original/app'),'rb').read()
 RO_VA, RO_OFF = 0xeab000, 0xaab000
 def rd64(va): return struct.unpack_from('<Q', data, RO_OFF+(va-RO_VA))[0]
 # ptrtype: rtype at 0..0x30, elem at +0x30 = 0x10064e0? that's in text? no, 0x10064e0 > rodata. hmm.

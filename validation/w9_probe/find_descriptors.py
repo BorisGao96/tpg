@@ -1,8 +1,9 @@
+import os
 # Scan original ELF rodata for rtype descriptors whose eq/alg equal-slot points at our eq funcs,
 # and identify the [N]KeyValue array descriptors.
 import struct
 
-path = '/home/bas/Projects/tpg/original/app'
+path = os.environ.get('TPG_ORIG', '/home/bas/Projects/tpg/original/app')
 RODATA_VA, RODATA_OFF, RODATA_SZ = 0xeab000, 0xaab000, 13259824
 
 data = open(path, 'rb').read()

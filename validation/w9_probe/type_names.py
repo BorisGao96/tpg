@@ -1,5 +1,6 @@
+import os
 import struct
-data = open('/home/bas/Projects/tpg/original/app','rb').read()
+data = open(os.environ.get('TPG_ORIG', '/home/bas/Projects/tpg/original/app'),'rb').read()
 MOD = 0x2206900
 def rd64(va): return struct.unpack_from('<Q', data, va - 0x21fa0e0 + 0x1dfa0e0)[0]
 def rd32(va): return struct.unpack_from('<I', data, va - 0x21fa0e0 + 0x1dfa0e0)[0]

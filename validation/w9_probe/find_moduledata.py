@@ -1,5 +1,6 @@
+import os
 import struct
-data = open('/home/bas/Projects/tpg/original/app','rb').read()
+data = open(os.environ.get('TPG_ORIG', '/home/bas/Projects/tpg/original/app'),'rb').read()
 # moduledata is in .noptrdata/.data; find by searching for a pointer to pclntab 0x1b5b9e0 followed by plausible fields
 # simpler: search .noptrdata for the value 0x1b5b9e0
 NOPTR_VA, NOPTR_OFF, NOPTR_SZ = 0x21fa0e0, 0x1dfa0e0, 292450

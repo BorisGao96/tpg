@@ -98,6 +98,20 @@ func WithSentry(dsn string, level zapcore.Level) Option {
 	return func(o *options) { o.sentryOption = sentryOption{dsn: dsn, level: level} }
 }
 
+// WithField — 受控命名（内联族：main.main.func5 0xeaa560 捕获 key="domain"
+// 0x10eff62/6 + domain 值双字；落位 options.fields map，NewJSONLogger fields
+// 循环消费面直证）。
+func WithField(key, value string) Option {
+	return func(o *options) { o.fields[key] = value }
+}
+
+// WithTimeLayout — 受控命名（内联族：main.main.func6 0xeaa500 捕获
+// "2006-01-02 15:04:05" 0x1101b39/19；落位 options.timeLayout，encoder 缺省
+// RFC3339 闸消费面直证）。
+func WithTimeLayout(layout string) Option {
+	return func(o *options) { o.timeLayout = layout }
+}
+
 // NewSentryClientFromDSN — factory.go:8（zapsentry factory.go 同形：闭包=
 // sentry.NewClient(ClientOptions{Dsn: DSN})）。
 func NewSentryClientFromDSN(DSN string) zapsentry.SentryClientFactory {

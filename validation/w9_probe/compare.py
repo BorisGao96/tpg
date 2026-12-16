@@ -1,3 +1,4 @@
+import os
 import subprocess, json, sys, re
 
 def objdump(binary, sym):
@@ -13,8 +14,8 @@ def parse(text):
             rows.append({'va':m.group(1),'bytes':m.group(2),'mn':m.group(3),'op':m.group(4).strip()})
     return rows
 
-ORIG = '/home/bas/Projects/tpg/original/app'
-PROBE = '/home/bas/Projects/tpg/validation/w9_probe/build/probe_test'
+ORIG = os.environ.get('TPG_ORIG', '/home/bas/Projects/tpg/original/app')
+PROBE = os.environ.get('TPG_PROBE', '/home/bas/Projects/tpg/validation/w9_probe/build/probe_test')
 
 pairs = [
   ('type:.eq.go.opentelemetry.io/otel/attribute.Value', 'type:.eq.go.opentelemetry.io/otel/attribute.Value'),
