@@ -195,53 +195,53 @@ func joinPaths(absolutePath, relativePath string) string {
 // "GET"（0x10e9364 len 3 亲读）→ CALL gin (*RouterGroup).handle 0xba0840
 // （0xd0e7c3；group 字段 0xd0e7a1 直载）。
 func (r *router) GET(relativePath string, handlers ...HandlerFunc) {
-	r.record("GET", relativePath, handlers)
 	r.group.Handle("GET", relativePath, wrapHandlers(handlers)...)
+	r.record("GET", relativePath, handlers)
 }
 
 // POST — 0xd0e920：同模板；"POST"（0x10e9ef7 len 4 亲读）。
 func (r *router) POST(relativePath string, handlers ...HandlerFunc) {
-	r.record("POST", relativePath, handlers)
 	r.group.Handle("POST", relativePath, wrapHandlers(handlers)...)
+	r.record("POST", relativePath, handlers)
 }
 
 // DELETE — 0xd0eb80：同模板；"DELETE"（0x10f24e8 len 6 亲读）。
 func (r *router) DELETE(relativePath string, handlers ...HandlerFunc) {
-	r.record("DELETE", relativePath, handlers)
 	r.group.Handle("DELETE", relativePath, wrapHandlers(handlers)...)
+	r.record("DELETE", relativePath, handlers)
 }
 
 // PATCH — 0xd0ede0：同模板；"PATCH"（0x10eeeb8 len 5 亲读）。
 func (r *router) PATCH(relativePath string, handlers ...HandlerFunc) {
-	r.record("PATCH", relativePath, handlers)
 	r.group.Handle("PATCH", relativePath, wrapHandlers(handlers)...)
+	r.record("PATCH", relativePath, handlers)
 }
 
 // PUT — 0xd0f040：同模板；"PUT"（0x10e993a len 3 亲读）。
 func (r *router) PUT(relativePath string, handlers ...HandlerFunc) {
-	r.record("PUT", relativePath, handlers)
 	r.group.Handle("PUT", relativePath, wrapHandlers(handlers)...)
+	r.record("PUT", relativePath, handlers)
 }
 
 // OPTIONS — 0xd0f2a0：同模板；"OPTIONS"（0x10f3cce len 7 亲读）。
 func (r *router) OPTIONS(relativePath string, handlers ...HandlerFunc) {
-	r.record("OPTIONS", relativePath, handlers)
 	r.group.Handle("OPTIONS", relativePath, wrapHandlers(handlers)...)
+	r.record("OPTIONS", relativePath, handlers)
 }
 
 // HEAD — 0xd0f500：同模板；"HEAD"（0x10e9efb len 4 亲读）。
 func (r *router) HEAD(relativePath string, handlers ...HandlerFunc) {
-	r.record("HEAD", relativePath, handlers)
 	r.group.Handle("HEAD", relativePath, wrapHandlers(handlers)...)
+	r.record("HEAD", relativePath, handlers)
 }
 
 // Any — 0xd0e480：同族逐 handler 装配；差异=CALL gin (*RouterGroup).Any
 // 0xba1020（非 handle；Any 内部按 anyMethods 9 方法展开——0xd0e56c 直证）。
 func (r *router) Any(relativePath string, handlers ...HandlerFunc) {
+	r.group.Any(relativePath, wrapHandlers(handlers)...)
 	for _, m := range anyMethods {
 		r.record(m, relativePath, handlers)
 	}
-	r.group.Any(relativePath, wrapHandlers(handlers)...)
 }
 
 // Group — 0xd0e200：逐 handler 装配 → CALL gin (*RouterGroup).Group 0xba0620

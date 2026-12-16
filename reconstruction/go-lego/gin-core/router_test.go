@@ -1,10 +1,14 @@
 package gincore
 
 import (
+	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"runtime"
+	"sync"
 	"sync/atomic"
 	"testing"
+	"time"
 	"unsafe"
 
 	"github.com/gin-gonic/gin"
@@ -367,6 +371,14 @@ func TestMuxGroupReturnSignatureFace(t *testing.T) {
 		t.Fatal("Mux.Group must return a RouterGroup interface value")
 	}
 	var _ func(RouterGroup, string, ...HandlerFunc) RouterGroup = RouterGroup.Group
+	var _ interface {
+		Group(relativePath string, handlers ...HandlerFunc) RouterGroup
+		ServeHTTP(w http.ResponseWriter, req *http.Request)
+	} = (*mux)(nil)
+	var _ interface {
+		Group(relativePath string, handlers ...HandlerFunc) RouterGroup
+		ServeHTTP(w http.ResponseWriter, req *http.Request)
+	} = Mux((*mux)(nil))
 }
 
 // 嵌套 Group 扩展能力传递面（外审 R4H 第 3 项）：mux.Group → AsExt → 子组
@@ -409,6 +421,159 @@ func TestRouteTableRecordIsolation(t *testing.T) {
 	}
 	if got := b.RouteTable(); got == nil || len(got) != 0 {
 		t.Fatalf("fresh router RouteTable = %v, want non-nil empty", got)
+	}
+}
+
+func TestRouteTableSurvivesFailedRegistration(t *testing.T) {
+	r, e := w6Router(t, "/dup")
+	m := &mux{engine: e}
+	var hit string
+	first := func(c Context) { hit = "first" }
+	second := func(c Context) { hit = "second" }
+	r.POST("/x", first)
+	func() {
+		defer func() {
+			if recover() == nil {
+				t.Fatal("duplicate POST registration must panic (gin face)")
+			}
+		}()
+		r.POST("/x", second)
+	}()
+	rt := r.RouteTable()
+	if got, ok := rt["POST /dup/x"]; !ok || len(got) != 1 {
+		t.Fatalf("POST /dup/x record = %v, want exactly the first registration", rt)
+	}
+	hit = ""
+	rt["POST /dup/x"][0](nil)
+	if hit != "first" {
+		t.Fatalf("recorded POST /dup/x handler ran as %q, want first (failed duplicate must not overwrite)", hit)
+	}
+	if w := w6Get(t, m, http.MethodPost, "/dup/x"); w.Code != 200 || hit != "first" {
+		t.Fatalf("dispatch code=%d hit=%q, want 200 first (record must be the first successful registration)", w.Code, hit)
+	}
+	third := func(c Context) { hit = "third" }
+	r.Any("/y", second)
+	func() {
+		defer func() {
+			if recover() == nil {
+				t.Fatal("duplicate Any registration must panic (gin face)")
+			}
+		}()
+		r.Any("/y", third)
+	}()
+	rt = r.RouteTable()
+	for _, method := range []string{
+		http.MethodGet, http.MethodPost, http.MethodPut, http.MethodPatch,
+		http.MethodHead, http.MethodOptions, http.MethodDelete,
+		http.MethodConnect, http.MethodTrace,
+	} {
+		got, ok := rt[method+" /dup/y"]
+		if !ok || len(got) != 1 {
+			t.Fatalf("Any %s /dup/y record = %v, want exactly 1 (first Any only)", method, got)
+		}
+		hit = ""
+		got[0](nil)
+		if hit != "second" {
+			t.Fatalf("recorded Any %s /dup/y handler ran as %q, want second (failed duplicate must not overwrite)", method, hit)
+		}
+	}
+	if len(rt) != 10 {
+		t.Fatalf("RouteTable keys = %d, want 10 (POST /dup/x + Any nine)", len(rt))
+	}
+}
+
+func w6RecordedRouterKey(t *testing.T, e *gin.Engine, prefix, rel string) *gin.RouterGroup {
+	t.Helper()
+	r := &router{group: e.Group(prefix)}
+	r.POST(rel, func(c Context) {})
+	return r.group
+}
+
+func waitForRecordRemoval(t *testing.T, key *gin.RouterGroup, within time.Duration) {
+	t.Helper()
+	deadline := time.Now().Add(within)
+	for {
+		runtime.GC()
+		if _, ok := routeRecords.Load(key); !ok {
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("routeRecords entry for unreachable router was not reclaimed (SetFinalizer face)")
+		}
+		time.Sleep(2 * time.Millisecond)
+	}
+}
+
+func TestRouteRecordsFinalizerLifecycle(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	e := gin.New()
+	keyA := w6RecordedRouterKey(t, e, "/fin/a", "/reg")
+	rb := &router{group: e.Group("/fin/b")}
+	rb.POST("/reg", func(c Context) {})
+	keyB := rb.group
+	if _, ok := routeRecords.Load(keyA); !ok {
+		t.Fatal("router A record must exist right after construction")
+	}
+	if _, ok := routeRecords.Load(keyB); !ok {
+		t.Fatal("router B record must exist while reachable")
+	}
+	waitForRecordRemoval(t, keyA, 10*time.Second)
+	if _, ok := routeRecords.Load(keyB); !ok {
+		t.Fatal("reclaiming unreachable router A must not delete live router B's record")
+	}
+	runtime.KeepAlive(rb)
+	rb = nil
+	waitForRecordRemoval(t, keyB, 10*time.Second)
+}
+
+func TestRouteRecordsConcurrentConsistency(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	writers := make([]*router, 6)
+	for i := 0; i < 6; i++ {
+		writers[i] = &router{group: gin.New().Group(fmt.Sprintf("/cc%d", i))}
+	}
+	stop := make(chan struct{})
+	var rwg sync.WaitGroup
+	rwg.Add(1)
+	go func() {
+		defer rwg.Done()
+		for {
+			select {
+			case <-stop:
+				return
+			default:
+				for _, w := range writers {
+					_ = w.RouteTable()
+				}
+			}
+		}
+	}()
+	var wwg sync.WaitGroup
+	for i := 1; i < 6; i++ {
+		i := i
+		wwg.Add(1)
+		go func() {
+			defer wwg.Done()
+			for j := 0; j < 20; j++ {
+				writers[i].POST(fmt.Sprintf("/r%d", j), func(c Context) {})
+			}
+		}()
+	}
+	wwg.Wait()
+	close(stop)
+	rwg.Wait()
+	for i := 1; i < 6; i++ {
+		rt := writers[i].RouteTable()
+		if len(rt) != 20 {
+			t.Fatalf("writer %d RouteTable len = %d, want 20", i, len(rt))
+		}
+		for j := 0; j < 20; j++ {
+			key := fmt.Sprintf("POST /cc%d/r%d", i, j)
+			got, ok := rt[key]
+			if !ok || len(got) != 1 {
+				t.Fatalf("writer %d key %q chain = %d, want 1", i, key, len(got))
+			}
+		}
 	}
 }
 
