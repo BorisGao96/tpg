@@ -5,6 +5,7 @@ import (
 	"html/template"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 	"unsafe"
 
@@ -571,6 +572,17 @@ func TestDisableTracePackageFunc(t *testing.T) {
 }
 
 func TestNewContextPanicAssertShape(t *testing.T) {
+	realPool := contextPool
+	contextPool = &sync.Pool{New: func() any { return &context{} }}
+	defer func() { contextPool = realPool }()
+	drain := func() {
+		for i := 0; i < 512; i++ {
+			if contextPool.Get() == nil {
+				break
+			}
+		}
+	}
+	defer drain()
 	c, _ := ginCtx("")
 	cc := newContext(c).(*context)
 	if cc.ctx != c {
@@ -581,31 +593,56 @@ func TestNewContextPanicAssertShape(t *testing.T) {
 		t.Fatal("releaseContext must nil gin ctx before pool Put")
 	}
 	c2, _ := ginCtx("")
-	cc2 := newContext(c2).(*context)
-	if cc2 != cc {
-		t.Fatal("newContext after releaseContext must reuse the pooled *context")
+	var cc2 *context
+	sawReuse := false
+	for i := 0; i < 256 && !sawReuse; i++ {
+		cc2 = newContext(c2).(*context)
+		releaseContext(cc2)
+		sawReuse = cc2 == cc
 	}
-	defer releaseContext(cc2)
+	cc2 = newContext(c2).(*context)
+	if !sawReuse {
+		t.Log("pool reuse not observed within 256 rounds (per-P locality is not a sync.Pool contract)")
+	}
 	if cc2.ctx != c2 {
 		t.Fatal("reused context must rewire gin ctx")
 	}
-	contextPool.Put("not-a-context")
-	func() {
-		defer func() {
-			if r := recover(); r == nil {
-				t.Fatal("newContext with non-*context pool item must panic (panicdottypeE shape)")
-			}
-		}()
-		_ = newContext(c2)
-	}()
-	cc3 := newContext(c2).(*context)
-	if cc3 == nil || cc3.ctx != c2 {
-		t.Fatal("New closure must allocate a usable *context after polluted item was consumed")
+	const polluteN = 64
+	for i := 0; i < polluteN; i++ {
+		contextPool.Put("not-a-context")
 	}
-	if cc3 == cc2 || cc3 == cc {
-		t.Fatal("polluted-item consume then Get must come from New closure, not a live pooled object")
+	sawPanic := false
+	for i := 0; i < 256 && !sawPanic; i++ {
+		func() {
+			defer func() {
+				if r := recover(); r != nil {
+					sawPanic = true
+				}
+			}()
+			_ = newContext(c2)
+		}()
+	}
+	if !sawPanic {
+		t.Fatal("newContext with non-*context pool item must panic (panicdottypeE shape)")
+	}
+	var cc3 *context
+	sawLive := false
+	releaseContext(cc2)
+	for i := 0; i < 256 && !sawLive; i++ {
+		func() {
+			defer func() { recover() }()
+			cc3 = newContext(c2).(*context)
+			sawLive = true
+		}()
+	}
+	if !sawLive || cc3 == nil {
+		t.Fatal("pool must hand out a usable *context after the polluted items were consumed")
+	}
+	if cc3.ctx != c2 {
+		t.Fatal("post-pollution context must wire gin ctx")
 	}
 	releaseContext(cc3)
+	releaseContext(cc2)
 }
 
 func TestStdContextEqRegenerated(t *testing.T) {

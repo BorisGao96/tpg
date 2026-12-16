@@ -1,0 +1,15 @@
+{"func": "0xbea620", "addr": "0xbea620", "mnemonic": "CMP", "bytes": "493b6610", "flows": []}
+{"func": "0xbea620", "addr": "0xbea624", "mnemonic": "JBE", "bytes": "7613", "flows": ["0xbea639"]}
+{"func": "0xbea620", "addr": "0xbea626", "mnemonic": "PUSH", "bytes": "55", "flows": []}
+{"func": "0xbea620", "addr": "0xbea627", "mnemonic": "MOV", "bytes": "4889e5", "flows": []}
+{"func": "0xbea620", "addr": "0xbea62a", "mnemonic": "SUB", "bytes": "4883ec10", "flows": []}
+{"func": "0xbea620", "addr": "0xbea62e", "mnemonic": "CALL", "bytes": "e84ddbffff", "flows": ["0xbe8180"]}
+{"func": "0xbea620", "addr": "0xbea633", "mnemonic": "ADD", "bytes": "4883c410", "flows": []}
+{"func": "0xbea620", "addr": "0xbea637", "mnemonic": "POP", "bytes": "5d", "flows": []}
+{"func": "0xbea620", "addr": "0xbea638", "mnemonic": "RET", "bytes": "c3", "flows": []}
+{"func": "0xbea620", "addr": "0xbea639", "mnemonic": "MOV", "bytes": "4889442408", "flows": []}
+{"func": "0xbea620", "addr": "0xbea63e", "mnemonic": "MOV", "bytes": "48895c2410", "flows": []}
+{"func": "0xbea620", "addr": "0xbea643", "mnemonic": "CALL", "bytes": "e8987788ff", "flows": ["0x471de0"]}
+{"func": "0xbea620", "addr": "0xbea648", "mnemonic": "MOV", "bytes": "488b442408", "flows": []}
+{"func": "0xbea620", "addr": "0xbea64d", "mnemonic": "MOV", "bytes": "488b5c2410", "flows": []}
+{"func": "0xbea620", "addr": "0xbea652", "mnemonic": "JMP", "bytes": "ebcc", "flows": ["0xbea620"]}
