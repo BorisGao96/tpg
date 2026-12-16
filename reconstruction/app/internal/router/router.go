@@ -73,8 +73,14 @@ func NewHTTPServer(logger *zap.Logger) (*Server, error) {
 	r.cache = cacheRepo                       // 0xea50bd/0xea50da
 	promCfg := configs.GetConfig().Prometheus // 0xea50de-0xea514f：config.Prometheus 88B 整段拷贝（DWARF promCfg）
 	mux, err := gin_core.New(logger,          // 0xea52c9 CALL 0xd0fa60
-		gin_core.WithDisablePProf(),                                      // funcval 0x19bf310（func2，无捕获；vendor core.go:107）
-		gin_core.WithPrometheusOptions(gin_core.PrometheusOpts(promCfg)), // func3 0xea5520 捕获 88B；vendor core.go:149
+		gin_core.WithDisablePProf(), // funcval 0x19bf310（func2，无捕获；vendor core.go:107）
+		gin_core.WithPrometheusOptions(gin_core.PrometheusOpts{ // func3 0xea5520 捕获 88B；vendor core.go:149；0xea5140-0xea5223 逐槽 8B×11 拷贝——configs.PrometheusConfig（Appname/Buckets）与 core.PrometheusOpts（AppName/HistogramBuckets）非 identical，仅名差
+			AppName:          promCfg.Appname,
+			WatchPath:        promCfg.WatchPath,
+			HistogramBuckets: promCfg.Buckets,
+			MetricsPath:      promCfg.MetricsPath,
+			MetricsPort:      promCfg.MetricsPort,
+		}),
 	)
 	if err != nil {
 		panic(err) // 0xea53f3 gopanic（与 cache 失败路径 Fatal 并存的第二种失败语义）

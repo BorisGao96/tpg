@@ -2233,6 +2233,1002 @@
       ],
       "placeholder": null,
       "notes": "mux.ServeHTTP：engine 字段直载（0xd0f778 mov (%rax),%rax）→ CALL gin (*Engine).ServeHTTP 0xb9e3a0（0xd0f780）。源级单行委托。测试：TestMuxServeHTTPDelegates 未注册路径 404=gin 引擎缺省语义。"
+    },
+    {
+      "function_id": "FUNC-0xd0b3c0",
+      "file": "reconstruction/go-lego/gin-core/context_impl.go + std_context.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.glob..func1",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "contextPool.New 闭包：LEA 0xfc18a0（context desc）→newobject→返回 eface{0x10cfda0=*context, ptr}；funcval 0x19bfd00；.data 字面量 0x2249d40（Pool New@+0x20）——源级 var contextPool = &sync.Pool{New: func() any { return &context{} }}（W7 证据 §7）"
+    },
+    {
+      "function_id": "FUNC-0xd0e1a0",
+      "file": "reconstruction/go-lego/gin-core/context_impl.go + std_context.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.DisableTrace",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "包级导出薄包装 19 指令：接口参数（rax=itab/rbx=data）itab+0x200=fun[61]=disableTrace 间呼；无直接 call 入边（消费点 0xea2158 波5 slot61 同形）；交付形=c.(*context).disableTrace() 断言 panic 形（受控适配，证据 §6.4 选项 2，登记披露）"
+    },
+    {
+      "function_id": "FUNC-0xd0fa60",
+      "file": "reconstruction/go-lego/gin-core/core.go + core_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.New",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "装配链 17 段（§A/§C 逐段）：nil logger→errors.fundamental \"logger required\"（0x10fcb9a 15B）；SetMode(\"release\") 强制（0x656c6572 比对）；gin.New 0xb9ab00→mux.engine；横幅 Fprintln stdout×5；白名单 14 键 map（hint=14 亲读）；选项循环 Option=func(*option)；StaticFS/LoadHTMLGlob（err 丢弃 0xd100a5）；pprof !disablePProf&&!IsPro；swagger API_DOC 门控；cors 6 方法串；browser；Use 序 cors→func1→otelgin→func7→func2；noRoute/noMethod=DisableTrace 包装（abortIndex 63 自带 panic）；health 端点；返回（itab 0x1afb838 装箱, nil）；tracerProvider err 吞错跳过全部后续装配（0xd10b89）"
+    },
+    {
+      "function_id": "FUNC-0xd11120",
+      "file": "reconstruction/go-lego/gin-core/core.go + core_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.New.wrapHandlers.func9",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "与 router.go wrapHandlers.func1 逐指令同构（33 指令）——同源函数多实例定性，不需独立实现"
+    },
+    {
+      "function_id": "FUNC-0xd111c0",
+      "file": "reconstruction/go-lego/gin-core/core.go + core_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.New.wrapHandlers.func9.1",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "deferrecord thunk（96B）——同源多实例"
+    },
+    {
+      "function_id": "FUNC-0xd11220",
+      "file": "reconstruction/go-lego/gin-core/core.go + core_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.New.wrapHandlers.func8",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "同源多实例（noMethod 链；h=DisableTrace funcval 0x19bfce8）"
+    },
+    {
+      "function_id": "FUNC-0xd112c0",
+      "file": "reconstruction/go-lego/gin-core/core.go + core_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.New.wrapHandlers.func8.1",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "deferrecord thunk——同源多实例"
+    },
+    {
+      "function_id": "FUNC-0xd11320",
+      "file": "reconstruction/go-lego/gin-core/core.go + core_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.New.func2",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "请求前处理（捕获 logger/options/whitelist 0x18(rax) 逐槽）：pool Get panic 断言形（0x10cfda0 cmp/jne panicdottypeE 0xd1184d）；init/setLogger/GetClientIP 0xc3a8c0/IsInnerIP 0xc3aa20/setClientIP/setIsInner；debugQueryArg→Query+setDebugVal；白名单外：TRACE-ID 0x10f5697 8B→trace.New/withoutTraceID→SetLoggerTraceID；enableLogRequestID：X-REQUEST-ID 0x10f9df5 12B/兜底 Sprintf(\"%s%s\",\"REQ_\" 0x1af1cd0,t.Identifier)（实施勘误：Identifier 单串）+Set(_request_id_)+SetHeader+SetLoggerRequestID；手动展开 Next（0xd117d7-0xd11816）+LIFO defer func2.1→func2.2"
+    },
+    {
+      "function_id": "FUNC-0xd118a0",
+      "file": "reconstruction/go-lego/gin-core/core.go + core_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.New.func2.1",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "响应面 defer 1173 指令六段（§D）：①panic 分支 recover→logger.Error(\"got panic\",panic=\"%+v\",stack)+AbortWithError(errno{500,10564,\"Internal Server Error\"} 0x1104984 21B)+panicNotify（寄存器面与 OnPanicNotify 签名互证）；②404 静默（Writer.Status fun[6]=0x48(%rdx)，0x194）；③JSONP 成功面（payloadField.Errno/Message 键可配置 cmovne 缺省，data/_dbg 固定，payloadField.Data 无消费）；④trace 采集（cc.Trace fun[56]→*trace.Trace itab 0x1b057f0 精确比+url.unescape mode=6+RawData）；⑤disableTraceBigInfo 截断 1000（0x3e8 cmovg 置空，\"un-limit\" 0x10f56cf 8B 标记）；⑥九字段 zap.Any（trace_info 0x10f7d40/method/path/http_code/business_code/success/cost_seconds float64/trace_id/error multierr gin.Errors 聚合）→logger.Info(\"core-interceptor\" 0x10fe1e8 16B)+IsAborted 分支（abortIndex 63；实施勘误：abortError 取 business_code）+不 re-panic"
+    },
+    {
+      "function_id": "FUNC-0xd133c0",
+      "file": "reconstruction/go-lego/gin-core/core.go + core_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.New.func2.2",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "defer releaseContext thunk（96B）——同源多实例"
+    },
+    {
+      "function_id": "FUNC-0xd13420",
+      "file": "reconstruction/go-lego/gin-core/core.go + core_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.New.func1",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "recover 中间件：open-coded defer func1.1(logger)+c.Next() 完整内联（index@0x68/handlers@0x50/0x58 亲读）"
+    },
+    {
+      "function_id": "FUNC-0xd13500",
+      "file": "reconstruction/go-lego/gin-core/core.go + core_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.New.func1.1",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "panic 日志：recover→logger.Error(\"got panic\",zap.String(\"panic\",Sprintf(\"%+v\")),zap.String(\"stack\",debug.Stack()))；不 re-panic"
+    },
+    {
+      "function_id": "FUNC-0xd13700",
+      "file": "reconstruction/go-lego/gin-core/core.go + core_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.New.WrapH.func6",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "上游再生闭包=gin.WrapH（DWARF gin utils.go:48）：h.ServeHTTP(convI2I 0xfbfaa0 http.ResponseWriter(c.Writer),c.Request)——源面调 gin.WrapH，不手写"
+    },
+    {
+      "function_id": "FUNC-0xd13780",
+      "file": "reconstruction/go-lego/gin-core/core.go + core_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.New.DefaultModelsExpandDepth.func5",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "上游再生闭包=http-swagger/v2 DefaultModelsExpandDepth(-1)（swagger.go:139；写 c+0x98）——源面调上游构造"
+    },
+    {
+      "function_id": "FUNC-0xd137a0",
+      "file": "reconstruction/go-lego/gin-core/core.go + core_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.New.Layout.func4",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "上游再生闭包=http-swagger/v2 Layout(\"BaseLayout\" 0x10f7d2c 10B)（swagger.go:124；写 c+0x88/0x90）——源面调上游构造"
+    },
+    {
+      "function_id": "FUNC-0xd13800",
+      "file": "reconstruction/go-lego/gin-core/core.go + core_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.tracerProvider",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "func(o OpenTelemetryOpts) (*sdktrace.TracerProvider, error)：exporter 分支（StdoutTrace&&IsDev→stdouttrace.New(WithPrettyPrint itab 0x1af77e0) 0xc38e60；否则 jaeger.New(EndpointOption 接口直传——v1.5.0 单参非 variadic 实施勘误) 0xc32bc0）；err→return nil,err；采样：o.Sampler!=nil 直用否则 ParentBased(TraceIDRatioBased(1e-4) 0x1af0f58 f64 亲读)；AlwaysSample 禁令（Description memequal→panic \"`AlwaysSample` is forbidden due to the storage pressure\" 0x112d551 55B）；WithBatcher 0xc245a0；resource service.name+idc（NewWithAttributes 内联形态——实施勘误：8B \"service.\" 截断误读）+schema 1.4.0 0x111c96a 37B；NewTracerProvider 0xc22d00"
+    },
+    {
+      "function_id": "FUNC-0xd13f20",
+      "file": "reconstruction/go-lego/gin-core/core.go + core_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.tracerProvider.WithSampler.func3",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "上游再生闭包=sdktrace.WithSampler（DWARF sdk provider.go:343；if captured!=nil c.Sampler=captured）——源面调 sdktrace.WithSampler"
+    },
+    {
+      "function_id": "FUNC-0xd13fa0",
+      "file": "reconstruction/go-lego/gin-core/core.go + core_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.tracerProvider.WithResource.func2",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "上游再生闭包=sdktrace.WithResource（provider.go:306：resource.Environment 0xc1fbe0+Merge 0xc1f7c0+err→otel.Handle 只上报）——源面调 sdktrace.WithResource"
+    },
+    {
+      "function_id": "FUNC-0xd14040",
+      "file": "reconstruction/go-lego/gin-core/core.go + core_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.tracerProvider.WithAgentEndpoint.func1",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "上游再生闭包=jaeger.WithAgentEndpoint（DWARF uploader.go:57：envOr HOST/PORT localhost/6831 逐串+Apply 循环）——源面调 jaeger.WithAgentEndpoint"
+    },
+    {
+      "function_id": "FUNC-0xd142c0",
+      "file": "reconstruction/go-lego/gin-core/core.go + core_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.New.func3",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "health 载荷：Payload(&struct{Timestamp time.Time;Environment string;Host string;Status string}{time.Now(),env.Value(),c.Host(),\"ok\" 0x10e9078 2B})——goresym 匿名结构 json tag 亲读"
+    },
+    {
+      "function_id": "FUNC-0xd14420",
+      "file": "reconstruction/go-lego/gin-core/core.go + core_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.New.PrometheusAccessLogger.func7",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "上游再生闭包=prometheus/middlewares.PrometheusAccessLogger()（DWARF go-lego prometheus.go:23）：start=time.Now→c.Next（非内联 0xb935a0）→go func7.1（newproc 0x448540 每请求一个）——闭包对交 prometheus/middlewares 包交付"
+    },
+    {
+      "function_id": "FUNC-0xd14500",
+      "file": "reconstruction/go-lego/gin-core/core.go + core_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.New.PrometheusAccessLogger.func7.1",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "goroutine 体（DWARF prometheus.go:28）：GetWrapper nil→logrus.Warn(\"need to init prometheus!!!\" 0x110b2e7 26B)；inArray(path,WatchPath) 门；QpsCountLog 0xcf9940+LatencyLog 0xcf9c60；logrus.WithFields(method/path/status/latency 四键).Debug(\"[app level]prometheus access logger\" 35B)；fastrand 死值 UNKNOWN 未复刻（实施勘误 §J-8）"
+    },
+    {
+      "function_id": "FUNC-0xd14a20",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.type:.eq.StdContext",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "GENERATED 再生：155B/44 指令与 go1.21.5 同形探针逐指令同形（3 条 call rel32 地址差）——再生折叠预检 PASS（波2 trace .eq 先例）"
+    },
+    {
+      "function_id": "FUNC-0xd14ac0",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.StdContext.AppendDialog",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd14b80",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*StdContext).AppendDialog",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd14be0",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.StdContext.AppendGRPC",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd14ca0",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*StdContext).AppendGRPC",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd14d00",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.StdContext.AppendRedis",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd14dc0",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*StdContext).AppendRedis",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd14e20",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.StdContext.AppendSQL",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd14ee0",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*StdContext).AppendSQL",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd14f40",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.StdContext.Check",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd15020",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*StdContext).Check",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd150a0",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.StdContext.Core",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd150e0",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*StdContext).Core",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd15120",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.StdContext.DPanic",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd15200",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*StdContext).DPanic",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd152a0",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.StdContext.Deadline",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd15340",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*StdContext).Deadline",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd153a0",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.StdContext.Debug",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd15480",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*StdContext).Debug",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd15520",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.StdContext.Done",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd155c0",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*StdContext).Done",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd15620",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.StdContext.Err",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd156c0",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*StdContext).Err",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd15720",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.StdContext.Error",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd15800",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*StdContext).Error",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd158a0",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.StdContext.Fatal",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd15980",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*StdContext).Fatal",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd15a20",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.StdContext.ID",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd15ac0",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*StdContext).ID",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd15b20",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.StdContext.Info",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd15c00",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*StdContext).Info",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd15ca0",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.StdContext.Level",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd15d60",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*StdContext).Level",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd15de0",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.StdContext.Log",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd15ec0",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*StdContext).Log",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd15f60",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.StdContext.Named",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd16020",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*StdContext).Named",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd160a0",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.StdContext.Panic",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd16180",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*StdContext).Panic",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd16220",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.StdContext.Sugar",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd16340",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*StdContext).Sugar",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd16440",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.StdContext.Sync",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd164e0",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*StdContext).Sync",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd16540",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.StdContext.Value",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd16620",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*StdContext).Value",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd166a0",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.StdContext.Warn",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd16780",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*StdContext).Warn",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd16820",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.StdContext.With",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd16900",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*StdContext).With",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd16980",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.StdContext.WithOptions",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd16a60",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*StdContext).WithOptions",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd16ae0",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.StdContext.WithRequest",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd16ba0",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*StdContext).WithRequest",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd16c00",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.StdContext.WithResponse",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd16cc0",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.(*StdContext).WithResponse",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd16d20",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.type:.eq.OpenTelemetryOpts",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd16de0",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.type:.eq.PayloadField",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd16ea0",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.type:.eq.[2]go.uber.org/zap/zapcore.Field",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd16f40",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.type:.eq.[9]go.uber.org/zap/zapcore.Field",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd16fe0",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.type:.eq.struct { Timestamp time.Time \"json:\\\"timestamp\\\"\"; Environment string \"json:\\\"environment\\\"\"; Host string \"json:\\\"host\\\"\"; Status string \"json:\\\"status\\\"\" }",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
+    },
+    {
+      "function_id": "FUNC-0xd170c0",
+      "file": "reconstruction/go-lego/gin-core/std_context.go + context_test.go",
+      "symbol": "v.src.corp.qihoo.net/soweb/go-lego/gin-core.type:.eq.[2]go.opentelemetry.io/otel/propagation.TextMapPropagator",
+      "source_position": "W7",
+      "r_state": "R06_IMPLEMENTED",
+      "evidence": [
+        "asm-first 波7 亲读（w7_asm.jsonl 5913 指令逐条 + objdump .text 复核 + goresym Types/Interfaces 0x10bd740/0x1005f40/0x10bad40 亲读 + ELF structType 直读 + 上游模块源码亲读（gin v1.10.0/otel v1.11.2/sdk v1.11.2/jaeger v1.5.0）+ 证据报告 analysis/function_reports/W7/new_family_evidence.md（含实施轮勘误段 J）+stdcontext_evidence.md（含勘误段 11））"
+      ],
+      "placeholder": null,
+      "notes": "W7-B StdContext 族：54 提升包装之一（值/指针 27 对；DWARF DW_AT_trampoline=1；零手写——归属映射见证据报告 §3 行表：context.Context 4/trace.T 7/*zap.Logger 16；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵）"
     }
   ],
   "types_reconstructed": [
@@ -2261,5 +3257,5 @@
     "波5 披露：包名 gincore 受控命名（目录 gin-core 非合法标识符）；GetQihooUser/GetQihooQid 返回型经 quc/entity.UserInfo（波3 已交付型）；HTML code 参数被 200 常量覆盖（asm 0xc8 直证——入参 code 无消费，行为面钉扎）；abortError 取回 error 断言（assertE2I 形态）对 AbortWithError 存的 err.Error() string 会 panic——原始真实语义保留无防御；RequestContext 返回 context.Background（trace/logger 装配栈字在返回面无消费——证据边界披露同 ReadFull 口径）；DisableTrace 导出别名（冻结 app 面消费名，itab fun[61] unexported disableTrace）；midParse 三段式（Atoi(parts[1])+cookie[2:start]+cookie[start+15:] 窗、len==32 位过滤）——语义经行为面测试钉扎，窗位拼合推导见简报复核焦点",
     "波5 接口面：ResponseWriter 返回 http.ResponseWriter（冻结 app/repo 面 ResponseWriter() http.ResponseWriter 消费契约优先——asm 返回值仅透传 gin.Context.Writer，gin.ResponseWriter 实现 http.ResponseWriter 接口，接口面取冻结面口径如实披露）；Context 接口 = itab 0x1b13918 60 导出方法字典序 + itab 无而冻结面有的 DisableTrace/TraceDisabled（增补槽披露）"
   ],
-  "summary": "MOD-040 波1-5（S-20261215-003..007）：69/261 → 144/261 R06（W5=gin-core context 族 75：60 接口方法+9 未导出+newContext/releaseContext+midParse+2 闭包；另一核验整改=TestFatalExitsProcess 子进程钉扎 zap Fatal 退出语义——外审整改①）。W5 取证：context 结构 ELF 0xfc18a0 直读（单字段 ctx *gin.Context）+Context 接口 itab 0x1b13918 fun 序 60 方法字典序+17 数据键全串亲读+DWARF decl 行 268..748+消费锚（middleware/chat_handler/cache/log 全冻结面）。形态分类：gin 直呼 26/数据键存取 21/字段直读 5/复合 21+2 闭包。反假绿三翻转抓红（HTML code 200→500/midParse 32→30/disableTrace 哨兵→\"off\"）；Fatal 整改面防假绿（Fatal→Info 翻转→TestFatalExitsProcess os.Exit 判负）。harness 合成模块（真实波1-5+未交付 gin-core 路由桩+adapter 面——adapter 仅 harness，冻结测试文件零改动）消费面门禁：app build rc=0、middleware plain 5.592s+-race 阶梯 count=1/2/3/8 全绿、internal 51 包 -race 32 ok/19 no-test/0 FAIL 首跑即绿。外审整改②（S-20261215-008）：三函数类型断言 panic 语义回正（DebugOutput _debug_info/_inner_ip_ 裸断言；SetLoggerRequestID/TraceID 双路汇合无 nil 早退）+异常分支测试 4 组——外审 FAIL 三条全闭合。波6（S-20261215-009）：+31 router/mux 族（动词模板 8×3+Group 族 2×3+mux.ServeHTTP；itab 0x1b05ff8 九槽/0x1afb838 两槽亲读；增补槽 Handlers/RouteTable d46765d 先例；反假绿五翻转全抓红），144→175/261。波6 外审整改（S-20261215-010，外审 FAIL 六项闭合）：wrap 语义更正为 per-handler（makeslice cap=len 0xd0e6f8/0xd0e6fb GET 锚亲读；N handler ⇒ N 对 newContext/releaseContext；v1 的整链单 Context 声明与 ginHandle/toGinHandler 粘合层废弃）；接口拆分 RouterGroup 严格九方法 + RouterGroupExt 独立承载 Handlers/RouteTable 增补槽；RouteTable 改注册期 record（gin v1.10.0 RouteInfo 实含 HandlerFunc 字段 gin.go:65-70 亲读——外审「无 HandlerFunc 字段」前提不成立，如实披露更正；Routes() 枚举面与本包 itab 返回型不符仍废弃）；测试面重建：恒真常量守卫删除 + 逐元素生命周期计数/链内一致性/注册面计数真实测试组；冻结测试 middleware_handlers_test.go:112 单行 *gin_core.RouterGroup→gin_core.RouterGroupExt（业主裁决，558a88a 先例）；五翻转（drop releaseContext/整链收敛单闭包/方法串 gin 注册面/方法串 record 面/record 丢组链）最终字节全抓红 + sha256 逐字节还原。波6 复审整改2（S-20261215-011，复审 HOLD 三项闭合）：Mux.Group 声明返回型恢复 RouterGroup（签名串 0xf0ab21 精确一致，S-20261215-010 受控偏差撤销）；router 结构恢复 ELF desc 0xfc19a0 单字段 8B face（routes 承载字段删除，记录移包级辅助存储 routeRecords——sync.Map 键=*gin.RouterGroup 与 router 1:1（键不持 router，SetFinalizer 可达、记录不泄漏）、内层 mu 并发锁）；嵌套 Group 扩展能力传递不改原始签名（AsExt 适配器；冻结测试消费点 gin_core.AsExt 显式断言——middleware_handlers_test.go:122-139/middleware_w12_test.go:51-61，0226 v7/0237 v5）；新增四测试组（TestRouterStructLayoutFace/TestMuxGroupReturnSignatureFace/TestNestedGroupExtAdapterFace/TestRouteTableRecordIsolation）；六翻转终字节全抓红+sha256 逐字节还原；门禁终字节复跑全绿。波6 整改3（S-20261216-001，外审定点三项闭合）：record 时序更正为 gin 注册成功返回后写入（七动词+Any；重复注册等失败路径不触记录，RouteTable 保持原状；Any 部分失败形态 gin 半注册态不可观测——记录面口径=仅成功完成的注册调用，如实披露）；TestMuxGroupReturnSignatureFace 增精确签名双向编译钉（接口声明/实现两向，返回 RouterGroupExt 即编译失败）；三新增测试组（TestRouteTableSurvivesFailedRegistration 记录身份行为探针/TestRouteRecordsFinalizerLifecycle 回收+误删+释放/TestRouteRecordsConcurrentConsistency sync.Map+条目 mu 并发面）；六翻转终字节全抓红+sha256 逐字节还原；门禁终字节复跑全绿。波6 整改4（S-20261216-002，外审 Any 部分注册一致性问题闭合）：gin.Any 0xba1020 调用展开为 anyMethods 同序逐方法 Handle+record（受控偏差：gin v1.10.0 routergroup.go Any 即该循环——行为等价，panic 点与 gin 树状态逐方法一致；R4I 的「Any 半注册态不可观测」口径经本轮解决）；POST 冲突导致 Any 部分注册时 RouteTable 精确反映 gin 已注册方法前缀（冲突方法及后续不记录）；TestAnyPartialRegistrationConsistency 覆盖 POST 冲突部分注册与首方法冲突零注册两形态（记录身份探针+真分发）；三翻转终字节全抓红+sha256 逐字节还原；门禁终字节复跑全绿。"
+  "summary": "MOD-040 波1-5（S-20261215-003..007）：69/261 → 144/261 R06（W5=gin-core context 族 75：60 接口方法+9 未导出+newContext/releaseContext+midParse+2 闭包；另一核验整改=TestFatalExitsProcess 子进程钉扎 zap Fatal 退出语义——外审整改①）。W5 取证：context 结构 ELF 0xfc18a0 直读（单字段 ctx *gin.Context）+Context 接口 itab 0x1b13918 fun 序 60 方法字典序+17 数据键全串亲读+DWARF decl 行 268..748+消费锚（middleware/chat_handler/cache/log 全冻结面）。形态分类：gin 直呼 26/数据键存取 21/字段直读 5/复合 21+2 闭包。反假绿三翻转抓红（HTML code 200→500/midParse 32→30/disableTrace 哨兵→\"off\"）；Fatal 整改面防假绿（Fatal→Info 翻转→TestFatalExitsProcess os.Exit 判负）。harness 合成模块（真实波1-5+未交付 gin-core 路由桩+adapter 面——adapter 仅 harness，冻结测试文件零改动）消费面门禁：app build rc=0、middleware plain 5.592s+-race 阶梯 count=1/2/3/8 全绿、internal 51 包 -race 32 ok/19 no-test/0 FAIL 首跑即绿。外审整改②（S-20261215-008）：三函数类型断言 panic 语义回正（DebugOutput _debug_info/_inner_ip_ 裸断言；SetLoggerRequestID/TraceID 双路汇合无 nil 早退）+异常分支测试 4 组——外审 FAIL 三条全闭合。波6（S-20261215-009）：+31 router/mux 族（动词模板 8×3+Group 族 2×3+mux.ServeHTTP；itab 0x1b05ff8 九槽/0x1afb838 两槽亲读；增补槽 Handlers/RouteTable d46765d 先例；反假绿五翻转全抓红），144→175/261。波6 外审整改（S-20261215-010，外审 FAIL 六项闭合）：wrap 语义更正为 per-handler（makeslice cap=len 0xd0e6f8/0xd0e6fb GET 锚亲读；N handler ⇒ N 对 newContext/releaseContext；v1 的整链单 Context 声明与 ginHandle/toGinHandler 粘合层废弃）；接口拆分 RouterGroup 严格九方法 + RouterGroupExt 独立承载 Handlers/RouteTable 增补槽；RouteTable 改注册期 record（gin v1.10.0 RouteInfo 实含 HandlerFunc 字段 gin.go:65-70 亲读——外审「无 HandlerFunc 字段」前提不成立，如实披露更正；Routes() 枚举面与本包 itab 返回型不符仍废弃）；测试面重建：恒真常量守卫删除 + 逐元素生命周期计数/链内一致性/注册面计数真实测试组；冻结测试 middleware_handlers_test.go:112 单行 *gin_core.RouterGroup→gin_core.RouterGroupExt（业主裁决，558a88a 先例）；五翻转（drop releaseContext/整链收敛单闭包/方法串 gin 注册面/方法串 record 面/record 丢组链）最终字节全抓红 + sha256 逐字节还原。波6 复审整改2（S-20261215-011，复审 HOLD 三项闭合）：Mux.Group 声明返回型恢复 RouterGroup（签名串 0xf0ab21 精确一致，S-20261215-010 受控偏差撤销）；router 结构恢复 ELF desc 0xfc19a0 单字段 8B face（routes 承载字段删除，记录移包级辅助存储 routeRecords——sync.Map 键=*gin.RouterGroup 与 router 1:1（键不持 router，SetFinalizer 可达、记录不泄漏）、内层 mu 并发锁）；嵌套 Group 扩展能力传递不改原始签名（AsExt 适配器；冻结测试消费点 gin_core.AsExt 显式断言——middleware_handlers_test.go:122-139/middleware_w12_test.go:51-61，0226 v7/0237 v5）；新增四测试组（TestRouterStructLayoutFace/TestMuxGroupReturnSignatureFace/TestNestedGroupExtAdapterFace/TestRouteTableRecordIsolation）；六翻转终字节全抓红+sha256 逐字节还原；门禁终字节复跑全绿。波6 整改3（S-20261216-001，外审定点三项闭合）：record 时序更正为 gin 注册成功返回后写入（七动词+Any；重复注册等失败路径不触记录，RouteTable 保持原状；Any 部分失败形态 gin 半注册态不可观测——记录面口径=仅成功完成的注册调用，如实披露）；TestMuxGroupReturnSignatureFace 增精确签名双向编译钉（接口声明/实现两向，返回 RouterGroupExt 即编译失败）；三新增测试组（TestRouteTableSurvivesFailedRegistration 记录身份行为探针/TestRouteRecordsFinalizerLifecycle 回收+误删+释放/TestRouteRecordsConcurrentConsistency sync.Map+条目 mu 并发面）；六翻转终字节全抓红+sha256 逐字节还原；门禁终字节复跑全绿。波6 整改4（S-20261216-002，外审 Any 部分注册一致性问题闭合）：gin.Any 0xba1020 调用展开为 anyMethods 同序逐方法 Handle+record（受控偏差：gin v1.10.0 routergroup.go Any 即该循环——行为等价，panic 点与 gin 树状态逐方法一致；R4I 的「Any 半注册态不可观测」口径经本轮解决）；POST 冲突导致 Any 部分注册时 RouteTable 精确反映 gin 已注册方法前缀（冲突方法及后续不记录）；TestAnyPartialRegistrationConsistency 覆盖 POST 冲突部分注册与首方法冲突零注册两形态（记录身份探针+真分发）；三翻转终字节全抓红+sha256 逐字节还原；门禁终字节复跑全绿。波7（S-20261216-003，W7 gin-core 收口轮，83 函数 766→849→258/261）：A. New 构造器族 20 符号（New 装配链 17 段逐段亲读：SetMode(\"release\") 强制/绿色 stdout 横幅×5/白名单 14 键 map/选项循环/StaticFS+LoadHTMLGlob（err 丢弃）/pprof（!disablePProf && !IsPro）/swagger（API_DOC 门控，httpSwagger.Layout(\"BaseLayout\")+DefaultModelsExpandDepth(-1) 两上游再生闭包+gin.WrapH 桥/cors（AllowedOrigins/Methods 6 串/Headers 全亲读）/browser.Open/Use 序 cors→func1(recover)→otelgin(ServiceName 门控)→func7(prometheus)→func2；noRoute/noMethod=DisableTrace 包装（gin combineHandlers abortIndex 63 自带 panic \"too many handlers\"——实施勘误：非 gin-core 自定义）；mux.Group(\"/system\").GET(\"/health\") func3 载荷；错误面唯一 nil-logger；tracerProvider err 吞错返回空 mux）；tracerProvider（stdouttrace 仅 StdoutTrace&&IsDev+WithPrettyPrint/jaeger 缺省 WithAgentEndpoint（envOr HOST/PORT localhost:6831）/采样 ParentBased(TraceIDRatioBased(1e-4))/AlwaysSample Description 比对即 panic（\"AlwaysSample is forbidden...\" 55B）/WithBatcher/resource service.name+idc 属性 NewWithAttributes/schema 1.4.0）；WithDisablePProf（movb $0x1 opt+0x00）/WithPrometheusOptions（88B wbMove opt+0x08）——两实现内联进 app NewHTTPServer（闭包 code 0xea58a0/0xea5520，DWARF=vendor core.go:107/:149）；option 15 字段 312B 全表（disablePProf/disableTraceInfo/disableTraceBigInfo/disableSwagger/disablePrometheus/prometheusOpts/panicNotify(OnPanicNotify)/enableCors/enableOpenBrowser/debugQueryArg/enableLogRequestID/withoutTraceID/payloadField/staticFileSystem/otelOpts）；PrometheusOpts 字段名 AppName/HistogramBuckets ELF 原始字节（configs.PrometheusConfig Appname/Buckets 非 identical——app router.go 逐字段复合字面量回正，0xea5140-0xea5223 逐槽拷贝实证）；func1/1.1 recover 中间件（\"got panic\"+\"panic\"+\"stack\"，不 re-panic）；func2（捕获 logger/options/whitelist；pool Get panic 断言形/init/setLogger/GetClientIP/IsInnerIP/debugQueryArg/TRACE-ID→trace.New/withoutTraceID/enableLogRequestID X-REQUEST-ID 回写（兜底 Sprintf(\"%s%s\",\"REQ_\",t.Identifier)——实施勘误：Identifier 单串）+手动展开 Next+LIFO defer func2.1→func2.2）；func2.1 六段（panic 分支 errno{500,10564,\"Internal Server Error\"}+panicNotify/404 静默（Writer.Status fun[6]）/JSONP 成功面（payloadField 键可配置 errno/message+data/_dbg 固定，payloadField.Data 字段无消费）/trace 采集+disableTraceBigInfo 截断 1000（\"un-limit\" 标记）/九字段 zap.Any （trace_info/method/path/http_code/business_code/success/cost_seconds/trace_id/error(multierr 聚合 gin.Errors)）+IsAborted 分支（abortIndex 63；实施勘误：非「index≥63 保护」——abortError 取 business_code）+core-interceptor 16B）；func2.2=defer releaseContext thunk；func3=health 载荷（timestamp/environment/host/status:\"ok\"）；PrometheusAccessLogger.func7/7.1=prometheus/middlewares 包闭包对（每请求 goroutine/GetWrapper nil→logrus Warn \"need to init prometheus!!!\"/inArray 门/QpsCountLog+LatencyLog/logrus WithFields method/path/status/latency 四键 Debug \"[app level]prometheus access logger\"/fastrand 死值 UNKNOWN 未复刻）；7 上游再生闭包归属裁决（sdk provider.go:343/:306+jaeger uploader.go:57+gin utils.go:48+http-swagger swagger.go:124/:139+prometheus.go:23/:28——DWARF 全路径+itab 0x1af7820 直读；同工具链再生 0 形状差）；B. StdContext 族 61 符号（ELF desc 0x10bad40 直读 40B 三匿名嵌入：context.Context@0/Trace@0x10（别名铁证：字段名 Trace≠类型名 T+embedded 置位→type Trace = trace.T 别名嵌入）/*zap.Logger@0x20；54 提升包装全编译器再生（DWARF DW_AT_trampoline+值/指针 27 对；归属 context 4/trace.T 7/zap 16+Level convI2I→LevelOf+Sugar clone 内联+Sync core.fun[2] 间呼；幽灵 uncommon 3 项 check/clone/i textOff=-1 哨兵——*bytes.Buffer 探针复现）；type:.eq.StdContext 与 go1.21.5 同形探针逐指令同形（再生折叠预检 PASS）；DisableTrace 0xd0e1a0（接口参数 itab fun[61] 间呼——受控适配=c.(*context).disableTrace() 断言 panic 形，披露在案）；glob..func1=contextPool.New 闭包（funcval 0x19bfd00/.data 字面量 0x2249d40/New@+0x20——contextPool 实为 *sync.Pool 指针全局，波5 值型失真更正）；C. Context 接口回正 9 处签名（goresym Interfaces 0x10bd740 全文+逐函数 asm：AbortWithError(errno.Error) 单参无返回/Copy() *context/DebugOutput(string,...any)/HTML(string,any) 无 code/PostForm 单 string/RawData 单 []byte/String(code,format,value any) 单 any（清单外第 9 处：newobject([1]interface{})+render.String 三源互证）/ResponseWriter() gin.ResponseWriter/RequestContext() StdContext——波5 stdctx.Context 失真回正）+13 未导出方法声明（9 真+4 死槽 setAlias/setQihooUser/setUserID/setUserName=runtime.unreachableMethod panic 露桩）；AbortWithError 存 errno.Error 接口值+nil 全静默+GetHttpCode 0→500 cmove+abortError assertE2I 回 errno.Error（波5「存 err.Error() 串→取回 panic」结论作废）；getPayload 无参 ok 位分支；newContext panic 断言形（无 v!=nil 无兜底——波5 形态行为等价但形状失真回正）；D. 波2/波5 修正（业主批准）：trace.T 接口 8 方法（未导出 i()；itab 0x1b057f0 fun[7]=0x4101a0 unreachableMethod——(*Trace).i 函数体死码剪除，panic 露桩镜像）；冻结测试 middleware_w12_test.go:405 单行（capCtx.RequestContext().Context == nil，558a88a 先例）；证据面：W7 双报告（new_family 426 行+stdcontext 345 行+实施轮勘误段 J/11）+w7_asm.jsonl 5913 指令 83 函数全量；反假绿 12 翻转（A 侧 7+B 侧 5）终字节全抓红+sha256 逐字节还原；门禁终字节主会话独立复跑全绿（go1.21.5 GOTOOLCHAIN=local build rc=0/gofmt 零输出/vet clean/plain 全 ok/-race ok 1.271s/§12 零命中）。"
 }

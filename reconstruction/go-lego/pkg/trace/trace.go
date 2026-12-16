@@ -5,7 +5,9 @@
 // structType 直读 + goresym Types 双源逐字段互证：Trace 0x1097420（0xb0
 // 十一字段）、Request 0x1055a40（0x50）、Response 0x1073d60（0x58）、
 // Debug 0x100eda0（0x28）、SQL 0x1055c00（0x40）、Redis 0x1067f20（0x50）、
-// Grpc 0x1088bc0（0x70）、T 接口 0x1005f40（七方法字典序）；json tag 含
+// Grpc 0x1088bc0（0x70）、T 接口 0x1005f40（8 方法：七导出字典序+未导出
+// i()；itab 0x1b057f0 fun[7]=0x4101a0 runtime.unreachableMethod——W7 证据
+// 更正）；json tag 含
 // omitempty 逐串 ELF 亲读。共享 hexTable 0x10fe098 与 pkg/md5 同串（链接器
 // 合并恒等串）——源级各包自持恒等常量。类型声明文件无 DWARF 函数证据，
 // 记录型归 trace.go / Dialog 归 dialog.go = 受控布局披露。
@@ -23,8 +25,9 @@ import (
 // encode/hex.Encode go1.21 不可内联而原始循环在 New 体内 → 源级手写）。
 const hexTable = "0123456789abcdef"
 
-// T — trace.T 接口（goresym Types 0x1005f40 直读；方法集字典序 = *Trace
-// itab fun 序双源）。
+// T — trace.T 接口（goresym Types 0x1005f40 直读；mlen=8 = 七导出字典序 +
+// 未导出 i()；*Trace itab 0x1b057f0 fun[7]=0x4101a0 runtime.unreachableMethod
+// ——源级 i() 函数体被链接器死码剪除，交付面 panic 露桩镜像）。
 type T interface {
 	AppendDialog(*Dialog) *Trace
 	AppendGRPC(*Grpc) *Trace
@@ -33,6 +36,7 @@ type T interface {
 	ID() string
 	WithRequest(*Request) *Trace
 	WithResponse(*Response) *Trace
+	i()
 }
 
 // Request — ELF structType 0x1055a40 直读（0x50 五字段）。
@@ -131,6 +135,8 @@ func New(identifier string) *Trace {
 	}
 	return &Trace{Identifier: identifier}
 }
+
+func (t *Trace) i() { panic("unreachable method called. linker pruned?") }
 
 // ID — 0xa5ccc0：Identifier 串头双寄存器直读返回。
 func (t *Trace) ID() string { return t.Identifier }

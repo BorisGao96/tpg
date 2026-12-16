@@ -20,6 +20,7 @@ import (
 	"github.com/gin-gonic/gin/render"
 	"go.uber.org/zap"
 
+	"v.src.corp.qihoo.net/soweb/go-lego/pkg/errno"
 	"v.src.corp.qihoo.net/soweb/go-lego/pkg/trace"
 	ent "v.src.corp.qihoo.net/soweb/go-lego/quc/entity"
 )
@@ -49,12 +50,9 @@ const (
 // newContext — 0xd0b400：contextPool.Get → 类型断言 *context（panicdottypeE
 // 形态）→ c.ctx = c（gin.Context 实参直落）→ itab *context→Context 返回。
 func newContext(c *gin.Context) Context {
-	if v := contextPool.Get(); v != nil {
-		ctx := v.(*context)
-		ctx.ctx = c
-		return ctx
-	}
-	return &context{ctx: c}
+	ctx := contextPool.Get().(*context)
+	ctx.ctx = c
+	return ctx
 }
 
 // releaseContext — 0xd0b4a0：接口断言回 *context（panicdottypeI 形态）→
@@ -109,8 +107,12 @@ func (c *context) ShouldBindForm(obj any) error { return c.ctx.ShouldBindWith(ob
 func (c *context) ShouldBindJSON(obj any) error { return c.ctx.ShouldBindWith(obj, binding.JSON) }
 func (c *context) ShouldBindURI(obj any) error  { return c.ctx.ShouldBindUri(obj) }
 
-// PostForm — 0xd0ba80：GetPostForm 直转。
-func (c *context) PostForm(key string) (string, bool) { return c.ctx.GetPostForm(key) }
+// PostForm — 0xd0ba80：GetPostForm 直转（ok 位丢弃，单 string 返回——
+// 返回面寄存器 rcx 弃置亲读）。
+func (c *context) PostForm(key string) string {
+	v, _ := c.ctx.GetPostForm(key)
+	return v
+}
 
 // FormFile — 0xd0bae0：FormFile 直呼。
 func (c *context) FormFile(name string) (*multipart.FileHeader, error) {
@@ -205,8 +207,12 @@ func (c *context) SetLoggerTraceID(traceID string) {
 }
 
 // getPayload — 0xd0c440：Get("_payload_") 命中即返回（ok 位丢弃形态）。
-func (c *context) getPayload(key string) any {
-	v, _ := c.ctx.Get(keyPayload)
+// 无参数（rax 外无实参寄存器亲读）。
+func (c *context) getPayload() any {
+	v, ok := c.ctx.Get(keyPayload)
+	if !ok {
+		return nil
+	}
 	return v
 }
 
@@ -216,10 +222,12 @@ func (c *context) Payload(value any) { c.ctx.Set(keyPayload, value) }
 // GraphPayload — 0xd0c500：Set("_graph_payload_", value)。
 func (c *context) GraphPayload(value any) { c.ctx.Set(keyGraph, value) }
 
-// String — 0xd0c560：render.String 装配（newobject+文本/格式实参）→
-// gin Render（code 实参直传）。
-func (c *context) String(code int, format string, values ...any) {
-	c.ctx.String(code, format, values...)
+// String — 0xd0c560：newobject([1]interface{} 0xf4c840 亲读) 装 value 单元素
+// → render.String{Format, Data:[]{ptr,1,1}}（栈值 convT 0x10220c0 亲读）→
+// gin Render（code 实参直传）。单 any 非变参（goresym Interfaces
+// `String(int, string, interface {})` + 寄存器面亲读裁决）。
+func (c *context) String(code int, format string, value any) {
+	c.ctx.Render(code, render.String{Format: format, Data: []any{value}})
 }
 
 // Data — 0xd0c6a0：render.Data 装配 → Render。
@@ -227,9 +235,10 @@ func (c *context) Data(code int, contentType string, data []byte) {
 	c.ctx.Data(code, contentType, data)
 }
 
-// HTML — 0xd0c780：concat(name, ".html")（5B 串亲读）→ code 恒 200（0xc8
-// 常量亲读——HTML 的 code 参数被覆盖为 200！）→ gin HTML。
-func (c *context) HTML(code int, name string, obj any) {
+// HTML — 0xd0c780：concatstring2(name, ".html" 0x10eef08 5B 亲读) →
+// gin HTML（code 恒 200=0xc8 常量内嵌亲读；无 code 参数——rdi/rsi 为 obj
+// itab/data、rbx/rcx 为 name 的寄存器面亲读）。
+func (c *context) HTML(name string, obj any) {
 	c.ctx.HTML(http.StatusOK, name+".html", obj)
 }
 
@@ -338,24 +347,33 @@ func midParse(cookie string) (string, bool) {
 	return "", false
 }
 
-// AbortWithError — 0xd0d240：err 非 nil → err.Error()（itab fun 间呼）→
-// gin Set(keyAbortErr, msg)+gin AbortWithStatus(code)。
-func (c *context) AbortWithError(code int, obj any, err error) bool {
-	if err != nil {
-		c.ctx.Set(keyAbortErr, err.Error())
+// AbortWithError — 0xd0d240：单参 errno.Error、无返回（goresym Interfaces
+// + 寄存器面亲读）。nil 早退（test rbx itab je ret——无 Set 无 Abort）→
+// itab fun[2]@0x28 = GetHttpCode（errno.Error 六方法序亲读）→ 0 时 500
+// 默认（cmove $0x1f4）→ AbortWithStatus → Set(keyAbortErr, e)（iface→any
+// 转换存 itab._type+data 亲读——存整个 errno.Error 接口值，非 err.Error()
+// 串；波5 该结论已随 3 参签名一并作废）。
+func (c *context) AbortWithError(e errno.Error) {
+	if e == nil {
+		return
+	}
+	code := e.GetHttpCode()
+	if code == 0 {
+		code = 500
 	}
 	c.ctx.AbortWithStatus(code)
-	return false
+	c.ctx.Set(keyAbortErr, e)
 }
 
-// abortError — 0xd0d300：Get("_abort_error_") → eface→error 断言
-// （assertE2I 形态）返回；未命中 nil。
-func (c *context) abortError() error {
-	v, ok := c.ctx.Get(keyAbortErr)
-	if !ok || v == nil {
+// abortError — 0xd0d300：Get("_abort_error_")（ok 位弃）→ 类型字 nil 检查
+// → assertE2I(errno.Error 0xffde80 亲读) 返回。非 errno.Error 型存储失配
+// 即 panic（原始无防御）；与 AbortWithError 的 Set 存储面配对（同存同取）。
+func (c *context) abortError() errno.Error {
+	v, _ := c.ctx.Get(keyAbortErr)
+	if v == nil {
 		return nil
 	}
-	return v.(error) // AbortWithError 存的是 err.Error() string——取回即 panic（原始语义，无防御）
+	return v.(errno.Error)
 }
 
 // Alias — 0xd0d380：Get("_alias_") → string 断言（panicdottypeE 形态）。
@@ -366,13 +384,14 @@ func (c *context) Alias() string {
 	return ""
 }
 
-// RawData — 0xd0d4e0：Get("_body_") → []byte 断言（desc 0xf293e0 亲读）。
-func (c *context) RawData() ([]byte, bool) {
+// RawData — 0xd0d4e0：Get("_body_") → ok 判（test cl）→ []byte 断言
+// （0xf293e0 cmp + panicdottypeE 形态亲读）单返回（!ok → nil）。
+func (c *context) RawData() []byte {
 	v, ok := c.ctx.Get(keyBody)
 	if !ok {
-		return nil, false
+		return nil
 	}
-	return v.([]byte), true
+	return v.([]byte)
 }
 
 // RequestInputParams — 0xd0d400：Request.ParseForm()（err 丢弃）→
@@ -407,22 +426,26 @@ func (c *context) URI() string {
 	return u
 }
 
-// RequestContext — 0xd0d600：Get("_trace_")→trace.T 断言 + Get("_logger_")
-// →*zap.Logger 断言（panicdottypeE 形态）→ 返回 context.Background()
-// （backgroundCtx itab 0x1b007b0+zerobase 直返——trace/logger 装配栈字在
-// 返回面无消费，证据边界披露见简报）。
-func (c *context) RequestContext() stdctx.Context {
+// RequestContext — 0xd0d600：Get("_trace_")→trace.T 断言（ok 形断言+nil
+// 检查）+ Get("_logger_")→*zap.Logger 断言（panicdottypeE 形态）→ 装配
+// StdContext{Context: context.Background(), Trace, Logger} 按值返回
+// （backgroundCtx itab 0x1b007b0+zerobase 直返；W7 证据更正：原「装配
+// 栈字在返回面无消费」失真，装配字即 StdContext 字段）。
+func (c *context) RequestContext() StdContext {
+	var s StdContext
 	if v, ok := c.ctx.Get(keyTrace); ok && v != nil {
-		_ = v.(trace.T)
+		s.Trace = v.(trace.T)
 	}
 	if v, ok := c.ctx.Get(keyLogger); ok {
-		_ = v.(*zap.Logger)
+		s.Logger = v.(*zap.Logger)
 	}
-	return stdctx.Background()
+	s.Context = stdctx.Background()
+	return s
 }
 
-// ResponseWriter — 0xd0d740：gin.Context.Writer@0x28 直读。
-func (c *context) ResponseWriter() http.ResponseWriter { return c.ctx.Writer }
+// ResponseWriter — 0xd0d740：gin.Context.Writer@0x28 双字直读返回
+// （32B 叶函数、无栈查亲读；返回 gin.ResponseWriter 接口）。
+func (c *context) ResponseWriter() gin.ResponseWriter { return c.ctx.Writer }
 
 // ClientIP — 0xd0d760：Get("_client_ip_") → string 断言（panicdottypeE）。
 func (c *context) ClientIP() string {
@@ -464,22 +487,27 @@ func (c *context) GetQihooQid() string {
 	return ""
 }
 
-// DebugOutput — 0xd0dbc0：IsDebug() 门（false 早退）→ Get("_inner_ip_")
-// bool 断言（0xd0de29 panicdottypeE——失配即 panic，非早退）→
-// Get("_debug_info")[][]any 断言（0xd0de38 panicdottypeE）→ append(entry{name:a,
-// args:b 装箱}) → Set("_debug_info", 更新切片)。
-// 入口实参面（rax/rbx/rcx=string1、rdi/rsi=string2——受控命名 a/b）。
-func (c *context) DebugOutput(a, b string) {
+// DebugOutput — 0xd0dbc0：变参 (a string, args ...any)（rbx/rcx=a、
+// rdi/rsi/r8=args 切片亲读）。IsDebug() 门（false 早退）→ Get("_inner_ip_")
+// ok 早退/bool 断言（0xd0de38 panicdottypeE——失配即 panic，非早退）/值
+// false 早退 → Get("_debug_info")（!ok→空切片；[][]any 断言 0xd0de29
+// panicdottypeE 失配即 panic）→ append([]any{a}, args...)（newobject
+// [1]interface{} 0xf4c840 + growslice/typedslicecopy 亲读）→ append →
+// Set（convTslice 装箱亲读）。波5 断言/panic 语义保留，签名与 entry 展开
+// 按变参回正。
+func (c *context) DebugOutput(a string, args ...any) {
 	if !c.IsDebug() {
 		return
 	}
 	v, ok := c.ctx.Get(keyInnerIP)
-	if !ok || !v.(bool) { // bool 断言失配 panic（0xd0de29，原始无防御）
+	if !ok || !v.(bool) {
 		return
 	}
-	info, _ := c.ctx.Get(keyDebugInfo)
-	entries := info.([][]any) // 失配 panicdottypeE（0xd0de38 直证，原始无防御）
-	entry := []any{a, b}
+	entries := [][]any{}
+	if info, ok := c.ctx.Get(keyDebugInfo); ok {
+		entries = info.([][]any)
+	}
+	entry := append([]any{a}, args...)
 	entries = append(entries, entry)
 	c.ctx.Set(keyDebugInfo, entries)
 }
@@ -514,8 +542,9 @@ func (c *context) IsDebug() bool {
 	return isStr && len(s) != 0
 }
 
-// Copy — 0xd0e0a0：newobject(context) → gin Copy → 装配返回。
-func (c *context) Copy() Context {
+// Copy — 0xd0e0a0：newobject(context 0xfc18a0) → gin Copy → ctx 装配
+// （writeBarrier 亲读）→ 裸 *context 返回（rax 无 itab 装箱亲读）。
+func (c *context) Copy() *context {
 	cc := &context{ctx: c.ctx.Copy()}
 	return cc
 }
@@ -529,4 +558,20 @@ func (c *context) Redirect(code int, location string) {
 // SetLogger* 闭包（zap Fields 内联展开形态——func1=core.With）。
 func (c *context) SetLoggerRequestIDFields(requestID string) zap.Option {
 	return zap.Fields(zap.String("request_id", requestID))
+}
+
+func (c *context) setAlias(alias string) {
+	panic("unreachable method called. linker pruned?")
+}
+
+func (c *context) setQihooUser(u ent.UserInfo) {
+	panic("unreachable method called. linker pruned?")
+}
+
+func (c *context) setUserID(id int64) {
+	panic("unreachable method called. linker pruned?")
+}
+
+func (c *context) setUserName(name string) {
+	panic("unreachable method called. linker pruned?")
 }

@@ -402,7 +402,7 @@ func TestW12CheckApikeyLimitForImagesV2(t *testing.T) {
 	if httpCode != 200 || errCode != 0 || reason != "" {
 		t.Fatalf("allow path = (%d,%d,%q)", httpCode, errCode, reason)
 	}
-	if capCtx.RequestContext() == nil {
+	if capCtx.RequestContext().Context == nil {
 		t.Fatal("RequestContext() nil — stub 槽载体缺失")
 	}
 }

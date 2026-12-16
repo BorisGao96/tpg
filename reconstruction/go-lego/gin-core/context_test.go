@@ -1,14 +1,17 @@
 package gincore
 
 import (
+	stdctx "context"
 	"html/template"
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"unsafe"
 
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
 
+	"v.src.corp.qihoo.net/soweb/go-lego/pkg/errno"
 	"v.src.corp.qihoo.net/soweb/go-lego/pkg/trace"
 	ent "v.src.corp.qihoo.net/soweb/go-lego/quc/entity"
 )
@@ -36,9 +39,9 @@ func TestContextStoreRoundTrips(t *testing.T) {
 	defer releaseContext(cc)
 
 	cc.init()
-	raw, ok := cc.RawData()
-	if !ok || string(raw) != `{"a":1}` {
-		t.Fatalf("RawData = (%q, %v)", raw, ok)
+	raw := cc.RawData()
+	if string(raw) != `{"a":1}` {
+		t.Fatalf("RawData = %q", raw)
 	}
 	if _, ok := c.Get("_body_"); !ok {
 		t.Fatal("_body_ key face wrong")
@@ -140,36 +143,52 @@ func TestContextStoreKeysRoundTrip(t *testing.T) {
 		t.Fatal("disableTrace must nil the trace")
 	}
 
-	if err := cc.abortError(); err != nil {
+	if got := cc.abortError(); got != nil {
 		t.Fatal("abortError must start nil")
 	}
-	cc.AbortWithError(400, nil, errFace{})
+	cc.AbortWithError(fakeErrno{http: 400})
 	if !c.IsAborted() {
 		t.Fatal("AbortWithError must abort")
 	}
 	if _, ok := c.Get("_abort_error_"); !ok {
 		t.Fatal("_abort_error_ key face wrong")
 	}
-	// abortError 取回面 = error 断言（assertE2I 形态）：AbortWithError 存的
-	// 是 err.Error() string——取回即 panic（原始真实语义，无防御分支）。
+	// abortError 取回面 = assertE2I(errno.Error)（0xd0d339 亲读）：
+	// AbortWithError 存整个 errno.Error 接口值，取回即原值。
+	if got := cc.abortError(); got == nil || got.GetHttpCode() != 400 {
+		t.Fatalf("abortError = %v, want http 400", got)
+	}
+	// 非 errno.Error 型存储（仅 error 接口）：assertE2I 失配 panic（原始
+	// 无防御——errFace 不满足 errno.Error 六方法）。
+	c.Set("_abort_error_", errFace{})
 	func() {
 		defer func() {
 			if r := recover(); r == nil {
-				t.Fatal("abortError on string-stored value must panic (original semantics)")
+				t.Fatal("abortError on non-errno.Error stored value must panic (assertE2I)")
 			}
 		}()
 		_ = cc.abortError()
 	}()
-	// error 型存储（非 AbortWithError 路径）取回正常。
-	c.Set("_abort_error_", errFace{})
-	if got := cc.abortError(); got == nil || got.Error() != "face-err" {
-		t.Fatalf("abortError = %v", got)
-	}
 }
 
 type errFace struct{}
 
 func (errFace) Error() string { return "face-err" }
+
+type fakeErrno struct {
+	http int
+	biz  int
+	msg  string
+}
+
+func (f fakeErrno) GetHttpCode() int     { return f.http }
+func (f fakeErrno) GetBusinessCode() int { return f.biz }
+func (f fakeErrno) GetMsg() string       { return f.msg }
+func (f fakeErrno) GetErr() error        { return nil }
+func (f fakeErrno) ToString() string     { return f.msg }
+func (f fakeErrno) WithErr(err error) errno.Error {
+	return f
+}
 
 type fakeTraceT struct{ trace.T }
 
@@ -220,28 +239,51 @@ func TestDebugOutputGates(t *testing.T) {
 	if len(entries) != 1 || entries[0][0] != "n2" || entries[0][1] != "v2" {
 		t.Fatalf("entries = %v", entries)
 	}
-	// _debug_info 存错误类型：[][]any 断言失配 panic（0xd0de38 panicdottypeE，
+	// _debug_info 存错误类型：[][]any 断言失配 panic（0xd0de29 panicdottypeE，
 	// 原始无防御语义——非空切片吞断言）。
 	c.Set("_debug_info", "wrong-type")
 	func() {
 		defer func() {
 			if r := recover(); r == nil {
-				t.Fatal("DebugOutput on wrong-typed _debug_info must panic (0xd0de38)")
+				t.Fatal("DebugOutput on wrong-typed _debug_info must panic (0xd0de29)")
 			}
 		}()
 		cc.DebugOutput("n3", "v3")
 	}()
-	// _inner_ip_ 存错误类型：bool 断言失配 panic（0xd0de29 panicdottypeE）。
+	// _inner_ip_ 存错误类型：bool 断言失配 panic（0xd0de38 panicdottypeE）。
 	c.Set("_debug_info", [][]any{})
 	c.Set("_inner_ip_", "yes")
 	func() {
 		defer func() {
 			if r := recover(); r == nil {
-				t.Fatal("DebugOutput on wrong-typed _inner_ip_ must panic (0xd0de29)")
+				t.Fatal("DebugOutput on wrong-typed _inner_ip_ must panic (0xd0de38)")
 			}
 		}()
 		cc.DebugOutput("n4", "v4")
 	}()
+}
+
+// DebugOutput 变参展开面：entry = append([]any{a}, args...)（0xd0dca0
+// newobject([1]any) + growslice/typedslicecopy 亲读）——零参单元素、
+// 多参扁平展开、全部落同一 entry。
+func TestDebugOutputVariadicEntryFace(t *testing.T) {
+	c, _ := ginCtx("")
+	cc := newContext(c).(*context)
+	defer releaseContext(cc)
+	cc.setDebugVal("on")
+	cc.setIsInner(true)
+	cc.DebugOutput("only-name")
+	cc.DebugOutput("k", "v1", "v2", 3)
+	entries := cc.GetDebugOutput()
+	if len(entries) != 2 {
+		t.Fatalf("entries len = %d, want 2", len(entries))
+	}
+	if len(entries[0]) != 1 || entries[0][0] != "only-name" {
+		t.Fatalf("zero-arg entry = %v, want [only-name]", entries[0])
+	}
+	if len(entries[1]) != 4 || entries[1][0] != "k" || entries[1][1] != "v1" || entries[1][2] != "v2" || entries[1][3] != 3 {
+		t.Fatalf("variadic entry = %v, want [k v1 v2 3]", entries[1])
+	}
 }
 
 // midParse 全路（0xd0d0e0）：分段/数字/窗长面。
@@ -288,7 +330,7 @@ func TestPoolLifecycle(t *testing.T) {
 }
 
 // HTTP 方法面：Method/Host/Path/GetHeader/SetHeader/Status/JSON/String/
-// HTML code 强制 200/ShouldBindJSON/ShouldBindQuery/RequestInputParams/URI。
+// HTML 恒 200/ShouldBindJSON/ShouldBindQuery/RequestInputParams/URI。
 func TestHTTPMethodFaces(t *testing.T) {
 	c, w := ginCtx(`{"k":1}`)
 	c.Request.Host = "h1.example"
@@ -324,10 +366,11 @@ func TestHTTPMethodFaces(t *testing.T) {
 		t.Fatalf("JSON = %d %s", w.Code, w.Body.String())
 	}
 	w.Body.Reset()
-	// HTML code 强制 200（asm 0xc8 常量）——gin 测试面需模板；用空模板集。
+	// HTML 无 code 参数恒 200（asm 0xc8 常量内嵌、name+".html" concat
+	// 亲读）——gin 测试面需模板；用空模板集。
 	r := gin.New()
 	r.SetHTMLTemplate(template.Must(template.New("t.html").Parse("T")))
-	r.GET("/h", func(gc *gin.Context) { newContext(gc).HTML(500, "t", nil) })
+	r.GET("/h", func(gc *gin.Context) { newContext(gc).HTML("t", nil) })
 	w2 := httptest.NewRecorder()
 	r.ServeHTTP(w2, httptest.NewRequest("GET", "/h", nil))
 	if w2.Code != 200 {
@@ -377,4 +420,336 @@ func TestChainFaces(t *testing.T) {
 		t.Fatal("Copy must return non-nil")
 	}
 	_ = cc.RequestContext()
+}
+
+func TestStdContextEmbeddedMethodSets(t *testing.T) {
+	tr := trace.New("tid-methodset")
+	lg := zap.NewNop()
+	s := StdContext{Context: stdctx.Background(), Trace: tr, Logger: lg}
+	var _ stdctx.Context = s
+	var _ stdctx.Context = &s
+	var _ trace.T = s
+	var _ trace.T = &s
+	if unsafe.Sizeof(s) != 40 {
+		t.Fatalf("StdContext size = %d, want 40", unsafe.Sizeof(s))
+	}
+	if unsafe.Offsetof(s.Context) != 0 || unsafe.Offsetof(s.Trace) != 16 || unsafe.Offsetof(s.Logger) != 32 {
+		t.Fatalf("StdContext offsets = %d/%d/%d, want 0/16/32",
+			unsafe.Offsetof(s.Context), unsafe.Offsetof(s.Trace), unsafe.Offsetof(s.Logger))
+	}
+	if dl, ok := s.Deadline(); ok || !dl.IsZero() {
+		t.Fatalf("Deadline = (%v, %v), want zero-time false", dl, ok)
+	}
+	if s.Done() != nil || s.Err() != nil || s.Value("k") != nil {
+		t.Fatal("Context promotion face wrong")
+	}
+	if (&s).Err() != nil || (&s).Value("k") != nil {
+		t.Fatal("pointer-form Context promotion face wrong")
+	}
+	if s.ID() != "tid-methodset" || (&s).ID() != "tid-methodset" {
+		t.Fatal("Trace ID promotion wrong")
+	}
+	req := &trace.Request{Method: "GET", DecodedURL: "/p"}
+	if got := s.WithRequest(req); got != tr {
+		t.Fatal("WithRequest promotion must return underlying *trace.Trace")
+	}
+	if got := (&s).AppendSQL(&trace.SQL{SQL: "SELECT 1"}); got != tr {
+		t.Fatal("AppendSQL promotion must return underlying *trace.Trace")
+	}
+	if got := s.WithResponse(&trace.Response{HttpCode: 200}); got != tr {
+		t.Fatal("WithResponse promotion must return underlying *trace.Trace")
+	}
+	if tr.Request != req || len(tr.SQLs) != 1 || tr.Response == nil {
+		t.Fatal("promoted trace methods must mutate the underlying *trace.Trace")
+	}
+	s.Debug("d")
+	s.Warn("w")
+	(&s).Info("i")
+	if (&s).Level() != lg.Level() {
+		t.Fatalf("Level = %v, want logger Level %v", (&s).Level(), lg.Level())
+	}
+	if (&s).Core() == nil {
+		t.Fatal("Core promotion nil")
+	}
+	if err := (&s).Sync(); err != nil {
+		t.Fatalf("Sync promotion = %v", err)
+	}
+	if s.Sugar() == nil {
+		t.Fatal("Sugar promotion nil")
+	}
+	if (&s).Sugar() == nil {
+		t.Fatal("pointer-form Sugar promotion nil")
+	}
+	if s.Named("n") == nil || (&s).Named("n") == nil {
+		t.Fatal("Named promotion nil")
+	}
+	if s.WithOptions() == nil || (&s).WithOptions() == nil {
+		t.Fatal("WithOptions promotion nil")
+	}
+	if s.With(zap.String("k", "v")) == nil {
+		t.Fatal("With promotion nil")
+	}
+}
+
+func TestRequestContextAssemblesStdContext(t *testing.T) {
+	c, _ := ginCtx("")
+	cc := newContext(c).(*context)
+	defer releaseContext(cc)
+	tr := trace.New("tid-rc")
+	lg := zap.NewNop()
+	c.Set("_trace_", tr)
+	c.Set("_logger_", lg)
+	s := cc.RequestContext()
+	if s.Context != stdctx.Background() {
+		t.Fatal("RequestContext Context field must be context.Background()")
+	}
+	if s.Trace != trace.T(tr) {
+		t.Fatal("RequestContext Trace field must equal preset trace")
+	}
+	if s.Logger != lg {
+		t.Fatal("RequestContext Logger field must equal preset logger")
+	}
+	if s.ID() != "tid-rc" {
+		t.Fatal("promoted trace ID through StdContext wrong")
+	}
+
+	c2, _ := ginCtx("")
+	cc2 := newContext(c2).(*context)
+	defer releaseContext(cc2)
+	s2 := cc2.RequestContext()
+	if s2.Context != stdctx.Background() {
+		t.Fatal("missing-key RequestContext must still carry background context")
+	}
+	if s2.Trace != nil || s2.Logger != nil {
+		t.Fatalf("missing keys must leave Trace/Logger nil, got %v/%v", s2.Trace, s2.Logger)
+	}
+	cc2.disableTrace()
+	s3 := cc2.RequestContext()
+	if s3.Trace != nil {
+		t.Fatal("nil trace sentinel must leave Trace nil")
+	}
+	if s3.Logger != nil {
+		t.Fatal("missing logger must stay nil")
+	}
+	c2.Set("_logger_", "not-a-logger")
+	func() {
+		defer func() {
+			if r := recover(); r == nil {
+				t.Fatal("wrong-typed _logger_ must panic (panic-form assertion)")
+			}
+		}()
+		_ = cc2.RequestContext()
+	}()
+}
+
+type foreignContext struct{ Context }
+
+func TestDisableTracePackageFunc(t *testing.T) {
+	c, _ := ginCtx("")
+	cc := newContext(c).(*context)
+	defer releaseContext(cc)
+	c.Set("_trace_", trace.New("tid-dt"))
+	if cc.TraceDisabled() {
+		t.Fatal("fresh trace must not be disabled")
+	}
+	var ctx Context = cc
+	DisableTrace(ctx)
+	if !cc.TraceDisabled() {
+		t.Fatal("DisableTrace must install the nil trace sentinel")
+	}
+	if cc.Trace() != nil {
+		t.Fatal("DisableTrace must clear trace")
+	}
+	func() {
+		defer func() {
+			if r := recover(); r == nil {
+				t.Fatal("DisableTrace on non-*context dynamic type must panic (assertion path)")
+			}
+		}()
+		DisableTrace(foreignContext{})
+	}()
+}
+
+func TestNewContextPanicAssertShape(t *testing.T) {
+	c, _ := ginCtx("")
+	cc := newContext(c).(*context)
+	if cc.ctx != c {
+		t.Fatal("newContext must wire gin ctx")
+	}
+	releaseContext(cc)
+	if cc.ctx != nil {
+		t.Fatal("releaseContext must nil gin ctx before pool Put")
+	}
+	c2, _ := ginCtx("")
+	cc2 := newContext(c2).(*context)
+	if cc2 != cc {
+		t.Fatal("newContext after releaseContext must reuse the pooled *context")
+	}
+	defer releaseContext(cc2)
+	if cc2.ctx != c2 {
+		t.Fatal("reused context must rewire gin ctx")
+	}
+	contextPool.Put("not-a-context")
+	func() {
+		defer func() {
+			if r := recover(); r == nil {
+				t.Fatal("newContext with non-*context pool item must panic (panicdottypeE shape)")
+			}
+		}()
+		_ = newContext(c2)
+	}()
+	cc3 := newContext(c2).(*context)
+	if cc3 == nil || cc3.ctx != c2 {
+		t.Fatal("New closure must allocate a usable *context after polluted item was consumed")
+	}
+	if cc3 == cc2 || cc3 == cc {
+		t.Fatal("polluted-item consume then Get must come from New closure, not a live pooled object")
+	}
+	releaseContext(cc3)
+}
+
+func TestStdContextEqRegenerated(t *testing.T) {
+	bg := stdctx.Background()
+	tr := trace.New("tid-eq")
+	lg := zap.NewNop()
+	s := StdContext{Context: bg, Trace: tr, Logger: lg}
+	if s != s {
+		t.Fatal("StdContext must equal itself")
+	}
+	m := map[StdContext]int{s: 1}
+	if m[StdContext{Context: bg, Trace: tr, Logger: lg}] != 1 {
+		t.Fatal("equal-content StdContext map key must hit")
+	}
+	if s == (StdContext{Context: stdctx.TODO(), Trace: tr, Logger: lg}) {
+		t.Fatal("different Context dynamic type must break equality")
+	}
+	if s == (StdContext{Context: bg, Trace: trace.New("tid-eq"), Logger: lg}) {
+		t.Fatal("different Trace pointer must break equality")
+	}
+	if s == (StdContext{Context: bg, Trace: tr, Logger: zap.NewNop()}) {
+		t.Fatal("different Logger pointer must break equality")
+	}
+	if s == (StdContext{Context: bg, Trace: tr}) {
+		t.Fatal("nil Logger must differ from non-nil")
+	}
+	if s == (StdContext{Context: bg, Logger: lg}) {
+		t.Fatal("nil Trace must differ from non-nil")
+	}
+}
+
+// 接口 75 槽形状钉（goresym Interfaces 0x10bd740 + itab 0x1b13918 fun[0..72]
+// + w12 二增补槽）：*context 实现 Context + 九处回正签名的编译期方法值钉 +
+// 13 未导出方法签名钉。
+func TestContextInterfaceFaceMatchesBinary(t *testing.T) {
+	var _ Context = (*context)(nil)
+	var _ func(errno.Error) = (*context)(nil).AbortWithError
+	var _ func() *context = (*context)(nil).Copy
+	var _ func(string, ...any) = (*context)(nil).DebugOutput
+	var _ func(string, any) = (*context)(nil).HTML
+	var _ func(string) string = (*context)(nil).PostForm
+	var _ func() []byte = (*context)(nil).RawData
+	var _ func(int, string, any) = (*context)(nil).String
+	var _ func() gin.ResponseWriter = (*context)(nil).ResponseWriter
+	var _ func() StdContext = (*context)(nil).RequestContext
+	var _ func() errno.Error = (*context)(nil).abortError
+	var _ func() = (*context)(nil).disableTrace
+	var _ func() any = (*context)(nil).getPayload
+	var _ func() = (*context)(nil).init
+	var _ func(string) = (*context)(nil).setClientIP
+	var _ func(string) = (*context)(nil).setDebugVal
+	var _ func(bool) = (*context)(nil).setIsInner
+	var _ func(*zap.Logger) = (*context)(nil).setLogger
+	var _ func(trace.T) = (*context)(nil).setTrace
+	var _ func(string) = (*context)(nil).setAlias
+	var _ func(ent.UserInfo) = (*context)(nil).setQihooUser
+	var _ func(int64) = (*context)(nil).setUserID
+	var _ func(string) = (*context)(nil).setUserName
+}
+
+// 四死方法（itab fun[64/69/71/72] = runtime.unreachableMethod 死槽）调用即
+// panic，消息镜像 runtime 露桩串。
+func TestDeadUnexportedMethodsPanic(t *testing.T) {
+	c, _ := ginCtx("")
+	cc := newContext(c).(*context)
+	defer releaseContext(cc)
+	for name, call := range map[string]func(){
+		"setAlias":     func() { cc.setAlias("a") },
+		"setQihooUser": func() { cc.setQihooUser(ent.UserInfo{}) },
+		"setUserID":    func() { cc.setUserID(1) },
+		"setUserName":  func() { cc.setUserName("u") },
+	} {
+		func() {
+			defer func() {
+				r := recover()
+				if r == nil {
+					t.Fatalf("%s must panic (itab fun slot = runtime.unreachableMethod)", name)
+				}
+				if r != "unreachable method called. linker pruned?" {
+					t.Fatalf("%s panic = %v", name, r)
+				}
+			}()
+			call()
+		}()
+	}
+}
+
+// AbortWithError(errno.Error) 行为面（0xd0d240 真形）：GetHttpCode 直取
+// abort 码、0→500 默认（cmove 0x1f4）、nil 全静默（0xd0d260 test rbx je ret）、
+// Set 存整个接口值 + abortError assertE2I 原值取回。
+func TestAbortWithErrnoErrorFaces(t *testing.T) {
+	c, w := ginCtx("")
+	cc := newContext(c).(*context)
+	defer releaseContext(cc)
+	cc.AbortWithError(fakeErrno{http: 418, biz: 7, msg: "m"})
+	if !c.IsAborted() || w.Code != 418 {
+		t.Fatalf("abort = (%d, %v), want (418, true)", w.Code, c.IsAborted())
+	}
+	if v, ok := c.Get("_abort_error_"); !ok {
+		t.Fatal("_abort_error_ must be stored")
+	} else if fe, isErrno := v.(errno.Error); !isErrno || fe.GetBusinessCode() != 7 || fe.GetMsg() != "m" {
+		t.Fatalf("stored value = %v, want whole errno.Error interface", v)
+	}
+	if got := cc.abortError(); got == nil || got.GetHttpCode() != 418 {
+		t.Fatalf("abortError = %v, want 418 roundtrip", got)
+	}
+
+	c2, w2 := ginCtx("")
+	cc2 := newContext(c2).(*context)
+	defer releaseContext(cc2)
+	cc2.AbortWithError(fakeErrno{})
+	if !c2.IsAborted() || w2.Code != 500 {
+		t.Fatalf("zero-http abort = (%d, %v), want (500, true)", w2.Code, c2.IsAborted())
+	}
+
+	c3, w3 := ginCtx("")
+	cc3 := newContext(c3).(*context)
+	defer releaseContext(cc3)
+	var nilErrno errno.Error
+	cc3.AbortWithError(nilErrno)
+	if c3.IsAborted() || w3.Code != 200 {
+		t.Fatalf("nil errno must not abort, got (%d, %v)", w3.Code, c3.IsAborted())
+	}
+	if _, ok := c3.Get("_abort_error_"); ok {
+		t.Fatal("nil errno must not store")
+	}
+	if got := cc3.abortError(); got != nil {
+		t.Fatalf("abortError = %v, want nil", got)
+	}
+}
+
+// PostForm 单返回行为面（0xd0ba80 GetPostForm 直转、ok 位弃置）。
+func TestPostFormSingleReturnFace(t *testing.T) {
+	w := httptest.NewRecorder()
+	gin.SetMode(gin.TestMode)
+	gc, _ := gin.CreateTestContext(w)
+	gc.Request = httptest.NewRequest("POST", "/x", strings.NewReader("k=v1&k=v2&other=o"))
+	gc.Request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	cc := newContext(gc).(*context)
+	defer releaseContext(cc)
+	if got := cc.PostForm("k"); got != "v1" {
+		t.Fatalf("PostForm(k) = %q, want v1", got)
+	}
+	if got := cc.PostForm("missing"); got != "" {
+		t.Fatalf("PostForm(missing) = %q, want empty", got)
+	}
 }
