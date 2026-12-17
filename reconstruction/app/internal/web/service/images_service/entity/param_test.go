@@ -56,7 +56,10 @@ func TestGetImageTypeNilContext(t *testing.T) {
 }
 
 func TestGetImageTypeViaMux(t *testing.T) {
-	mux, err := gin_core.New(zap.NewNop())
+	mux, err := gin_core.New(zap.NewNop(), gin_core.WithPrometheusOptions(gin_core.PrometheusOpts{
+		AppName:          "p09b1-image-entity-test",
+		HistogramBuckets: []float64{1, 10, 100},
+	}))
 	if err != nil {
 		t.Fatalf("gin_core.New: %v", err)
 	}

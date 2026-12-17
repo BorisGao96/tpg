@@ -39,7 +39,11 @@ func TestSetWebRouterStartupIntegration(t *testing.T) {
 	r := &resource{logger: logger}
 	r.es = sse.NewServer()
 	r.cache = &mockCacheRepo{}
-	mux, err := gin_core.New(logger, gin_core.WithDisablePProf())
+	mux, err := gin_core.New(logger, gin_core.WithDisablePProf(),
+		gin_core.WithPrometheusOptions(gin_core.PrometheusOpts{
+			AppName:          "p09b1-router-test",
+			HistogramBuckets: []float64{1, 10, 100},
+		}))
 	if err != nil {
 		t.Fatalf("gin_core.New: %v", err)
 	}

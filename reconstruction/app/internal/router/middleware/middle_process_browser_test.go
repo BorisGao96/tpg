@@ -274,7 +274,7 @@ func TestW12ProcessBrowserFanoutWait(t *testing.T) {
 // browserCtx — 直呼核用 stub Context（mux 装配一次简单路由并捕获）。
 func browserCtx(t *testing.T) gin_core.Context {
 	t.Helper()
-	mux, err := gin_core.New(zap.NewNop())
+	mux, err := gin_core.New(zap.NewNop(), gin_core.WithDisablePrometheus())
 	if err != nil {
 		t.Fatalf("gin_core.New: %v", err)
 	}

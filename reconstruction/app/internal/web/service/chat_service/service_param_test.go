@@ -39,18 +39,21 @@ import (
 	"app/internal/web/repository/api_repo/openai_model_repo/openai_model_entity"
 	"app/internal/web/repository/api_repo/so_model_tokenize_repo"
 
+	"github.com/gin-gonic/gin"
+
 	gin_core "v.src.corp.qihoo.net/soweb/go-lego/gin-core"
 )
 
-// paramStubContext — W2 测试桩（gin_core.Context 七方法面全量覆写；与 W1 mockContext
-// 独立命名防方法集冲突）。
+// paramStubContext — W2 测试桩（嵌入接口仅覆写被触达方法；嵌入槽落 baseRealCtx——Copy 经
+// 真上下文晋升可调用；与 W1 mockContext 独立命名防方法集冲突）。
 type paramStubContext struct {
+	gin_core.Context
 	store map[string]any
 	hdr   http.Header
 }
 
 func newParamStubContext() *paramStubContext {
-	return &paramStubContext{store: map[string]any{}, hdr: http.Header{}}
+	return &paramStubContext{Context: baseRealCtx, store: map[string]any{}, hdr: http.Header{}}
 }
 
 func (m *paramStubContext) Get(key string) (any, bool) { return m.store[key], m.store[key] != nil }
@@ -59,14 +62,9 @@ func (m *paramStubContext) Path() string               { return "/test" }
 func (m *paramStubContext) Request() *http.Request     { return &http.Request{Header: m.hdr} }
 func (m *paramStubContext) ClientIP() string           { return "127.0.0.1" }
 func (m *paramStubContext) Header() http.Header        { return m.hdr }
-func (m *paramStubContext) ResponseWriter() http.ResponseWriter {
-	return httptest.NewRecorder()
-}
-
-// Copy — B40 W7b 增补（gin-core 桩接口 Copy 槽）：浅拷贝共享 store/hdr——拷贝上下文的
-// Set 断言可在原桩同槽观测（测试桩形态选择，非 gin 真语义复刻）。
-func (m *paramStubContext) Copy() gin_core.Context {
-	return &paramStubContext{store: m.store, hdr: m.hdr}
+func (m *paramStubContext) ResponseWriter() gin.ResponseWriter {
+	gc, _ := gin.CreateTestContext(httptest.NewRecorder())
+	return gc.Writer
 }
 
 // paramAdmStub — adm_manage_api_repo.Repo 桩（GetKeyInfo/GetModelConfig/PreReportUse/

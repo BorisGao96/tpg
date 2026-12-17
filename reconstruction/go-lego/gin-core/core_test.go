@@ -5,6 +5,8 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"os/exec"
 	"runtime"
 	"strings"
 	"sync"
@@ -17,6 +19,7 @@ import (
 	"go.uber.org/zap"
 
 	"v.src.corp.qihoo.net/soweb/go-lego/pkg/env"
+	"v.src.corp.qihoo.net/soweb/go-lego/prometheus"
 )
 
 var w7Shared struct {
@@ -333,5 +336,42 @@ func TestNewPrometheusAccessLoggerFace(t *testing.T) {
 			t.Fatal("prometheus access logger goroutine did not record /w7p/x within 3s")
 		}
 		time.Sleep(50 * time.Millisecond)
+	}
+}
+
+func TestWithDisablePrometheus(t *testing.T) {
+	if os.Getenv("TPG_W12B1_DISABLE_PROM") == "1" {
+		w12b1DisablePromChild(t)
+		return
+	}
+	cmd := exec.Command(os.Args[0], "-test.run=TestWithDisablePrometheus$", "-test.timeout=60s")
+	cmd.Env = append(os.Environ(), "TPG_W12B1_DISABLE_PROM=1")
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("disable-prometheus subprocess: %v\n%s", err, out)
+	}
+}
+
+func w12b1DisablePromChild(t *testing.T) {
+	if got := prometheus.GetWrapper(); got != nil {
+		t.Fatalf("precondition: GetWrapper = %v in fresh process, want nil", got)
+	}
+	m1, err := New(zap.NewNop(), WithDisablePrometheus())
+	if err != nil || m1 == nil {
+		t.Fatalf("New #1 = %v, %v", m1, err)
+	}
+	if got := prometheus.GetWrapper(); got != nil {
+		t.Fatalf("GetWrapper after New #1 = %v, want nil", got)
+	}
+	w := httptest.NewRecorder()
+	m1.ServeHTTP(w, httptest.NewRequest("GET", "/system/health", nil))
+	if w.Code != 200 {
+		t.Fatalf("health after disable = %d: %s", w.Code, w.Body.String())
+	}
+	m2, err := New(zap.NewNop(), WithDisablePrometheus())
+	if err != nil || m2 == nil {
+		t.Fatalf("New #2 = %v, %v", m2, err)
+	}
+	if got := prometheus.GetWrapper(); got != nil {
+		t.Fatalf("GetWrapper after New #2 = %v, want nil", got)
 	}
 }

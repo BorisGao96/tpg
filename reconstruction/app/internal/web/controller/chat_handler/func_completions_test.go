@@ -1,5 +1,6 @@
 // chat_handler 单元测试 — 针对恢复语义（func1 三闭包：绑定失败/错误码分流/非流式写回）。
-// 测试替身均为本文件内最小 fake（stub gin_core.Context 增补槽后的完整实现；
+// 测试替身均为本文件内最小 fake（嵌入 gin_core.Context 仅覆写被测路径触达的方法；
+// Copy 返回未导出 *context、ResponseWriter 返回 gin.ResponseWriter，均不覆写/由垫面承接；
 // chat_service.Service 经接口内嵌伪造——其含 unexported 方法 i()，外包裹嵌不可实现）。
 package chat_handler
 
@@ -10,6 +11,8 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/gin-gonic/gin"
 
 	"app/internal/web/repository/api_repo/openai_model_repo/openai_model_entity"
 	"app/internal/web/service/chat_service"
@@ -23,14 +26,14 @@ type recordedCall struct {
 }
 
 type fakeContext struct {
+	gin_core.Context
 	body  string
 	gets  map[string]any
 	abort []recordedCall
 	jsons []recordedCall
 }
 
-func (f *fakeContext) ClientIP() string       { return "" }
-func (f *fakeContext) Copy() gin_core.Context { return f }
+func (f *fakeContext) ClientIP() string { return "" }
 func (f *fakeContext) Get(key string) (any, bool) {
 	v, ok := f.gets[key]
 	return v, ok
@@ -41,8 +44,11 @@ func (f *fakeContext) Request() *http.Request {
 	req := httptest.NewRequest("POST", "/v1/chat/completions", strings.NewReader(f.body))
 	return req
 }
-func (f *fakeContext) ResponseWriter() http.ResponseWriter { return httptest.NewRecorder() }
-func (f *fakeContext) Set(key string, value any)           {}
+func (f *fakeContext) ResponseWriter() gin.ResponseWriter {
+	gc, _ := gin.CreateTestContext(httptest.NewRecorder())
+	return gc.Writer
+}
+func (f *fakeContext) Set(key string, value any) {}
 func (f *fakeContext) ShouldBindJSON(obj any) error {
 	return json.NewDecoder(strings.NewReader(f.body)).Decode(obj)
 }

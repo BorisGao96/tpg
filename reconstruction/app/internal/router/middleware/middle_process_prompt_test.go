@@ -45,7 +45,7 @@ func (s *promptTplStub) GetPromptTemplate(_ gin_core.Context, _ string) ([]adm_m
 // newPromptCtx — 独立 mux 链上捕获一个未消费 Body 的 Context（直调 do/update 层用）。
 func newPromptCtx(t *testing.T, body string) gin_core.Context {
 	t.Helper()
-	mux, err := gin_core.New(zap.NewNop())
+	mux, err := gin_core.New(zap.NewNop(), gin_core.WithDisablePrometheus())
 	if err != nil {
 		t.Fatalf("gin_core.New: %v", err)
 	}

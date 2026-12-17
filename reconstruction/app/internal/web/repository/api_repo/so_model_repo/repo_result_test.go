@@ -34,8 +34,10 @@
 //     含 "Too Many Requests"——本地传输错误面不含；以 func1 "http code not 200" 错误
 //     路径钉扎 10141 默认分类补位）、context canceled 免日志分支（显式 cancel 不可外部
 //     注入）。
-//   - prometheus.Wrapper 在 harness 桩保持 nil（nil 接收者方法安全），测试路径零打点
-//     副作用——打点字段面（Module/Code）以 asm 坐标注释在源码侧钉扎，运行期不断言。
+//   - prometheus.Wrapper 由 TestMain 经 prometheus.Init 装配真 Wrapper（生产由
+//     gin_core.New 装配，测试进程缺装配点——此处补齐生产等价装配，仅 Init 不触
+//     MetricsServerStart）——打点字段面（Module/Code）以 asm 坐标注释在源码侧钉扎，
+//     运行期断言以样本存在性为准。
 //
 // §12 注记：本文件不含真实凭据/内网地址字面量。
 package so_model_repo
@@ -1035,8 +1037,8 @@ func TestGetResultNotStreamFunc1ReadAllErr(t *testing.T) {
 // TestGetResultIsFirstEmptyContentGate — Empty Content 双门（0xd5048b CMP [RSP+0x205] +
 // 0xd504a9 ContextIsNil）：门控变量=isFirst 复用（R5F 复核 P1-2 勘误：单变量身兼首片标志
 // 与本门控，无独立 connected；订阅走首片分支后 isFirst=false→门不再开）。本用例有数据
-// 事件（isFirst 已清零）仅验证主链不 panic 且终态到达——打点面在 harness 桩 Wrapper=nil
-// 下零副作用不可观测，不写伪造断言。
+// 事件（isFirst 已清零）仅验证主链不 panic 且终态到达——打点面经 TestMain 真 Wrapper
+// 真跑（生产等价装配），断言以样本存在性为准，本用例不断言打点。
 func TestGetResultIsFirstEmptyContentGate(t *testing.T) {
 	useBrokenConfig(t)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {

@@ -92,6 +92,16 @@ func WithDisablePProf() Option {
 	}
 }
 
+// WithDisablePrometheus — 增补槽（业主 2026-12-17 裁决；disablePrometheus
+// 字段 ELF 在证——option 15 字段 312B 全表，二进制仅 WithDisablePProf/
+// WithPrometheusOptions 两个导出构造器，本 setter 属上游内联剪除形态，
+// 受控偏差在册）。
+func WithDisablePrometheus() Option {
+	return func(o *option) {
+		o.disablePrometheus = true
+	}
+}
+
 func WithPrometheusOptions(opts PrometheusOpts) Option {
 	return func(o *option) {
 		o.prometheusOpts = opts

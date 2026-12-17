@@ -171,16 +171,25 @@ func TestFunc1ErrServerClosedSilence(t *testing.T) {
 }
 
 func TestFunc1StartupErrFatal(t *testing.T) {
+	addr := os.Getenv("TPG_B53_FUNC1_FATAL_ADDR")
 	if os.Getenv("TPG_B53_FUNC1_FATAL") == "1" {
+		if addr == "" {
+			panic("empty TPG_B53_FUNC1_FATAL_ADDR")
+		}
 		log, err := logger.NewJSONLogger(logger.WithInfoLevel())
 		if err != nil {
 			panic(err)
 		}
-		func1(&http.Server{Addr: "127.0.0.1:1"}, log)
+		func1(&http.Server{Addr: addr}, log)
 		return
 	}
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatalf("reserve addr: %v", err)
+	}
+	defer ln.Close()
 	cmd := exec.Command(os.Args[0], "-test.run=TestFunc1StartupErrFatal$", "-test.timeout=30s")
-	cmd.Env = append(os.Environ(), "TPG_B53_FUNC1_FATAL=1")
+	cmd.Env = append(os.Environ(), "TPG_B53_FUNC1_FATAL=1", "TPG_B53_FUNC1_FATAL_ADDR="+ln.Addr().String())
 	out, err := cmd.CombinedOutput()
 	var exitErr *exec.ExitError
 	if !errors.As(err, &exitErr) {

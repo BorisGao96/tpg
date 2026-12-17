@@ -29,6 +29,8 @@ import (
 
 	"app/configs"
 
+	"github.com/gin-gonic/gin"
+
 	"v.src.corp.qihoo.net/soweb/go-lego/pkg/env"
 
 	gin_core "v.src.corp.qihoo.net/soweb/go-lego/gin-core"
@@ -106,7 +108,7 @@ func TestDatasetsHost(t *testing.T) {
 
 // TestBearerToken — token 三态 + IsTest 双形态（Search 固定 uid / BatchInsert 拼接）。
 func TestBearerToken(t *testing.T) {
-	c := mockCtx{"qid": 42, "real_org": 0}
+	c := mockCtx{m: map[string]any{"qid": 42, "real_org": 0}}
 	t.Run("DefaultUser", func(t *testing.T) {
 		useIsTest(t, false)
 		if got := datasetsBearerToken(c, "apikb", false); got != "user-42" {
@@ -141,7 +143,7 @@ func TestBearerToken(t *testing.T) {
 	})
 	t.Run("OrgIdPreferred", func(t *testing.T) {
 		useIsTest(t, false)
-		c2 := mockCtx{"qid": 42, "real_org": 7}
+		c2 := mockCtx{m: map[string]any{"qid": 42, "real_org": 7}}
 		if got := datasetsBearerToken(c2, "apikb", false); got != "user-7" {
 			t.Fatalf("token(org) = %q, want user-7", got)
 		}
@@ -149,14 +151,18 @@ func TestBearerToken(t *testing.T) {
 }
 
 // mockCtx — 嵌入接口仅覆写 Get（b22 先例同形）；ContextIsNil 对本类型走 reflect 链
-// （Kind==Struct、无 "ctx" 指针字段 → false）。
-type mockCtx map[string]any
+// （Kind==Struct、无 "ctx" 指针字段 → false，与原 map 型同结果）。
+type mockCtx struct {
+	gin_core.Context
+	m map[string]any
+}
 
 func (mockCtx) ClientIP() string { return "" }
 
-func (m mockCtx) Copy() gin_core.Context { return m }
-
-func (mockCtx) ResponseWriter() http.ResponseWriter { return httptest.NewRecorder() }
+func (mockCtx) ResponseWriter() gin.ResponseWriter {
+	gc, _ := gin.CreateTestContext(httptest.NewRecorder())
+	return gc.Writer
+}
 
 func (mockCtx) Header() http.Header { return nil }
 
@@ -167,6 +173,6 @@ func (mockCtx) Request() *http.Request { return nil }
 func (mockCtx) Set(key string, value any) {}
 
 func (m mockCtx) Get(key string) (any, bool) {
-	v, ok := m[key]
+	v, ok := m.m[key]
 	return v, ok
 }

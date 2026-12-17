@@ -329,7 +329,7 @@ func TestW46ProxyChain(t *testing.T) {
 	req.Header.Set("Authorization", "Bearer testkey123")
 	req.Header.Set("Ref-Prom", "hdr-m")
 	rec := httptest.NewRecorder()
-	mux2, _ := gin_core.New(logger)
+	mux2, _ := gin_core.New(logger, gin_core.WithDisablePrometheus())
 	g := mux2.Group("/w12", m.FreqLimitForProxy())
 	g.POST("/echo", func(c gin_core.Context) {
 		w12Captured = c

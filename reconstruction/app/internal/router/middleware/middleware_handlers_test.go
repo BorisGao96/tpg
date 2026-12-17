@@ -115,7 +115,7 @@ func newTestChain(t *testing.T) (gin_core.Mux, gin_core.RouterGroupExt, *testCac
 	tc := newTestCache()
 	tc.m["license_status"] = "1"
 	m := New(logger, tc)
-	mux, err := gin_core.New(logger)
+	mux, err := gin_core.New(logger, gin_core.WithDisablePrometheus())
 	if err != nil {
 		t.Fatalf("gin_core.New: %v", err)
 	}

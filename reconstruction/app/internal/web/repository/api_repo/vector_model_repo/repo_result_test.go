@@ -23,23 +23,29 @@ import (
 	"testing"
 	"time"
 
+	"github.com/gin-gonic/gin"
+
 	gin_core "v.src.corp.qihoo.net/soweb/go-lego/gin-core"
 )
 
-type fakeCtx struct{ vals map[string]interface{} }
+type fakeCtx struct {
+	gin_core.Context
+	vals map[string]interface{}
+}
 
 func (f *fakeCtx) Get(k string) (interface{}, bool) { v, ok := f.vals[k]; return v, ok }
 func (f *fakeCtx) Set(k string, v interface{})      { f.vals[k] = v }
 func (f *fakeCtx) ClientIP() string                 { return "" }
 
-func (f *fakeCtx) Copy() gin_core.Context { return f }
-
-func (f *fakeCtx) ResponseWriter() http.ResponseWriter { return httptest.NewRecorder() }
-func (f *fakeCtx) Request() *http.Request              { return &http.Request{Header: http.Header{}} }
-func (f *fakeCtx) Path() string                        { return "" }
-func (f *fakeCtx) GetHeader(string) string             { return "" }
-func (f *fakeCtx) SetHeader(string, string)            {}
-func (f *fakeCtx) Header() http.Header                 { return nil }
+func (f *fakeCtx) ResponseWriter() gin.ResponseWriter {
+	gc, _ := gin.CreateTestContext(httptest.NewRecorder())
+	return gc.Writer
+}
+func (f *fakeCtx) Request() *http.Request   { return &http.Request{Header: http.Header{}} }
+func (f *fakeCtx) Path() string             { return "" }
+func (f *fakeCtx) GetHeader(string) string  { return "" }
+func (f *fakeCtx) SetHeader(string, string) {}
+func (f *fakeCtx) Header() http.Header      { return nil }
 
 // TestGetDomainEmpty — FUNC-0xd56640 3 指令全量语义（0xd56640/c2 双 XOR；双调用点）。
 func TestGetDomainEmpty(t *testing.T) {

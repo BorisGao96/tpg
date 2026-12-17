@@ -2,8 +2,8 @@
 // 复用 B42/B44 波1 同包测试面（testCache/withCnf/w12Chain 模式）；w44bDatasetsStub 承载
 // datasets_repo.Search。波3 起 updateParamByWebSearch 为真实现（middle_process_web_search.go）：
 // WSR 三类分支（检索空/命中/错误）在本文件全量覆盖；命中路的原图跨程竞争（ISSUE-P07-010
-// 族，生产字节零同步改动）经测试桩时序整形（w44bAdmStub/w44bSearchStub 阻塞点 +
-// gin_core.SetObserver 观测钩子）建立 happens-before 后在 -race 下真实执行。
+// 族，生产字节零同步改动）经测试桩时序整形（w44bDatasetsStub waitKeys 轮询缝等替身方法内
+// 阻塞点）建立 happens-before 后在 -race 下真实执行。
 package middleware
 
 import (
@@ -15,6 +15,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"app/internal/web/code"
 	"app/internal/web/repository/api_repo/adm_manage_api_repo"
@@ -30,7 +31,9 @@ import (
 	gin_core "v.src.corp.qihoo.net/soweb/go-lego/gin-core"
 )
 
-// w44bDatasetsStub — datasets_repo.Repo 桩（嵌入接口收口；Search 参数/scene 捕获）。
+// w44bDatasetsStub — datasets_repo.Repo 桩（嵌入接口收口；Search 参数/scene 捕获）；
+// waitKeys 非空时 Search 入口轮询等全部 ctx 键落盘、gate 非空时等待其关闭（WSR 命中路
+// 时序缝，见 TestW44bProcessWebSearchAndRetrievalHitPath 头注）。
 type w44bDatasetsStub struct {
 	datasets_repo.Repo
 	resp      datasets_entity.SearchResponse
@@ -38,9 +41,29 @@ type w44bDatasetsStub struct {
 	calls     int
 	gotParams datasets_entity.SearchParam
 	gotScene  string
+	waitKeys  []string
+	gate      <-chan struct{}
 }
 
 func (s *w44bDatasetsStub) Search(c gin_core.Context, params datasets_entity.SearchParam, scene string) (datasets_entity.SearchResponse, error, int) {
+	if len(s.waitKeys) > 0 {
+		deadline := time.Now().Add(2 * time.Second)
+		for time.Now().Before(deadline) {
+			pending := 0
+			for _, k := range s.waitKeys {
+				if _, ok := c.Get(k); !ok {
+					pending++
+				}
+			}
+			if pending == 0 {
+				break
+			}
+			time.Sleep(2 * time.Millisecond)
+		}
+	}
+	if s.gate != nil {
+		<-s.gate
+	}
 	s.calls++
 	s.gotParams = params
 	s.gotScene = scene
@@ -85,22 +108,27 @@ func w44bCaptureCtx(t *testing.T, body string) (gin_core.Context, *middleware) {
 	t.Helper()
 	logger := zap.NewNop()
 	m := New(logger, newTestCache()).(*middleware)
-	mux, err := gin_core.New(logger)
+	mux, err := gin_core.New(logger, gin_core.WithDisablePrometheus())
 	if err != nil {
 		t.Fatalf("gin_core.New: %v", err)
 	}
 	g := mux.Group("/w44b")
 	var cap gin_core.Context
-	g.POST("/cap", func(c gin_core.Context) { cap = c })
+	captured := make(chan struct{})
+	hold := make(chan struct{})
+	g.POST("/cap", func(c gin_core.Context) {
+		cap = c
+		close(captured)
+		<-hold
+	})
 	req, err := http.NewRequest(http.MethodPost, "/w44b/cap", strings.NewReader(body))
 	if err != nil {
 		t.Fatalf("new request: %v", err)
 	}
 	req.Header.Set("Content-Type", "application/json")
-	mux.ServeHTTP(httptest.NewRecorder(), req)
-	if cap == nil {
-		t.Fatal("context not captured")
-	}
+	go mux.ServeHTTP(httptest.NewRecorder(), req)
+	<-captured
+	t.Cleanup(func() { close(hold) })
 	return cap, m
 }
 
@@ -377,6 +405,9 @@ type w44bAdmStub struct {
 	promptTokens int
 	mu           sync.Mutex // gotModel 双 goroutine 写面（WSR 两 goroutine 360GPT 路共用本桩）
 	gotModel     string
+	cfgCalls     int
+	cfgSignalAt  int
+	cfgSignal    chan struct{}
 }
 
 func (s *w44bAdmStub) GetKeyInfo(c gin_core.Context, apiKey string) (adm_manage_api_entity.KeyInfoResponse, error, int) {
@@ -386,7 +417,12 @@ func (s *w44bAdmStub) GetKeyInfo(c gin_core.Context, apiKey string) (adm_manage_
 func (s *w44bAdmStub) GetModelConfig(c gin_core.Context, modelType string) (adm_manage_api_entity.ModelConfigData, error, int) {
 	s.mu.Lock()
 	s.gotModel = modelType
+	s.cfgCalls++
+	fire := s.cfgSignal != nil && s.cfgCalls == s.cfgSignalAt
 	s.mu.Unlock()
+	if fire {
+		close(s.cfgSignal)
+	}
 	if s.waitRelease != nil {
 		<-s.waitRelease
 	}
@@ -476,8 +512,7 @@ func TestW44bUpdateParamByWebSearchErrorBranches(t *testing.T) {
 	out2, err, errno := m.updateParamByWebSearch(c, op2)
 	close(wsGate)
 	w44cAwaitKey(t, c, "process_web_search_split_word_cost") // func3 全完成（Set 是末写）再出用例——
-	// 波5 补：func3 尾 Set 读 SetObserver（全局 func 变量）与后续用例的 SetObserver 写构成跨用例
-	// race（-race 偶发，波5 前 TestW44dGSCWRMHit 同族已排）；排空观测不涉语义，生产零改动。
+	// 替身 ctx 跨用例复用面等 func3 goroutine 落账收敛（排空观测不涉语义，生产零改动）。
 	// func4 排空：func4 的 GetCnf 读侧经上一用例序（本用例内该 goroutine 于
 	// GetModelConfig 后才触 GetCnf——360GPT 路改写后 func4 不再触 GetCnf，
 	// 原跨用例竞争对在本场景不落地，零生产字节改动）。
@@ -529,8 +564,8 @@ func TestW44bUpdateParamByWebSearchEmptyBranch(t *testing.T) {
 		t.Fatalf("empty records = %v %d", err, errno)
 	}
 	w44cAwaitKey(t, c, "process_web_search_split_word_cost") // func3 尾 Set（QuerySplit=false 仍走
-	// cost 打点+Set 路）完成后再出用例——Set 读 SetObserver 全局变量与后续用例的 SetObserver
-	// 写构成跨用例 race（-race 偶发）；排空观测不涉语义，生产零改动。
+	// cost 打点+Set 路）完成后再出用例——替身 ctx 复用面等 func3 goroutine 落账收敛
+	// （排空观测不涉语义，生产零改动）。
 	if search2.calls != 1 {
 		t.Fatalf("empty records calls = %d", search2.calls)
 	}
@@ -690,43 +725,56 @@ func TestW44bWSRRetrievalEmptyPath(t *testing.T) {
 }
 
 // TestW44bProcessWebSearchAndRetrievalHitPath — WSR 命中路（波3 起取消 -race 跳过）：
-// body 带 web_search 工具（query_split=false → func3 无 searchKeywords 写侧；model m1 不入
-// prompt_tokens 配置 → func4 无 *rstLen 写侧——原图竞争对的写侧在本场景不落地，零生产字节
-// 改动）。剩余唯一跨程对（g1 Marshal 读 *reply vs 主程合并写）经 SetObserver 钩子链整形：
-// g2 在 "process_retrieval_cost" 打点处阻塞至 g1 打点 "process_web_search_cost"（g1 全部
-// 写侧完成后的首个可观测点）——两向全有序；替身面 ctx store 并发 Set/Get 以 harness
-// RWMutex 承载（S-20261214-001 增补）。
+// body 带 web_search 工具（query_split=false → func3 无 searchKeywords 写侧；model
+// 360gpt-emu 走 adm 桩路不触 config.GetCnf → func4 无 *rstLen 写侧——原图竞争对的写侧
+// 在本场景不落地，零生产字节改动）。剩余跨程对（g1 Marshal 读 *reply vs 主程合并写；
+// g1 *errWebSearch 写 vs 主程命中路读）与真 core 新增面（func3/func4 尾部 ctx 访问 vs
+// 主程 releaseContext 置 nil）经替身方法内时序缝整形：g2 的 datasets 桩在 Search 入口
+// 轮询等 "process_web_search_cost"+"process_web_search_split_word_cost" 双键（g1 与
+// func3 全部写侧完成后的首个可观测点）并等 adm 桩第二次 GetModelConfig 关闭 func4Done
+// （func4 尾部 ctx 读完成点）；g2 驻留期主程停在 select、替身 ctx 不释放——g1/func3/
+// func4 全部 ctx 与 *reply 访问先于主程合并写与 release；ctx store 并发 Set/Get 以
+// gin Context 内建 RWMutex 承载。
 func TestW44bProcessWebSearchAndRetrievalHitPath(t *testing.T) {
 	logger := zap.NewNop()
 	tc := newTestCache()
 	m := New(logger, tc).(*middleware)
-	m.datasets = &w44bDatasetsStub{resp: datasets_entity.SearchResponse{Records: []datasets_entity.SearchResponseRecords{w44bRecord("xx", "yy")}}}
+	func4Done := make(chan struct{})
+	m.datasets = &w44bDatasetsStub{
+		resp:     datasets_entity.SearchResponse{Records: []datasets_entity.SearchResponseRecords{w44bRecord("xx", "yy")}},
+		waitKeys: []string{"process_web_search_cost", "process_web_search_split_word_cost"},
+		gate:     func4Done,
+	}
 	m.searchApi = &w44bSearchStub{resp: []search_result_entity.SearchResultRst{{Url: "u", Content: "zz"}}}
 	// 波4 竞争面收口：model 改 360gpt-emu（webSearch func4 与 retrieval rstLen 同走 adm 桩路，
 	// 不再触 config.GetCnf——与后续用例 withCnf 写存在的跨用例潜在竞争原样消除；断言面
 	// 不涉 model/rstLen，语义等价）。
-	m.admManageApi = &w44bAdmStub{}
-	// 记录式替身 ctx 的并发面观测钩子（生产语义零涉——仅测试桩时序）
-	var g1Once sync.Once
-	g1Done := make(chan struct{})
-	releaseG2 := make(chan struct{})
-	gin_core.SetObserver = func(key string, _ any) {
-		if key == "process_web_search_cost" {
-			g1Once.Do(func() { close(g1Done) })
-		}
-		if key == "process_retrieval_cost" {
-			<-releaseG2
-		}
-	}
-	defer func() { gin_core.SetObserver = nil }()
-	go func() {
-		<-g1Done
-		close(releaseG2)
-	}()
+	m.admManageApi = &w44bAdmStub{cfgSignalAt: 2, cfgSignal: func4Done}
 	body := `{"model":"360gpt-emu","messages":[{"role":"user","content":"q"}],"tools":[` +
 		`{"type":"retrieval","retrieval":{"search_mode":"always","rag_endpoint":"ep","search_query":"sq","knowledge_id":["k1"],"doc_id":["doc1"],"setting":{"top_k":2,"score":0.5,"faq_score":0.5,"answer_mode":"normal"}}},` +
 		`{"type":"web_search","web_search":{"search_mode":"always","search_query":"wsq","query_split":false}}]}`
-	w := w12Chain(t, logger, tc, []gin_core.HandlerFunc{m.ProcessWebSearchAndRetrieval()}, "/w12/echo", body, w12Headers())
+	mux, err := gin_core.New(logger, gin_core.WithDisablePrometheus())
+	if err != nil {
+		t.Fatalf("gin_core.New: %v", err)
+	}
+	g := mux.Group("/w12", m.ProcessWebSearchAndRetrieval())
+	snap := map[string]any{}
+	g.POST("/echo", func(c gin_core.Context) {
+		snap["is_retrieval_empty"], _ = c.Get("is_retrieval_empty")
+		snap["process_retrieval_cost"], _ = c.Get("process_retrieval_cost")
+		snap["process_web_search_cost"], _ = c.Get("process_web_search_cost")
+		b, _ := io.ReadAll(c.Request().Body)
+		c.JSON(http.StatusOK, map[string]string{"body": string(b)})
+	})
+	req, err := http.NewRequest(http.MethodPost, "/w12/echo", strings.NewReader(body))
+	if err != nil {
+		t.Fatalf("new request: %v", err)
+	}
+	for k, v := range w12Headers() {
+		req.Header.Set(k, v)
+	}
+	w := httptest.NewRecorder()
+	mux.ServeHTTP(w, req)
 	if w.Code != http.StatusOK {
 		t.Fatalf("status = %d body=%s", w.Code, w.Body.String())
 	}
@@ -744,13 +792,13 @@ func TestW44bProcessWebSearchAndRetrievalHitPath(t *testing.T) {
 	if len(out.Messages) != 2 || out.Messages[0].Role != "system" || !strings.Contains(out.Messages[0].Content.(string), "问题：xx") {
 		t.Fatalf("merged messages = %+v", out.Messages)
 	}
-	if v, _ := w12Captured.Get("is_retrieval_empty"); v != false {
+	if v := snap["is_retrieval_empty"]; v != false {
 		t.Fatalf("is_retrieval_empty = %v", v)
 	}
-	if v, ok := w12Captured.Get("process_retrieval_cost"); !ok || v == nil {
+	if snap["process_retrieval_cost"] == nil {
 		t.Fatal("process_retrieval_cost missing（func2 先 Set 后发信道）")
 	}
-	if v, ok := w12Captured.Get("process_web_search_cost"); !ok || v == nil {
+	if snap["process_web_search_cost"] == nil {
 		t.Fatal("process_web_search_cost missing（真实现完成全链）")
 	}
 }

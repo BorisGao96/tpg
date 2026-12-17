@@ -44,7 +44,7 @@ func newW12Mw(logger *zap.Logger, tc *testCache) w12Mw {
 
 func w12Chain(t *testing.T, logger *zap.Logger, tc *testCache, getters []gin_core.HandlerFunc, target string, body string, headers map[string]string) *httptest.ResponseRecorder {
 	t.Helper()
-	mux, err := gin_core.New(logger)
+	mux, err := gin_core.New(logger, gin_core.WithDisablePrometheus())
 	if err != nil {
 		t.Fatalf("gin_core.New: %v", err)
 	}

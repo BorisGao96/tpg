@@ -20,8 +20,8 @@ import (
 func TestDoProcessQuestionNotStreamWhiteAnswerFlow(t *testing.T) {
 	adm := &notStreamAdmStub{}
 	s := newNotStreamService(adm)
-	c := notStreamContext("360GPT2-w7b") // 360 族前缀 → preReportUse 绕过放行 (200,0,"") + Swap("1-1")
-	c.store["retrieval_white_answer"] = "w7b"
+	c := realNotStreamContext(t, "360GPT2-w7b") // 360 族前缀 → preReportUse 绕过放行 (200,0,"") + Swap("1-1")
+	c.Set("retrieval_white_answer", "w7b")
 
 	cf := false
 	param := CompletionsParam{Model: "360GPT2-w7b", ContentFilter: &cf}
@@ -47,13 +47,16 @@ func TestDoProcessQuestionNotStreamWhiteAnswerFlow(t *testing.T) {
 		if !strings.Contains(string(r.reply), `"w7b"`) { // 白答案串进 Choices[0].Message.Content
 			t.Fatalf("reply missing white answer: %s", r.reply)
 		}
-		if v, ok := c.store["reply_rst_source"]; !ok || v != "VectorWhiteAnswer" { // 箱 0x1af3f40 实读 17B
-			t.Fatalf("reply_rst_source: %v %v", v, ok)
+		if adm.gotC == nil { // 360 绕过路经 getCompletionTokens → ReportUse 捕获拷贝上下文
+			t.Fatalf("ReportUse copy context not captured")
 		}
-		if v, _ := c.store["reply_rst"]; v != "w7b" {
+		if v, _ := adm.gotC.Get("reply_rst_source"); v != "VectorWhiteAnswer" { // 箱 0x1af3f40 实读 17B
+			t.Fatalf("reply_rst_source: %v", v)
+		}
+		if v, _ := adm.gotC.Get("reply_rst"); v != "w7b" {
 			t.Fatalf("reply_rst: %v", v)
 		}
-		if v, _ := c.store["status"]; v != "0" { // doProcessWhiteAnswerNotStream 1108 行 FormatInt(0)
+		if v, _ := adm.gotC.Get("status"); v != "0" { // doProcessWhiteAnswerNotStream 1108 行 FormatInt(0)
 			t.Fatalf("status: %v", v)
 		}
 		if adm.reported < 1 { // getCompletionTokens → ReportUse

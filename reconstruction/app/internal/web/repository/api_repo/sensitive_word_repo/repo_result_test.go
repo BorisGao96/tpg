@@ -57,6 +57,7 @@ import (
 
 	gin_core "v.src.corp.qihoo.net/soweb/go-lego/gin-core"
 	"v.src.corp.qihoo.net/soweb/go-lego/pkg/env"
+	"v.src.corp.qihoo.net/soweb/go-lego/prometheus"
 )
 
 // proxyHub — 本地打桩代理（TestMain 启动，HTTP_PROXY 注入）：捕获最近请求并按用例回放响应。
@@ -131,6 +132,7 @@ func (h *proxyHub) snapshot() (host, path string, query url.Values, header http.
 }
 
 func TestMain(m *testing.M) {
+	prometheus.Init("p09b1-sensitive-word-test", "dev", nil, []float64{1, 10, 100, 1000})
 	proxy = newProxyHub()
 	os.Setenv("HTTP_PROXY", proxy.srv.URL)
 	os.Setenv("HTTPS_PROXY", proxy.srv.URL)

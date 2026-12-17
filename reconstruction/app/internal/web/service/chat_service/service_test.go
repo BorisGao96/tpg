@@ -39,26 +39,27 @@ import (
 	"app/internal/web/repository/api_repo/openai_model_repo/openai_model_entity"
 	"app/pkg/r3labs/sse"
 
+	"github.com/gin-gonic/gin"
+
 	gin_core "v.src.corp.qihoo.net/soweb/go-lego/gin-core"
 )
 
 // mockContext — 测试用 gin_core.Context 桩（嵌入接口仅覆写被触达方法，b39 先例同形；
-// ResponseWriter 为 B40 harness 桩增补槽）。
+// 嵌入槽落 baseRealCtx——Copy 经真上下文晋升可调用，ResponseWriter 为 B40 增补记录面）。
 type mockContext struct {
 	gin_core.Context
 	store map[string]any
 	exist map[string]bool
 	req   *http.Request
 	rw    *httptest.ResponseRecorder
+	gw    gin.ResponseWriter
 }
 
 func newMockContext() *mockContext {
-	return &mockContext{store: map[string]any{}, exist: map[string]bool{}}
+	return &mockContext{Context: baseRealCtx, store: map[string]any{}, exist: map[string]bool{}}
 }
 
 func (m *mockContext) Get(key string) (any, bool) { return m.store[key], m.exist[key] }
-
-func (m *mockContext) Copy() gin_core.Context { return m } // W7a：gin-core stub Context 增补 Copy 后补齐方法集
 
 func (m *mockContext) Set(key string, value any) {
 	m.store[key] = value
@@ -79,11 +80,15 @@ func (m *mockContext) Request() *http.Request {
 	return m.req
 }
 
-func (m *mockContext) ResponseWriter() http.ResponseWriter {
-	if m.rw == nil {
-		m.rw = httptest.NewRecorder()
+func (m *mockContext) ResponseWriter() gin.ResponseWriter {
+	if m.gw == nil {
+		if m.rw == nil {
+			m.rw = httptest.NewRecorder()
+		}
+		gc, _ := gin.CreateTestContext(m.rw)
+		m.gw = gc.Writer
 	}
-	return m.rw
+	return m.gw
 }
 
 // mockCache — cache.Repo 桩（New 装配透传面，零方法消费）。

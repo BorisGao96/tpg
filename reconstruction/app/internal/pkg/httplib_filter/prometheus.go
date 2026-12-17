@@ -28,12 +28,11 @@
 //     字段，DWARF 直证 Method@40（栈布局 [0x100]/[0x108] 写入吻合）；Wrapper 全局 *prom
 //     @0x22623b0（symtab 直证）。上游签名亲读缺失如实登记（P06 报告未决 1）。
 //
-// 运行性披露（静态检查与实际运行分列，沿 B31 纪律）：本包 import DEP-082 私有模块（go-lego），
-// 模块解析不可达——单包编译/测试/scoped vet 全部不可运行（P09 既有阻塞口径，与 log 包同）。
-// 本批权衡后仅交付实现面+静态检查（gofmt），不写测试文件：report 的可断言语义（打点副作用）
-// 全部落在 go-lego Wrapper 内部（无上游 API 无法设计非伪造断言，P06 报告未决 1），且测试文件
-// 在依赖齐备前连类型检查都不可达——写入的断言属不可验证声明（AGENTS §6.3）。与 kafka_reporter
-// 先例（B28 写测试+BLOCK 披露）的差异及理由如上，留复核裁量。
+// 运行性披露（P09-B1 更新）：P09 起模块经 replace 真解析（DEP-082 阻塞解除）——单包
+// 编译/测试/scoped vet 均可运行；测试面（filterchain_test.go+prom_init_test.go TestMain
+// prometheus.Init 装配）以真 Wrapper 真打点断言（P06 报告未决 1 的可断言语义缺口随 P09
+// 依赖齐备闭合）。历史交付时点（B32）的不可运行披露保留为历史事实：当轮仅交付实现面+
+// gofmt 静态检查，理由留档（AGENTS §6.3 口径）。
 //
 // §12 注记：本文件不含真实凭据/内网地址。
 package httplib_filter

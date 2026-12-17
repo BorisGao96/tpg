@@ -1,5 +1,5 @@
-// B42 harness 增补（工作副本）：gin_core.Context 测试替身增补槽补齐（ShouldBindJSON/Mid/
-// AbortWithStatusJSON/JSON——stub 增补面，itab 偏移见 stub 包注）。既有交付测试文件零字节改动；
+// B42 harness 增补：gin_core.Context 测试替身四方法 no-op（ShouldBindJSON/Mid/
+// AbortWithStatusJSON/JSON——签名与真接口一致，替身嵌入接口后仍由此覆写承接）。
 // 四方法在本包被测生产路径无消费，落 no-op 不伪造行为。
 package llm_model_repo
 
