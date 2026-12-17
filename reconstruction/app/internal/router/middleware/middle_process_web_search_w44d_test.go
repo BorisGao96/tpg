@@ -203,7 +203,7 @@ func TestW44dIntentRagThresholds(t *testing.T) {
 func TestW44dGSCWRMRagHit(t *testing.T) {
 	c, m := w44bCaptureCtx(t, "{}")
 	m.datasets = &w44bDatasetsStub{resp: w44dRagResp(`{"类别":"运维"}`)}
-	m.llmModelApi = &w45LlmStub{resp: w45Choices(`{"类别":"漏网"}`)} // rag 命中应直透，不消费
+	m.llmModelApi = &w45LlmStub{resp: w45Choices(`{"类别":"漏网"}`), park: make(chan struct{})} // rag 命中应直透，不消费；func1 永久停驻于 LLM 调用内（免释放后写，见头注）
 	param := chat_service.CompletionsParam{Messages: []openai_model_entity.Message{{Role: "user", Content: "q"}}}
 	if got := m.GetSkillCategoryWithRagModeration(c, param); got != "运维" {
 		t.Fatalf("got %q", got)

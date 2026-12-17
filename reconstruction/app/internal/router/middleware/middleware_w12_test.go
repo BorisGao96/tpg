@@ -82,6 +82,71 @@ func w12Headers() map[string]string {
 	}
 }
 
+type w12HoldGate struct {
+	entered chan struct{}
+	hold    chan struct{}
+}
+
+func newW12HoldGate(t *testing.T) *w12HoldGate {
+	t.Helper()
+	g := &w12HoldGate{entered: make(chan struct{}), hold: make(chan struct{})}
+	t.Cleanup(g.release)
+	return g
+}
+
+func (g *w12HoldGate) release() {
+	close(g.hold)
+}
+
+func (g *w12HoldGate) park(c gin_core.Context) {
+	close(g.entered)
+	<-g.hold
+}
+
+func (g *w12HoldGate) serve(t *testing.T, mux gin_core.Mux, req *http.Request) *httptest.ResponseRecorder {
+	t.Helper()
+	w := httptest.NewRecorder()
+	go mux.ServeHTTP(w, req)
+	select {
+	case <-g.entered:
+	case <-time.After(10 * time.Second):
+		t.Fatalf("terminal handler not reached within 10s")
+	}
+	return w
+}
+
+func w12ChainHold(t *testing.T, logger *zap.Logger, tc *testCache, getters []gin_core.HandlerFunc, target string, body string, headers map[string]string) *httptest.ResponseRecorder {
+	t.Helper()
+	gate := newW12HoldGate(t)
+	mux, err := gin_core.New(logger, gin_core.WithDisablePrometheus())
+	if err != nil {
+		t.Fatalf("gin_core.New: %v", err)
+	}
+	g := mux.Group("/w12", getters...)
+	ext, ok := gin_core.AsExt(g)
+	if !ok {
+		t.Fatalf("w12 chain group must carry the RouterGroupExt augmentation via gin_core.AsExt")
+	}
+	g.POST("/echo", func(c gin_core.Context) {
+		w12Captured = c
+		b, _ := io.ReadAll(c.Request().Body)
+		c.JSON(http.StatusOK, map[string]string{"body": string(b)})
+		gate.park(c)
+	})
+	routes := ext.RouteTable()
+	if _, ok := routes["POST /w12/echo"]; !ok {
+		t.Fatalf("route table missing POST /w12/echo: %v", routes)
+	}
+	req, err := http.NewRequest(http.MethodPost, target, strings.NewReader(body))
+	if err != nil {
+		t.Fatalf("new request: %v", err)
+	}
+	for k, v := range headers {
+		req.Header.Set(k, v)
+	}
+	return gate.serve(t, mux, req)
+}
+
 // w12FreshFallback — 落回落缓存 + 时间戳置今（跳过 HTTP 尝试路径）。
 func w12FreshFallback(t *testing.T, key string, payload string) {
 	t.Helper()
@@ -98,7 +163,7 @@ func TestW12DisableLog(t *testing.T) {
 	logger := zap.NewNop()
 	tc := newTestCache()
 	m := New(logger, tc).(*middleware)
-	w := w12Chain(t, logger, tc, []gin_core.HandlerFunc{m.DisableLog()}, "/w12/echo", "", nil)
+	w := w12ChainHold(t, logger, tc, []gin_core.HandlerFunc{m.DisableLog()}, "/w12/echo", "", nil)
 	if w.Code != http.StatusOK {
 		t.Fatalf("code = %d", w.Code)
 	}
@@ -138,7 +203,7 @@ func TestW12InitProxyParam(t *testing.T) {
 	logger := zap.NewNop()
 	tc := newTestCache()
 	m := New(logger, tc).(*middleware)
-	w := w12Chain(t, logger, tc, []gin_core.HandlerFunc{m.InitProxyParam()}, "/w12/echo", "", w12Headers())
+	w := w12ChainHold(t, logger, tc, []gin_core.HandlerFunc{m.InitProxyParam()}, "/w12/echo", "", w12Headers())
 	if w.Code != http.StatusOK {
 		t.Fatalf("code = %d", w.Code)
 	}
@@ -146,21 +211,24 @@ func TestW12InitProxyParam(t *testing.T) {
 		t.Fatalf("api-key = %v", v)
 	}
 	// ref_prom 查询参数路径（未入 pathModels 的代理路径）。
-	mux2, _ := gin_core.New(logger)
+	mux2, _ := gin_core.New(logger, gin_core.WithDisablePrometheus())
 	m2 := newW12Mw(logger, tc)
+	var cur *w12HoldGate
 	g2 := mux2.Group("/v2", m2.InitProxyParam())
 	g2.GET("/proxy", func(c gin_core.Context) {
 		w12Captured = c
 		c.JSON(http.StatusOK, map[string]string{})
+		cur.park(c)
 	})
 	g2.GET("/datasets/search", func(c gin_core.Context) {
 		w12Captured = c
 		c.JSON(http.StatusOK, map[string]string{})
+		cur.park(c)
 	})
 	req, _ := http.NewRequest(http.MethodGet, "/v2/proxy?ref_prom=m2", nil)
 	req.Header.Set("Authorization", "Bearer testkey123")
-	rec := httptest.NewRecorder()
-	mux2.ServeHTTP(rec, req)
+	cur = newW12HoldGate(t)
+	cur.serve(t, mux2, req)
 	if v, _ := w12Captured.Get("model"); v != "m2" {
 		t.Fatalf("ref_prom model = %v", v)
 	}
@@ -168,18 +236,19 @@ func TestW12InitProxyParam(t *testing.T) {
 		t.Fatalf("Ref-Prom header = %q", got)
 	}
 	// /v1/allsearch plan 覆盖（尾斜杠归一后命中）。
-	mux3, _ := gin_core.New(logger)
+	mux3, _ := gin_core.New(logger, gin_core.WithDisablePrometheus())
 	m3 := newW12Mw(logger, tc)
 	g3 := mux3.Group("/v1", m3.InitProxyParam())
 	g3.GET("/allsearch", func(c gin_core.Context) {
 		w12Captured = c
 		c.JSON(http.StatusOK, map[string]string{})
+		cur.park(c)
 	})
 	// 注：stub 路由表不归一尾斜杠，归一语义由中间件自身承载。
 	req, _ = http.NewRequest(http.MethodGet, "/v1/allsearch?ref_prom=zz&plan=p9", nil)
 	req.Header.Set("Authorization", "Bearer testkey123")
-	rec = httptest.NewRecorder()
-	mux3.ServeHTTP(rec, req)
+	cur = newW12HoldGate(t)
+	cur.serve(t, mux3, req)
 	if v, _ := w12Captured.Get("model"); v != "p9" {
 		t.Fatalf("plan override model = %v", v)
 	}
@@ -187,8 +256,8 @@ func TestW12InitProxyParam(t *testing.T) {
 	req, _ = http.NewRequest(http.MethodGet, "/v2/datasets/search", nil)
 	req.Header.Set("Authorization", "Bearer testkey123")
 	req.Header.Set("Ref-Prom", "hdr-model")
-	rec = httptest.NewRecorder()
-	mux2.ServeHTTP(rec, req)
+	cur = newW12HoldGate(t)
+	cur.serve(t, mux2, req)
 	if v, _ := w12Captured.Get("model"); v != "360knowledge-search" {
 		t.Fatalf("pathModels hit model = %v", v)
 	}
@@ -196,8 +265,8 @@ func TestW12InitProxyParam(t *testing.T) {
 	req, _ = http.NewRequest(http.MethodGet, "/v2/proxy", nil)
 	req.Header.Set("Authorization", "Bearer testkey123")
 	req.Header.Set("Ref-Prom", "hdr-model")
-	rec = httptest.NewRecorder()
-	mux2.ServeHTTP(rec, req)
+	cur = newW12HoldGate(t)
+	cur.serve(t, mux2, req)
 	if v, _ := w12Captured.Get("model"); v != "hdr-model" {
 		t.Fatalf("header fallback model = %v", v)
 	}
@@ -211,7 +280,7 @@ func TestW12WhitelistForEvaluate(t *testing.T) {
 	tc := newTestCache()
 	m := New(logger, tc).(*middleware)
 	w12FreshFallback(t, "aisg-key-w12", w12KeyInfoOK)
-	w := w12Chain(t, logger, tc, []gin_core.HandlerFunc{m.InitParam(), m.WhitelistForEvaluate()}, "/w12/echo", "", w12Headers())
+	w := w12ChainHold(t, logger, tc, []gin_core.HandlerFunc{m.InitParam(), m.WhitelistForEvaluate()}, "/w12/echo", "", w12Headers())
 	if w.Code != http.StatusOK {
 		t.Fatalf("pass code = %d", w.Code)
 	}
@@ -239,7 +308,7 @@ func TestW12ModelRedirectForEvaluate(t *testing.T) {
 	w12FreshFallback(t, "aisg-key-w12", w12KeyInfoOK)
 	withCnf(t, map[string]any{"model_alias": map[string]string{"360gpt-pro": "alias-target"}})
 	body := `{"model":"ignored","dialogue":[{"role":"user","content":"hi"}]}`
-	w := w12Chain(t, logger, tc, []gin_core.HandlerFunc{m.InitParam(), m.ModelRedirectForEvaluate()}, "/w12/echo", body, w12Headers())
+	w := w12ChainHold(t, logger, tc, []gin_core.HandlerFunc{m.InitParam(), m.ModelRedirectForEvaluate()}, "/w12/echo", body, w12Headers())
 	t.Logf("DEBUG body=%s", w.Body.String())
 	if w.Code != http.StatusOK {
 		t.Fatalf("code = %d", w.Code)
@@ -284,7 +353,7 @@ func TestW12ModelDispatch(t *testing.T) {
 		config.ModelConfigFallbackTimestamp.Delete("aisg-key-w12")
 	})
 	body := `{"model":"360gpt-pro","messages":[{"role":"user","content":"hello world this is a long enough prompt for token counting"}]}`
-	w := w12Chain(t, logger, tc, []gin_core.HandlerFunc{newW12Mw(logger, tc).InitParam(), m.ModelDispatch()}, "/w12/echo", body, w12Headers())
+	w := w12ChainHold(t, logger, tc, []gin_core.HandlerFunc{newW12Mw(logger, tc).InitParam(), m.ModelDispatch()}, "/w12/echo", body, w12Headers())
 	if w.Code != http.StatusOK {
 		t.Fatalf("code = %d", w.Code)
 	}
@@ -300,7 +369,7 @@ func TestW12ModelDispatch(t *testing.T) {
 	}
 	// 白名单外模型 → 原样返回。
 	body2 := `{"model":"other-model","messages":[]}`
-	w = w12Chain(t, logger, tc, []gin_core.HandlerFunc{newW12Mw(logger, tc).InitParam(), m.ModelDispatch()}, "/w12/echo", body2, w12Headers())
+	w = w12ChainHold(t, logger, tc, []gin_core.HandlerFunc{newW12Mw(logger, tc).InitParam(), m.ModelDispatch()}, "/w12/echo", body2, w12Headers())
 	_ = json.Unmarshal(w.Body.Bytes(), &resp)
 	if !strings.Contains(resp.Body, "other-model") {
 		t.Fatalf("non-dispatch model altered: %s", resp.Body)
@@ -309,7 +378,7 @@ func TestW12ModelDispatch(t *testing.T) {
 	withCnf(t, map[string]any{
 		"model_dispatch": map[string][]string{"360gpt-pro": {"other-key"}},
 	})
-	w = w12Chain(t, logger, tc, []gin_core.HandlerFunc{newW12Mw(logger, tc).InitParam(), m.ModelDispatch()}, "/w12/echo", body, w12Headers())
+	w = w12ChainHold(t, logger, tc, []gin_core.HandlerFunc{newW12Mw(logger, tc).InitParam(), m.ModelDispatch()}, "/w12/echo", body, w12Headers())
 	_ = json.Unmarshal(w.Body.Bytes(), &resp)
 	if strings.Contains(resp.Body, "360gpt-pro-32k-240530") {
 		t.Fatalf("flag=false path rewrote: %s", resp.Body)
@@ -385,18 +454,19 @@ func TestW12CheckApikeyLimitForImagesV2(t *testing.T) {
 	tc := &testCache{Repo: &w12RedisCache{}}
 	m := New(logger, tc).(*middleware)
 	mx := New(logger, tc)
-	mux, _ := gin_core.New(logger)
+	mux, _ := gin_core.New(logger, gin_core.WithDisablePrometheus())
 	g := mux.Group("/v1/images", mx.InitParam())
 	var capCtx gin_core.Context
+	gate := newW12HoldGate(t)
 	g.POST("/text2img", func(c gin_core.Context) {
 		c.Set("qid", 777)
 		capCtx = c
 		c.JSON(http.StatusOK, map[string]string{})
+		gate.park(c)
 	})
 	req, _ := http.NewRequest(http.MethodPost, "/v1/images/text2img", nil)
 	req.Header.Set("Authorization", "Bearer testkey123")
-	rec := httptest.NewRecorder()
-	mux.ServeHTTP(rec, req)
+	gate.serve(t, mux, req)
 	samples := 1
 	httpCode, errCode, reason := m.checkApikeyLimitForImagesV2(capCtx, "text2img", &samples)
 	if httpCode != 200 || errCode != 0 || reason != "" {

@@ -44,6 +44,18 @@ func runBrowserChain(t *testing.T, body string) *httptest.ResponseRecorder {
 	return w12Chain(t, logger, tc, []gin_core.HandlerFunc{bg.ProcessBrowser()}, "/w12/echo", body, w12Headers())
 }
 
+func runBrowserChainHold(t *testing.T, body string) *httptest.ResponseRecorder {
+	t.Helper()
+	tc := &testCache{Repo: &w12RedisCache{}}
+	logger := zap.NewNop()
+	mw := New(logger, tc)
+	bg, ok := mw.(browserGetter)
+	if !ok {
+		t.Fatalf("New result lacks ProcessBrowser")
+	}
+	return w12ChainHold(t, logger, tc, []gin_core.HandlerFunc{bg.ProcessBrowser()}, "/w12/echo", body, w12Headers())
+}
+
 // browserBody / browserTools — 请求体装配工具。
 func browserBody(tools string, messages string) string {
 	return `{"model":"test-model","messages":` + messages + `,"tools":` + tools + `}`
@@ -90,7 +102,7 @@ func browserSystemContent(t *testing.T, w *httptest.ResponseRecorder) string {
 // 与请求原文一致的 body（do 层三次回卷 + 全结构体透传 marshal）。
 func TestW12ProcessBrowserNoTool(t *testing.T) {
 	body := browserBody("[]", `[{"role":"user","content":"hi"}]`)
-	w := runBrowserChain(t, body)
+	w := runBrowserChainHold(t, body)
 	if w.Code != 200 {
 		t.Fatalf("code=%d body=%s", w.Code, w.Body.String())
 	}

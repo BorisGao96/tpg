@@ -16,6 +16,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strconv"
 	"strings"
 	"testing"
@@ -106,9 +107,9 @@ func chatHeaders() map[string]string {
 // （假绿）：旧实现下本载荷 HappyPath 将拒绝、新实现放行=修复方向正向直证。
 const keyInfoJSON = `{"statusCode":0,"messages":[],"data":{"org_id":"org-42","basic_authorizations":["audit-only-model"],"model_mapping":{},"rate_limit":[{"model":"test-model","rpm":30,"tpm":32}]}}`
 
-// newTestChain — 真实 middleware.New 装配 + 五 getter 注册于 stub mux RouterGroup；
-// 返回（mux 分发面, 组, testCache, terminal 捕获的 Context 存储指针位）。
-// terminal handler 把进入时的 gin_core.Context 记入 captured，供 context 键矩阵断言。
+// newTestChain — 真实 middleware.New 装配 + 五 getter 注册于真核心 mux RouterGroup；
+// 返回（mux 分发面, 组, testCache）。terminal handler 把进入时的 gin_core.Context
+// 记入 captured 后按 chatChainGate 挂起（gate 置位时），供 context 键矩阵断言。
 func newTestChain(t *testing.T) (gin_core.Mux, gin_core.RouterGroupExt, *testCache) {
 	t.Helper()
 	logger := zap.NewNop()
@@ -127,14 +128,25 @@ func newTestChain(t *testing.T) (gin_core.Mux, gin_core.RouterGroupExt, *testCac
 	g.POST("/completions", func(c gin_core.Context) { // terminal handler
 		chatChainCaptured = c
 		c.JSON(http.StatusOK, map[string]string{"ok": "true", "request_id": c.Request().Header.Get("X-Request-ID")})
+		if chatChainGate != nil {
+			chatChainGate.park(c)
+		}
 	})
 	routes := ext.RouteTable()
 	terminal, ok := routes["POST /v1/chat/completions"]
-	if !ok || len(terminal) != 6 { // 五组级中间件 + terminal（wrapHandlers 注册期组链）
+	if !ok || len(terminal) != 8 { // 引擎级 func1(recover)+func2 + 五组级中间件 + terminal（真核心 gin 组合链，7 同码适配 + 1）
 		t.Fatalf("route table = %v", routes)
 	}
-	if len(ext.Handlers()) != 5 {
-		t.Fatalf("group handlers = %d, want 5", len(ext.Handlers()))
+	for i := 1; i < 7; i++ {
+		if reflect.ValueOf(terminal[i]).Pointer() != reflect.ValueOf(terminal[0]).Pointer() {
+			t.Fatalf("chain element %d diverges from the group adapter pointer", i)
+		}
+	}
+	if reflect.ValueOf(terminal[7]).Pointer() == reflect.ValueOf(terminal[0]).Pointer() {
+		t.Fatalf("terminal handler shares the group adapter pointer")
+	}
+	if len(ext.Handlers()) != 7 {
+		t.Fatalf("group handlers = %d, want 7", len(ext.Handlers()))
 	}
 	return mux, ext, tc
 }
@@ -142,7 +154,9 @@ func newTestChain(t *testing.T) (gin_core.Mux, gin_core.RouterGroupExt, *testCac
 // chatChainCaptured — ServeHTTP 分发链中 terminal handler 捕获的 Context（键矩阵断言面）。
 var chatChainCaptured gin_core.Context
 
-// postChain — 经 stub mux ServeHTTP 真实分发一次 POST /v1/chat/completions。
+var chatChainGate *w12HoldGate
+
+// postChain — 经真核心 mux ServeHTTP 真实分发一次 POST /v1/chat/completions。
 func postChain(t *testing.T, mux gin_core.Mux, body string) *httptest.ResponseRecorder {
 	t.Helper()
 	req, err := http.NewRequest(http.MethodPost, "/v1/chat/completions", strings.NewReader(body))
@@ -157,6 +171,26 @@ func postChain(t *testing.T, mux gin_core.Mux, body string) *httptest.ResponseRe
 	return w
 }
 
+func withChatChainHold(t *testing.T) *w12HoldGate {
+	t.Helper()
+	gate := newW12HoldGate(t)
+	chatChainGate = gate
+	t.Cleanup(func() { chatChainGate = nil })
+	return gate
+}
+
+func postChainHold(t *testing.T, gate *w12HoldGate, mux gin_core.Mux, body string) *httptest.ResponseRecorder {
+	t.Helper()
+	req, err := http.NewRequest(http.MethodPost, "/v1/chat/completions", strings.NewReader(body))
+	if err != nil {
+		t.Fatalf("new request: %v", err)
+	}
+	for k, v := range chatHeaders() {
+		req.Header.Set(k, v)
+	}
+	return gate.serve(t, mux, req)
+}
+
 // TestChatChainHappyPath — 放行主路径：五中间件全过 + terminal 200 + context 键矩阵。
 func TestChatChainHappyPath(t *testing.T) {
 	withCnf(t, map[string]any{
@@ -165,9 +199,10 @@ func TestChatChainHappyPath(t *testing.T) {
 		"model_alias":         map[string]string{"test-model": "test-model-alias"},
 	})
 	withKeyInfoFallback(t, "aisg-key-42", keyInfoJSON)
+	gate := withChatChainHold(t)
 	mux, _, _ := newTestChain(t)
 	body := `{"model":"test-model","messages":[{"role":"user","content":"hi"}]}`
-	w := postChain(t, mux, body)
+	w := postChainHold(t, gate, mux, body)
 
 	if w.Code != 200 {
 		t.Fatalf("code = %d, want 200: %s", w.Code, w.Body.String())
@@ -231,9 +266,10 @@ func TestChatChainModelAliasRedirect(t *testing.T) {
 		"model_alias":         map[string]string{"test-model": "alias-target"},
 	})
 	withKeyInfoFallback(t, "aisg-key-42", keyInfoJSON)
+	gate := withChatChainHold(t)
 	mux, _, _ := newTestChain(t)
 	body := `{"model":"test-model","messages":[{"role":"user","content":"hi"}]}`
-	w := postChain(t, mux, body)
+	w := postChainHold(t, gate, mux, body)
 	if w.Code != 200 {
 		t.Fatalf("code = %d: %s", w.Code, w.Body.String())
 	}
@@ -333,9 +369,10 @@ func TestChatChainRateLimitOverride(t *testing.T) {
 func TestChatChainFreqNewSwitch(t *testing.T) {
 	withCnf(t, map[string]any{"module_skip_config": map[string]bool{"freq_limit_new": true}})
 	withKeyInfoFallback(t, "aisg-key-42", keyInfoJSON)
+	gate := withChatChainHold(t)
 	mux, _, _ := newTestChain(t)
 	body := `{"model":"test-model","messages":[{"role":"user","content":"hi"}]}`
-	w := postChain(t, mux, body)
+	w := postChainHold(t, gate, mux, body)
 	if w.Code != 200 {
 		t.Fatalf("code = %d, want 200: %s", w.Code, w.Body.String())
 	}

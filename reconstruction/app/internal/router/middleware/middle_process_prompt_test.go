@@ -9,7 +9,6 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
-	"net/http/httptest"
 	"net/url"
 	"strings"
 	"testing"
@@ -49,14 +48,18 @@ func newPromptCtx(t *testing.T, body string) gin_core.Context {
 	if err != nil {
 		t.Fatalf("gin_core.New: %v", err)
 	}
+	gate := newW12HoldGate(t)
 	var captured gin_core.Context
 	g := mux.Group("/w13p")
-	g.POST("/capture", func(c gin_core.Context) { captured = c })
+	g.POST("/capture", func(c gin_core.Context) {
+		captured = c
+		gate.park(c)
+	})
 	req := &http.Request{Method: http.MethodPost, URL: &url.URL{Path: "/w13p/capture"}, Header: http.Header{}}
 	if body != "" {
 		req.Body = io.NopCloser(strings.NewReader(body))
 	}
-	mux.ServeHTTP(httptest.NewRecorder(), req)
+	gate.serve(t, mux, req)
 	if captured == nil {
 		t.Fatalf("ctx not captured")
 	}
@@ -223,7 +226,7 @@ func TestDoProcessPromptSuccess(t *testing.T) {
 	tc := newTestCache()
 	m := New(logger, tc).(*middleware)
 	body := `{"model":"m0","messages":[]}`
-	w := w12Chain(t, logger, tc, []gin_core.HandlerFunc{m.ProcessPrompt()}, "/w12/echo", body, w12Headers())
+	w := w12ChainHold(t, logger, tc, []gin_core.HandlerFunc{m.ProcessPrompt()}, "/w12/echo", body, w12Headers())
 	if w.Code != http.StatusOK {
 		t.Fatalf("code = %d body=%s", w.Code, w.Body.String())
 	}

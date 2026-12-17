@@ -35,6 +35,7 @@ type w45LlmStub struct {
 	mu        sync.Mutex
 	gotParams []json.RawMessage
 	gotFlags  []bool
+	park      chan struct{}
 }
 
 func (s *w45LlmStub) GetResult(c gin_core.Context, paramJson json.RawMessage, useUserToken bool) (json.RawMessage, error, int) {
@@ -43,6 +44,9 @@ func (s *w45LlmStub) GetResult(c gin_core.Context, paramJson json.RawMessage, us
 	s.gotParams = append(s.gotParams, append(json.RawMessage(nil), paramJson...))
 	s.gotFlags = append(s.gotFlags, useUserToken)
 	s.mu.Unlock()
+	if s.park != nil {
+		<-s.park
+	}
 	if s.err != nil {
 		return nil, s.err, 0
 	}

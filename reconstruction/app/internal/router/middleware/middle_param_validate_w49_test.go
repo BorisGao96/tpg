@@ -14,6 +14,7 @@ package middleware
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"strings"
 	"testing"
@@ -47,6 +48,41 @@ func w49Pid(t *testing.T, key string) {
 	}
 }
 
+func w48RunHold(t *testing.T, m *middleware, tc *testCache, h gin_core.HandlerFunc, target string, body string) (int, *w48ErrRes, string) {
+	t.Helper()
+	gate := newW12HoldGate(t)
+	mux, err := gin_core.New(zap.NewNop(), gin_core.WithDisablePrometheus())
+	if err != nil {
+		t.Fatalf("gin_core.New: %v", err)
+	}
+	g := mux.Group("/w12", w46Qid, m.InitParam(), h)
+	g.POST("/echo", func(c gin_core.Context) {
+		w12Captured = c
+		b, _ := io.ReadAll(c.Request().Body)
+		c.JSON(http.StatusOK, map[string]string{"body": string(b)})
+		gate.park(c)
+	})
+	req, err := http.NewRequest(http.MethodPost, target, strings.NewReader(body))
+	if err != nil {
+		t.Fatalf("new request: %v", err)
+	}
+	for k, v := range w12Headers() {
+		req.Header.Set(k, v)
+	}
+	w := gate.serve(t, mux, req)
+	er := &w48ErrRes{}
+	_ = json.Unmarshal(w.Body.Bytes(), er)
+	var outer struct {
+		Body string `json:"body"`
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &outer); err == nil && outer.Body != "" {
+		body = outer.Body
+	} else {
+		body = w.Body.String()
+	}
+	return w.Code, er, body
+}
+
 // ---------------------------------------------------------------------------
 // OpenaiImagesGenerations — FUNC-0xe628c0（*Model/*Size 零守卫解引用原行为同构）
 // ---------------------------------------------------------------------------
@@ -59,7 +95,7 @@ func TestW49OpenaiImagesGenerations(t *testing.T) {
 		w49Fallback(t, "m1")
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, _ := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, _ := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("pass = %d %s", code, er.Error.Message)
 		}
@@ -120,7 +156,7 @@ func TestW49Moderations(t *testing.T) {
 		w49Fallback(t, "360gpt-turbo-riskdetection") // 空默认模型在册
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", `{"input":["a"]}`)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", `{"input":["a"]}`)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("pass = %d %s", code, raw)
 		}
@@ -218,7 +254,7 @@ func TestW49AudioSpeech(t *testing.T) {
 		w49Fallback(t, "tts-1")
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", `{"model":"tts-1","input":"hello","gender":"female","voice":1,"sample_rate":16000,"response_format":"mp3"}`)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", `{"model":"tts-1","input":"hello","gender":"female","voice":1,"sample_rate":16000,"response_format":"mp3"}`)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("pass = %d %s", code, raw)
 		}

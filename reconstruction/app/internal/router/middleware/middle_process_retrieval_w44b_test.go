@@ -141,7 +141,7 @@ func TestW44bProcessRetrievalEndToEnd(t *testing.T) {
 	stub := &w44bDatasetsStub{resp: datasets_entity.SearchResponse{Records: []datasets_entity.SearchResponseRecords{w44bRecord("xx", "yy")}}}
 	m.datasets = stub
 	body := `{"model":"m1","messages":[{"role":"user","content":"q"}],"tools":[{"type":"retrieval","retrieval":{"search_mode":"always","rag_endpoint":"ep","search_query":"sq","knowledge_id":["k1"],"doc_id":["doc1"],"setting":{"top_k":2,"score":0.5,"faq_score":0.5,"answer_mode":"normal"}}}]}`
-	w := w12Chain(t, logger, tc, []gin_core.HandlerFunc{m.ProcessRetrieval()}, "/w12/echo", body, w12Headers())
+	w := w12ChainHold(t, logger, tc, []gin_core.HandlerFunc{m.ProcessRetrieval()}, "/w12/echo", body, w12Headers())
 	if w.Code != http.StatusOK {
 		t.Fatalf("status = %d body=%s", w.Code, w.Body.String())
 	}
@@ -698,7 +698,7 @@ func TestW44bWSRRetrievalEmptyPath(t *testing.T) {
 	m := New(logger, tc).(*middleware)
 	m.datasets = &w44bDatasetsStub{} // 空记录 → 检索空
 	body := `{"model":"m1","messages":[{"role":"user","content":"q"}],"tools":[{"type":"retrieval","retrieval":{"search_mode":"always","rag_endpoint":"ep","search_query":"sq","knowledge_id":["k1"],"doc_id":["doc1"],"setting":{"top_k":2,"score":0.5,"faq_score":0.5,"answer_mode":"normal"}}}]}`
-	w := w12Chain(t, logger, tc, []gin_core.HandlerFunc{m.ProcessWebSearchAndRetrieval()}, "/w12/echo", body, w12Headers())
+	w := w12ChainHold(t, logger, tc, []gin_core.HandlerFunc{m.ProcessWebSearchAndRetrieval()}, "/w12/echo", body, w12Headers())
 	if w.Code != http.StatusOK {
 		t.Fatalf("status = %d body=%s", w.Code, w.Body.String())
 	}

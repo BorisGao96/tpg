@@ -66,7 +66,7 @@ func TestW50ImagesExtractImageFeature(t *testing.T) {
 		w49Fallback(t, "m1")
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", `{"model":"m1","safety_checker":true}`)
+		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", `{"model":"m1","imgid":"t1","init_image":"u","safety_checker":true}`)
 		if code != http.StatusBadRequest || er.Error.Code != "1001" || !strings.Contains(er.Error.Message, "非法参数safety_checker") {
 			t.Fatalf("reject = %d %s", code, raw)
 		}
@@ -162,7 +162,7 @@ func TestW50ImagesOcr(t *testing.T) {
 		w49Fallback(t, "m1")
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("pass = %d %s", code, raw)
 		}
@@ -192,7 +192,7 @@ func TestW50ImagesOcr(t *testing.T) {
 		w48InvalidFallback(t)
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("fallthrough pass = %d %s", code, raw)
 		}
@@ -212,7 +212,7 @@ func TestW50ImagesAutoRmWatermark(t *testing.T) {
 		w49Fallback(t, "m1")
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("pass = %d %s", code, raw)
 		}
@@ -240,7 +240,7 @@ func TestW50ImagesAutoRmWatermark(t *testing.T) {
 		w48InvalidFallback(t)
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("fallthrough pass = %d %s", code, raw)
 		}
@@ -260,7 +260,7 @@ func TestW50ImagesSR(t *testing.T) {
 		w49Fallback(t, "m1")
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("pass = %d %s", code, raw)
 		}
@@ -290,7 +290,7 @@ func TestW50ImagesSR(t *testing.T) {
 		w48InvalidFallback(t)
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("fallthrough pass = %d %s", code, raw)
 		}
@@ -310,7 +310,7 @@ func TestW50ImagesInfer(t *testing.T) {
 		w49Fallback(t, "m1")
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("pass = %d %s", code, raw)
 		}
@@ -347,7 +347,7 @@ func TestW50ImagesInfer(t *testing.T) {
 		w48InvalidFallback(t)
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("fallthrough pass = %d %s", code, raw)
 		}
@@ -367,7 +367,7 @@ func TestW50ImagesIDPicture(t *testing.T) {
 		w49Fallback(t, "m1")
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("pass = %d %s", code, raw)
 		}
@@ -396,7 +396,7 @@ func TestW50ImagesIDPicture(t *testing.T) {
 		w48InvalidFallback(t)
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("fallthrough pass = %d %s", code, raw)
 		}
@@ -416,7 +416,7 @@ func TestW50ImagesSimpleDraw(t *testing.T) {
 		w49Fallback(t, "m1")
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("pass = %d %s", code, raw)
 		}
@@ -455,7 +455,7 @@ func TestW50ImagesSimpleDraw(t *testing.T) {
 		w48InvalidFallback(t)
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("fallthrough pass = %d %s", code, raw)
 		}
@@ -475,7 +475,7 @@ func TestW50ImagesDocument(t *testing.T) {
 		w49Fallback(t, "m1")
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("pass = %d %s", code, raw)
 		}
@@ -503,7 +503,7 @@ func TestW50ImagesDocument(t *testing.T) {
 		w48InvalidFallback(t)
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("fallthrough pass = %d %s", code, raw)
 		}
@@ -518,12 +518,12 @@ func TestW50ImagesDocument(t *testing.T) {
 func TestW50ImagesChangeBg(t *testing.T) {
 	logger := zap.NewNop()
 	h := func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImagesChangeBg() }
-	body := `{"model":"m1","init_image":"i","init_mask":"m"}`
+	body := `{"model":"m1","init_image":"i","init_mask":"m","size":5}`
 	t.Run("pass", func(t *testing.T) {
 		w49Fallback(t, "m1")
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("pass = %d %s", code, raw)
 		}
@@ -551,7 +551,7 @@ func TestW50ImagesChangeBg(t *testing.T) {
 		w48InvalidFallback(t)
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("fallthrough pass = %d %s", code, raw)
 		}
@@ -571,7 +571,7 @@ func TestW50Images(t *testing.T) {
 		w49Fallback(t, "m1")
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("pass = %d %s", code, raw)
 		}
@@ -608,7 +608,7 @@ func TestW50Images(t *testing.T) {
 		w48InvalidFallback(t)
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("fallthrough pass = %d %s", code, raw)
 		}
@@ -628,7 +628,7 @@ func TestW50ImagesOcrTable(t *testing.T) {
 		w49Fallback(t, "m1")
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("pass = %d %s", code, raw)
 		}
@@ -656,7 +656,7 @@ func TestW50ImagesOcrTable(t *testing.T) {
 		w48InvalidFallback(t)
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("fallthrough pass = %d %s", code, raw)
 		}
@@ -678,7 +678,7 @@ func TestW50ImagesPanoramaGen(t *testing.T) {
 		w49Fallback(t, "m1")
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("pass = %d %s", code, raw)
 		}
@@ -716,7 +716,7 @@ func TestW50ImagesPanoramaGen(t *testing.T) {
 		w48InvalidFallback(t)
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("fallthrough pass = %d %s", code, raw)
 		}
@@ -736,7 +736,7 @@ func TestW50ImagesInPaint(t *testing.T) {
 		w49Fallback(t, "m1")
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("pass = %d %s", code, raw)
 		}
@@ -764,7 +764,7 @@ func TestW50ImagesInPaint(t *testing.T) {
 		w48InvalidFallback(t)
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("fallthrough pass = %d %s", code, raw)
 		}
@@ -780,12 +780,12 @@ func TestW50ImagesInPaint(t *testing.T) {
 func TestW50ImagesSamClickMatting(t *testing.T) {
 	logger := zap.NewNop()
 	h := func(m *middleware) gin_core.HandlerFunc { return m.ParamValidateForImagesSamClickMatting() }
-	body := `{"model":"m1","imgid":"i","sam_step":"s","init_image":"u"}`
+	body := `{"model":"m1","imgid":"i","sam_step":"s","init_image":"u","point_coords":[[1,1]],"point_labels":[1],"boxes":[0,0,1,1],"orig_im_size":[800,800]}`
 	t.Run("pass-click-finish-false-skips-prereport", func(t *testing.T) {
 		w49Fallback(t, "m1")
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("pass = %d %s", code, raw)
 		}
@@ -795,7 +795,7 @@ func TestW50ImagesSamClickMatting(t *testing.T) {
 		w49Fallback(t, "m1")
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", `{"model":"m1","imgid":"i","sam_step":"s","init_image":"u","click_finish":true}`)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", `{"model":"m1","imgid":"i","sam_step":"s","init_image":"u","point_coords":[[1,1]],"point_labels":[1],"boxes":[0,0,1,1],"orig_im_size":[800,800],"click_finish":true}`)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("pass = %d %s", code, raw)
 		}
@@ -805,7 +805,7 @@ func TestW50ImagesSamClickMatting(t *testing.T) {
 		w49Fallback(t, "m1")
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", `{"model":"m1","imgid":"i","sam_step":"s","init_image":"u","output_format":"bad"}`)
+		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", `{"model":"m1","imgid":"i","sam_step":"s","init_image":"u","point_coords":[[1,1]],"point_labels":[1],"boxes":[0,0,1,1],"orig_im_size":[800,800],"output_format":"bad"}`)
 		if code != http.StatusBadRequest || er.Error.Code != "1001" || !strings.Contains(er.Error.Message, "非法参数output_format") {
 			t.Fatalf("reject = %d %s", code, raw)
 		}
@@ -825,7 +825,7 @@ func TestW50ImagesSamClickMatting(t *testing.T) {
 		w48InvalidFallback(t)
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("fallthrough pass = %d %s", code, raw)
 		}
@@ -846,7 +846,7 @@ func TestW50ImagesAdsPicture(t *testing.T) {
 		w49Fallback(t, "m1")
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("pass = %d %s", code, raw)
 		}
@@ -874,7 +874,7 @@ func TestW50ImagesAdsPicture(t *testing.T) {
 		w48InvalidFallback(t)
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("fallthrough pass = %d %s", code, raw)
 		}
@@ -895,7 +895,7 @@ func TestW50ImagesBoxTextGen(t *testing.T) {
 		w49Fallback(t, "m1")
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("pass = %d %s", code, raw)
 		}
@@ -957,7 +957,7 @@ func TestW50ImagesBoxTextGen(t *testing.T) {
 		w48InvalidFallback(t)
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("fallthrough pass = %d %s", code, raw)
 		}
@@ -977,7 +977,7 @@ func TestW50ImagesDoodle(t *testing.T) {
 		w49Fallback(t, "m1")
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("pass = %d %s", code, raw)
 		}
@@ -1025,7 +1025,7 @@ func TestW50ImagesDoodle(t *testing.T) {
 		w48InvalidFallback(t)
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("fallthrough pass = %d %s", code, raw)
 		}
@@ -1045,7 +1045,7 @@ func TestW50ImagesColor(t *testing.T) {
 		w49Fallback(t, "m1")
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("pass = %d %s", code, raw)
 		}
@@ -1057,7 +1057,7 @@ func TestW50ImagesColor(t *testing.T) {
 		w49Fallback(t, "360CV_S0_V5")
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", `{"model":"360CV_S0_V5","init_image":"u"}`)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", `{"model":"360CV_S0_V5","init_image":"u"}`)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("s0 pass = %d %s", code, raw)
 		}
@@ -1094,7 +1094,7 @@ func TestW50ImagesColor(t *testing.T) {
 		w48InvalidFallback(t)
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("fallthrough pass = %d %s", code, raw)
 		}
@@ -1117,7 +1117,7 @@ func TestW50ImagesStyleTransfer(t *testing.T) {
 		w49Fallback(t, "m1")
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("pass = %d %s", code, raw)
 		}
@@ -1147,7 +1147,7 @@ func TestW50ImagesStyleTransfer(t *testing.T) {
 		w48InvalidFallback(t)
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, raw := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, raw := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("fallthrough pass = %d %s", code, raw)
 		}
@@ -1170,7 +1170,7 @@ func TestW50NoFilter(t *testing.T) {
 		w49Fallback(t, "test-model")
 		tc := newTestCache()
 		m := New(logger, tc).(*middleware)
-		code, er, inner := w48Run(t, m, tc, h(m), "/w12/echo", body)
+		code, er, inner := w48RunHold(t, m, tc, h(m), "/w12/echo", body)
 		if code != http.StatusOK || er.Error.Code != "" {
 			t.Fatalf("pass = %d %s", code, inner)
 		}

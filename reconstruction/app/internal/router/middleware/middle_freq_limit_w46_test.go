@@ -79,35 +79,36 @@ func TestW46ImagesPairsTemplate(t *testing.T) {
 	type pairCase struct {
 		name   string
 		getter func(*middleware) gin_core.HandlerFunc
+		body   string
 		v2     bool
 	}
 	pairs := []pairCase{
-		{"text2img", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImages() }, false},
-		{"styleTransfer", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesStyleTransfer() }, false},
-		{"doodle", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesDoodle() }, false},
-		{"panoramaGen", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesPanoramaGen() }, false},
-		{"boxTextGen", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesBoxTextGen() }, false},
-		{"document", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesDocument() }, false},
-		{"idPicture", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesIDPicture() }, false},
-		{"adsPicture", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesAdsPicture() }, false},
-		{"sr", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesSR() }, false},
-		{"inPaint", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesInPaint() }, false},
-		{"infer", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesInfer() }, false},
-		{"extractImageFeature", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesExtractImageFeature() }, false},
-		{"samClickMatting", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesSamClickMatting() }, false},
-		{"samAutoMask", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesSamAutoMask() }, false},
-		{"changeBg", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesChangeBg() }, true},
-		{"color", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesColor() }, false},
-		{"ocr", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesOcr() }, false},
-		{"autoRmWatermark", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesAutoRmWatermark() }, false},
-		{"ocrTable", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesOcrTable() }, false},
-		{"simpleDraw", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesSimpleDraw() }, true},
+		{"text2img", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImages() }, `{"model":"m","style":"cartoon","prompt":"p"}`, false},
+		{"styleTransfer", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesStyleTransfer() }, `{"model":"m","style":"realistic","init_image":"u"}`, false},
+		{"doodle", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesDoodle() }, `{"model":"m","prompt":"p","init_image":"u"}`, false},
+		{"panoramaGen", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesPanoramaGen() }, `{"model":"m","prompt":"p","width":1024}`, false},
+		{"boxTextGen", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesBoxTextGen() }, `{"model":"m","prompt":"p","boxes":[[0,0,1,1]],"phrases":["p"]}`, false},
+		{"document", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesDocument() }, `{"model":"m","sector":"s","keyword":"k","content":"c"}`, false},
+		{"idPicture", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesIDPicture() }, `{"model":"m","init_image":"u","bg_color":[255,255,255],"gradient_color":true,"size":[295,413]}`, false},
+		{"adsPicture", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesAdsPicture() }, `{"model":"m","kw":"k","src":"s"}`, false},
+		{"sr", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesSR() }, `{"model":"m","init_image":"u"}`, false},
+		{"inPaint", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesInPaint() }, `{"model":"m","init_image":"i","mask_image":"m"}`, false},
+		{"infer", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesInfer() }, `{"model":"m","init_image":"u"}`, false},
+		{"extractImageFeature", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesExtractImageFeature() }, `{"model":"m","imgid":"t1","init_image":"u"}`, false},
+		{"samClickMatting", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesSamClickMatting() }, `{"model":"m","imgid":"t1","sam_step":"s","init_image":"u","point_coords":[[1,1]],"point_labels":[1],"boxes":[0,0,1,1],"orig_im_size":[800,800]}`, false},
+		{"samAutoMask", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesSamAutoMask() }, `{"model":"m","imgid":"t1","sam_step":"s","init_image":"u"}`, false},
+		{"changeBg", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesChangeBg() }, `{"model":"m","init_image":"i","init_mask":"m","size":5}`, true},
+		{"color", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesColor() }, `{"model":"m","init_image":"u"}`, false},
+		{"ocr", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesOcr() }, `{"model":"m","init_image":"u"}`, false},
+		{"autoRmWatermark", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesAutoRmWatermark() }, `{"model":"m","init_image":"u"}`, false},
+		{"ocrTable", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesOcrTable() }, `{"model":"m","init_image":"u"}`, false},
+		{"simpleDraw", func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesSimpleDraw() }, `{"model":"m","apply_type":"image"}`, true},
 	}
 	for _, pc := range pairs {
 		t.Run(pc.name+"/pass", func(t *testing.T) {
 			tc := newW46Cache()
 			m := New(logger, tc).(*middleware)
-			w := w12Chain(t, logger, tc.testCache, []gin_core.HandlerFunc{w46Qid, m.InitParam(), pc.getter(m)}, "/w12/echo", `{"model":"m"}`, w12Headers())
+			w := w12Chain(t, logger, tc.testCache, []gin_core.HandlerFunc{w46Qid, m.InitParam(), pc.getter(m)}, "/w12/echo", pc.body, w12Headers())
 			if w.Code != http.StatusOK {
 				t.Fatalf("pass code = %d body %s", w.Code, w.Body.String())
 			}
@@ -133,7 +134,7 @@ func TestW46ImagesPairsTemplate(t *testing.T) {
 			tc := newW46Cache()
 			tc.m[w46Status("m")] = "0_0_" + w46NowTs() // rpm0=0/img0=0 → adjRpm=0 → 次数拒绝（ts=now 保 refill≈0）
 			m := New(logger, tc).(*middleware)
-			w := w12Chain(t, logger, tc.testCache, []gin_core.HandlerFunc{w46Qid, m.InitParam(), pc.getter(m)}, "/w12/echo", `{"model":"m"}`, w12Headers())
+			w := w12Chain(t, logger, tc.testCache, []gin_core.HandlerFunc{w46Qid, m.InitParam(), pc.getter(m)}, "/w12/echo", pc.body, w12Headers())
 			if w.Code != http.StatusTooManyRequests {
 				t.Fatalf("reject code = %d body %s", w.Code, w.Body.String())
 			}
@@ -154,15 +155,15 @@ func TestW46AdsPictureSamplesOverride(t *testing.T) {
 		m := New(logger, tc).(*middleware)
 		return w12Chain(t, logger, tc.testCache, []gin_core.HandlerFunc{w46Qid, m.InitParam(), getter(m)}, "/w12/echo", body, w12Headers())
 	}
-	w := run(func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesAdsPicture() }, `{"model":"m","samples":3}`)
+	w := run(func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesAdsPicture() }, `{"model":"m","kw":"k","src":"s","samples":3}`)
 	if w.Code != http.StatusTooManyRequests || !strings.Contains(w.Body.String(), "api-key请求图片数超出分钟限制") {
 		t.Fatalf("samples=3 expect image-limit reject, got %d %s", w.Code, w.Body.String())
 	}
-	w = run(func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesAdsPicture() }, `{"model":"m"}`)
+	w = run(func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesAdsPicture() }, `{"model":"m","kw":"k","src":"s"}`)
 	if w.Code != http.StatusOK || strings.Contains(w.Body.String(), "1005") {
 		t.Fatalf("no-samples expect pass, got %d %s", w.Code, w.Body.String())
 	}
-	w = run(func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImages() }, `{"model":"m","samples":3}`)
+	w = run(func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImages() }, `{"model":"m","style":"cartoon","prompt":"p","samples":3}`)
 	if w.Code != http.StatusOK || strings.Contains(w.Body.String(), "1005") {
 		t.Fatalf("text2img samples must be ignored (constant 1), got %d %s", w.Code, w.Body.String())
 	}
@@ -196,7 +197,7 @@ func TestW46AudioSpeechChain(t *testing.T) {
 	logger := zap.NewNop()
 	tc := newW46Cache()
 	m := New(logger, tc).(*middleware)
-	w := w12Chain(t, logger, tc.testCache, []gin_core.HandlerFunc{w46Qid, m.InitParam(), m.FreqLimitForAudioSpeech()}, "/w12/echo", `{"model":"m","input":"你好世界"}`, w12Headers())
+	w := w12ChainHold(t, logger, tc.testCache, []gin_core.HandlerFunc{w46Qid, m.InitParam(), m.FreqLimitForAudioSpeech()}, "/w12/echo", `{"model":"m","input":"你好世界"}`, w12Headers())
 	if w.Code != http.StatusOK || strings.Contains(w.Body.String(), "1005") {
 		t.Fatalf("pass = %d %s", w.Code, w.Body.String())
 	}
@@ -221,7 +222,7 @@ func TestW46ModerationsChain(t *testing.T) {
 	w46FreshFallback(t, w46KeyInfoPlain)
 	tc := newW46Cache()
 	m := New(logger, tc).(*middleware)
-	w := w12Chain(t, logger, tc.testCache, []gin_core.HandlerFunc{w46Qid, m.InitParam(), m.FreqLimitForModerations()}, "/w12/echo", `{"input":["a","bb"]}`, w12Headers())
+	w := w12ChainHold(t, logger, tc.testCache, []gin_core.HandlerFunc{w46Qid, m.InitParam(), m.FreqLimitForModerations()}, "/w12/echo", `{"input":["a","bb"]}`, w12Headers())
 	if w.Code != http.StatusOK || strings.Contains(w.Body.String(), "1005") {
 		t.Fatalf("pass = %d %s", w.Code, w.Body.String())
 	}
@@ -318,7 +319,7 @@ func TestW46ProxyChain(t *testing.T) {
 	logger := zap.NewNop()
 	tc := newW46Cache()
 	m := New(logger, tc).(*middleware)
-	w := w12Chain(t, logger, tc.testCache, []gin_core.HandlerFunc{w46Qid, m.InitParam(), m.FreqLimitForProxy()}, "/w12/echo?ref_prom=q9", "", w12Headers())
+	w := w12ChainHold(t, logger, tc.testCache, []gin_core.HandlerFunc{w46Qid, m.InitParam(), m.FreqLimitForProxy()}, "/w12/echo?ref_prom=q9", "", w12Headers())
 	if w.Code != http.StatusOK {
 		t.Fatalf("code = %d", w.Code)
 	}
@@ -328,14 +329,16 @@ func TestW46ProxyChain(t *testing.T) {
 	req, _ := http.NewRequest(http.MethodPost, "/w12/echo", nil)
 	req.Header.Set("Authorization", "Bearer testkey123")
 	req.Header.Set("Ref-Prom", "hdr-m")
-	rec := httptest.NewRecorder()
 	mux2, _ := gin_core.New(logger, gin_core.WithDisablePrometheus())
+	var cur *w12HoldGate
 	g := mux2.Group("/w12", m.FreqLimitForProxy())
 	g.POST("/echo", func(c gin_core.Context) {
 		w12Captured = c
 		c.JSON(http.StatusOK, map[string]string{})
+		cur.park(c)
 	})
-	mux2.ServeHTTP(rec, req)
+	cur = newW12HoldGate(t)
+	cur.serve(t, mux2, req)
 	if v, _ := w12Captured.Get("model"); v != "hdr-m" {
 		t.Fatalf("header fallback model = %v", v)
 	}
