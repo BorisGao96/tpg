@@ -104,6 +104,9 @@ func w44bRetrievalParam(mut func(*openai_model_entity.RetrievalStruct)) chat_ser
 }
 
 // w44bCaptureCtx — 无中间件链捕获原始 Context（终端不读体，供 do 层直呼复用）。
+// 终端持锁不返回（hold-open）：releaseContext 的 cc.ctx=nil 写被拦在 t.Cleanup close(hold)
+// 之后——直呼层 goroutine 若在用例返回后仍持有 c（ISSUE-P07-010 族），cleanup 前的最后一个
+// HB 边只有用例内自己建立的信道边；各用例须在其返回前用桩信号排空全部 spawn goroutine。
 func w44bCaptureCtx(t *testing.T, body string) (gin_core.Context, *middleware) {
 	t.Helper()
 	logger := zap.NewNop()
@@ -398,7 +401,10 @@ func (s *w44bSearchStub) i() {}
 
 // w44bAdmStub — adm_manage_api_repo.Repo 桩：GetKeyInfo 报错（getModelRedirect 原样透传
 // 模型名，B11 契约错误路）；GetModelConfig 先阻塞（func4 写 *rstLen 前的时序锚点）再返回
-// SuperParams.To.PromptTokens=promptTokens。
+// SuperParams.To.PromptTokens=promptTokens。hdrSignal 非空时在 GetKeyInfo 入口关闭一次：
+// 该桩调用发生在 func4 的 Header 读之后，close 即 func4 首个 ctx 读的完成点——消费侧在
+// 用例内 receive 后再返回，spawn goroutine 对 cc.ctx 的全部访问先于 cleanup releaseContext
+// 写（ISSUE-P07-010 同族时序缝）。
 type w44bAdmStub struct {
 	adm_manage_api_repo.Repo
 	waitRelease  <-chan struct{}
@@ -408,9 +414,14 @@ type w44bAdmStub struct {
 	cfgCalls     int
 	cfgSignalAt  int
 	cfgSignal    chan struct{}
+	hdrSignal    chan struct{} // GetKeyInfo 入口关闭——func4 的 Header 读完成点；cfgSignal 非跨程语义，此缝须独立信道
+	hdrOnce      sync.Once
 }
 
 func (s *w44bAdmStub) GetKeyInfo(c gin_core.Context, apiKey string) (adm_manage_api_entity.KeyInfoResponse, error, int) {
+	if s.hdrSignal != nil {
+		s.hdrOnce.Do(func() { close(s.hdrSignal) })
+	}
 	return adm_manage_api_entity.KeyInfoResponse{}, errors.New("stub passthrough"), 0
 }
 
@@ -504,13 +515,15 @@ func TestW44bUpdateParamByWebSearchErrorBranches(t *testing.T) {
 	// 透传同语义），与 TestW44bProcessWebSearchAndRetrievalHitPath 波4 收口先例同形；
 	// 断言面不涉 model/rstLen，语义等价。
 	wsGate := make(chan struct{})
+	hdrSig := make(chan struct{})
 	m.locationApi = &w44cLocationStub{gate: wsGate}
 	m.llmModelApi = &w44cLlmStub{resp: `{"choices":[]}`}
-	m.admManageApi = &w44bAdmStub{}
+	m.admManageApi = &w44bAdmStub{hdrSignal: hdrSig}
 	op2 := w44bWebSearchParam(func(w *openai_model_entity.WebSearchStruct) { w.SearchMode = "original_search_prioritize" })
 	op2.Model = "360gpt-emu"
 	out2, err, errno := m.updateParamByWebSearch(c, op2)
 	close(wsGate)
+	<-hdrSig                                                 // func4 的 getModelRedirect Header 读完成（GetKeyInfo 入口 HB），其 ctx 访问先于 cleanup releaseContext
 	w44cAwaitKey(t, c, "process_web_search_split_word_cost") // func3 全完成（Set 是末写）再出用例——
 	// 替身 ctx 跨用例复用面等 func3 goroutine 落账收敛（排空观测不涉语义，生产零改动）。
 	// func4 排空：func4 的 GetCnf 读侧经上一用例序（本用例内该 goroutine 于
@@ -531,7 +544,7 @@ func TestW44bUpdateParamByWebSearchErrorBranches(t *testing.T) {
 // 无注入，cost 键已打点（空结果前），QuerySplit=false 时 func3 不触拆词（keywords 零值）。
 func TestW44bUpdateParamByWebSearchEmptyBranch(t *testing.T) {
 	c, m := w44bCaptureCtx(t, "{}")
-	adm := &w44bAdmStub{promptTokens: 14}
+	adm := &w44bAdmStub{promptTokens: 14, hdrSignal: make(chan struct{})}
 	rel := make(chan struct{})
 	search := &w44bSearchStub{err: errors.New("boom"), release: rel, releaseAdm: adm}
 	adm.waitRelease = rel
@@ -555,17 +568,24 @@ func TestW44bUpdateParamByWebSearchEmptyBranch(t *testing.T) {
 	if len(out.Messages) != 1 || out.Messages[0].Role != "user" {
 		t.Fatalf("messages injected on empty = %+v", out.Messages)
 	}
-	// 空记录等价面（err nil、records 空）
+	<-adm.hdrSignal // 轮1 func4 的 getModelRedirect Header 读完成（GetKeyInfo 入口 HB）。
+	// 空记录等价面（err nil、records 空）：QuerySplit=false 时 func3 不触 location/llm 桩，
+	// 无桩停泊点，其尾段 ContextIsNil/Set 只能靠 awaitKey 键观测收口——键已在轮1 末落盘，
+	// 轮2 若复用同一 c，await 立即满足而 func3(2) 未收口（-race 实证），故轮1 await 在此
+	// 先行（轮1 键首现无歧义），轮2 换独立 c2。
+	w44cAwaitKey(t, c, "process_web_search_split_word_cost")
+	// 轮2 独立捕获 ctx：func3(2)/func4(2) 的 cc 归 c2，releaseContext 链各自闭合。
+	c2, _ := w44bCaptureCtx(t, "{}")
+	adm2 := &w44bAdmStub{promptTokens: 14, waitRelease: rel, hdrSignal: make(chan struct{})}
 	search2 := &w44bSearchStub{release: rel, releaseAdm: adm}
-	adm2 := &w44bAdmStub{promptTokens: 14, waitRelease: rel}
 	m.searchApi = search2
 	m.admManageApi = adm2
-	if _, err, errno := m.updateParamByWebSearch(c, p); err != nil || errno != 0 {
+	if _, err, errno := m.updateParamByWebSearch(c2, p); err != nil || errno != 0 {
 		t.Fatalf("empty records = %v %d", err, errno)
 	}
-	w44cAwaitKey(t, c, "process_web_search_split_word_cost") // func3 尾 Set（QuerySplit=false 仍走
-	// cost 打点+Set 路）完成后再出用例——替身 ctx 复用面等 func3 goroutine 落账收敛
-	// （排空观测不涉语义，生产零改动）。
+	<-adm2.hdrSignal                                          // 轮2 func4 Header 读完成（同轮1）
+	w44cAwaitKey(t, c2, "process_web_search_split_word_cost") // func3 尾 Set（QuerySplit=false 仍走
+	// cost 打点+Set 路）完成后再出用例——c2 全新键空间，await 无跨轮歧义。
 	if search2.calls != 1 {
 		t.Fatalf("empty records calls = %d", search2.calls)
 	}

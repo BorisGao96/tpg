@@ -339,7 +339,8 @@ func TestW44cUpdateParamByWebSearchQuerySplitModes(t *testing.T) {
 	for _, mode := range []string{"nil", "true", "false"} {
 		c, m := w44bCaptureCtx(t, "{}")
 		m.searchApi = &w44bSearchStub{}
-		m.admManageApi = &w44bAdmStub{}
+		adm := &w44bAdmStub{hdrSignal: make(chan struct{})}
+		m.admManageApi = adm
 		// 波4 GSKR 整形：gate 停 func3 于 param 元素读前（location 桩首调点），主流程 func1
 		// 剥占位写（返回时）经 close HB 有序——ISSUE-P07-010 同族，生产字节零改动。
 		gate := make(chan struct{})
@@ -362,6 +363,8 @@ func TestW44cUpdateParamByWebSearchQuerySplitModes(t *testing.T) {
 			t.Fatalf("%s: update = %v %d", mode, err, errno)
 		}
 		close(gate)
+		<-adm.hdrSignal // func4 的 getModelRedirect Header 读完成（GetKeyInfo 入口 HB）——
+		// 本桩无 release 链，func4 的 cc.ctx 读侧须用例内显式排空，先于 cleanup releaseContext。
 		deadline := time.Now().Add(2 * time.Second)
 		var lcalls int
 		var lkcalls int
