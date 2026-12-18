@@ -20,8 +20,8 @@
     "V6_dependency_counts_and_tokens": "PASS",
     "V6_dependency_status_distribution": {
       "PACKAGE_ABSENT_IN_BINARY": 10,
-      "VERSION_FEATURE_CONFIRMED": 61,
-      "PACKAGE_PREFIX_PRESENT": 11
+      "VERSION_FEATURE_CONFIRMED": 60,
+      "PACKAGE_PREFIX_PRESENT": 12
     },
     "V6_dependency_count_total": 82,
     "V7_inventory_consistency": "PASS",
