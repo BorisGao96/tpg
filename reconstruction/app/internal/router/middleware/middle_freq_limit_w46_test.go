@@ -54,9 +54,9 @@ func (c *w46Cache) Client() *redis.Client {
 	return redis.NewClient(&redis.Options{Addr: "127.0.0.1:1", DialTimeout: 100 * time.Millisecond})
 }
 
-// w46NowTs — status 第 3 段实验锚（now unixNano；ts0=now → elapsed≈0 → refill≈0，
-// 判定门取预置两段的字面值）。
-func w46NowTs() string { return strconv.FormatInt(nowUnixNano(), 10) }
+// w46FutureTs — status 第 3 段实验锚（now+60s 未来锚：elapsed∈[-60s,0) → refill∈[-rate,0]，
+// 判定门取 [seed-rate, seed] 全区间单值，插桩间隙免疫）。
+func w46FutureTs() string { return strconv.FormatInt(nowUnixNano()+60*1e9, 10) }
 
 // w46FreshFallback — GetKeyInfo 回落装载（aisg key → statusCode 0 + RateLimit 覆盖表）。
 func w46FreshFallback(t *testing.T, payload string) {
@@ -132,7 +132,7 @@ func TestW46ImagesPairsTemplate(t *testing.T) {
 		}
 		t.Run(pc.name+"/reject", func(t *testing.T) {
 			tc := newW46Cache()
-			tc.m[w46Status("m")] = "0_0_" + w46NowTs() // rpm0=0/img0=0 → adjRpm=0 → 次数拒绝（ts=now 保 refill≈0）
+			tc.m[w46Status("m")] = "0_0_" + w46FutureTs() // rpm0=0/img0=0 → adjRpm∈[-1e4,0]≤0 恒次数拒绝
 			m := New(logger, tc).(*middleware)
 			w := w12Chain(t, logger, tc.testCache, []gin_core.HandlerFunc{w46Qid, m.InitParam(), pc.getter(m)}, "/w12/echo", pc.body, w12Headers())
 			if w.Code != http.StatusTooManyRequests {
@@ -145,25 +145,25 @@ func TestW46ImagesPairsTemplate(t *testing.T) {
 	}
 }
 
-// TestW46AdsPictureSamplesOverride — AdsPicture 覆盖块：samples:3 使 adjImg=2 判图片拒绝；
+// TestW46AdsPictureSamplesOverride — AdsPicture 覆盖块：samples:3 使 adjImg<3 判图片拒绝；
 // 缺省 samples=1 → 放行（对照：text2img 模板恒 1，samples:3 不影响判定）。
 func TestW46AdsPictureSamplesOverride(t *testing.T) {
 	logger := zap.NewNop()
-	run := func(getter func(*middleware) gin_core.HandlerFunc, body string) *httptest.ResponseRecorder {
+	run := func(getter func(*middleware) gin_core.HandlerFunc, body string, seed string) *httptest.ResponseRecorder {
 		tc := newW46Cache()
-		tc.m[w46Status("m")] = "9999_2_" + w46NowTs() // adjRpm>0 / adjImg=2（ts=now 保 refill≈0）
+		tc.m[w46Status("m")] = seed
 		m := New(logger, tc).(*middleware)
 		return w12Chain(t, logger, tc.testCache, []gin_core.HandlerFunc{w46Qid, m.InitParam(), getter(m)}, "/w12/echo", body, w12Headers())
 	}
-	w := run(func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesAdsPicture() }, `{"model":"m","kw":"k","src":"s","samples":3}`)
+	w := run(func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesAdsPicture() }, `{"model":"m","kw":"k","src":"s","samples":3}`, "10001_0_"+w46FutureTs())
 	if w.Code != http.StatusTooManyRequests || !strings.Contains(w.Body.String(), "api-key请求图片数超出分钟限制") {
 		t.Fatalf("samples=3 expect image-limit reject, got %d %s", w.Code, w.Body.String())
 	}
-	w = run(func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesAdsPicture() }, `{"model":"m","kw":"k","src":"s"}`)
+	w = run(func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImagesAdsPicture() }, `{"model":"m","kw":"k","src":"s"}`, "10001_10001_"+w46FutureTs())
 	if w.Code != http.StatusOK || strings.Contains(w.Body.String(), "1005") {
 		t.Fatalf("no-samples expect pass, got %d %s", w.Code, w.Body.String())
 	}
-	w = run(func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImages() }, `{"model":"m","style":"cartoon","prompt":"p","samples":3}`)
+	w = run(func(m *middleware) gin_core.HandlerFunc { return m.FreqLimitForImages() }, `{"model":"m","style":"cartoon","prompt":"p","samples":3}`, "10001_10001_"+w46FutureTs())
 	if w.Code != http.StatusOK || strings.Contains(w.Body.String(), "1005") {
 		t.Fatalf("text2img samples must be ignored (constant 1), got %d %s", w.Code, w.Body.String())
 	}
@@ -184,7 +184,7 @@ func TestW46GenerationsDefaults(t *testing.T) {
 	}
 	// 默认模型进核心：dall-e-3_777_status 预置拒绝 → 429 次数（证明默认值流转）。
 	tc2 := newW46Cache()
-	tc2.m[w46Status("dall-e-3")] = "0_0_" + w46NowTs()
+	tc2.m[w46Status("dall-e-3")] = "0_0_" + w46FutureTs()
 	m2 := New(logger, tc2).(*middleware)
 	w = w12Chain(t, logger, tc2.testCache, []gin_core.HandlerFunc{w46Qid, m2.InitParam(), m2.FreqLimitForOpenaiImagesGenerations()}, "/w12/echo", `{"prompt":"p"}`, w12Headers())
 	if w.Code != http.StatusTooManyRequests || !strings.Contains(w.Body.String(), "api-key请求次数超出分钟限制") {
@@ -205,7 +205,7 @@ func TestW46AudioSpeechChain(t *testing.T) {
 		t.Fatalf("prompt_tokens = %v (want 4)", v)
 	}
 	tc2 := newW46Cache()
-	tc2.m[w46Status("m")] = "0_0_" + w46NowTs()
+	tc2.m[w46Status("m")] = "0_0_" + w46FutureTs()
 	m2 := New(logger, tc2).(*middleware)
 	w = w12Chain(t, logger, tc2.testCache, []gin_core.HandlerFunc{w46Qid, m2.InitParam(), m2.FreqLimitForAudioSpeech()}, "/w12/echo", `{"model":"m","input":"hi"}`, w12Headers())
 	if w.Code != http.StatusTooManyRequests || !strings.Contains(w.Body.String(), "api-key请求次数超出分钟限制") {
@@ -232,10 +232,10 @@ func TestW46ModerationsChain(t *testing.T) {
 	if v, _ := w12Captured.Get("prompt_tokens"); v != 3 {
 		t.Fatalf("prompt_tokens = %v (want 3)", v)
 	}
-	// token 直返（adjTpm=0 < promptTokens=3；无日志直返语义）。
+	// token 直返（adjTpm∈[-1.2e5,0] < promptTokens=3；无日志直返语义）。
 	w46FreshFallback(t, w46KeyInfoPlain)
 	tc2 := newW46Cache()
-	tc2.m[w46Status("mm")] = "9999_0_" + w46NowTs()
+	tc2.m[w46Status("mm")] = "9999_0_" + w46FutureTs()
 	m2 := New(logger, tc2).(*middleware)
 	w = w12Chain(t, logger, tc2.testCache, []gin_core.HandlerFunc{w46Qid, m2.InitParam(), m2.FreqLimitForModerations()}, "/w12/echo", `{"model":"mm","input":["a","bb"]}`, w12Headers())
 	if w.Code != http.StatusTooManyRequests || !strings.Contains(w.Body.String(), "api-key请求token数超出分钟限制") {
@@ -295,8 +295,8 @@ func TestW46EvaluateChain(t *testing.T) {
 	// needed 判定：flag 放行后 status 预置低 tpm → token 拒绝信封（200 包裹）。
 	w46FreshFallback(t, w46KeyInfoPlain)
 	tc4 := newW46Cache()
-	// SetNX 新键（放行本请求）；status 预置低 tpm → adjTpm≈1 < needed(≥1024) → token 拒绝信封。
-	tc4.m[w46Status("360gpt-pro")] = "100_1_" + w46NowTs()
+	// SetNX 新键（放行本请求）；status 预置 rpm=10001/低 tpm → adjTpm∈[-119999,1] < needed(≥1024)、adjRpm 封顶 100>0 → token 拒绝信封。
+	tc4.m[w46Status("360gpt-pro")] = "10001_1_" + w46FutureTs()
 	m4 := New(logger, tc4).(*middleware)
 	w = w12Chain(t, logger, tc4.testCache, []gin_core.HandlerFunc{w46Qid, m4.InitParam(), m4.FreqLimitForEvaluate()}, "/w12/echo", body, w12Headers())
 	if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), "api-key请求token数超出分钟限制") {

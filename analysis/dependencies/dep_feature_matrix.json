@@ -1,0 +1,6673 @@
+{
+ "summary": {
+  "generated_by": "automation/scripts/p09_b58_dep_matrix.py",
+  "rows": 82,
+  "recommend_upgrade": 57,
+  "recommend_keep": 25,
+  "absent_rows": 10,
+  "g1_drift_rows": [
+   "DEP-042 github.com/prometheus/common: declared v0.46.0 vs recon pin v0.45.0",
+   "DEP-047 github.com/shiena/ansicolor: declared v0.0.0-20230509054315-a9deabde6e02 vs recon pin v0.0.0-20200904210342-c7312218db18",
+   "DEP-065 go.uber.org/atomic: declared v1.11.0 vs recon pin v1.9.0",
+   "DEP-067 go.uber.org/multierr: declared v1.11.0 vs recon pin v1.9.0",
+   "DEP-075 google.golang.org/protobuf: declared v1.34.2 vs recon pin v1.34.1"
+  ],
+  "fatal_inconsistencies": [
+   "DEP-042 github.com/prometheus/common: three-way drift - buildinfo/CSV v0.46.0 vs reconstruction graph pin v0.45.0",
+   "DEP-047 github.com/shiena/ansicolor: three-way drift - buildinfo/CSV v0.0.0-20230509054315-a9deabde6e02 vs reconstruction graph pin v0.0.0-20200904210342-c7312218db18",
+   "DEP-065 go.uber.org/atomic: three-way drift - buildinfo/CSV v1.11.0 vs reconstruction graph pin v1.9.0",
+   "DEP-067 go.uber.org/multierr: three-way drift - buildinfo/CSV v1.11.0 vs reconstruction graph pin v1.9.0",
+   "DEP-075 google.golang.org/protobuf: three-way drift - buildinfo/CSV v1.34.2 vs reconstruction graph pin v1.34.1"
+  ],
+  "deep_dive_ids": [
+   "DEP-046",
+   "DEP-068",
+   "DEP-013",
+   "DEP-003",
+   "DEP-022",
+   "DEP-082"
+  ]
+ },
+ "rows": [
+  {
+   "dependency_id": "DEP-001",
+   "module_path": "github.com/KyleBanks/depth",
+   "registered_version": "v1.2.1",
+   "declared_version_buildinfo": "v1.2.1",
+   "binary_match_status_csv": "PACKAGE_ABSENT_IN_BINARY",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 0,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.2.1",
+    "note": "go.mod requires v1.2.1; go.sum pins v1.2.1 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.2.1",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/!kyle!banks/depth@v1.2.1",
+   "neighbors_in_cache": [],
+   "owned_symbols_goresym": 0,
+   "owned_symbols_pclntab": 0,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "gate": "ABSENT_ROW",
+   "recommendation": {
+    "binary_match_status": "PACKAGE_ABSENT_IN_BINARY",
+    "version_confidence": "B",
+    "action": "KEEP",
+    "note": "declared in buildinfo; zero package-prefix symbols in pclntab/goresym (link-time dead code elimination / indirect dependency never linked); attribution recorded, feature confirmation not applicable"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-002",
+   "module_path": "github.com/TheZeroSlave/zapsentry",
+   "registered_version": "v1.8.1",
+   "declared_version_buildinfo": "v1.8.1",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 22,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.8.1",
+    "note": "go.mod requires v1.8.1; go.sum pins v1.8.1 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.8.1",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/!the!zero!slave/zapsentry@v1.8.1",
+   "neighbors_in_cache": [],
+   "owned_symbols_goresym": 21,
+   "owned_symbols_pclntab": 21,
+   "owned_symbol_count_delta_vs_csv": -1,
+   "upstream_parse": {
+    "go_files": 5,
+    "func_names_total": 18,
+    "func_names_exported": 11,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 10,
+    "binary_exported_names": 7,
+    "containment": 1.0,
+    "promoted_resolved_count": 6,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 4
+   },
+   "g2_feature_hits_sample": [
+    "Check",
+    "Enabled",
+    "GetClient",
+    "NewCore",
+    "Sync",
+    "With",
+    "Write"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 7 exported hits; discrimination NONE_POSSIBLE"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-003",
+   "module_path": "github.com/beego/beego/v2",
+   "registered_version": "v2.1.6",
+   "declared_version_buildinfo": "v2.1.6",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 140,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v2.1.6",
+    "note": "go.mod requires v2.1.6; go.sum pins v2.1.6 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v2.1.6",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/beego/beego/v2@v2.1.6",
+   "neighbors_in_cache": [
+    "v2.1.4",
+    "v2.1.5"
+   ],
+   "owned_symbols_goresym": 140,
+   "owned_symbols_pclntab": 140,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 226,
+    "func_names_total": 1459,
+    "func_names_exported": 1020,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 56,
+    "binary_exported_names": 24,
+    "containment": 1.0,
+    "promoted_resolved_count": 7,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 996
+   },
+   "g2_feature_hits_sample": [
+    "Body",
+    "Bytes",
+    "Code",
+    "DefineCode",
+    "Desc",
+    "Destroy",
+    "DoRequest",
+    "Error",
+    "Errorf",
+    "Flush"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [
+     "v2.1.4",
+     "v2.1.5"
+    ],
+    "neighbor_exclusive_upstream": [
+     "ConnMaxIdletime",
+     "SetConnMaxIdleTime"
+    ]
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 24 exported hits; discrimination NONE_POSSIBLE"
+   },
+   "gaps": [],
+   "deep_dive": {
+    "curated_checks": [
+     {
+      "kind": "func",
+      "feature": "beego/v2/client/httplib.NewBeegoRequestWithCtx",
+      "hit": true,
+      "why": "linked httplib face"
+     },
+     {
+      "kind": "func",
+      "feature": "beego/v2/core/logs.(*connWriter).WriteMsg",
+      "hit": true,
+      "why": "linked core/logs face"
+     },
+     {
+      "kind": "absent_func",
+      "feature": "beego/v2/client/orm.ConnMaxIdletime",
+      "hit": true,
+      "why": "v2.1.6-exclusive DBOption (client/orm/db_alias.go:601); client/orm is an unlinked package, DCE-expected absence"
+     },
+     {
+      "kind": "absent_func",
+      "feature": "beego/v2.SetConnMaxIdleTime",
+      "hit": true,
+      "why": "v2.1.6-exclusive orm alias method (client/orm/db_alias.go:451); unlinked package, DCE-expected absence"
+     }
+    ]
+   }
+  },
+  {
+   "dependency_id": "DEP-004",
+   "module_path": "github.com/beorn7/perks",
+   "registered_version": "v1.0.1",
+   "declared_version_buildinfo": "v1.0.1",
+   "binary_match_status_csv": "PACKAGE_ABSENT_IN_BINARY",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 0,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.0.1",
+    "note": "go.mod requires v1.0.1; go.sum pins v1.0.1 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.0.1",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/beorn7/perks@v1.0.1",
+   "neighbors_in_cache": [],
+   "owned_symbols_goresym": 0,
+   "owned_symbols_pclntab": 0,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "gate": "ABSENT_ROW",
+   "recommendation": {
+    "binary_match_status": "PACKAGE_ABSENT_IN_BINARY",
+    "version_confidence": "B",
+    "action": "KEEP",
+    "note": "declared in buildinfo; zero package-prefix symbols in pclntab/goresym (link-time dead code elimination / indirect dependency never linked); attribution recorded, feature confirmation not applicable"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-005",
+   "module_path": "github.com/cespare/xxhash/v2",
+   "registered_version": "v2.3.0",
+   "declared_version_buildinfo": "v2.3.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 3,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v2.3.0",
+    "note": "go.mod requires v2.3.0; go.sum pins v2.3.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v2.3.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/cespare/xxhash/v2@v2.3.0",
+   "neighbors_in_cache": [
+    "v2.2.0"
+   ],
+   "owned_symbols_goresym": 3,
+   "owned_symbols_pclntab": 3,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 7,
+    "func_names_total": 33,
+    "func_names_exported": 15,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 3,
+    "binary_exported_names": 2,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 13
+   },
+   "g2_feature_hits_sample": [
+    "Sum64",
+    "Write"
+   ],
+   "g3_string_gate": {
+    "attempted": true,
+    "candidates": 9,
+    "hits": [
+     {
+      "literal": "encoding/binary",
+      "census_va": "0xec9870",
+      "upstream_file": "xxhash.go"
+     },
+     {
+      "literal": "github.com/cespare/xxhash/v2",
+      "census_va": "0x1b1dd6d",
+      "upstream_file": "xxhsum/xxhsum.go"
+     },
+     {
+      "literal": "xxhash: invalid hash state identifier",
+      "census_va": "0x111b99a",
+      "upstream_file": "xxhash.go"
+     },
+     {
+      "literal": "xxhash: invalid hash state size",
+      "census_va": "0x1112a13",
+      "upstream_file": "xxhash.go"
+     }
+    ],
+    "hit_count": 4
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [
+     "v2.2.0"
+    ],
+    "neighbor_exclusive_upstream": [
+     "NewWithSeed",
+     "ResetWithSeed"
+    ]
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G3 string fingerprint 4 hits; discrimination NONE_POSSIBLE"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-006",
+   "module_path": "github.com/dgryski/go-rendezvous",
+   "registered_version": "v0.0.0-20200823014737-9f7001d12a5f",
+   "declared_version_buildinfo": "v0.0.0-20200823014737-9f7001d12a5f",
+   "binary_match_status_csv": "PACKAGE_ABSENT_IN_BINARY",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 0,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v0.0.0-20200823014737-9f7001d12a5f",
+    "note": "go.mod requires v0.0.0-20200823014737-9f7001d12a5f; go.sum pins v0.0.0-20200823014737-9f7001d12a5f (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v0.0.0-20200823014737-9f7001d12a5f",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/dgryski/go-rendezvous@v0.0.0-20200823014737-9f7001d12a5f",
+   "neighbors_in_cache": [],
+   "owned_symbols_goresym": 0,
+   "owned_symbols_pclntab": 0,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "gate": "ABSENT_ROW",
+   "recommendation": {
+    "binary_match_status": "PACKAGE_ABSENT_IN_BINARY",
+    "version_confidence": "B",
+    "action": "KEEP",
+    "note": "declared in buildinfo; zero package-prefix symbols in pclntab/goresym (link-time dead code elimination / indirect dependency never linked); attribution recorded, feature confirmation not applicable"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-007",
+   "module_path": "github.com/fatih/structs",
+   "registered_version": "v1.1.0",
+   "declared_version_buildinfo": "v1.1.0",
+   "binary_match_status_csv": "PACKAGE_ABSENT_IN_BINARY",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 0,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "NOT_IN_RECON_GRAPH",
+    "pinned_version": "v1.1.0",
+    "note": "module not required by reconstruction go.mod; go.sum carries only stale module-graph hash lines at v1.1.0 (artifact of dependencies' go.mod files), not a selected pin"
+   },
+   "recon_go_mod_require_version": null,
+   "g1_pass": false,
+   "upstream_root": "/home/bas/tpg-harness/p09b58-modcache/github.com/fatih/structs@v1.1.0",
+   "neighbors_in_cache": [],
+   "owned_symbols_goresym": 0,
+   "owned_symbols_pclntab": 0,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "gate": "ABSENT_ROW",
+   "recommendation": {
+    "binary_match_status": "PACKAGE_ABSENT_IN_BINARY",
+    "version_confidence": "B",
+    "action": "KEEP",
+    "note": "declared in buildinfo; zero package-prefix symbols in pclntab/goresym (link-time dead code elimination / indirect dependency never linked); attribution recorded, feature confirmation not applicable"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-008",
+   "module_path": "github.com/fsnotify/fsnotify",
+   "registered_version": "v1.7.0",
+   "declared_version_buildinfo": "v1.7.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 16,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.7.0",
+    "note": "go.mod requires v1.7.0; go.sum pins v1.7.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.7.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/fsnotify/fsnotify@v1.7.0",
+   "neighbors_in_cache": [
+    "v1.9.0"
+   ],
+   "owned_symbols_goresym": 16,
+   "owned_symbols_pclntab": 16,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 27,
+    "func_names_total": 64,
+    "func_names_exported": 16,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 8,
+    "binary_exported_names": 3,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 13
+   },
+   "g2_feature_hits_sample": [
+    "AddWith",
+    "Close",
+    "NewBufferedWatcher"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "ONE_SIDED",
+    "positives": [],
+    "negatives": [
+     "Diff",
+     "DiffMatch",
+     "GetGroupedOpCodes",
+     "GetOpCodes"
+    ],
+    "neighbor_versions": [
+     "v1.9.0"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 3 exported hits; discrimination ONE_SIDED"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-009",
+   "module_path": "github.com/gabriel-vasile/mimetype",
+   "registered_version": "v1.4.3",
+   "declared_version_buildinfo": "v1.4.3",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 238,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.4.3",
+    "note": "go.mod requires v1.4.3; go.sum pins v1.4.3 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.4.3",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/gabriel-vasile/mimetype@v1.4.3",
+   "neighbors_in_cache": [
+    "v1.4.12",
+    "v1.4.13",
+    "v1.4.16",
+    "v1.4.8"
+   ],
+   "owned_symbols_goresym": 238,
+   "owned_symbols_pclntab": 238,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 21,
+    "func_names_total": 154,
+    "func_names_exported": 76,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 119,
+    "binary_exported_names": 64,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 12
+   },
+   "g2_feature_hits_sample": [
+    "Aaf",
+    "Aiff",
+    "Avi",
+    "CRX",
+    "Class",
+    "Csv",
+    "Dbf",
+    "Dcm",
+    "DetectReader",
+    "DjVu"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "ONE_SIDED",
+    "positives": [],
+    "negatives": [
+     "AAC",
+     "AMp4",
+     "APK",
+     "AVIF",
+     "Advance",
+     "Amf",
+     "Amr",
+     "Ape",
+     "Apng",
+     "Ar"
+    ],
+    "neighbor_versions": [
+     "v1.4.12",
+     "v1.4.13",
+     "v1.4.16",
+     "v1.4.8"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 64 exported hits; discrimination ONE_SIDED"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-010",
+   "module_path": "github.com/getsentry/sentry-go",
+   "registered_version": "v0.11.0",
+   "declared_version_buildinfo": "v0.11.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 281,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v0.11.0",
+    "note": "go.mod requires v0.11.0; go.sum pins v0.11.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v0.11.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/getsentry/sentry-go@v0.11.0",
+   "neighbors_in_cache": [],
+   "owned_symbols_goresym": 285,
+   "owned_symbols_pclntab": 285,
+   "owned_symbol_count_delta_vs_csv": 4,
+   "upstream_parse": {
+    "go_files": 45,
+    "func_names_total": 180,
+    "func_names_exported": 96,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 117,
+    "binary_exported_names": 74,
+    "containment": 1.0,
+    "promoted_resolved_count": 22,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 22
+   },
+   "g2_feature_hits_sample": [
+    "AddBreadcrumb",
+    "AddEventProcessor",
+    "After",
+    "ApplyToEvent",
+    "BindClient",
+    "Bool",
+    "CaptureEvent",
+    "CaptureException",
+    "CaptureMessage",
+    "Clear"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 74 exported hits; discrimination NONE_POSSIBLE"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-011",
+   "module_path": "github.com/gin-contrib/pprof",
+   "registered_version": "v1.3.0",
+   "declared_version_buildinfo": "v1.3.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 13,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.3.0",
+    "note": "go.mod requires v1.3.0; go.sum pins v1.3.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.3.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/gin-contrib/pprof@v1.3.0",
+   "neighbors_in_cache": [
+    "v1.5.8"
+   ],
+   "owned_symbols_goresym": 13,
+   "owned_symbols_pclntab": 13,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 3,
+    "func_names_total": 5,
+    "func_names_exported": 2,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 2,
+    "binary_exported_names": 1,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 1
+   },
+   "g2_feature_hits_sample": [
+    "RouteRegister"
+   ],
+   "g3_string_gate": {
+    "attempted": true,
+    "candidates": 4,
+    "hits": [
+     {
+      "literal": "github.com/gin-contrib/pprof",
+      "census_va": "0x1b1de88",
+      "upstream_file": "example/default/server.go"
+     },
+     {
+      "literal": "github.com/gin-gonic/gin",
+      "census_va": "0xee456d",
+      "upstream_file": "pprof.go"
+     },
+     {
+      "literal": "net/http/pprof",
+      "census_va": "0xec7682",
+      "upstream_file": "pprof.go"
+     }
+    ],
+    "hit_count": 3
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [
+     "v1.5.8"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G3 string fingerprint 3 hits; discrimination NONE_POSSIBLE"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-012",
+   "module_path": "github.com/gin-contrib/sse",
+   "registered_version": "v0.1.0",
+   "declared_version_buildinfo": "v0.1.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 15,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v0.1.0",
+    "note": "go.mod requires v0.1.0; go.sum pins v0.1.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v0.1.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/gin-contrib/sse@v0.1.0",
+   "neighbors_in_cache": [
+    "v1.1.0",
+    "v1.1.2"
+   ],
+   "owned_symbols_goresym": 15,
+   "owned_symbols_pclntab": 15,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 3,
+    "func_names_total": 13,
+    "func_names_exported": 5,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 9,
+    "binary_exported_names": 4,
+    "containment": 1.0,
+    "promoted_resolved_count": 1,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 1
+   },
+   "g2_feature_hits_sample": [
+    "Encode",
+    "Render",
+    "WriteContentType",
+    "WriteString"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [
+     "v1.1.0",
+     "v1.1.2"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 4 exported hits; discrimination NONE_POSSIBLE"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-013",
+   "module_path": "github.com/gin-gonic/gin",
+   "registered_version": "v1.10.0",
+   "declared_version_buildinfo": "v1.10.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 441,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.10.0",
+    "note": "go.mod requires v1.10.0; go.sum pins v1.10.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.10.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/gin-gonic/gin@v1.10.0",
+   "neighbors_in_cache": [
+    "v1.10.1",
+    "v1.11.0",
+    "v1.12.0",
+    "v1.9.1"
+   ],
+   "owned_symbols_goresym": 440,
+   "owned_symbols_pclntab": 440,
+   "owned_symbol_count_delta_vs_csv": -1,
+   "upstream_parse": {
+    "go_files": 53,
+    "func_names_total": 315,
+    "func_names_exported": 211,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 236,
+    "binary_exported_names": 176,
+    "containment": 1.0,
+    "promoted_resolved_count": 4,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 35
+   },
+   "g2_feature_hits_sample": [
+    "Abort",
+    "AbortWithError",
+    "AbortWithStatus",
+    "AbortWithStatusJSON",
+    "AddParam",
+    "Any",
+    "AsciiJSON",
+    "BasePath",
+    "Bind",
+    "BindBody"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "ONE_SIDED",
+    "positives": [],
+    "negatives": [
+     "AbortWithStatusPureJSON",
+     "BSON",
+     "BindPlain",
+     "Delete",
+     "GetError",
+     "GetErrorSlice",
+     "GetFloat32",
+     "GetFloat32Slice",
+     "GetFloat64Slice",
+     "GetInt16"
+    ],
+    "neighbor_versions": [
+     "v1.10.1",
+     "v1.11.0",
+     "v1.12.0",
+     "v1.9.1"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 176 exported hits; discrimination ONE_SIDED"
+   },
+   "gaps": [],
+   "deep_dive": {
+    "curated_checks": [
+     {
+      "kind": "func",
+      "feature": "gin.(*Context).ShouldBindBodyWithJSON",
+      "hit": true,
+      "why": "v1.10.0-new API (absent in v1.9.1), linked in binary -> binary >= v1.10.0 at symbol level"
+     },
+     {
+      "kind": "func",
+      "feature": "gin.(*Context).ShouldBindBodyWithYAML",
+      "hit": true,
+      "why": "v1.10.0-new API, linked in binary"
+     },
+     {
+      "kind": "func",
+      "feature": "gin.(*Context).ShouldBindBodyWithXML",
+      "hit": true,
+      "why": "v1.10.0-new API, linked in binary"
+     },
+     {
+      "kind": "func",
+      "feature": "gin.(*Context).ShouldBindBodyWithTOML",
+      "hit": true,
+      "why": "v1.10.0-new API, linked in binary"
+     },
+     {
+      "kind": "census",
+      "feature": "cannot read nil body",
+      "hit": true,
+      "census_va": [
+       "0x1103cc8"
+      ],
+      "why": "v1.10.0 context.go:908 GetRawData error (absent from v1.9.1)"
+     },
+     {
+      "kind": "census",
+      "feature": "application/yaml; charset=utf-8",
+      "hit": true,
+      "census_va": [
+       "0x1112a13"
+      ],
+      "why": "v1.10.0 render/yaml.go:18 yamlContentType (v1.9.1 had application/x-yaml; charset=utf-8)"
+     },
+     {
+      "kind": "absent_census_note",
+      "feature": "application/x-yaml",
+      "present_with_attribution": true,
+      "census_va": [
+       "0x1100fe7"
+      ],
+      "note": "the x-yaml form IS in the census but its carrier is beego httplib (beego/v2/client/httplib/httplib.go), not gin; disclosed to preempt a false counterexample"
+     },
+     {
+      "kind": "absent_func",
+      "feature": "gin.(*Engine).BasicAuthForProxy",
+      "hit": true,
+      "why": "v1.10.0-new API that stays unlinked (app never calls it); DCE-expected absence, no discrimination value"
+     }
+    ]
+   }
+  },
+  {
+   "dependency_id": "DEP-014",
+   "module_path": "github.com/go-logr/logr",
+   "registered_version": "v1.2.3",
+   "declared_version_buildinfo": "v1.2.3",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 28,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.2.3",
+    "note": "go.mod requires v1.2.3; go.sum pins v1.2.3 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.2.3",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/go-logr/logr@v1.2.3",
+   "neighbors_in_cache": [
+    "v1.4.3",
+    "v1.4.4"
+   ],
+   "owned_symbols_goresym": 28,
+   "owned_symbols_pclntab": 28,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 5,
+    "func_names_total": 50,
+    "func_names_exported": 29,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 21,
+    "binary_exported_names": 10,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 19
+   },
+   "g2_feature_hits_sample": [
+    "AddCallDepth",
+    "AddName",
+    "AddValues",
+    "Enabled",
+    "Error",
+    "FormatError",
+    "FormatInfo",
+    "GetDepth",
+    "Info",
+    "Init"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "ONE_SIDED",
+    "positives": [],
+    "negatives": [
+     "FromContextAsSlogLogger",
+     "FromSlogHandler",
+     "GetLevel",
+     "GetV",
+     "Handle",
+     "IsZero",
+     "NewContextWithSlogLogger",
+     "NewLogr",
+     "NewSlogHandler",
+     "NewWithInterface"
+    ],
+    "neighbor_versions": [
+     "v1.4.3",
+     "v1.4.4"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 10 exported hits; discrimination ONE_SIDED"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-015",
+   "module_path": "github.com/go-logr/stdr",
+   "registered_version": "v1.2.2",
+   "declared_version_buildinfo": "v1.2.2",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 25,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.2.2",
+    "note": "go.mod requires v1.2.2; go.sum pins v1.2.2 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.2.2",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/go-logr/stdr@v1.2.2",
+   "neighbors_in_cache": [],
+   "owned_symbols_goresym": 25,
+   "owned_symbols_pclntab": 25,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 2,
+    "func_names_total": 14,
+    "func_names_exported": 10,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 8,
+    "binary_exported_names": 8,
+    "containment": 1.0,
+    "promoted_resolved_count": 7,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 2
+   },
+   "g2_feature_hits_sample": [
+    "Enabled",
+    "Error",
+    "GetUnderlying",
+    "Info",
+    "NewWithOptions",
+    "WithCallDepth",
+    "WithName",
+    "WithValues"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 8 exported hits; discrimination NONE_POSSIBLE"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-016",
+   "module_path": "github.com/go-openapi/jsonpointer",
+   "registered_version": "v0.21.0",
+   "declared_version_buildinfo": "v0.21.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 1,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v0.21.0",
+    "note": "go.mod requires v0.21.0; go.sum pins v0.21.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v0.21.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/go-openapi/jsonpointer@v0.21.0",
+   "neighbors_in_cache": [
+    "v0.19.5"
+   ],
+   "owned_symbols_goresym": 1,
+   "owned_symbols_pclntab": 1,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 1,
+    "func_names_total": 20,
+    "func_names_exported": 11,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 0,
+    "binary_exported_names": 0,
+    "containment": null,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 11
+   },
+   "g2_feature_hits_sample": [],
+   "g3_string_gate": {
+    "attempted": true,
+    "candidates": 11,
+    "hits": [
+     {
+      "literal": "github.com/go-openapi/swag",
+      "census_va": "0xee92af",
+      "upstream_file": "pointer.go"
+     }
+    ],
+    "hit_count": 1
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [
+     "v0.19.5"
+    ],
+    "neighbor_exclusive_upstream": [
+     "Offset"
+    ]
+   },
+   "recommendation": {
+    "binary_match_status": "PACKAGE_PREFIX_PRESENT",
+    "version_confidence": "B",
+    "action": "KEEP",
+    "note": "G2/G3 below threshold: exported overlap 0, string hits 1"
+   },
+   "gaps": [
+    "G2/G3 below threshold: exported overlap 0, string hits 1"
+   ]
+  },
+  {
+   "dependency_id": "DEP-017",
+   "module_path": "github.com/go-openapi/jsonreference",
+   "registered_version": "v0.21.0",
+   "declared_version_buildinfo": "v0.21.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 1,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v0.21.0",
+    "note": "go.mod requires v0.21.0; go.sum pins v0.21.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v0.21.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/go-openapi/jsonreference@v0.21.0",
+   "neighbors_in_cache": [
+    "v0.19.6",
+    "v0.20.0"
+   ],
+   "owned_symbols_goresym": 1,
+   "owned_symbols_pclntab": 1,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 2,
+    "func_names_total": 14,
+    "func_names_exported": 9,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 0,
+    "binary_exported_names": 0,
+    "containment": null,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 9
+   },
+   "g2_feature_hits_sample": [],
+   "g3_string_gate": {
+    "attempted": true,
+    "candidates": 6,
+    "hits": [
+     {
+      "literal": "github.com/go-openapi/jsonpointer",
+      "census_va": "0xef67f6",
+      "upstream_file": "reference.go"
+     },
+     {
+      "literal": "github.com/go-openapi/jsonreference/internal",
+      "census_va": "0x1bd2556",
+      "upstream_file": "reference.go"
+     }
+    ],
+    "hit_count": 2
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [
+     "v0.19.6",
+     "v0.20.0"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "PACKAGE_PREFIX_PRESENT",
+    "version_confidence": "B",
+    "action": "KEEP",
+    "note": "G2/G3 below threshold: exported overlap 0, string hits 2"
+   },
+   "gaps": [
+    "G2/G3 below threshold: exported overlap 0, string hits 2"
+   ]
+  },
+  {
+   "dependency_id": "DEP-018",
+   "module_path": "github.com/go-openapi/spec",
+   "registered_version": "v0.21.0",
+   "declared_version_buildinfo": "v0.21.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 3,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v0.21.0",
+    "note": "go.mod requires v0.21.0; go.sum pins v0.21.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v0.21.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/go-openapi/spec@v0.21.0",
+   "neighbors_in_cache": [
+    "v0.20.4",
+    "v0.20.6"
+   ],
+   "owned_symbols_goresym": 3,
+   "owned_symbols_pclntab": 3,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 32,
+    "func_names_total": 207,
+    "func_names_exported": 168,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 0,
+    "binary_exported_names": 0,
+    "containment": null,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 168
+   },
+   "g2_feature_hits_sample": [],
+   "g3_string_gate": {
+    "attempted": true,
+    "candidates": 115,
+    "hits": [
+     {
+      "literal": "#/definitions/",
+      "census_va": "0x1183507",
+      "upstream_file": "expander.go"
+     },
+     {
+      "literal": "authorizationUrl",
+      "census_va": "0x11f5140",
+      "upstream_file": "security_scheme.go"
+     },
+     {
+      "literal": "description,omitempty",
+      "census_va": "0xf007c4",
+      "upstream_file": "security_scheme.go"
+     },
+     {
+      "literal": "email,omitempty",
+      "census_va": "0xeeda26",
+      "upstream_file": "contact_info.go"
+     },
+     {
+      "literal": "exclusiveMaximum",
+      "census_va": "0x1206006",
+      "upstream_file": "validations.go"
+     },
+     {
+      "literal": "exclusiveMinimum",
+      "census_va": "0x1206006",
+      "upstream_file": "validations.go"
+     },
+     {
+      "literal": "github.com/go-openapi/jsonpointer",
+      "census_va": "0xef67f6",
+      "upstream_file": "security_scheme.go"
+     },
+     {
+      "literal": "github.com/go-openapi/jsonreference",
+      "census_va": "0x1b1df75",
+      "upstream_file": "ref.go"
+     },
+     {
+      "literal": "github.com/go-openapi/swag",
+      "census_va": "0xee92af",
+      "upstream_file": "paths.go"
+     },
+     {
+      "literal": "headers,omitempty",
+      "census_va": "0xef4acc",
+      "upstream_file": "response.go"
+     }
+    ],
+    "hit_count": 18
+   },
+   "version_discrimination": {
+    "level": "ONE_SIDED",
+    "positives": [],
+    "negatives": [
+     "Asset",
+     "AssetDigest",
+     "AssetDir",
+     "AssetInfo",
+     "AssetNames",
+     "AssetString",
+     "Digests",
+     "IsDir",
+     "ModTime",
+     "Mode"
+    ],
+    "neighbor_versions": [
+     "v0.20.4",
+     "v0.20.6"
+    ],
+    "neighbor_exclusive_upstream": [
+     "GetInt"
+    ]
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G3 string fingerprint 18 hits; discrimination ONE_SIDED"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-019",
+   "module_path": "github.com/go-openapi/swag",
+   "registered_version": "v0.23.0",
+   "declared_version_buildinfo": "v0.23.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 17,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v0.23.0",
+    "note": "go.mod requires v0.23.0; go.sum pins v0.23.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v0.23.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/go-openapi/swag@v0.23.0",
+   "neighbors_in_cache": [
+    "v0.19.15"
+   ],
+   "owned_symbols_goresym": 18,
+   "owned_symbols_pclntab": 18,
+   "owned_symbol_count_delta_vs_csv": 1,
+   "upstream_parse": {
+    "go_files": 14,
+    "func_names_total": 193,
+    "func_names_exported": 154,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 8,
+    "binary_exported_names": 3,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 151
+   },
+   "g2_feature_hits_sample": [
+    "Len",
+    "Less",
+    "Swap"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [
+     "v0.19.15"
+    ],
+    "neighbor_exclusive_upstream": [
+     "BorrowBuffer",
+     "BorrowLexems",
+     "BorrowMatches",
+     "BorrowSplitter",
+     "Close",
+     "MarshalYAML",
+     "Read",
+     "RedeemBuffer",
+     "RedeemLexems",
+     "RedeemMatches",
+     "RedeemSplitter"
+    ]
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 3 exported hits; discrimination NONE_POSSIBLE"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-020",
+   "module_path": "github.com/go-playground/locales",
+   "registered_version": "v0.14.1",
+   "declared_version_buildinfo": "v0.14.1",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 2,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v0.14.1",
+    "note": "go.mod requires v0.14.1; go.sum pins v0.14.1 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v0.14.1",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/go-playground/locales@v0.14.1",
+   "neighbors_in_cache": [
+    "v0.14.2"
+   ],
+   "owned_symbols_goresym": 2,
+   "owned_symbols_pclntab": 2,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 767,
+    "func_names_total": 59,
+    "func_names_exported": 44,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 1,
+    "binary_exported_names": 1,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 43
+   },
+   "g2_feature_hits_sample": [
+    "String"
+   ],
+   "g3_string_gate": {
+    "attempted": true,
+    "candidates": 400,
+    "hits": [],
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [
+     "v0.14.2"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "PACKAGE_PREFIX_PRESENT",
+    "version_confidence": "B",
+    "action": "KEEP",
+    "note": "G2/G3 below threshold: exported overlap 1, string hits 0"
+   },
+   "gaps": [
+    "G2/G3 below threshold: exported overlap 1, string hits 0"
+   ]
+  },
+  {
+   "dependency_id": "DEP-021",
+   "module_path": "github.com/go-playground/universal-translator",
+   "registered_version": "v0.18.1",
+   "declared_version_buildinfo": "v0.18.1",
+   "binary_match_status_csv": "PACKAGE_ABSENT_IN_BINARY",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 0,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v0.18.1",
+    "note": "go.mod requires v0.18.1; go.sum pins v0.18.1 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v0.18.1",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/go-playground/universal-translator@v0.18.1",
+   "neighbors_in_cache": [
+    "v0.18.2"
+   ],
+   "owned_symbols_goresym": 0,
+   "owned_symbols_pclntab": 0,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "gate": "ABSENT_ROW",
+   "recommendation": {
+    "binary_match_status": "PACKAGE_ABSENT_IN_BINARY",
+    "version_confidence": "B",
+    "action": "KEEP",
+    "note": "declared in buildinfo; zero package-prefix symbols in pclntab/goresym (link-time dead code elimination / indirect dependency never linked); attribution recorded, feature confirmation not applicable"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-022",
+   "module_path": "github.com/go-playground/validator/v10",
+   "registered_version": "v10.20.0",
+   "declared_version_buildinfo": "v10.20.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 274,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v10.20.0",
+    "note": "go.mod requires v10.20.0; go.sum pins v10.20.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v10.20.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/go-playground/validator/v10@v10.20.0",
+   "neighbors_in_cache": [
+    "v10.17.0",
+    "v10.19.0",
+    "v10.21.0",
+    "v10.27.0",
+    "v10.30.1",
+    "v10.30.6"
+   ],
+   "owned_symbols_goresym": 274,
+   "owned_symbols_pclntab": 274,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 43,
+    "func_names_total": 270,
+    "func_names_exported": 63,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 244,
+    "binary_exported_names": 53,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 10
+   },
+   "g2_feature_hits_sample": [
+    "ActualTag",
+    "Current",
+    "Error",
+    "ExtractType",
+    "Field",
+    "FieldName",
+    "Get",
+    "GetStructFieldOK",
+    "GetStructFieldOK2",
+    "GetStructFieldOKAdvanced"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "ONE_SIDED",
+    "positives": [],
+    "negatives": [
+     "ValidatorValue",
+     "VarWithKey",
+     "VarWithKeyCtx",
+     "WithTagNameFuncBlankOmit"
+    ],
+    "neighbor_versions": [
+     "v10.17.0",
+     "v10.19.0",
+     "v10.21.0",
+     "v10.27.0",
+     "v10.30.1",
+     "v10.30.6"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 53 exported hits; discrimination ONE_SIDED"
+   },
+   "gaps": [],
+   "deep_dive": {
+    "curated_checks": [
+     {
+      "kind": "func",
+      "feature": "validator/v10.isBase32",
+      "hit": true,
+      "why": "added in v10.20.0 (absent in v10.19.0)"
+     },
+     {
+      "kind": "func",
+      "feature": "validator/v10.isIso3166Alpha2EU",
+      "hit": true,
+      "why": "added in v10.20.0 EU-member validators"
+     },
+     {
+      "kind": "func",
+      "feature": "validator/v10.isIso3166Alpha3EU",
+      "hit": true,
+      "why": "added in v10.20.0"
+     },
+     {
+      "kind": "func",
+      "feature": "validator/v10.isIso3166AlphaNumericEU",
+      "hit": true,
+      "why": "added in v10.20.0"
+     },
+     {
+      "kind": "absent_func",
+      "feature": "validator/v10.isMongoDBObjectId",
+      "hit": true,
+      "why": "re-added in v10.21.0 only; absence proves binary is not v10.21"
+     },
+     {
+      "kind": "absent_func",
+      "feature": "validator/v10.registerCardinals",
+      "hit": true,
+      "why": "v10.21.0-only; absence proves binary is not v10.21"
+     }
+    ]
+   }
+  },
+  {
+   "dependency_id": "DEP-023",
+   "module_path": "github.com/go-redis/redis/v8",
+   "registered_version": "v8.11.5",
+   "declared_version_buildinfo": "v8.11.5",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 4333,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v8.11.5",
+    "note": "go.mod requires v8.11.5; go.sum pins v8.11.5 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v8.11.5",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/go-redis/redis/v8@v8.11.5",
+   "neighbors_in_cache": [],
+   "owned_symbols_goresym": 4348,
+   "owned_symbols_pclntab": 4348,
+   "owned_symbol_count_delta_vs_csv": 15,
+   "upstream_parse": {
+    "go_files": 40,
+    "func_names_total": 747,
+    "func_names_exported": 528,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 519,
+    "binary_exported_names": 395,
+    "containment": 1.0,
+    "promoted_resolved_count": 2,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 133
+   },
+   "g2_feature_hits_sample": [
+    "AddHook",
+    "Append",
+    "AppendArg",
+    "Args",
+    "Auth",
+    "AuthACL",
+    "BLMove",
+    "BLPop",
+    "BRPop",
+    "BRPopLPush"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 395 exported hits; discrimination NONE_POSSIBLE"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-024",
+   "module_path": "github.com/go-sql-driver/mysql",
+   "registered_version": "v1.7.1",
+   "declared_version_buildinfo": "v1.7.1",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 153,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "NOT_IN_RECON_GRAPH",
+    "pinned_version": null,
+    "note": "module absent from the reconstruction module graph (neither go.mod require nor go.sum); the original binary's dep enters the graph via not-yet-reconstructed internal packages"
+   },
+   "recon_go_mod_require_version": null,
+   "g1_pass": false,
+   "upstream_root": "/home/bas/tpg-harness/p09b58-modcache/github.com/go-sql-driver/mysql@v1.7.1",
+   "neighbors_in_cache": [
+    "v1.7.0",
+    "v1.9.3"
+   ],
+   "owned_symbols_goresym": 154,
+   "owned_symbols_pclntab": 154,
+   "owned_symbol_count_delta_vs_csv": 1,
+   "upstream_parse": {
+    "go_files": 23,
+    "func_names_total": 151,
+    "func_names_exported": 60,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 112,
+    "binary_exported_names": 41,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 19
+   },
+   "g2_feature_hits_sample": [
+    "Begin",
+    "BeginTx",
+    "CheckNamedValue",
+    "Clone",
+    "Close",
+    "ColumnConverter",
+    "ColumnTypeDatabaseTypeName",
+    "ColumnTypeNullable",
+    "ColumnTypePrecisionScale",
+    "ColumnTypeScanType"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "ONE_SIDED",
+    "positives": [],
+    "negatives": [
+     "AllLastInsertIds",
+     "AllRowsAffected",
+     "Apply",
+     "BeforeConnect",
+     "Charset",
+     "DeregisterDialContext",
+     "EnableCompression",
+     "Print",
+     "TimeTruncate"
+    ],
+    "neighbor_versions": [
+     "v1.7.0",
+     "v1.9.3"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "PACKAGE_PREFIX_PRESENT",
+    "version_confidence": "B",
+    "action": "KEEP",
+    "note": "G1 gap: module absent from the reconstruction module graph (neither go.mod require nor go.sum); the original binary's dep enters the graph via not-yet-reconstructed internal packages"
+   },
+   "gaps": [
+    "G1 gap: module absent from the reconstruction module graph (neither go.mod require nor go.sum); the original binary's dep enters the graph via not-yet-reconstructed internal packages"
+   ]
+  },
+  {
+   "dependency_id": "DEP-025",
+   "module_path": "github.com/google/go-querystring",
+   "registered_version": "v1.1.0",
+   "declared_version_buildinfo": "v1.1.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 1,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "NOT_IN_RECON_GRAPH",
+    "pinned_version": "v1.0.0",
+    "note": "module not required by reconstruction go.mod; go.sum carries only stale module-graph hash lines at v1.0.0 (artifact of dependencies' go.mod files), not a selected pin"
+   },
+   "recon_go_mod_require_version": null,
+   "g1_pass": false,
+   "upstream_root": "/home/bas/tpg-harness/p09b58-modcache/github.com/google/go-querystring@v1.1.0",
+   "neighbors_in_cache": [
+    "v1.0.0"
+   ],
+   "owned_symbols_goresym": 1,
+   "owned_symbols_pclntab": 1,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 1,
+    "func_names_total": 6,
+    "func_names_exported": 2,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 0,
+    "binary_exported_names": 0,
+    "containment": null,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 2
+   },
+   "g2_feature_hits_sample": [],
+   "g3_string_gate": {
+    "attempted": true,
+    "candidates": 6,
+    "hits": [],
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [
+     "v1.0.0"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "PACKAGE_PREFIX_PRESENT",
+    "version_confidence": "B",
+    "action": "KEEP",
+    "note": "G1 gap: module not required by reconstruction go.mod; go.sum carries only stale module-graph hash lines at v1.0.0 (artifact of dependencies' go.mod files), not a selected pin; G2/G3 below threshold: exported overlap 0, string hits 0"
+   },
+   "gaps": [
+    "G1 gap: module not required by reconstruction go.mod; go.sum carries only stale module-graph hash lines at v1.0.0 (artifact of dependencies' go.mod files), not a selected pin",
+    "G2/G3 below threshold: exported overlap 0, string hits 0"
+   ]
+  },
+  {
+   "dependency_id": "DEP-026",
+   "module_path": "github.com/google/uuid",
+   "registered_version": "v1.6.0",
+   "declared_version_buildinfo": "v1.6.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 13,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.6.0",
+    "note": "go.mod requires v1.6.0; go.sum pins v1.6.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.6.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/google/uuid@v1.6.0",
+   "neighbors_in_cache": [
+    "v1.4.0",
+    "v1.5.0"
+   ],
+   "owned_symbols_goresym": 13,
+   "owned_symbols_pclntab": 13,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 16,
+    "func_names_total": 60,
+    "func_names_exported": 49,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 10,
+    "binary_exported_names": 4,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 45
+   },
+   "g2_feature_hits_sample": [
+    "Error",
+    "GetTime",
+    "NewUUID",
+    "Parse"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [
+     "v1.4.0",
+     "v1.5.0"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 4 exported hits; discrimination NONE_POSSIBLE"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-027",
+   "module_path": "github.com/hashicorp/hcl",
+   "registered_version": "v1.0.0",
+   "declared_version_buildinfo": "v1.0.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 176,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.0.0",
+    "note": "go.mod requires v1.0.0; go.sum pins v1.0.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.0.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/hashicorp/hcl@v1.0.0",
+   "neighbors_in_cache": [],
+   "owned_symbols_goresym": 176,
+   "owned_symbols_pclntab": 176,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 21,
+    "func_names_total": 107,
+    "func_names_exported": 33,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 80,
+    "binary_exported_names": 26,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 7
+   },
+   "g2_feature_hits_sample": [
+    "Add",
+    "After",
+    "Before",
+    "Children",
+    "DecodeObject",
+    "Elem",
+    "Error",
+    "Filter",
+    "Fprint",
+    "GoString"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 26 exported hits; discrimination NONE_POSSIBLE"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-028",
+   "module_path": "github.com/jinzhu/inflection",
+   "registered_version": "v1.0.0",
+   "declared_version_buildinfo": "v1.0.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 2,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "NOT_IN_RECON_GRAPH",
+    "pinned_version": null,
+    "note": "module absent from the reconstruction module graph (neither go.mod require nor go.sum); the original binary's dep enters the graph via not-yet-reconstructed internal packages"
+   },
+   "recon_go_mod_require_version": null,
+   "g1_pass": false,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/jinzhu/inflection@v1.0.0",
+   "neighbors_in_cache": [],
+   "owned_symbols_goresym": 2,
+   "owned_symbols_pclntab": 2,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 1,
+    "func_names_total": 16,
+    "func_names_exported": 14,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 1,
+    "binary_exported_names": 0,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 14
+   },
+   "g2_feature_hits_sample": [],
+   "g3_string_gate": {
+    "attempted": true,
+    "candidates": 15,
+    "hits": [
+     {
+      "literal": "((a)naly|(b)a|(d)iagno|(p)arenthe|(p)rogno|(s)ynop|(t)he)(sis|ses)$",
+      "census_va": "0x1133d64",
+      "upstream_file": "inflections.go"
+     },
+     {
+      "literal": "(?:([^f])fe|([lr])f)$",
+      "census_va": "0x1105092",
+      "upstream_file": "inflections.go"
+     },
+     {
+      "literal": "([^aeiouy]|qu)ies$",
+      "census_va": "0x1101311",
+      "upstream_file": "inflections.go"
+     },
+     {
+      "literal": "([^aeiouy]|qu)y$",
+      "census_va": "0x10feb48",
+      "upstream_file": "inflections.go"
+     },
+     {
+      "literal": "(^analy)(sis|ses)$",
+      "census_va": "0x1101311",
+      "upstream_file": "inflections.go"
+     },
+     {
+      "literal": "(alias|status)$",
+      "census_va": "0x10fd39b",
+      "upstream_file": "inflections.go"
+     },
+     {
+      "literal": "(alias|status)(es)?$",
+      "census_va": "0x110400e",
+      "upstream_file": "inflections.go"
+     },
+     {
+      "literal": "(buffal|tomat)o$",
+      "census_va": "0x10feb48",
+      "upstream_file": "inflections.go"
+     },
+     {
+      "literal": "(cris|test)(is|es)$",
+      "census_va": "0x110279e",
+      "upstream_file": "inflections.go"
+     },
+     {
+      "literal": "(matr|vert|ind)(?:ix|ex)$",
+      "census_va": "0x110a76a",
+      "upstream_file": "inflections.go"
+     }
+    ],
+    "hit_count": 14
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "PACKAGE_PREFIX_PRESENT",
+    "version_confidence": "B",
+    "action": "KEEP",
+    "note": "G1 gap: module absent from the reconstruction module graph (neither go.mod require nor go.sum); the original binary's dep enters the graph via not-yet-reconstructed internal packages"
+   },
+   "gaps": [
+    "G1 gap: module absent from the reconstruction module graph (neither go.mod require nor go.sum); the original binary's dep enters the graph via not-yet-reconstructed internal packages"
+   ]
+  },
+  {
+   "dependency_id": "DEP-029",
+   "module_path": "github.com/jinzhu/now",
+   "registered_version": "v1.1.5",
+   "declared_version_buildinfo": "v1.1.5",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 1,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "NOT_IN_RECON_GRAPH",
+    "pinned_version": null,
+    "note": "module absent from the reconstruction module graph (neither go.mod require nor go.sum); the original binary's dep enters the graph via not-yet-reconstructed internal packages"
+   },
+   "recon_go_mod_require_version": null,
+   "g1_pass": false,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/jinzhu/now@v1.1.5",
+   "neighbors_in_cache": [],
+   "owned_symbols_goresym": 1,
+   "owned_symbols_pclntab": 1,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 3,
+    "func_names_total": 29,
+    "func_names_exported": 27,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 0,
+    "binary_exported_names": 0,
+    "containment": null,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 27
+   },
+   "g2_feature_hits_sample": [],
+   "g3_string_gate": {
+    "attempted": true,
+    "candidates": 12,
+    "hits": [
+     {
+      "literal": "2006-01-02 15:04:05.999999999 -0700 MST",
+      "census_va": "0x111c961",
+      "upstream_file": "main.go"
+     },
+     {
+      "literal": "2006-01-02T15:04:05Z07",
+      "census_va": "0x1109b4e",
+      "upstream_file": "main.go"
+     },
+     {
+      "literal": "2006-1-2 15:4:5",
+      "census_va": "0x110a431",
+      "upstream_file": "main.go"
+     },
+     {
+      "literal": "github.com/jinzhu/now",
+      "census_va": "0x1b1e187",
+      "upstream_file": "main.go"
+     }
+    ],
+    "hit_count": 4
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "PACKAGE_PREFIX_PRESENT",
+    "version_confidence": "B",
+    "action": "KEEP",
+    "note": "G1 gap: module absent from the reconstruction module graph (neither go.mod require nor go.sum); the original binary's dep enters the graph via not-yet-reconstructed internal packages"
+   },
+   "gaps": [
+    "G1 gap: module absent from the reconstruction module graph (neither go.mod require nor go.sum); the original binary's dep enters the graph via not-yet-reconstructed internal packages"
+   ]
+  },
+  {
+   "dependency_id": "DEP-030",
+   "module_path": "github.com/josharian/intern",
+   "registered_version": "v1.0.0",
+   "declared_version_buildinfo": "v1.0.0",
+   "binary_match_status_csv": "PACKAGE_ABSENT_IN_BINARY",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 0,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.0.0",
+    "note": "go.mod requires v1.0.0; go.sum pins v1.0.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.0.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/josharian/intern@v1.0.0",
+   "neighbors_in_cache": [],
+   "owned_symbols_goresym": 0,
+   "owned_symbols_pclntab": 0,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "gate": "ABSENT_ROW",
+   "recommendation": {
+    "binary_match_status": "PACKAGE_ABSENT_IN_BINARY",
+    "version_confidence": "B",
+    "action": "KEEP",
+    "note": "declared in buildinfo; zero package-prefix symbols in pclntab/goresym (link-time dead code elimination / indirect dependency never linked); attribution recorded, feature confirmation not applicable"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-031",
+   "module_path": "github.com/klauspost/compress",
+   "registered_version": "v1.17.0",
+   "declared_version_buildinfo": "v1.17.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 448,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.17.0",
+    "note": "go.mod requires v1.17.0; go.sum pins v1.17.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.17.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/klauspost/compress@v1.17.0",
+   "neighbors_in_cache": [
+    "v1.18.3"
+   ],
+   "owned_symbols_goresym": 452,
+   "owned_symbols_pclntab": 452,
+   "owned_symbol_count_delta_vs_csv": 4,
+   "upstream_parse": {
+    "go_files": 130,
+    "func_names_total": 706,
+    "func_names_exported": 236,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 240,
+    "binary_exported_names": 68,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 168
+   },
+   "g2_feature_hits_sample": [
+    "AddEOB",
+    "AddLiteral",
+    "AddMatch",
+    "AddMatchLong",
+    "AppendCRC",
+    "Block",
+    "BlockSize",
+    "CRC",
+    "Close",
+    "Compress"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "ONE_SIDED",
+    "positives": [],
+    "negatives": [
+     "AddFS",
+     "AllowCompressedRequests",
+     "AppendTo",
+     "AsyncFlush",
+     "DecodeAndStrip",
+     "DecodeTo",
+     "EncodeTo",
+     "Get",
+     "Load16",
+     "Load32"
+    ],
+    "neighbor_versions": [
+     "v1.18.3"
+    ],
+    "neighbor_exclusive_upstream": [
+     "CreateHeaderRaw"
+    ]
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 68 exported hits; discrimination ONE_SIDED"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-032",
+   "module_path": "github.com/leodido/go-urn",
+   "registered_version": "v1.4.0",
+   "declared_version_buildinfo": "v1.4.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 24,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.4.0",
+    "note": "go.mod requires v1.4.0; go.sum pins v1.4.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.4.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/leodido/go-urn@v1.4.0",
+   "neighbors_in_cache": [
+    "v1.5.0"
+   ],
+   "owned_symbols_goresym": 24,
+   "owned_symbols_pclntab": 24,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 8,
+    "func_names_total": 17,
+    "func_names_exported": 16,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 15,
+    "binary_exported_names": 15,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 1
+   },
+   "g2_feature_hits_sample": [
+    "Equal",
+    "Error",
+    "FComponent",
+    "IsSCIM",
+    "MarshalJSON",
+    "NewMachine",
+    "Normalize",
+    "Parse",
+    "QComponent",
+    "RComponent"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [
+     "v1.5.0"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 15 exported hits; discrimination NONE_POSSIBLE"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-033",
+   "module_path": "github.com/magiconair/properties",
+   "registered_version": "v1.8.7",
+   "declared_version_buildinfo": "v1.8.7",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 92,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.8.7",
+    "note": "go.mod requires v1.8.7; go.sum pins v1.8.7 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.8.7",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/magiconair/properties@v1.8.7",
+   "neighbors_in_cache": [],
+   "owned_symbols_goresym": 92,
+   "owned_symbols_pclntab": 92,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 9,
+    "func_names_total": 134,
+    "func_names_exported": 65,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 82,
+    "binary_exported_names": 46,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 19
+   },
+   "g2_feature_hits_sample": [
+    "ClearComments",
+    "Decode",
+    "Delete",
+    "Filter",
+    "FilterFunc",
+    "FilterPrefix",
+    "FilterRegexp",
+    "FilterStripPrefix",
+    "Get",
+    "GetBool"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 46 exported hits; discrimination NONE_POSSIBLE"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-034",
+   "module_path": "github.com/mailru/easyjson",
+   "registered_version": "v0.7.7",
+   "declared_version_buildinfo": "v0.7.7",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 3,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v0.7.7",
+    "note": "go.mod requires v0.7.7; go.sum pins v0.7.7 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v0.7.7",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/mailru/easyjson@v0.7.7",
+   "neighbors_in_cache": [
+    "v0.7.6"
+   ],
+   "owned_symbols_goresym": 3,
+   "owned_symbols_pclntab": 3,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 55,
+    "func_names_total": 200,
+    "func_names_exported": 113,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 0,
+    "binary_exported_names": 0,
+    "containment": null,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 113
+   },
+   "g2_feature_hits_sample": [],
+   "g3_string_gate": {
+    "attempted": true,
+    "candidates": 263,
+    "hits": [
+     {
+      "literal": "       continue",
+      "census_va": "0x16206b0",
+      "upstream_file": "gen/decoder.go"
+     },
+     {
+      "literal": "0123456789abcdef",
+      "census_va": "0x10fdff8",
+      "upstream_file": "jwriter/writer.go"
+     },
+     {
+      "literal": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",
+      "census_va": "0x11328b9",
+      "upstream_file": "jwriter/writer.go"
+     },
+     {
+      "literal": "Content-Length",
+      "census_va": "0x10fbb54",
+      "upstream_file": "helpers.go"
+     },
+     {
+      "literal": "application/json",
+      "census_va": "0x10fdff8",
+      "upstream_file": "helpers.go"
+     },
+     {
+      "literal": "encoding/base64",
+      "census_va": "0xec985f",
+      "upstream_file": "jlexer/lexer.go"
+     },
+     {
+      "literal": "github.com/josharian/intern",
+      "census_va": "0x1b1e1a9",
+      "upstream_file": "jlexer/lexer.go"
+     },
+     {
+      "literal": "github.com/mailru/easyjson",
+      "census_va": "0x1b1e24f",
+      "upstream_file": "tests/nested_marshaler.go"
+     },
+     {
+      "literal": "github.com/mailru/easyjson/buffer",
+      "census_va": "0x1bd0692",
+      "upstream_file": "jwriter/writer.go"
+     },
+     {
+      "literal": "github.com/mailru/easyjson/jwriter",
+      "census_va": "0x1bd0710",
+      "upstream_file": "unknown_fields.go"
+     }
+    ],
+    "hit_count": 10
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [
+     "v0.7.6"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G3 string fingerprint 10 hits; discrimination NONE_POSSIBLE"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-035",
+   "module_path": "github.com/mattn/go-isatty",
+   "registered_version": "v0.0.20",
+   "declared_version_buildinfo": "v0.0.20",
+   "binary_match_status_csv": "PACKAGE_ABSENT_IN_BINARY",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 0,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v0.0.20",
+    "note": "go.mod requires v0.0.20; go.sum pins v0.0.20 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v0.0.20",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/mattn/go-isatty@v0.0.20",
+   "neighbors_in_cache": [
+    "v0.0.24"
+   ],
+   "owned_symbols_goresym": 0,
+   "owned_symbols_pclntab": 0,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "gate": "ABSENT_ROW",
+   "recommendation": {
+    "binary_match_status": "PACKAGE_ABSENT_IN_BINARY",
+    "version_confidence": "B",
+    "action": "KEEP",
+    "note": "declared in buildinfo; zero package-prefix symbols in pclntab/goresym (link-time dead code elimination / indirect dependency never linked); attribution recorded, feature confirmation not applicable"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-036",
+   "module_path": "github.com/mitchellh/mapstructure",
+   "registered_version": "v1.5.0",
+   "declared_version_buildinfo": "v1.5.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 29,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.5.0",
+    "note": "go.mod requires v1.5.0; go.sum pins v1.5.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.5.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/mitchellh/mapstructure@v1.5.0",
+   "neighbors_in_cache": [],
+   "owned_symbols_goresym": 26,
+   "owned_symbols_pclntab": 26,
+   "owned_symbol_count_delta_vs_csv": -3,
+   "upstream_parse": {
+    "go_files": 3,
+    "func_names_total": 41,
+    "func_names_exported": 18,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 26,
+    "binary_exported_names": 5,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 13
+   },
+   "g2_feature_hits_sample": [
+    "Decode",
+    "DecodeHookExec",
+    "Error",
+    "NewDecoder",
+    "WrappedErrors"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 5 exported hits; discrimination NONE_POSSIBLE"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-037",
+   "module_path": "github.com/pelletier/go-toml/v2",
+   "registered_version": "v2.2.2",
+   "declared_version_buildinfo": "v2.2.2",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 174,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v2.2.2",
+    "note": "go.mod requires v2.2.2; go.sum pins v2.2.2 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v2.2.2",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/pelletier/go-toml/v2@v2.2.2",
+   "neighbors_in_cache": [
+    "v2.1.0",
+    "v2.2.4",
+    "v2.4.3"
+   ],
+   "owned_symbols_goresym": 176,
+   "owned_symbols_pclntab": 176,
+   "owned_symbol_count_delta_vs_csv": 2,
+   "upstream_parse": {
+    "go_files": 35,
+    "func_names_total": 246,
+    "func_names_exported": 67,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 143,
+    "binary_exported_names": 30,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 37
+   },
+   "g2_feature_hits_sample": [
+    "AsTime",
+    "BytesRange",
+    "CheckExpression",
+    "Child",
+    "Children",
+    "Decode",
+    "Encode",
+    "Error",
+    "FromParser",
+    "IsLast"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "ONE_SIDED",
+    "positives": [],
+    "negatives": [
+     "CheckArrayTable",
+     "CheckKeyValue",
+     "CheckTable",
+     "CheckValueUnder",
+     "EnableMarshalerInterface",
+     "Equal",
+     "False",
+     "MarshalTOML",
+     "NoError",
+     "NotZero"
+    ],
+    "neighbor_versions": [
+     "v2.1.0",
+     "v2.2.4",
+     "v2.4.3"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 30 exported hits; discrimination ONE_SIDED"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-038",
+   "module_path": "github.com/pierrec/lz4/v4",
+   "registered_version": "v4.1.15",
+   "declared_version_buildinfo": "v4.1.15",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 127,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v4.1.15",
+    "note": "go.mod requires v4.1.15; go.sum pins v4.1.15 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v4.1.15",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/pierrec/lz4/v4@v4.1.15",
+   "neighbors_in_cache": [
+    "v4.1.25"
+   ],
+   "owned_symbols_goresym": 127,
+   "owned_symbols_pclntab": 127,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 19,
+    "func_names_total": 99,
+    "func_names_exported": 58,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 61,
+    "binary_exported_names": 44,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 14
+   },
+   "g2_feature_hits_sample": [
+    "Apply",
+    "BlockChecksum",
+    "BlockChecksumSet",
+    "BlockIndependence",
+    "BlockIndependenceSet",
+    "BlockSize",
+    "BlockSizeIndex",
+    "BlockSizeIndexSet",
+    "Close",
+    "CloseR"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "ONE_SIDED",
+    "positives": [],
+    "negatives": [
+     "NewCompressingReader",
+     "Source"
+    ],
+    "neighbor_versions": [
+     "v4.1.25"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 44 exported hits; discrimination ONE_SIDED"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-039",
+   "module_path": "github.com/pkg/errors",
+   "registered_version": "v0.9.1",
+   "declared_version_buildinfo": "v0.9.1",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 33,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v0.9.1",
+    "note": "go.mod requires v0.9.1; go.sum pins v0.9.1 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v0.9.1",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/pkg/errors@v0.9.1",
+   "neighbors_in_cache": [
+    "v0.8.1"
+   ],
+   "owned_symbols_goresym": 33,
+   "owned_symbols_pclntab": 33,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 3,
+    "func_names_total": 22,
+    "func_names_exported": 15,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 15,
+    "binary_exported_names": 9,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 6
+   },
+   "g2_feature_hits_sample": [
+    "Cause",
+    "Error",
+    "Errorf",
+    "Format",
+    "MarshalText",
+    "StackTrace",
+    "Unwrap",
+    "Wrap",
+    "Wrapf"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "ONE_SIDED",
+    "positives": [
+     "MarshalText",
+     "Unwrap"
+    ],
+    "negatives": [],
+    "neighbor_versions": [
+     "v0.8.1"
+    ],
+    "neighbor_exclusive_upstream": [
+     "As",
+     "Is",
+     "MarshalText",
+     "Unwrap"
+    ]
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 9 exported hits; discrimination ONE_SIDED"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-040",
+   "module_path": "github.com/prometheus/client_golang",
+   "registered_version": "v1.18.0",
+   "declared_version_buildinfo": "v1.18.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 801,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.18.0",
+    "note": "go.mod requires v1.18.0; go.sum pins v1.18.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.18.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/prometheus/client_golang@v1.18.0",
+   "neighbors_in_cache": [],
+   "owned_symbols_goresym": 393,
+   "owned_symbols_pclntab": 393,
+   "owned_symbol_count_delta_vs_csv": -408,
+   "upstream_parse": {
+    "go_files": 64,
+    "func_names_total": 342,
+    "func_names_exported": 193,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 128,
+    "binary_exported_names": 63,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 130
+   },
+   "g2_feature_hits_sample": [
+    "Add",
+    "AddWithExemplar",
+    "Append",
+    "BuildFQName",
+    "CloseNotify",
+    "Collect",
+    "CurryWith",
+    "Dec",
+    "Delete",
+    "DeleteLabelValues"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 63 exported hits; discrimination NONE_POSSIBLE"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-041",
+   "module_path": "github.com/prometheus/client_model",
+   "registered_version": "v0.5.0",
+   "declared_version_buildinfo": "v0.5.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 126,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v0.5.0",
+    "note": "go.mod requires v0.5.0; go.sum pins v0.5.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v0.5.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/prometheus/client_model@v0.5.0",
+   "neighbors_in_cache": [],
+   "owned_symbols_goresym": 126,
+   "owned_symbols_pclntab": 126,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 1,
+    "func_names_total": 48,
+    "func_names_exported": 45,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 47,
+    "binary_exported_names": 45,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 0
+   },
+   "g2_feature_hits_sample": [
+    "Descriptor",
+    "Enum",
+    "EnumDescriptor",
+    "GetBucket",
+    "GetCounter",
+    "GetCreatedTimestamp",
+    "GetCumulativeCount",
+    "GetCumulativeCountFloat",
+    "GetExemplar",
+    "GetGauge"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 45 exported hits; discrimination NONE_POSSIBLE"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-042",
+   "module_path": "github.com/prometheus/common",
+   "registered_version": "v0.46.0",
+   "declared_version_buildinfo": "v0.46.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 42,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MISMATCH",
+    "pinned_version": "v0.45.0",
+    "note": "reconstruction go.mod requires v0.45.0, declared v0.46.0 (MVS-selected pin)"
+   },
+   "recon_go_mod_require_version": "v0.45.0",
+   "g1_pass": false,
+   "upstream_root": "/home/bas/tpg-harness/p09b58-modcache/github.com/prometheus/common@v0.46.0",
+   "neighbors_in_cache": [
+    "v0.45.0"
+   ],
+   "owned_symbols_goresym": 42,
+   "owned_symbols_pclntab": 42,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 33,
+    "func_names_total": 183,
+    "func_names_exported": 114,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 21,
+    "binary_exported_names": 11,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 103
+   },
+   "g2_feature_hits_sample": [
+    "Close",
+    "Encode",
+    "Len",
+    "Less",
+    "MetricFamilyToOpenMetrics",
+    "MetricFamilyToText",
+    "Negotiate",
+    "NegotiateIncludingOpenMetrics",
+    "NewEncoder",
+    "ParseAccept"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [
+     "v0.45.0"
+    ],
+    "neighbor_exclusive_upstream": [
+     "GetRevision",
+     "GetTags"
+    ]
+   },
+   "recommendation": {
+    "binary_match_status": "PACKAGE_PREFIX_PRESENT",
+    "version_confidence": "B",
+    "action": "KEEP",
+    "note": "G1 DRIFT: buildinfo/CSV declared v0.46.0 vs reconstruction graph pin v0.45.0 (github.com/prometheus/common); feature face carries zero counterexamples on both sides; graph-alignment item, upgrade deferred"
+   },
+   "gaps": [
+    "G1 DRIFT: buildinfo/CSV declared v0.46.0 vs reconstruction graph pin v0.45.0 (github.com/prometheus/common); feature face carries zero counterexamples on both sides; graph-alignment item, upgrade deferred"
+   ]
+  },
+  {
+   "dependency_id": "DEP-043",
+   "module_path": "github.com/prometheus/procfs",
+   "registered_version": "v0.12.0",
+   "declared_version_buildinfo": "v0.12.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 21,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v0.12.0",
+    "note": "go.mod requires v0.12.0; go.sum pins v0.12.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v0.12.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/prometheus/procfs@v0.12.0",
+   "neighbors_in_cache": [],
+   "owned_symbols_goresym": 21,
+   "owned_symbols_pclntab": 21,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 106,
+    "func_names_total": 362,
+    "func_names_exported": 163,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 15,
+    "binary_exported_names": 8,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 155
+   },
+   "g2_feature_hits_sample": [
+    "FileDescriptorsLen",
+    "Limits",
+    "NewFS",
+    "NewProc",
+    "Proc",
+    "ReadFileNoStat",
+    "StartTime",
+    "Stat"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 8 exported hits; discrimination NONE_POSSIBLE"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-044",
+   "module_path": "github.com/rs/cors",
+   "registered_version": "v1.8.0",
+   "declared_version_buildinfo": "v1.8.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 10,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.8.0",
+    "note": "go.mod requires v1.8.0; go.sum pins v1.8.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.8.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/rs/cors@v1.8.0",
+   "neighbors_in_cache": [
+    "v1.11.0",
+    "v1.11.1"
+   ],
+   "owned_symbols_goresym": 10,
+   "owned_symbols_pclntab": 10,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 3,
+    "func_names_total": 17,
+    "func_names_exported": 7,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 9,
+    "binary_exported_names": 2,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 5
+   },
+   "g2_feature_hits_sample": [
+    "HandlerFunc",
+    "New"
+   ],
+   "g3_string_gate": {
+    "attempted": true,
+    "candidates": 27,
+    "hits": [
+     {
+      "literal": "  Actual request no headers added: method '%s' not allowed",
+      "census_va": "0x112f977",
+      "upstream_file": "cors.go"
+     },
+     {
+      "literal": "  Actual request no headers added: missing origin",
+      "census_va": "0x11295d8",
+      "upstream_file": "cors.go"
+     },
+     {
+      "literal": "  Actual request no headers added: origin '%s' not allowed",
+      "census_va": "0x112f977",
+      "upstream_file": "cors.go"
+     },
+     {
+      "literal": "  Actual response added headers: %v",
+      "census_va": "0x1118fd2",
+      "upstream_file": "cors.go"
+     },
+     {
+      "literal": "  Preflight aborted: %s!=OPTIONS",
+      "census_va": "0x11144a5",
+      "upstream_file": "cors.go"
+     },
+     {
+      "literal": "  Preflight aborted: empty origin",
+      "census_va": "0x11163b8",
+      "upstream_file": "cors.go"
+     },
+     {
+      "literal": "  Preflight aborted: headers '%v' not allowed",
+      "census_va": "0x11256ad",
+      "upstream_file": "cors.go"
+     },
+     {
+      "literal": "  Preflight aborted: method '%s' not allowed",
+      "census_va": "0x1123f21",
+      "upstream_file": "cors.go"
+     },
+     {
+      "literal": "  Preflight aborted: origin '%s' not allowed",
+      "census_va": "0x1123f21",
+      "upstream_file": "cors.go"
+     },
+     {
+      "literal": "  Preflight response headers: %v",
+      "census_va": "0x11144a5",
+      "upstream_file": "cors.go"
+     }
+    ],
+    "hit_count": 23
+   },
+   "version_discrimination": {
+    "level": "ONE_SIDED",
+    "positives": [],
+    "negatives": [
+     "Accepts",
+     "NewSortedSet",
+     "Size",
+     "String",
+     "Subsumes"
+    ],
+    "neighbor_versions": [
+     "v1.11.0",
+     "v1.11.1"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G3 string fingerprint 23 hits; discrimination ONE_SIDED"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-045",
+   "module_path": "github.com/sagikazarmark/slog-shim",
+   "registered_version": "v0.1.0",
+   "declared_version_buildinfo": "v0.1.0",
+   "binary_match_status_csv": "PACKAGE_ABSENT_IN_BINARY",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 0,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v0.1.0",
+    "note": "go.mod requires v0.1.0; go.sum pins v0.1.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v0.1.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/sagikazarmark/slog-shim@v0.1.0",
+   "neighbors_in_cache": [],
+   "owned_symbols_goresym": 0,
+   "owned_symbols_pclntab": 0,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "gate": "ABSENT_ROW",
+   "recommendation": {
+    "binary_match_status": "PACKAGE_ABSENT_IN_BINARY",
+    "version_confidence": "B",
+    "action": "KEEP",
+    "note": "declared in buildinfo; zero package-prefix symbols in pclntab/goresym (link-time dead code elimination / indirect dependency never linked); attribution recorded, feature confirmation not applicable"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-046",
+   "module_path": "github.com/segmentio/kafka-go",
+   "registered_version": "v0.4.47",
+   "declared_version_buildinfo": "v0.4.47",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 704,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v0.4.47",
+    "note": "go.mod requires v0.4.47; go.sum pins v0.4.47 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v0.4.47",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/segmentio/kafka-go@v0.4.47",
+   "neighbors_in_cache": [
+    "v0.4.45",
+    "v0.4.46"
+   ],
+   "owned_symbols_goresym": 710,
+   "owned_symbols_pclntab": 710,
+   "owned_symbol_count_delta_vs_csv": 6,
+   "upstream_parse": {
+    "go_files": 150,
+    "func_names_total": 686,
+    "func_names_exported": 207,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 242,
+    "binary_exported_names": 82,
+    "containment": 1.0,
+    "promoted_resolved_count": 5,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 125
+   },
+   "g2_feature_hits_sample": [
+    "ApiKey",
+    "Balance",
+    "Broker",
+    "BrokerIDs",
+    "Cap",
+    "Close",
+    "CloseIdleConnections",
+    "Code",
+    "Codec",
+    "Compression"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "ONE_SIDED",
+    "positives": [
+     "RegisterOverride",
+     "TypeKey"
+    ],
+    "negatives": [],
+    "neighbor_versions": [
+     "v0.4.45",
+     "v0.4.46"
+    ],
+    "neighbor_exclusive_upstream": [
+     "RawProduce",
+     "RegisterOverride",
+     "TestRequestWithOverride",
+     "TypeKey"
+    ]
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 82 exported hits; discrimination ONE_SIDED"
+   },
+   "gaps": [],
+   "deep_dive": {
+    "curated_checks": [
+     {
+      "kind": "func",
+      "feature": "kafka-go/protocol/rawproduce.(*Request).ApiKey",
+      "hit": true,
+      "why": "v0.4.47 protocol/rawproduce package (introduced v0.4.47; absent from v0.4.45/v0.4.46)"
+     },
+     {
+      "kind": "func",
+      "feature": "kafka-go/protocol/rawproduce.(*Request).TypeKey",
+      "hit": true,
+      "why": "v0.4.47 protocol/rawproduce"
+     },
+     {
+      "kind": "func",
+      "feature": "kafka-go/protocol/rawproduce.(*Request).Broker",
+      "hit": true,
+      "why": "v0.4.47 protocol/rawproduce"
+     },
+     {
+      "kind": "func",
+      "feature": "kafka-go/protocol/rawproduce.(*Error).Unwrap",
+      "hit": true,
+      "why": "v0.4.47 protocol/rawproduce"
+     },
+     {
+      "kind": "func",
+      "feature": "kafka-go/protocol/rawproduce.init.0",
+      "hit": true,
+      "why": "v0.4.47 protocol/rawproduce"
+     },
+     {
+      "kind": "census",
+      "feature": "*rawproduce.RequestTopic",
+      "hit": true,
+      "census_va": [
+       "0xee6211"
+      ],
+      "why": "v0.4.47 rawproduce type-name string in rodata/type-metadata blob"
+     },
+     {
+      "kind": "census",
+      "feature": "*rawproduce.RequestPartition",
+      "hit": true,
+      "census_va": [
+       "0xeeee0c"
+      ],
+      "why": "v0.4.47 rawproduce type-name string"
+     },
+     {
+      "kind": "census",
+      "feature": "github.com/segmentio/kafka-go/protocol/rawproduce.init.0",
+      "hit": true,
+      "census_va": [
+       "0x1cbf688"
+      ],
+      "why": "v0.4.47 rawproduce symbol-name string (pclntab name blob)"
+     },
+     {
+      "kind": "absent_func",
+      "feature": "kafka-go.(*Client).RawProduce",
+      "hit": true,
+      "why": "v0.4.47 root-package client API; linker DCE-expected absence (not called by app)"
+     }
+    ]
+   }
+  },
+  {
+   "dependency_id": "DEP-047",
+   "module_path": "github.com/shiena/ansicolor",
+   "registered_version": "v0.0.0-20230509054315-a9deabde6e02",
+   "declared_version_buildinfo": "v0.0.0-20230509054315-a9deabde6e02",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 1,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MISMATCH",
+    "pinned_version": "v0.0.0-20200904210342-c7312218db18",
+    "note": "reconstruction go.mod requires v0.0.0-20200904210342-c7312218db18, declared v0.0.0-20230509054315-a9deabde6e02 (MVS-selected pin)"
+   },
+   "recon_go_mod_require_version": "v0.0.0-20200904210342-c7312218db18",
+   "g1_pass": false,
+   "upstream_root": "/home/bas/tpg-harness/p09b58-modcache/github.com/shiena/ansicolor@v0.0.0-20230509054315-a9deabde6e02",
+   "neighbors_in_cache": [
+    "v0.0.0-20200904210342-c7312218db18"
+   ],
+   "owned_symbols_goresym": 1,
+   "owned_symbols_pclntab": 1,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 4,
+    "func_names_total": 15,
+    "func_names_exported": 3,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 1,
+    "binary_exported_names": 1,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 2
+   },
+   "g2_feature_hits_sample": [
+    "Write"
+   ],
+   "g3_string_gate": {
+    "attempted": true,
+    "candidates": 3,
+    "hits": [
+     {
+      "literal": "github.com/shiena/ansicolor",
+      "census_va": "0xeec443",
+      "upstream_file": "ansicolor/main.go"
+     }
+    ],
+    "hit_count": 1
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [
+     "v0.0.0-20200904210342-c7312218db18"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "PACKAGE_PREFIX_PRESENT",
+    "version_confidence": "B",
+    "action": "KEEP",
+    "note": "G1 DRIFT: buildinfo/CSV declared v0.0.0-20230509054315-a9deabde6e02 vs reconstruction graph pin v0.0.0-20200904210342-c7312218db18 (github.com/shiena/ansicolor); feature face carries zero counterexamples on both sides; graph-alignment item, upgrade deferred; G2/G3 below threshold: exported overlap 1, string hits 1"
+   },
+   "gaps": [
+    "G1 DRIFT: buildinfo/CSV declared v0.0.0-20230509054315-a9deabde6e02 vs reconstruction graph pin v0.0.0-20200904210342-c7312218db18 (github.com/shiena/ansicolor); feature face carries zero counterexamples on both sides; graph-alignment item, upgrade deferred",
+    "G2/G3 below threshold: exported overlap 1, string hits 1"
+   ]
+  },
+  {
+   "dependency_id": "DEP-048",
+   "module_path": "github.com/shopspring/decimal",
+   "registered_version": "v1.2.0",
+   "declared_version_buildinfo": "v1.2.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 10,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "NOT_IN_RECON_GRAPH",
+    "pinned_version": null,
+    "note": "module absent from the reconstruction module graph (neither go.mod require nor go.sum); the original binary's dep enters the graph via not-yet-reconstructed internal packages"
+   },
+   "recon_go_mod_require_version": null,
+   "g1_pass": false,
+   "upstream_root": "/home/bas/tpg-harness/p09b58-modcache/github.com/shopspring/decimal@v1.2.0",
+   "neighbors_in_cache": [
+    "v1.4.0"
+   ],
+   "owned_symbols_goresym": 10,
+   "owned_symbols_pclntab": 10,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 3,
+    "func_names_total": 87,
+    "func_names_exported": 72,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 9,
+    "binary_exported_names": 5,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 67
+   },
+   "g2_feature_hits_sample": [
+    "Assign",
+    "NewFromFloat",
+    "NewFromFloatWithExponent",
+    "Round",
+    "Shift"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "ONE_SIDED",
+    "positives": [],
+    "negatives": [
+     "CoefficientInt64",
+     "Compare",
+     "Copy",
+     "ExpHullAbrham",
+     "ExpTaylor",
+     "InexactFloat64",
+     "IsInteger",
+     "Ln",
+     "NewFromBigRat",
+     "NewFromFormattedString"
+    ],
+    "neighbor_versions": [
+     "v1.4.0"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "PACKAGE_PREFIX_PRESENT",
+    "version_confidence": "B",
+    "action": "KEEP",
+    "note": "G1 gap: module absent from the reconstruction module graph (neither go.mod require nor go.sum); the original binary's dep enters the graph via not-yet-reconstructed internal packages"
+   },
+   "gaps": [
+    "G1 gap: module absent from the reconstruction module graph (neither go.mod require nor go.sum); the original binary's dep enters the graph via not-yet-reconstructed internal packages"
+   ]
+  },
+  {
+   "dependency_id": "DEP-049",
+   "module_path": "github.com/sirupsen/logrus",
+   "registered_version": "v1.9.3",
+   "declared_version_buildinfo": "v1.9.3",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 159,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.9.3",
+    "note": "go.mod requires v1.9.3; go.sum pins v1.9.3 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.9.3",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/sirupsen/logrus@v1.9.3",
+   "neighbors_in_cache": [
+    "v1.10.2"
+   ],
+   "owned_symbols_goresym": 167,
+   "owned_symbols_pclntab": 167,
+   "owned_symbol_count_delta_vs_csv": 8,
+   "upstream_parse": {
+    "go_files": 24,
+    "func_names_total": 112,
+    "func_names_exported": 88,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 91,
+    "binary_exported_names": 73,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 15
+   },
+   "g2_feature_hits_sample": [
+    "Add",
+    "AddHook",
+    "Bytes",
+    "Debug",
+    "DebugFn",
+    "Debugf",
+    "Debugln",
+    "Disable",
+    "Dup",
+    "Error"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "ONE_SIDED",
+    "positives": [],
+    "negatives": [
+     "Enabled",
+     "Handle",
+     "Level",
+     "NewHandler",
+     "NewHook",
+     "WithAttrs",
+     "WithGroup"
+    ],
+    "neighbor_versions": [
+     "v1.10.2"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 73 exported hits; discrimination ONE_SIDED"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-050",
+   "module_path": "github.com/spf13/afero",
+   "registered_version": "v1.11.0",
+   "declared_version_buildinfo": "v1.11.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 38,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.11.0",
+    "note": "go.mod requires v1.11.0; go.sum pins v1.11.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.11.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/spf13/afero@v1.11.0",
+   "neighbors_in_cache": [
+    "v1.15.0"
+   ],
+   "owned_symbols_goresym": 38,
+   "owned_symbols_pclntab": 38,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 36,
+    "func_names_total": 160,
+    "func_names_exported": 107,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 18,
+    "binary_exported_names": 17,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 90
+   },
+   "g2_feature_hits_sample": [
+    "Chmod",
+    "Chown",
+    "Chtimes",
+    "Create",
+    "LstatIfPossible",
+    "Mkdir",
+    "MkdirAll",
+    "Name",
+    "Open",
+    "OpenFile"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [
+     "v1.15.0"
+    ],
+    "neighbor_exclusive_upstream": [
+     "Attrs",
+     "Bucket",
+     "Delete",
+     "FileCreate",
+     "FileOpen",
+     "Lstat",
+     "NewGcsFS",
+     "NewGcsFSFromClient",
+     "NewGcsFSFromClientWithSeparator",
+     "NewGcsFSWithSeparator",
+     "NewGcsFile",
+     "NewGcsFileFromOldFH",
+     "NewGcsFs",
+     "NewGcsFsWithSeparator",
+     "NewRangeReader",
+     "NewWriter",
+     "Next",
+     "Object",
+     "Objects",
+     "Remain"
+    ]
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 17 exported hits; discrimination NONE_POSSIBLE"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-051",
+   "module_path": "github.com/spf13/cast",
+   "registered_version": "v1.6.0",
+   "declared_version_buildinfo": "v1.6.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 18,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.6.0",
+    "note": "go.mod requires v1.6.0; go.sum pins v1.6.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.6.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/spf13/cast@v1.6.0",
+   "neighbors_in_cache": [
+    "v1.10.0"
+   ],
+   "owned_symbols_goresym": 18,
+   "owned_symbols_pclntab": 18,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 3,
+    "func_names_total": 67,
+    "func_names_exported": 59,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 18,
+    "binary_exported_names": 15,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 44
+   },
+   "g2_feature_hits_sample": [
+    "ToBoolE",
+    "ToDurationE",
+    "ToDurationSliceE",
+    "ToFloat64E",
+    "ToInt64E",
+    "ToIntE",
+    "ToIntSliceE",
+    "ToStringE",
+    "ToStringMapE",
+    "ToStringSliceE"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "ONE_SIDED",
+    "positives": [],
+    "negatives": [
+     "HasTimezone",
+     "Must",
+     "ParseDateWith",
+     "To",
+     "ToE",
+     "ToFloat32SliceE",
+     "ToFloat64Slice",
+     "ToFloat64SliceE",
+     "ToInt16SliceE",
+     "ToInt32SliceE"
+    ],
+    "neighbor_versions": [
+     "v1.10.0"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 15 exported hits; discrimination ONE_SIDED"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-052",
+   "module_path": "github.com/spf13/pflag",
+   "registered_version": "v1.0.5",
+   "declared_version_buildinfo": "v1.0.5",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 1,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.0.5",
+    "note": "go.mod requires v1.0.5; go.sum pins v1.0.5 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.0.5",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/spf13/pflag@v1.0.5",
+   "neighbors_in_cache": [
+    "v1.0.10"
+   ],
+   "owned_symbols_goresym": 1,
+   "owned_symbols_pclntab": 1,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 36,
+    "func_names_total": 310,
+    "func_names_exported": 219,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 0,
+    "binary_exported_names": 0,
+    "containment": null,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 219
+   },
+   "g2_feature_hits_sample": [],
+   "g3_string_gate": {
+    "attempted": true,
+    "candidates": 42,
+    "hits": [
+     {
+      "literal": "%s flag redefined: %s",
+      "census_va": "0x1104930",
+      "upstream_file": "flag.go"
+     },
+     {
+      "literal": "bad flag syntax: %s",
+      "census_va": "0x1101d3a",
+      "upstream_file": "flag.go"
+     },
+     {
+      "literal": "encoding/base64",
+      "census_va": "0xec985f",
+      "upstream_file": "bytes.go"
+     },
+     {
+      "literal": "github.com/spf13/pflag",
+      "census_va": "0xedf0cd",
+      "upstream_file": "flag.go"
+     },
+     {
+      "literal": "no such flag -%v",
+      "census_va": "0x10fdff8",
+      "upstream_file": "flag.go"
+     },
+     {
+      "literal": "stringToString",
+      "census_va": "0x1bce523",
+      "upstream_file": "string_to_string.go"
+     }
+    ],
+    "hit_count": 6
+   },
+   "version_discrimination": {
+    "level": "ONE_SIDED",
+    "positives": [],
+    "negatives": [
+     "BoolFunc",
+     "BoolFuncP",
+     "CopyToGoFlagSet",
+     "Error",
+     "Func",
+     "FuncP",
+     "Get",
+     "GetFlag",
+     "GetIPNetSlice",
+     "GetSpecifiedFlag"
+    ],
+    "neighbor_versions": [
+     "v1.0.10"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G3 string fingerprint 6 hits; discrimination ONE_SIDED"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-053",
+   "module_path": "github.com/spf13/viper",
+   "registered_version": "v1.18.2",
+   "declared_version_buildinfo": "v1.18.2",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 86,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.18.2",
+    "note": "go.mod requires v1.18.2; go.sum pins v1.18.2 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.18.2",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/spf13/viper@v1.18.2",
+   "neighbors_in_cache": [
+    "v1.20.0-alpha.6",
+    "v1.21.0"
+   ],
+   "owned_symbols_goresym": 89,
+   "owned_symbols_pclntab": 89,
+   "owned_symbol_count_delta_vs_csv": 3,
+   "upstream_parse": {
+    "go_files": 23,
+    "func_names_total": 157,
+    "func_names_exported": 100,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 44,
+    "binary_exported_names": 16,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 84
+   },
+   "g2_feature_hits_sample": [
+    "AllKeys",
+    "Decode",
+    "Enabled",
+    "Encode",
+    "Error",
+    "Get",
+    "Handle",
+    "New",
+    "ReadInConfig",
+    "RegisterDecoder"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "TWO_SIDED",
+    "positives": [
+     "RegisterDecoder",
+     "RegisterEncoder"
+    ],
+    "negatives": [
+     "Decoder",
+     "Encoder",
+     "ExperimentalBindStruct",
+     "ExperimentalFinder",
+     "Find",
+     "Finders",
+     "GetUint8",
+     "NewCodecRegistry",
+     "RegisterCodec",
+     "SetOptions"
+    ],
+    "neighbor_versions": [
+     "v1.20.0-alpha.6",
+     "v1.21.0"
+    ],
+    "neighbor_exclusive_upstream": [
+     "IniLoadOptions",
+     "NewDecoderRegistry",
+     "NewEncoderRegistry",
+     "RegisterDecoder",
+     "RegisterEncoder",
+     "Watch",
+     "WatchChannel"
+    ]
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 16 exported hits; discrimination TWO_SIDED"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-054",
+   "module_path": "github.com/subosito/gotenv",
+   "registered_version": "v1.6.0",
+   "declared_version_buildinfo": "v1.6.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 8,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.6.0",
+    "note": "go.mod requires v1.6.0; go.sum pins v1.6.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.6.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/subosito/gotenv@v1.6.0",
+   "neighbors_in_cache": [],
+   "owned_symbols_goresym": 8,
+   "owned_symbols_pclntab": 8,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 1,
+    "func_names_total": 20,
+    "func_names_exported": 11,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 6,
+    "binary_exported_names": 0,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 11
+   },
+   "g2_feature_hits_sample": [],
+   "g3_string_gate": {
+    "attempted": true,
+    "candidates": 6,
+    "hits": [
+     {
+      "literal": "golang.org/x/text/encoding/unicode",
+      "census_va": "0xef8460",
+      "upstream_file": "gotenv.go"
+     },
+     {
+      "literal": "golang.org/x/text/transform",
+      "census_va": "0xeeb807",
+      "upstream_file": "gotenv.go"
+     },
+     {
+      "literal": "line `%s` doesn't match format",
+      "census_va": "0x11114e7",
+      "upstream_file": "gotenv.go"
+     },
+     {
+      "literal": "line `%s` has an unset variable",
+      "census_va": "0x1112a13",
+      "upstream_file": "gotenv.go"
+     },
+     {
+      "literal": "missing quotes",
+      "census_va": "0x10fc357",
+      "upstream_file": "gotenv.go"
+     }
+    ],
+    "hit_count": 5
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G3 string fingerprint 5 hits; discrimination NONE_POSSIBLE"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-055",
+   "module_path": "github.com/swaggo/files/v2",
+   "registered_version": "v2.0.0",
+   "declared_version_buildinfo": "v2.0.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 1,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v2.0.0",
+    "note": "go.mod requires v2.0.0; go.sum pins v2.0.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v2.0.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/swaggo/files/v2@v2.0.0",
+   "neighbors_in_cache": [],
+   "owned_symbols_goresym": 1,
+   "owned_symbols_pclntab": 1,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 1,
+    "func_names_total": 0,
+    "func_names_exported": 0,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 0,
+    "binary_exported_names": 0,
+    "containment": null,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 0
+   },
+   "g2_feature_hits_sample": [],
+   "g3_string_gate": {
+    "attempted": true,
+    "candidates": 0,
+    "hits": [],
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "PACKAGE_PREFIX_PRESENT",
+    "version_confidence": "B",
+    "action": "KEEP",
+    "note": "G2/G3 below threshold: exported overlap 0, string hits 0"
+   },
+   "gaps": [
+    "G2/G3 below threshold: exported overlap 0, string hits 0"
+   ]
+  },
+  {
+   "dependency_id": "DEP-056",
+   "module_path": "github.com/swaggo/http-swagger/v2",
+   "registered_version": "v2.0.2",
+   "declared_version_buildinfo": "v2.0.2",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 6,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v2.0.2",
+    "note": "go.mod requires v2.0.2; go.sum pins v2.0.2 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v2.0.2",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/swaggo/http-swagger/v2@v2.0.2",
+   "neighbors_in_cache": [],
+   "owned_symbols_goresym": 4,
+   "owned_symbols_pclntab": 4,
+   "owned_symbol_count_delta_vs_csv": -2,
+   "upstream_parse": {
+    "go_files": 1,
+    "func_names_total": 14,
+    "func_names_exported": 13,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 2,
+    "binary_exported_names": 1,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 12
+   },
+   "g2_feature_hits_sample": [
+    "Handler"
+   ],
+   "g3_string_gate": {
+    "attempted": true,
+    "candidates": 23,
+    "hits": [
+     {
+      "literal": "./favicon-16x16.png",
+      "census_va": "0x11407c3",
+      "upstream_file": "swagger.go"
+     },
+     {
+      "literal": "./favicon-32x32.png",
+      "census_va": "0x1140771",
+      "upstream_file": "swagger.go"
+     },
+     {
+      "literal": "./swagger-ui-bundle.js",
+      "census_va": "0x1140849",
+      "upstream_file": "swagger.go"
+     },
+     {
+      "literal": "./swagger-ui-standalone-preset.js",
+      "census_va": "0x114088d",
+      "upstream_file": "swagger.go"
+     },
+     {
+      "literal": "./swagger-ui.css",
+      "census_va": "0x11406ec",
+      "upstream_file": "swagger.go"
+     },
+     {
+      "literal": "M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z",
+      "census_va": "0x1143f1e",
+      "upstream_file": "swagger.go"
+     },
+     {
+      "literal": "M13.25 10L6.109 2.58c-.268-.27-.268-.707 0-.979.268-.27.701-.27.969 0l7.83 7.908c.268.271.268.709 0 .979l-7.83 7.908c-.268.271-.701.27-.969 0-.268-.269-.268-.707 0-.979L13.25 10z",
+      "census_va": "0x1143c8a",
+      "upstream_file": "swagger.go"
+     },
+     {
+      "literal": "M17.418 6.109c.272-.268.709-.268.979 0s.271.701 0 .969l-7.908 7.83c-.27.268-.707.268-.979 0l-7.908-7.83c-.27-.268-.27-.701 0-.969.271-.268.709-.268.979 0L10 13.25l7.418-7.141z",
+      "census_va": "0x1143d95",
+      "upstream_file": "swagger.go"
+     },
+     {
+      "literal": "M19 7v4H5.83l3.58-3.59L8 6l-6 6 6 6 1.41-1.41L5.83 13H21V7z",
+      "census_va": "0x1143e94",
+      "upstream_file": "swagger.go"
+     },
+     {
+      "literal": "Method not allowed",
+      "census_va": "0x1100fe7",
+      "upstream_file": "swagger.go"
+     }
+    ],
+    "hit_count": 23
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G3 string fingerprint 23 hits; discrimination NONE_POSSIBLE"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-057",
+   "module_path": "github.com/swaggo/swag",
+   "registered_version": "v1.16.3",
+   "declared_version_buildinfo": "v1.16.3",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 13,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.16.3",
+    "note": "go.mod requires v1.16.3; go.sum pins v1.16.3 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.16.3",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/swaggo/swag@v1.16.3",
+   "neighbors_in_cache": [
+    "v1.16.6",
+    "v1.8.1",
+    "v1.8.12"
+   ],
+   "owned_symbols_goresym": 9,
+   "owned_symbols_pclntab": 9,
+   "owned_symbol_count_delta_vs_csv": -4,
+   "upstream_parse": {
+    "go_files": 25,
+    "func_names_total": 210,
+    "func_names_exported": 95,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 3,
+    "binary_exported_names": 3,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 92
+   },
+   "g2_feature_hits_sample": [
+    "InstanceName",
+    "ReadDoc",
+    "Register"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "ONE_SIDED",
+    "positives": [],
+    "negatives": [
+     "Alias",
+     "AppendDescription",
+     "AppendUtf8Rune",
+     "CanInt",
+     "CanUint",
+     "CollectAstFile",
+     "FieldNames",
+     "FirstTagValue",
+     "FormatAPI",
+     "FormatFile"
+    ],
+    "neighbor_versions": [
+     "v1.16.6",
+     "v1.8.1",
+     "v1.8.12"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 3 exported hits; discrimination ONE_SIDED"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-058",
+   "module_path": "github.com/ugorji/go/codec",
+   "registered_version": "v1.2.12",
+   "declared_version_buildinfo": "v1.2.12",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 791,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.2.12",
+    "note": "go.mod requires v1.2.12; go.sum pins v1.2.12 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.2.12",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/github.com/ugorji/go/codec@v1.2.12",
+   "neighbors_in_cache": [
+    "v1.3.0",
+    "v1.3.1",
+    "v1.3.2"
+   ],
+   "owned_symbols_goresym": 791,
+   "owned_symbols_pclntab": 791,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 47,
+    "func_names_total": 996,
+    "func_names_exported": 359,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 523,
+    "binary_exported_names": 245,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 114
+   },
+   "g2_feature_hits_sample": [
+    "AddExt",
+    "AddressableRO",
+    "Cause",
+    "CheckBreak",
+    "Close",
+    "ContainerType",
+    "ConvertExt",
+    "DecMapInt32BoolL",
+    "DecMapInt32BoolX",
+    "DecMapInt32BytesL"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "TWO_SIDED",
+    "positives": [
+     "DecMapInt32BoolX",
+     "DecMapInt32BytesX",
+     "DecMapInt32Float64X",
+     "DecMapInt32Int32X",
+     "DecMapInt32IntX",
+     "DecMapInt32IntfX",
+     "DecMapInt32StringX",
+     "DecMapInt32Uint64X",
+     "DecMapInt32Uint8X",
+     "DecMapIntBoolX"
+    ],
+    "negatives": [
+     "DecodeRawExt",
+     "DecodedLen",
+     "EncodeBytes",
+     "EncodeStringNoEscape4Json",
+     "EncodedLen",
+     "Make",
+     "NumBytesWritten",
+     "WriteArrayEmpty",
+     "WriteMapEmpty"
+    ],
+    "neighbor_versions": [
+     "v1.3.0",
+     "v1.3.1",
+     "v1.3.2"
+    ],
+    "neighbor_exclusive_upstream": [
+     "DecArrayCannotExpand",
+     "DecBasicHandle",
+     "DecBinary",
+     "DecBinaryUnmarshal",
+     "DecContainerNext",
+     "DecDecodeFloat32",
+     "DecExtension",
+     "DecFallback",
+     "DecInferLen",
+     "DecJSONUnmarshal",
+     "DecMapInt32BoolX",
+     "DecMapInt32BytesX",
+     "DecMapInt32Float64X",
+     "DecMapInt32Int32X",
+     "DecMapInt32IntX",
+     "DecMapInt32IntfX",
+     "DecMapInt32StringX",
+     "DecMapInt32Uint64X",
+     "DecMapInt32Uint8X",
+     "DecMapIntBoolX"
+    ]
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 245 exported hits; discrimination TWO_SIDED"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-059",
+   "module_path": "go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin",
+   "registered_version": "v0.29.0",
+   "declared_version_buildinfo": "v0.29.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 4,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v0.29.0",
+    "note": "go.mod requires v0.29.0; go.sum pins v0.29.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v0.29.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin@v0.29.0",
+   "neighbors_in_cache": [
+    "v0.73.0"
+   ],
+   "owned_symbols_goresym": 6,
+   "owned_symbols_pclntab": 6,
+   "owned_symbol_count_delta_vs_csv": 2,
+   "upstream_parse": {
+    "go_files": 4,
+    "func_names_total": 7,
+    "func_names_exported": 6,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 1,
+    "binary_exported_names": 1,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 5
+   },
+   "g2_feature_hits_sample": [
+    "Middleware"
+   ],
+   "g3_string_gate": {
+    "attempted": true,
+    "candidates": 13,
+    "hits": [
+     {
+      "literal": "HTTP %s route not found",
+      "census_va": "0x1107c6f",
+      "upstream_file": "gintrace.go"
+     },
+     {
+      "literal": "github.com/gin-gonic/gin",
+      "census_va": "0xee456d",
+      "upstream_file": "gintrace.go"
+     },
+     {
+      "literal": "go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin",
+      "census_va": "0xf6e0ee",
+      "upstream_file": "doc.go"
+     },
+     {
+      "literal": "go.opentelemetry.io/otel",
+      "census_va": "0xee4587",
+      "upstream_file": "gintrace.go"
+     },
+     {
+      "literal": "go.opentelemetry.io/otel/attribute",
+      "census_va": "0xef7a88",
+      "upstream_file": "gintrace.go"
+     },
+     {
+      "literal": "go.opentelemetry.io/otel/codes",
+      "census_va": "0xef18fa",
+      "upstream_file": "gintrace.go"
+     },
+     {
+      "literal": "go.opentelemetry.io/otel/propagation",
+      "census_va": "0xefae9e",
+      "upstream_file": "gintrace.go"
+     },
+     {
+      "literal": "go.opentelemetry.io/otel/semconv/v1.7.0",
+      "census_va": "0x1cefb6a",
+      "upstream_file": "gintrace.go"
+     },
+     {
+      "literal": "go.opentelemetry.io/otel/trace",
+      "census_va": "0xef18ba",
+      "upstream_file": "gintrace.go"
+     },
+     {
+      "literal": "otel-go-contrib-tracer",
+      "census_va": "0x11064d6",
+      "upstream_file": "gintrace.go"
+     }
+    ],
+    "hit_count": 10
+   },
+   "version_discrimination": {
+    "level": "ONE_SIDED",
+    "positives": [],
+    "negatives": [
+     "ActiveRequestsOption",
+     "AddActiveRequests",
+     "AddOptions",
+     "ErrorType",
+     "HTTPRoute",
+     "MeasurementOption",
+     "MetricAttributes",
+     "MetricOptions",
+     "NetworkTransportAttr",
+     "NewHTTPClient"
+    ],
+    "neighbor_versions": [
+     "v0.73.0"
+    ],
+    "neighbor_exclusive_upstream": [
+     "SemVersion",
+     "Version"
+    ]
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G3 string fingerprint 10 hits; discrimination ONE_SIDED"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-060",
+   "module_path": "go.opentelemetry.io/otel",
+   "registered_version": "v1.11.2",
+   "declared_version_buildinfo": "v1.11.2",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 207,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.11.2",
+    "note": "go.mod requires v1.11.2; go.sum pins v1.11.2 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.11.2",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/go.opentelemetry.io/otel@v1.11.2",
+   "neighbors_in_cache": [
+    "v1.41.0",
+    "v1.48.0"
+   ],
+   "owned_symbols_goresym": 207,
+   "owned_symbols_pclntab": 207,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 101,
+    "func_names_total": 225,
+    "func_names_exported": 180,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 98,
+    "binary_exported_names": 83,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 97
+   },
+   "g2_feature_hits_sample": [
+    "AddEvent",
+    "AsBool",
+    "AsBoolSlice",
+    "AsFloat64",
+    "AsFloat64Slice",
+    "AsInt64",
+    "AsInt64Slice",
+    "AsInterface",
+    "AsSlice",
+    "AsString"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "ONE_SIDED",
+    "positives": [],
+    "negatives": [
+     "ASPNETCoreDiagnosticsHandlerType",
+     "ASPNETCoreRateLimitingPolicy",
+     "ASPNETCoreRequestIsUnhandled",
+     "ASPNETCoreRoutingIsFallback",
+     "AWSBedrockGuardrailID",
+     "AWSBedrockKnowledgeBaseID",
+     "AWSDynamoDBAttributeDefinitions",
+     "AWSDynamoDBAttributesToGet",
+     "AWSDynamoDBConsistentRead",
+     "AWSDynamoDBConsumedCapacity"
+    ],
+    "neighbor_versions": [
+     "v1.41.0",
+     "v1.48.0"
+    ],
+    "neighbor_exclusive_upstream": [
+     "Aligned8Byte",
+     "Apply",
+     "BoolToRaw",
+     "CleanPath",
+     "Expect",
+     "Float64ToRaw",
+     "GetEnvValue",
+     "GetUserAgentHeader",
+     "Int64ToRaw",
+     "Is",
+     "MetricPartialSuccessError",
+     "NewEnvStore",
+     "NewExpecter",
+     "NewHarness",
+     "NewTestError",
+     "NotToBeNil",
+     "NotToContain",
+     "NotToEqual",
+     "NotToPanic",
+     "RawPtrToFloat64Ptr"
+    ]
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 83 exported hits; discrimination ONE_SIDED"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-061",
+   "module_path": "go.opentelemetry.io/otel/exporters/jaeger",
+   "registered_version": "v1.5.0",
+   "declared_version_buildinfo": "v1.5.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 542,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.5.0",
+    "note": "go.mod requires v1.5.0; go.sum pins v1.5.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.5.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/go.opentelemetry.io/otel/exporters/jaeger@v1.5.0",
+   "neighbors_in_cache": [
+    "v1.17.0"
+   ],
+   "owned_symbols_goresym": 541,
+   "owned_symbols_pclntab": 541,
+   "owned_symbol_count_delta_vs_csv": -1,
+   "upstream_parse": {
+    "go_files": 66,
+    "func_names_total": 528,
+    "func_names_exported": 427,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 219,
+    "binary_exported_names": 176,
+    "containment": 1.0,
+    "promoted_resolved_count": 16,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 251
+   },
+   "g2_feature_hits_sample": [
+    "AnnotationTypeFromString",
+    "Byte",
+    "Call",
+    "Client_",
+    "Close",
+    "EmitBatch",
+    "EmitZipkinBatch",
+    "Equals",
+    "Err",
+    "Error"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "ONE_SIDED",
+    "positives": [],
+    "negatives": [
+     "Aligned8Byte",
+     "Expect",
+     "Extract",
+     "ExtractedN",
+     "Fields",
+     "Get",
+     "GotKey",
+     "GotN",
+     "Inject",
+     "InjectedN"
+    ],
+    "neighbor_versions": [
+     "v1.17.0"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 176 exported hits; discrimination ONE_SIDED"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-062",
+   "module_path": "go.opentelemetry.io/otel/exporters/stdout/stdouttrace",
+   "registered_version": "v1.11.2",
+   "declared_version_buildinfo": "v1.11.2",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 9,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.11.2",
+    "note": "go.mod requires v1.11.2; go.sum pins v1.11.2 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.11.2",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/go.opentelemetry.io/otel/exporters/stdout/stdouttrace@v1.11.2",
+   "neighbors_in_cache": [
+    "v1.48.0"
+   ],
+   "owned_symbols_goresym": 9,
+   "owned_symbols_pclntab": 9,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 3,
+    "func_names_total": 9,
+    "func_names_exported": 7,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 6,
+    "binary_exported_names": 4,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 3
+   },
+   "g2_feature_hits_sample": [
+    "ExportSpans",
+    "MarshalLog",
+    "New",
+    "Shutdown"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "ONE_SIDED",
+    "positives": [],
+    "negatives": [
+     "ComponentName",
+     "Enabled",
+     "End",
+     "Keys",
+     "Lookup",
+     "NewInstrumentation",
+     "NextExporterID",
+     "SetExporterID"
+    ],
+    "neighbor_versions": [
+     "v1.48.0"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 4 exported hits; discrimination ONE_SIDED"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-063",
+   "module_path": "go.opentelemetry.io/otel/sdk",
+   "registered_version": "v1.11.2",
+   "declared_version_buildinfo": "v1.11.2",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 311,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.11.2",
+    "note": "go.mod requires v1.11.2; go.sum pins v1.11.2 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.11.2",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/go.opentelemetry.io/otel/sdk@v1.11.2",
+   "neighbors_in_cache": [
+    "v1.48.0"
+   ],
+   "owned_symbols_goresym": 309,
+   "owned_symbols_pclntab": 309,
+   "owned_symbol_count_delta_vs_csv": -2,
+   "upstream_parse": {
+    "go_files": 38,
+    "func_names_total": 205,
+    "func_names_exported": 128,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 105,
+    "binary_exported_names": 67,
+    "containment": 1.0,
+    "promoted_resolved_count": 3,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 61
+   },
+   "g2_feature_hits_sample": [
+    "AddEvent",
+    "Attributes",
+    "ChildSpanCount",
+    "Default",
+    "Description",
+    "Detect",
+    "DroppedAttributes",
+    "DroppedEvents",
+    "DroppedLinks",
+    "Encoded"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "TWO_SIDED",
+    "positives": [
+     "Error",
+     "MonotonicEndTime",
+     "Unwrap"
+    ],
+    "negatives": [
+     "AddLink",
+     "AlwaysRecord",
+     "BSPComponentName",
+     "DefaultWithContext",
+     "Enabled",
+     "EnvironmentWithContext",
+     "KeyValueDedup",
+     "KeyValueDedupLimitDepth",
+     "KeyValueLimitDepth",
+     "KeyValuesDedup"
+    ],
+    "neighbor_versions": [
+     "v1.48.0"
+    ],
+    "neighbor_exclusive_upstream": [
+     "Error",
+     "MonotonicEndTime",
+     "Unwrap"
+    ]
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 67 exported hits; discrimination TWO_SIDED"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-064",
+   "module_path": "go.opentelemetry.io/otel/trace",
+   "registered_version": "v1.11.2",
+   "declared_version_buildinfo": "v1.11.2",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 146,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.11.2",
+    "note": "go.mod requires v1.11.2; go.sum pins v1.11.2 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.11.2",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/go.opentelemetry.io/otel/trace@v1.11.2",
+   "neighbors_in_cache": [
+    "v1.41.0",
+    "v1.48.0"
+   ],
+   "owned_symbols_goresym": 144,
+   "owned_symbols_pclntab": 144,
+   "owned_symbol_count_delta_vs_csv": -2,
+   "upstream_parse": {
+    "go_files": 7,
+    "func_names_total": 75,
+    "func_names_exported": 67,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 56,
+    "binary_exported_names": 50,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 17
+   },
+   "g2_feature_hits_sample": [
+    "AddEvent",
+    "Attributes",
+    "ContextWithRemoteSpanContext",
+    "Delete",
+    "End",
+    "Equal",
+    "Error",
+    "Get",
+    "HasSpanID",
+    "HasTraceID"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "ONE_SIDED",
+    "positives": [],
+    "negatives": [
+     "AddLink",
+     "AsBool",
+     "AsBytes",
+     "AsFloat64",
+     "AsInt64",
+     "AsMap",
+     "AsSlice",
+     "AsString",
+     "Bool",
+     "BoolValue"
+    ],
+    "neighbor_versions": [
+     "v1.41.0",
+     "v1.48.0"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 50 exported hits; discrimination ONE_SIDED"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-065",
+   "module_path": "go.uber.org/atomic",
+   "registered_version": "v1.11.0",
+   "declared_version_buildinfo": "v1.11.0",
+   "binary_match_status_csv": "PACKAGE_ABSENT_IN_BINARY",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 0,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MISMATCH",
+    "pinned_version": "v1.9.0",
+    "note": "reconstruction go.mod requires v1.9.0, declared v1.11.0 (MVS-selected pin)"
+   },
+   "recon_go_mod_require_version": "v1.9.0",
+   "g1_pass": false,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/go.uber.org/atomic@v1.11.0",
+   "neighbors_in_cache": [
+    "v1.7.0",
+    "v1.9.0"
+   ],
+   "owned_symbols_goresym": 0,
+   "owned_symbols_pclntab": 0,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "gate": "ABSENT_ROW",
+   "recommendation": {
+    "binary_match_status": "PACKAGE_ABSENT_IN_BINARY",
+    "version_confidence": "B",
+    "action": "KEEP",
+    "note": "declared in buildinfo; zero package-prefix symbols in pclntab/goresym (link-time dead code elimination / indirect dependency never linked); attribution recorded, feature confirmation not applicable"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-066",
+   "module_path": "go.uber.org/automaxprocs",
+   "registered_version": "v1.5.3",
+   "declared_version_buildinfo": "v1.5.3",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 38,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "NOT_IN_RECON_GRAPH",
+    "pinned_version": null,
+    "note": "module absent from the reconstruction module graph (neither go.mod require nor go.sum); the original binary's dep enters the graph via not-yet-reconstructed internal packages"
+   },
+   "recon_go_mod_require_version": null,
+   "g1_pass": false,
+   "upstream_root": "/home/bas/tpg-harness/p09b58-modcache/go.uber.org/automaxprocs@v1.5.3",
+   "neighbors_in_cache": [],
+   "owned_symbols_goresym": 38,
+   "owned_symbols_pclntab": 38,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 13,
+    "func_names_total": 26,
+    "func_names_exported": 15,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 20,
+    "binary_exported_names": 12,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 3
+   },
+   "g2_feature_hits_sample": [
+    "CPUQuota",
+    "CPUQuotaToGOMAXPROCS",
+    "Error",
+    "NewCGroupSubsysFromLine",
+    "NewCGroups",
+    "NewCGroups2ForCurrentProcess",
+    "NewCGroupsForCurrentProcess",
+    "NewMountPointFromLine",
+    "ParamPath",
+    "Path"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "PACKAGE_PREFIX_PRESENT",
+    "version_confidence": "B",
+    "action": "KEEP",
+    "note": "G1 gap: module absent from the reconstruction module graph (neither go.mod require nor go.sum); the original binary's dep enters the graph via not-yet-reconstructed internal packages"
+   },
+   "gaps": [
+    "G1 gap: module absent from the reconstruction module graph (neither go.mod require nor go.sum); the original binary's dep enters the graph via not-yet-reconstructed internal packages"
+   ]
+  },
+  {
+   "dependency_id": "DEP-067",
+   "module_path": "go.uber.org/multierr",
+   "registered_version": "v1.11.0",
+   "declared_version_buildinfo": "v1.11.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 10,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MISMATCH",
+    "pinned_version": "v1.9.0",
+    "note": "reconstruction go.mod requires v1.9.0, declared v1.11.0 (MVS-selected pin)"
+   },
+   "recon_go_mod_require_version": "v1.9.0",
+   "g1_pass": false,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/go.uber.org/multierr@v1.11.0",
+   "neighbors_in_cache": [
+    "v1.10.0",
+    "v1.6.0",
+    "v1.9.0"
+   ],
+   "owned_symbols_goresym": 10,
+   "owned_symbols_pclntab": 10,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 3,
+    "func_names_total": 20,
+    "func_names_exported": 14,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 9,
+    "binary_exported_names": 5,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 9
+   },
+   "g2_feature_hits_sample": [
+    "Append",
+    "Error",
+    "Errors",
+    "Format",
+    "Unwrap"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [
+     "v1.10.0",
+     "v1.6.0",
+     "v1.9.0"
+    ],
+    "neighbor_exclusive_upstream": [
+     "Every"
+    ]
+   },
+   "recommendation": {
+    "binary_match_status": "PACKAGE_PREFIX_PRESENT",
+    "version_confidence": "B",
+    "action": "KEEP",
+    "note": "G1 DRIFT: buildinfo/CSV declared v1.11.0 vs reconstruction graph pin v1.9.0 (go.uber.org/multierr); feature face carries zero counterexamples on both sides; graph-alignment item, upgrade deferred"
+   },
+   "gaps": [
+    "G1 DRIFT: buildinfo/CSV declared v1.11.0 vs reconstruction graph pin v1.9.0 (go.uber.org/multierr); feature face carries zero counterexamples on both sides; graph-alignment item, upgrade deferred"
+   ]
+  },
+  {
+   "dependency_id": "DEP-068",
+   "module_path": "go.uber.org/zap",
+   "registered_version": "v1.24.0",
+   "declared_version_buildinfo": "v1.24.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 494,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.24.0",
+    "note": "go.mod requires v1.24.0; go.sum pins v1.24.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.24.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/go.uber.org/zap@v1.24.0",
+   "neighbors_in_cache": [
+    "v1.23.0",
+    "v1.25.0",
+    "v1.27.0",
+    "v1.27.1",
+    "v1.28.0"
+   ],
+   "owned_symbols_goresym": 491,
+   "owned_symbols_pclntab": 491,
+   "owned_symbol_count_delta_vs_csv": -3,
+   "upstream_parse": {
+    "go_files": 58,
+    "func_names_total": 393,
+    "func_names_exported": 313,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 182,
+    "binary_exported_names": 154,
+    "containment": 1.0,
+    "promoted_resolved_count": 2,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 159
+   },
+   "g2_feature_hits_sample": [
+    "AddArray",
+    "AddBinary",
+    "AddBool",
+    "AddByteString",
+    "AddComplex128",
+    "AddComplex64",
+    "AddCore",
+    "AddDuration",
+    "AddFloat32",
+    "AddFloat64"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "ONE_SIDED",
+    "positives": [],
+    "negatives": [
+     "AppendBytes",
+     "Before",
+     "Capture",
+     "Dict",
+     "DictObject",
+     "FilterLoggerName",
+     "Logf",
+     "Logln",
+     "Logw",
+     "Name"
+    ],
+    "neighbor_versions": [
+     "v1.23.0",
+     "v1.25.0",
+     "v1.27.0",
+     "v1.27.1",
+     "v1.28.0"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 154 exported hits; discrimination ONE_SIDED"
+   },
+   "gaps": [],
+   "deep_dive": {
+    "curated_checks": [
+     {
+      "kind": "func",
+      "feature": "go.uber.org/zap.(*sinkRegistry).newFileSinkFromURL",
+      "hit": true,
+      "why": "v1.24.0 sink-registry refactor (zap@v1.24.0 sink.go:129; v1.23.0 had package-level newFileSink at sink.go:116)"
+     },
+     {
+      "kind": "func",
+      "feature": "go.uber.org/zap.(*sinkRegistry).newFileSinkFromPath",
+      "hit": true,
+      "why": "v1.24.0 sink-registry refactor (zap@v1.24.0 sink.go:150)"
+     },
+     {
+      "kind": "absent_func",
+      "feature": "go.uber.org/zap.newFileSink",
+      "hit": true,
+      "why": "v1.23.0-era package-level form (sink.go:116) must be absent: refactored away in v1.24.0"
+     },
+     {
+      "kind": "absent_func",
+      "feature": "go.uber.org/zap.resetSinkRegistry",
+      "hit": true,
+      "why": "v1.23.0-era func (sink.go:46), removed in v1.24.0; binary absence consistent with v1.24.0"
+     }
+    ]
+   }
+  },
+  {
+   "dependency_id": "DEP-069",
+   "module_path": "golang.org/x/crypto",
+   "registered_version": "v0.26.0",
+   "declared_version_buildinfo": "v0.26.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 15,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v0.26.0",
+    "note": "go.mod requires v0.26.0; go.sum pins v0.26.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v0.26.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/golang.org/x/crypto@v0.26.0",
+   "neighbors_in_cache": [
+    "v0.23.0",
+    "v0.31.0",
+    "v0.32.0",
+    "v0.40.0",
+    "v0.43.0",
+    "v0.47.0",
+    "v0.48.0",
+    "v0.60.0"
+   ],
+   "owned_symbols_goresym": 15,
+   "owned_symbols_pclntab": 15,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 176,
+    "func_names_total": 1085,
+    "func_names_exported": 442,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 14,
+    "binary_exported_names": 11,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 431
+   },
+   "g2_feature_hits_sample": [
+    "BlockSize",
+    "Clone",
+    "New224",
+    "New256",
+    "New384",
+    "New512",
+    "Read",
+    "Reset",
+    "Size",
+    "Sum"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "ONE_SIDED",
+    "positives": [],
+    "negatives": [
+     "Absolute",
+     "AppendBinary",
+     "CreateCertFromOrder",
+     "Equal",
+     "GenerateCompositeKey",
+     "InsecureAlgorithms",
+     "IsNegative",
+     "Mult32",
+     "Multiply",
+     "Negate"
+    ],
+    "neighbor_versions": [
+     "v0.23.0",
+     "v0.31.0",
+     "v0.32.0",
+     "v0.40.0",
+     "v0.43.0",
+     "v0.47.0",
+     "v0.48.0",
+     "v0.60.0"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 11 exported hits; discrimination ONE_SIDED"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-070",
+   "module_path": "golang.org/x/net",
+   "registered_version": "v0.28.0",
+   "declared_version_buildinfo": "v0.28.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 569,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v0.28.0",
+    "note": "go.mod requires v0.28.0; go.sum pins v0.28.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v0.28.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/golang.org/x/net@v0.28.0",
+   "neighbors_in_cache": [
+    "v0.17.0",
+    "v0.25.0",
+    "v0.34.0",
+    "v0.42.0",
+    "v0.46.0",
+    "v0.50.0",
+    "v0.51.0",
+    "v0.63.0"
+   ],
+   "owned_symbols_goresym": 579,
+   "owned_symbols_pclntab": 579,
+   "owned_symbol_count_delta_vs_csv": 10,
+   "upstream_parse": {
+    "go_files": 488,
+    "func_names_total": 1867,
+    "func_names_exported": 479,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 264,
+    "binary_exported_names": 104,
+    "containment": 1.0,
+    "promoted_resolved_count": 11,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 375
+   },
+   "g2_feature_hits_sample": [
+    "AdjustStream",
+    "AppendHuffmanString",
+    "Available",
+    "BreakWithError",
+    "Buffered",
+    "C",
+    "Close",
+    "CloseConn",
+    "CloseNotify",
+    "CloseStream"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "ONE_SIDED",
+    "positives": [],
+    "negatives": [
+     "Ancestors",
+     "AppendUint8Bytes",
+     "AppendVarint",
+     "AppendVarintBytes",
+     "CachedCanonicalHeader",
+     "CanonicalHeader",
+     "ChildNodes",
+     "CloseContext",
+     "ConnFromContext",
+     "ConnectionState"
+    ],
+    "neighbor_versions": [
+     "v0.17.0",
+     "v0.25.0",
+     "v0.34.0",
+     "v0.42.0",
+     "v0.46.0",
+     "v0.50.0",
+     "v0.51.0",
+     "v0.63.0"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 104 exported hits; discrimination ONE_SIDED"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-071",
+   "module_path": "golang.org/x/sys",
+   "registered_version": "v0.23.0",
+   "declared_version_buildinfo": "v0.23.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 21,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v0.23.0",
+    "note": "go.mod requires v0.23.0; go.sum pins v0.23.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v0.23.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/golang.org/x/sys@v0.23.0",
+   "neighbors_in_cache": [
+    "v0.13.0",
+    "v0.20.0",
+    "v0.28.0",
+    "v0.35.0",
+    "v0.36.0",
+    "v0.38.0",
+    "v0.40.0",
+    "v0.41.0",
+    "v0.50.0"
+   ],
+   "owned_symbols_goresym": 7,
+   "owned_symbols_pclntab": 21,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 405,
+    "func_names_total": 2230,
+    "func_names_exported": 1304,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 18,
+    "binary_exported_names": 9,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 1295
+   },
+   "g2_feature_hits_sample": [
+    "ByteSliceFromString",
+    "ByteSliceToString",
+    "InotifyAddWatch",
+    "InotifyInit1",
+    "InotifyRmWatch",
+    "RawSyscall",
+    "Syscall",
+    "Syscall6",
+    "Uname"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "ONE_SIDED",
+    "positives": [],
+    "negatives": [
+     "Auxv",
+     "CalculateBranchDest",
+     "CancelMibChangeNotify2",
+     "ClockSettime",
+     "Connectx",
+     "Fcntl",
+     "FdToClockID",
+     "Fill",
+     "FlushConsoleInputBuffer",
+     "FreeMibTable"
+    ],
+    "neighbor_versions": [
+     "v0.13.0",
+     "v0.20.0",
+     "v0.28.0",
+     "v0.35.0",
+     "v0.36.0",
+     "v0.38.0",
+     "v0.40.0",
+     "v0.41.0",
+     "v0.50.0"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 9 exported hits; discrimination ONE_SIDED"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-072",
+   "module_path": "golang.org/x/text",
+   "registered_version": "v0.17.0",
+   "declared_version_buildinfo": "v0.17.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 219,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v0.17.0",
+    "note": "go.mod requires v0.17.0; go.sum pins v0.17.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v0.17.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/golang.org/x/text@v0.17.0",
+   "neighbors_in_cache": [
+    "v0.13.0",
+    "v0.15.0",
+    "v0.21.0",
+    "v0.28.0",
+    "v0.30.0",
+    "v0.31.0",
+    "v0.33.0",
+    "v0.34.0",
+    "v0.44.0"
+   ],
+   "owned_symbols_goresym": 219,
+   "owned_symbols_pclntab": 219,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 308,
+    "func_names_total": 1394,
+    "func_names_exported": 447,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 82,
+    "binary_exported_names": 53,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 394
+   },
+   "g2_feature_hits_sample": [
+    "Bytes",
+    "Canonicalize",
+    "Close",
+    "Contains",
+    "Error",
+    "Extension",
+    "Extensions",
+    "FromTag",
+    "HasExtensions",
+    "HasString"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [
+     "v0.13.0",
+     "v0.15.0",
+     "v0.21.0",
+     "v0.28.0",
+     "v0.30.0",
+     "v0.31.0",
+     "v0.33.0",
+     "v0.34.0",
+     "v0.44.0"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 53 exported hits; discrimination NONE_POSSIBLE"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-073",
+   "module_path": "golang.org/x/tools",
+   "registered_version": "v0.24.0",
+   "declared_version_buildinfo": "v0.24.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 12,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v0.24.0",
+    "note": "go.mod requires v0.24.0; go.sum pins v0.24.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v0.24.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/golang.org/x/tools@v0.24.0",
+   "neighbors_in_cache": [
+    "v0.21.1-0.20240508182429-e35e4ccd0d2d",
+    "v0.30.0",
+    "v0.35.0",
+    "v0.36.0",
+    "v0.39.1-0.20251205192105-907593008619",
+    "v0.39.1-0.20260109155911-b69ac100ecb7",
+    "v0.41.0",
+    "v0.52.0",
+    "v0.7.0"
+   ],
+   "owned_symbols_goresym": 11,
+   "owned_symbols_pclntab": 12,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 520,
+    "func_names_total": 2730,
+    "func_names_exported": 786,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 4,
+    "binary_exported_names": 1,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 785
+   },
+   "g2_feature_hits_sample": [
+    "Compare"
+   ],
+   "g3_string_gate": {
+    "attempted": true,
+    "candidates": 400,
+    "hits": [
+     {
+      "literal": " is the same as ",
+      "census_va": "0x11390f0",
+      "upstream_file": "present/doc.go"
+     },
+     {
+      "literal": "%s has no method %s",
+      "census_va": "0x1122081",
+      "upstream_file": "go/ssa/methods.go"
+     },
+     {
+      "literal": "(*ActionNode).Copy",
+      "census_va": "0x1bbb446",
+      "upstream_file": "internal/stdlib/manifest.go"
+     },
+     {
+      "literal": "(*ActionNode).String",
+      "census_va": "0x1bbb3cc",
+      "upstream_file": "internal/stdlib/manifest.go"
+     },
+     {
+      "literal": "(*Addr).UnmarshalBinary",
+      "census_va": "0x1b7d510",
+      "upstream_file": "internal/stdlib/manifest.go"
+     },
+     {
+      "literal": "(*Addr).UnmarshalText",
+      "census_va": "0x1b7d4a5",
+      "upstream_file": "internal/stdlib/manifest.go"
+     },
+     {
+      "literal": "(*AddrError).Error",
+      "census_va": "0x1b80a9e",
+      "upstream_file": "internal/stdlib/manifest.go"
+     },
+     {
+      "literal": "(*AddrError).Temporary",
+      "census_va": "0x1b80ace",
+      "upstream_file": "internal/stdlib/manifest.go"
+     },
+     {
+      "literal": "(*AddrError).Timeout",
+      "census_va": "0x1b80ab5",
+      "upstream_file": "internal/stdlib/manifest.go"
+     },
+     {
+      "literal": "(*AddrPort).UnmarshalBinary",
+      "census_va": "0x1b7d693",
+      "upstream_file": "internal/stdlib/manifest.go"
+     }
+    ],
+    "hit_count": 66
+   },
+   "version_discrimination": {
+    "level": "ONE_SIDED",
+    "positives": [],
+    "negatives": [
+     "AddExtendedQuery",
+     "AddImportEdits",
+     "AddIndirectQuery",
+     "AddPrompts",
+     "AddQuery",
+     "AddReceivingMiddleware",
+     "AddResourceTemplates",
+     "AddResources",
+     "AddRoots",
+     "AddSendingMiddleware"
+    ],
+    "neighbor_versions": [
+     "v0.21.1-0.20240508182429-e35e4ccd0d2d",
+     "v0.30.0",
+     "v0.35.0",
+     "v0.36.0",
+     "v0.39.1-0.20251205192105-907593008619",
+     "v0.39.1-0.20260109155911-b69ac100ecb7",
+     "v0.41.0",
+     "v0.52.0",
+     "v0.7.0"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G3 string fingerprint 66 hits; discrimination ONE_SIDED"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-074",
+   "module_path": "google.golang.org/grpc",
+   "registered_version": "v1.65.0",
+   "declared_version_buildinfo": "v1.65.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 54,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.65.0",
+    "note": "go.mod requires v1.65.0; go.sum pins v1.65.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.65.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/google.golang.org/grpc@v1.65.0",
+   "neighbors_in_cache": [
+    "v1.60.1"
+   ],
+   "owned_symbols_goresym": 54,
+   "owned_symbols_pclntab": 54,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 461,
+    "func_names_total": 2492,
+    "func_names_exported": 1310,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 27,
+    "binary_exported_names": 23,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 1287
+   },
+   "g2_feature_hits_sample": [
+    "Append",
+    "Copy",
+    "Delete",
+    "Error",
+    "ErrorDepth",
+    "Errorf",
+    "Errorln",
+    "Fatal",
+    "FatalDepth",
+    "Fatalf"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "ONE_SIDED",
+    "positives": [],
+    "negatives": [
+     "ChannelzMetric",
+     "ExpFloat64",
+     "Float64",
+     "FromOutgoingContextRaw",
+     "GetInt",
+     "GetReal",
+     "GetStr",
+     "GetVal",
+     "Int",
+     "Int31n"
+    ],
+    "neighbor_versions": [
+     "v1.60.1"
+    ],
+    "neighbor_exclusive_upstream": [
+     "AllExtensionNumbersForTypeName",
+     "CanonicalTarget",
+     "ChildName",
+     "ChildStatesFromPicker",
+     "CopyFrom",
+     "CreateServerTLSCredentials",
+     "FileDescEncodingContainingExtension",
+     "FileDescEncodingContainingSymbol",
+     "FileDescWithDependencies",
+     "FilterChains",
+     "Finish",
+     "GetAccessToken",
+     "GetLabels",
+     "GetNetworkLatencyMs",
+     "ID",
+     "LazyLog",
+     "LazyPrintf",
+     "ListServices",
+     "ListenSockets",
+     "ListenerResourceFallbackToDefault"
+    ]
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 23 exported hits; discrimination ONE_SIDED"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-075",
+   "module_path": "google.golang.org/protobuf",
+   "registered_version": "v1.34.2",
+   "declared_version_buildinfo": "v1.34.2",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 1997,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MISMATCH",
+    "pinned_version": "v1.34.1",
+    "note": "reconstruction go.mod requires v1.34.1, declared v1.34.2 (MVS-selected pin)"
+   },
+   "recon_go_mod_require_version": "v1.34.1",
+   "g1_pass": false,
+   "upstream_root": "/home/bas/tpg-harness/p09b58-modcache/google.golang.org/protobuf@v1.34.2",
+   "neighbors_in_cache": [
+    "v1.33.0",
+    "v1.34.1",
+    "v1.36.10",
+    "v1.36.11",
+    "v1.36.12",
+    "v1.36.9"
+   ],
+   "owned_symbols_goresym": 2002,
+   "owned_symbols_pclntab": 2002,
+   "owned_symbol_count_delta_vs_csv": 5,
+   "upstream_parse": {
+    "go_files": 258,
+    "func_names_total": 5330,
+    "func_names_exported": 4250,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 856,
+    "binary_exported_names": 248,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 4002
+   },
+   "g2_feature_hits_sample": [
+    "AberrantDeriveFullName",
+    "Append",
+    "AppendFullName",
+    "AppendMutable",
+    "AppendPointerSlice",
+    "AppendVarint",
+    "Apply",
+    "AsIfaceOf",
+    "AsTime",
+    "AsValueOf"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "ONE_SIDED",
+    "positives": [],
+    "negatives": [
+     "AliasBuffer",
+     "AllowedPartial",
+     "AnyPresent",
+     "AppendField",
+     "AtomicCheckPointerIsNil",
+     "AtomicGetPointer",
+     "AtomicInitializePointer",
+     "AtomicLoadPointer",
+     "AtomicSetNilPointer",
+     "AtomicSetPointer"
+    ],
+    "neighbor_versions": [
+     "v1.33.0",
+     "v1.34.1",
+     "v1.36.10",
+     "v1.36.11",
+     "v1.36.12",
+     "v1.36.9"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "PACKAGE_PREFIX_PRESENT",
+    "version_confidence": "B",
+    "action": "KEEP",
+    "note": "G1 DRIFT: buildinfo/CSV declared v1.34.2 vs reconstruction graph pin v1.34.1 (google.golang.org/protobuf); feature face carries zero counterexamples on both sides; graph-alignment item, upgrade deferred"
+   },
+   "gaps": [
+    "G1 DRIFT: buildinfo/CSV declared v1.34.2 vs reconstruction graph pin v1.34.1 (google.golang.org/protobuf); feature face carries zero counterexamples on both sides; graph-alignment item, upgrade deferred"
+   ]
+  },
+  {
+   "dependency_id": "DEP-076",
+   "module_path": "gopkg.in/cenkalti/backoff.v1",
+   "registered_version": "v1.1.0",
+   "declared_version_buildinfo": "v1.1.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 16,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.1.0",
+    "note": "go.mod requires v1.1.0; go.sum pins v1.1.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.1.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/gopkg.in/cenkalti/backoff.v1@v1.1.0",
+   "neighbors_in_cache": [],
+   "owned_symbols_goresym": 16,
+   "owned_symbols_pclntab": 16,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 6,
+    "func_names_total": 20,
+    "func_names_exported": 15,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 9,
+    "binary_exported_names": 8,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 7
+   },
+   "g2_feature_hits_sample": [
+    "Context",
+    "Error",
+    "GetElapsedTime",
+    "NewExponentialBackOff",
+    "NextBackOff",
+    "Now",
+    "Reset",
+    "RetryNotify"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 8 exported hits; discrimination NONE_POSSIBLE"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-077",
+   "module_path": "gopkg.in/ini.v1",
+   "registered_version": "v1.67.0",
+   "declared_version_buildinfo": "v1.67.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 49,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v1.67.0",
+    "note": "go.mod requires v1.67.0; go.sum pins v1.67.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v1.67.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/gopkg.in/ini.v1@v1.67.0",
+   "neighbors_in_cache": [],
+   "owned_symbols_goresym": 49,
+   "owned_symbols_pclntab": 49,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 10,
+    "func_names_total": 161,
+    "func_names_exported": 117,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 34,
+    "binary_exported_names": 19,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 98
+   },
+   "g2_feature_hits_sample": [
+    "Append",
+    "BOM",
+    "Empty",
+    "Error",
+    "GetKey",
+    "Key",
+    "Keys",
+    "LoadSources",
+    "NewBooleanKey",
+    "NewKey"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 19 exported hits; discrimination NONE_POSSIBLE"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-078",
+   "module_path": "gopkg.in/natefinch/lumberjack.v2",
+   "registered_version": "v2.0.0",
+   "declared_version_buildinfo": "v2.0.0",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 44,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v2.0.0",
+    "note": "go.mod requires v2.0.0; go.sum pins v2.0.0 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v2.0.0",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/gopkg.in/natefinch/lumberjack.v2@v2.0.0",
+   "neighbors_in_cache": [
+    "v2.2.1"
+   ],
+   "owned_symbols_goresym": 44,
+   "owned_symbols_pclntab": 44,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 3,
+    "func_names_total": 22,
+    "func_names_exported": 6,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 21,
+    "binary_exported_names": 6,
+    "containment": 1.0,
+    "promoted_resolved_count": 6,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 0
+   },
+   "g2_feature_hits_sample": [
+    "Close",
+    "Len",
+    "Less",
+    "Rotate",
+    "Swap",
+    "Write"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [
+     "v2.2.1"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 6 exported hits; discrimination NONE_POSSIBLE"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-079",
+   "module_path": "gopkg.in/yaml.v3",
+   "registered_version": "v3.0.1",
+   "declared_version_buildinfo": "v3.0.1",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 213,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "MATCH",
+    "pinned_version": "v3.0.1",
+    "note": "go.mod requires v3.0.1; go.sum pins v3.0.1 (zip+gomod hash lines)"
+   },
+   "recon_go_mod_require_version": "v3.0.1",
+   "g1_pass": true,
+   "upstream_root": "/root/.gvm/pkgsets/go1.24.9/global/pkg/mod/gopkg.in/yaml.v3@v3.0.1",
+   "neighbors_in_cache": [],
+   "owned_symbols_goresym": 213,
+   "owned_symbols_pclntab": 213,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 13,
+    "func_names_total": 278,
+    "func_names_exported": 18,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 181,
+    "binary_exported_names": 12,
+    "containment": 1.0,
+    "promoted_resolved_count": 0,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 6
+   },
+   "g2_feature_hits_sample": [
+    "Decode",
+    "Encode",
+    "Error",
+    "IsZero",
+    "Len",
+    "Less",
+    "LongTag",
+    "Marshal",
+    "SetString",
+    "ShortTag"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 12 exported hits; discrimination NONE_POSSIBLE"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-080",
+   "module_path": "gorm.io/driver/mysql",
+   "registered_version": "v1.1.3",
+   "declared_version_buildinfo": "v1.1.3",
+   "binary_match_status_csv": "PACKAGE_ABSENT_IN_BINARY",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 0,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "NOT_IN_RECON_GRAPH",
+    "pinned_version": null,
+    "note": "module absent from the reconstruction module graph (neither go.mod require nor go.sum); the original binary's dep enters the graph via not-yet-reconstructed internal packages"
+   },
+   "recon_go_mod_require_version": null,
+   "g1_pass": false,
+   "upstream_root": "/home/bas/tpg-harness/p09b58-modcache/gorm.io/driver/mysql@v1.1.3",
+   "neighbors_in_cache": [
+    "v1.5.2",
+    "v1.5.7"
+   ],
+   "owned_symbols_goresym": 0,
+   "owned_symbols_pclntab": 0,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "gate": "ABSENT_ROW",
+   "recommendation": {
+    "binary_match_status": "PACKAGE_ABSENT_IN_BINARY",
+    "version_confidence": "B",
+    "action": "KEEP",
+    "note": "declared in buildinfo; zero package-prefix symbols in pclntab/goresym (link-time dead code elimination / indirect dependency never linked); attribution recorded, feature confirmation not applicable"
+   },
+   "gaps": []
+  },
+  {
+   "dependency_id": "DEP-081",
+   "module_path": "gorm.io/gorm",
+   "registered_version": "v1.22.2",
+   "declared_version_buildinfo": "v1.22.2",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 18,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "NOT_IN_RECON_GRAPH",
+    "pinned_version": null,
+    "note": "module absent from the reconstruction module graph (neither go.mod require nor go.sum); the original binary's dep enters the graph via not-yet-reconstructed internal packages"
+   },
+   "recon_go_mod_require_version": null,
+   "g1_pass": false,
+   "upstream_root": "/home/bas/tpg-harness/p09b58-modcache/gorm.io/gorm@v1.22.2",
+   "neighbors_in_cache": [
+    "v1.25.12",
+    "v1.25.5",
+    "v1.30.0"
+   ],
+   "owned_symbols_goresym": 18,
+   "owned_symbols_pclntab": 18,
+   "owned_symbol_count_delta_vs_csv": 0,
+   "upstream_parse": {
+    "go_files": 59,
+    "func_names_total": 239,
+    "func_names_exported": 202,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 6,
+    "binary_exported_names": 6,
+    "containment": 1.0,
+    "promoted_resolved_count": 1,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 196
+   },
+   "g2_feature_hits_sample": [
+    "Error",
+    "FileWithLineNum",
+    "Info",
+    "LogMode",
+    "Trace",
+    "Warn"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "ONE_SIDED",
+    "positives": [],
+    "negatives": [
+     "Add",
+     "As",
+     "AssociationFrom",
+     "AutoIncrement",
+     "Back",
+     "BindName",
+     "Cap",
+     "ColumnType",
+     "Columns",
+     "Comment"
+    ],
+    "neighbor_versions": [
+     "v1.25.12",
+     "v1.25.5",
+     "v1.30.0"
+    ],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "PACKAGE_PREFIX_PRESENT",
+    "version_confidence": "B",
+    "action": "KEEP",
+    "note": "G1 gap: module absent from the reconstruction module graph (neither go.mod require nor go.sum); the original binary's dep enters the graph via not-yet-reconstructed internal packages"
+   },
+   "gaps": [
+    "G1 gap: module absent from the reconstruction module graph (neither go.mod require nor go.sum); the original binary's dep enters the graph via not-yet-reconstructed internal packages"
+   ]
+  },
+  {
+   "dependency_id": "DEP-082",
+   "module_path": "v.src.corp.qihoo.net/soweb/go-lego",
+   "registered_version": "v1.12.38",
+   "declared_version_buildinfo": "v1.12.38",
+   "binary_match_status_csv": "PACKAGE_PREFIX_PRESENT",
+   "identification_status_csv": "PATH_PREFIX_MATCH_ONLY",
+   "version_confidence_csv": "B",
+   "function_count_csv": 237,
+   "g1_declared_equals_registered": true,
+   "go_sum_gate": {
+    "status": "REPLACED_LOCAL",
+    "pinned_version": null,
+    "note": "replaced by filesystem path in reconstruction/app/go.mod; go.sum entry legitimately absent"
+   },
+   "recon_go_mod_require_version": "v1.12.38",
+   "g1_pass": true,
+   "upstream_root": "/home/bas/Projects/tpg/reconstruction/go-lego",
+   "neighbors_in_cache": [],
+   "owned_symbols_goresym": 240,
+   "owned_symbols_pclntab": 240,
+   "owned_symbol_count_delta_vs_csv": 3,
+   "upstream_parse": {
+    "go_files": 20,
+    "func_names_total": 159,
+    "func_names_exported": 133,
+    "interface_method_names": 0
+   },
+   "g2_symbol_gate": {
+    "binary_symbol_names_distinct": 131,
+    "binary_exported_names": 114,
+    "containment": 1.0,
+    "promoted_resolved_count": 17,
+    "unresolved_count": 0,
+    "unresolved_fullnames": [],
+    "dce_exported_upstream_not_linked": 19
+   },
+   "g2_feature_hits_sample": [
+    "AbortWithError",
+    "AbortWithStatus",
+    "AbortWithStatusJSON",
+    "Alias",
+    "Any",
+    "AppendDebug",
+    "AppendDialog",
+    "AppendGRPC",
+    "AppendRedis",
+    "AppendResponse"
+   ],
+   "g3_string_gate": {
+    "attempted": false,
+    "hit_count": 0
+   },
+   "version_discrimination": {
+    "level": "NONE_POSSIBLE",
+    "positives": [],
+    "negatives": [],
+    "neighbor_versions": [],
+    "neighbor_exclusive_upstream": []
+   },
+   "recommendation": {
+    "binary_match_status": "VERSION_FEATURE_CONFIRMED",
+    "version_confidence": "A",
+    "action": "UPGRADE",
+    "note": "G1 consistent; G2 containment 1.0000 with 114 exported hits; discrimination NONE_POSSIBLE"
+   },
+   "gaps": [],
+   "deep_dive": {
+    "curated_checks": [
+     {
+      "kind": "func",
+      "feature": "go-lego/gin-core.newContext",
+      "hit": true,
+      "why": "reconstruction context.go: contextPool handoff"
+     },
+     {
+      "kind": "func",
+      "feature": "go-lego/gin-core.releaseContext",
+      "hit": true,
+      "why": "reconstruction context.go: pool release"
+     },
+     {
+      "kind": "func",
+      "feature": "go-lego/gin-core.(*context).ShouldBindJSON",
+      "hit": true,
+      "why": "linked context method face"
+     },
+     {
+      "kind": "func",
+      "feature": "go-lego/gin-core.(*context).setTrace",
+      "hit": true,
+      "why": "unexported linked face"
+     },
+     {
+      "kind": "func",
+      "feature": "go-lego/gin-core.glob..func1",
+      "hit": true,
+      "why": "package init closure face"
+     },
+     {
+      "kind": "func",
+      "feature": "go-lego/gin-core.(*context).Copy",
+      "hit": true,
+      "why": "deep-copy semantics face (B54 real-context migration basis)"
+     }
+    ]
+   }
+  }
+ ]
+}
