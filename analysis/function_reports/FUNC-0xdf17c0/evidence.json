@@ -10,7 +10,7 @@
       "verification_status": "VERIFIED"
     },
     {
-      "claim": "func1 的消息与超时常量 ELF 直读：Infof 格式串 \"kafka write agent_tools, topic=llmsec_agent_tools, msg=%s\"（0x112f172,0x39=57B 逐字）@0xdf1877；成功串 \"kafka write agent_tools success\"（gostr 0x1af5a40,31B）@0xdf19e1；失败格式串 \"kafka write agent_tools failed, err=%v\"（0x111d94c,0x26=38B）@0xdf1981；context.WithTimeout(context.Background(), 0x12a05f200=5e9ns=5s) @0xdf1894（backgroundCtx itab 0x2298dc0/zerobase 0x1b007b0）",
+      "claim": "func1 的消息与超时常量 ELF 直读：Infof 格式串 \"kafka write agent_tools, topic=llmsec_agent_tools, msg=%s\"（0x112f172,0x39=57B 逐字）@0xdf1877；成功串 \"kafka write agent_tools success\"（gostr 0x1af5a40,31B）@0xdf19e1；失败格式串 \"kafka write agent_tools failed, err=%v\"（0x111d94c,0x26=38B）@0xdf1981；context.WithTimeout(context.Background(), 0x12a05f200=5e9ns=5s) @0xdf1894（backgroundCtx itab 0x1b007b0/zerobase 0x2298dc0；S-20261218-004/P09-B61 勘误：v1 两址互换标注，nm symtab 独立复核后纠正；ISSUE-P06-062）",
       "level": "E1",
       "source": "original/app ELF .rodata 直读 + FUNC-0xdf17c0/disassembly.asm",
       "confidence": "A",

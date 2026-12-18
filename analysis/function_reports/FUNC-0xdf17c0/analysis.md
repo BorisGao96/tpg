@@ -16,7 +16,7 @@ func ReportAgentTools.func1() {  // 捕获 msg（闭包 ctx：[RDX+8]=array、[R
     zap.S().Infof("kafka write agent_tools, topic=llmsec_agent_tools, msg=%s", string(msg))
         // slicebytetostring @0xdf1836 → convTstring @0xdf1840；格式串 0x112f172 len0x39（ELF 直读 57B 逐字）；CALL Infof @0xdf1877
     ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-        // parent = {itab 0x2298dc0(backgroundCtx), data 0x1b007b0(zerobase)} @0xdf187c/0xdf1883；5e9 ns @0xdf188a；CALL @0xdf1894
+        // parent = {itab 0x1b007b0(go:itab.context.backgroundCtx,context.Context), data 0x2298dc0(zerobase)} @0xdf187c/0xdf1883；5e9 ns @0xdf188a；CALL @0xdf1894（S-20261218-004/P09-B61 勘误：v1 两址互换标注（误书 itab 0x2298dc0/zerobase 0x1b007b0）；nm symtab 独立复核 0x1b007b0=go:itab.context.backgroundCtx,context.Context、0x2298dc0=runtime.zerobase 8B，asm LEA RAX←0x1b007b0（itab 槽 @0xdf187c）/LEA RBX←0x2298dc0（数据槽 @0xdf1883）同向；ISSUE-P06-062）
         // 结果：ctx={tab, data} → [0x70]/[0x68]；cancel funcval → [0x120] @0xdf18a3；deferBits [0x37]=3 @0xdf18ab（两 defer 均激活，LIFO：cancel 先跑）
     defer cancel()               // 开放式 defer：出口 CALL R9 经 [0x120] @0xdf1996/0xdf19f6；deferBits 回写 @0xdf1986/0xdf19e6
     w := getWriter()             // CALL 0xdf16c0 @0xdf18b0 → *kafka.Writer
